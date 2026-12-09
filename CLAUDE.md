@@ -76,6 +76,7 @@ Detalhamento e *shape* de spec por camada: skill `arch-spec`.
 - **`/discovery NN` → `/plan NN` → `/execute NN` → `/ship`** — skills locais deste repo (`.claude/skills/`, não versionadas, exceto `arch-*`). Gates de qualidade do `/ship` substituem revisão de PR: um único OK humano, depois `git merge --no-ff` na main + push.
 - **Commits**: em inglês, Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`, `docs:`), **sem `Co-authored-by`**.
 - Artefatos do fluxo no vault Obsidian (`~/Obsidian/Zubio/`), nunca em `docs/` deste repo.
+- **Design**: o protótipo é desenhado no artifact "Design system do Zubio" do Claude (Claude Design avulso fecha em 14/12/2026). A skill pessoal `/design` (`.claude/skills/design/`) faz `pull` (páginas + cards do `project/outbox/tasks/` → vault, numerados no épico) no começo do `/discovery` e `push` (páginas + contexto da main, do vault e dos épicos em `project/context/`) no fim do `/ship`. O vault segue sendo o que o fluxo lê; ver [[Design System]].
 
 ## Documentação completa
 
