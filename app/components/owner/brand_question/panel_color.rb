@@ -29,7 +29,7 @@ class Components::Owner::BrandQuestion::PanelColor < Components::Base
   PREVIEW_AGENDA_CLASS = "flex items-center gap-2.5 px-3.5 py-3".freeze
   PREVIEW_DAY_CLASS = "flex flex-col items-center gap-0 rounded-[10px] bg-brand-600 px-3 py-1.5 text-on-brand".freeze
   PREVIEW_DAY_LABEL_CLASS = "text-[9px] font-bold".freeze
-  PREVIEW_DAY_NUMBER_CLASS = "text-[15px] font-extrabold leading-[1.15]".freeze
+  PREVIEW_DAY_NUMBER_CLASS = "text-[15px] font-extrabold leading-[1.15] tabular-nums".freeze
   PREVIEW_CARD_CLASS = "flex flex-grow flex-col gap-0.5 rounded-[10px] border border-line bg-surface px-3 py-2".freeze
   PREVIEW_APPOINTMENT_CLASS = "text-[12px] font-bold text-ink".freeze
   PREVIEW_STATUS_CLASS = "self-start rounded-full bg-brand-soft px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-(--brand-ink)".freeze
