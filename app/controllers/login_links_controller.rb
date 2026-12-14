@@ -8,7 +8,7 @@ class LoginLinksController < ApplicationController
     with: -> { redirect_to new_login_link_path, alert: "Muitas tentativas. Tente novamente mais tarde." }
 
   def new
-    render Views::LoginLinks::New.new(branding: Branding.platform_default)
+    render Views::LoginLinks::New.new(branding: Branding.platform_default, email: params[:email])
   end
 
   def create

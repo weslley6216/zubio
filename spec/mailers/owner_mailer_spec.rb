@@ -23,10 +23,16 @@ RSpec.describe OwnerMailer, type: :mailer do
       expect(mail.mime_type).to eq("text/plain")
     end
 
-    it "carries the provisional host the owner logs back in through" do
+    it "points back through the platform entrance, with the owner's e-mail" do
       mail = described_class.welcome(tenant.id, owner.id)
 
-      expect(mail.body.to_s).to include("abc123def456.zubio.com.br/owner/session/new")
+      expect(mail.body.to_s).to include("zubio.com.br/login_link/new?email=ana%40example.com")
+    end
+
+    it "never carries the provisional host that dies after onboarding" do
+      mail = described_class.welcome(tenant.id, owner.id)
+
+      expect(mail.body.to_s).not_to include("abc123def456.zubio.com.br")
     end
 
     it "greets the owner by name" do

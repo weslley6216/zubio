@@ -29,7 +29,7 @@ docker compose run --rm app bundle exec rubocop
 docker compose run --rm app bundle install            # após alterar o Gemfile
 ```
 
-O mínimo de 100% de cobertura só é exigido com `COVERAGE_GATE=1` (ligado no CI), para que rodar um arquivo isolado não falhe por cobertura. A suíte completa roda uma vez por entrega, localmente, no `/ship` (em background, enquanto os gates de leitura acontecem). O `/execute` roda só os specs da tarefa e não dá push. A branch só sobe depois da suíte local verde, e o CI reconfirma o mesmo SHA: o `/ship` só faz merge com o run do SHA atual verde e nenhum run vermelho da branch sem causa reproduzida. Bancos paralelos (`zubio_test2..N`): `RAILS_ENV=test bin/rails parallel:create parallel:load_schema`, uma vez e depois de cada migration.
+O mínimo de 100% de cobertura só é exigido com `COVERAGE_GATE=1` (ligado no CI), para que rodar um arquivo isolado não falhe por cobertura. A suíte completa roda uma vez por entrega, localmente, no `/deliver` (em background, enquanto os gates de leitura acontecem). O `/execute` roda só os specs da tarefa e não dá push. A branch só sobe depois da suíte local verde, e o CI reconfirma o mesmo SHA: o `/deliver` só faz merge com o run do SHA atual verde e nenhum run vermelho da branch sem causa reproduzida. Bancos paralelos (`zubio_test2..N`): `RAILS_ENV=test bin/rails parallel:create parallel:load_schema`, uma vez e depois de cada migration.
 
 `config/database.yml` lê `POSTGRES_HOST`/`POSTGRES_USER`/`POSTGRES_PASSWORD` do `.env` (default local: `localhost`/`postgres`/`postgres`, coerente com o app rodando fora do compose se preciso). CI usa o mesmo `database.yml` com um serviço `postgres:16-alpine` e essas variáveis.
 
@@ -73,10 +73,10 @@ Detalhamento e *shape* de spec por camada: skill `arch-spec`.
 
 ## Fluxo de trabalho e git
 
-- **`/discovery NN` → `/plan NN` → `/execute NN` → `/ship`** — skills locais deste repo (`.claude/skills/`, não versionadas, exceto `arch-*`). Gates de qualidade do `/ship` substituem revisão de PR: um único OK humano, depois `git merge --no-ff` na main + push.
+- **`/discovery NN` → `/plan NN` → `/execute NN` → `/deliver`** — skills locais deste repo (`.claude/skills/`, não versionadas, exceto `arch-*`). Gates de qualidade do `/deliver` substituem revisão de PR: um único OK humano, depois `git merge --no-ff` na main + push.
 - **Commits**: em inglês, Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`, `docs:`), **sem `Co-authored-by`**.
 - Artefatos do fluxo no vault Obsidian (`~/Obsidian/Zubio/`), nunca em `docs/` deste repo.
-- **Design**: o protótipo é desenhado no artifact "Design system do Zubio" do Claude (Claude Design avulso fecha em 14/12/2026). A skill pessoal `/design` (`.claude/skills/design/`) faz `pull` (páginas + cards do `project/outbox/tasks/` → vault, numerados no épico) no começo do `/discovery` e `push` (páginas + contexto da main, do vault e dos épicos em `project/context/`) no fim do `/ship`. O vault segue sendo o que o fluxo lê; ver [[Design System]].
+- **Design**: o protótipo é desenhado no artifact "Design system do Zubio" do Claude (Claude Design avulso fecha em 14/12/2026). A skill pessoal `/design` (`.claude/skills/design/`) faz `pull` (páginas + cards do `project/outbox/tasks/` → vault, numerados no épico) no começo do `/discovery` e `push` (páginas + contexto da main, do vault e dos épicos em `project/context/`) no fim do `/deliver`. O vault segue sendo o que o fluxo lê; ver [[Design System]].
 
 ## Documentação completa
 

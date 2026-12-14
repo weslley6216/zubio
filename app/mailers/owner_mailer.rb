@@ -8,7 +8,7 @@ class OwnerMailer < ApplicationMailer
       mail(
         to: owner.email,
         subject: "Sua conta no Zubio está pronta",
-        body: welcome_body(tenant, owner),
+        body: welcome_body(owner),
         content_type: "text/plain"
       )
     end
@@ -93,13 +93,13 @@ class OwnerMailer < ApplicationMailer
     "- #{label}: #{new_owner_session_url(host: tenant.canonical_host, email: target.email)}"
   end
 
-  def welcome_body(tenant, owner)
+  def welcome_body(owner)
     <<~TEXT
       Olá, #{owner.name}!
 
       Sua conta no Zubio está criada. Quando quiser voltar e continuar de onde parou, é por este link:
 
-      #{new_owner_session_url(host: tenant.canonical_host)}
+      #{new_login_link_url(host: Tenant::PLATFORM_HOST, email: owner.email)}
     TEXT
   end
 
