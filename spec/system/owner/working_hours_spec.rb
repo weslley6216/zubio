@@ -83,6 +83,7 @@ RSpec.describe "Owner working hours", type: :system, js: true do
 
     visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
 
+    expect(page).to have_css("[data-day='3'] [data-add-break]", visible: :visible)
     expect(page.evaluate_script("document.querySelector(\"[data-day='3'] [data-add-break]\").getBoundingClientRect().height")).to be >= 40
     expect(page.evaluate_script("document.querySelector(\"[data-day='2'] button[aria-label='Tirar o intervalo']\").getBoundingClientRect().height")).to be >= 44
     expect(page.evaluate_script("document.querySelector(\"[data-day='2'] label\").getBoundingClientRect().height")).to be >= 26
