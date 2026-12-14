@@ -755,6 +755,19 @@ RSpec.describe Branding, type: :model do
       expect(transformations[:saver]).to eq(background: [ 255, 255, 255 ], Q: 90)
     end
 
+    it "renders a transparent logo as an opaque 180 square with white corners" do
+      transparent_logo = Vips::Image.black(600, 400, bands: 4).copy(interpretation: :srgb).pngsave_buffer
+      branding = build(:branding)
+      branding.logo.attach(io: StringIO.new(transparent_logo), filename: "logo.png", content_type: "image/png")
+      branding.save!
+
+      icon = Vips::Image.new_from_buffer(branding.apple_touch_icon.processed.download, "")
+
+      expect(icon.size).to eq([ 180, 180 ])
+      expect(icon.has_alpha?).to be(false)
+      expect(icon.getpoint(0, 0)).to eq([ 255, 255, 255 ])
+    end
+
     it "is nil when a rejected upload left an attachment whose blob was never persisted" do
       branding = build(:branding, :with_logo)
 
