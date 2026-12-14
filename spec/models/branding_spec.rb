@@ -156,6 +156,29 @@ RSpec.describe Branding, type: :model do
       expect(branding.errors[:brand_600]).to eq([ Branding::STANDS_OUT_MESSAGE ])
     end
 
+    it "refuses a white background with the invisible-cards message and does not persist it" do
+      branding = build(:branding, brand_background: "#FFFFFF", brand_600: "#4F46E5")
+
+      expect(branding.save).to be false
+      expect(branding.errors[:brand_background]).to eq([ Branding::INVISIBLE_CARDS_MESSAGE ])
+    end
+
+    it "accepts a tinted background the card stands out over" do
+      branding = build(:branding, brand_background: "#F6EEF2", brand_600: "#A88638")
+
+      expect(branding).to be_valid
+    end
+
+    it "keeps a stored white background valid when only another field changes" do
+      branding = create(:branding)
+      ActsAsTenant.with_tenant(branding.tenant) { branding.update_column(:brand_background, "#FFFFFF") }
+      branding.reload
+
+      branding.brand_secondary_600 = "#1E60C4"
+
+      expect(branding).to be_valid
+    end
+
     it "is invalid when logo content type is not png, jpeg or webp" do
       branding = build(:branding)
       branding.logo.attach(

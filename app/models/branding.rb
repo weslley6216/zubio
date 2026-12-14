@@ -25,6 +25,7 @@ class Branding < ApplicationRecord
   OVERSIZED_IMAGE_MESSAGE = "excede as dimensões máximas de #{LOGO_MAX_PIXELS}×#{LOGO_MAX_PIXELS} pixels".freeze
   CONTRAST_MESSAGE = "deixa o texto difícil de ler".freeze
   STANDS_OUT_MESSAGE = "não aparece sobre o fundo escolhido".freeze
+  INVISIBLE_CARDS_MESSAGE = "deixa os cartões da página invisíveis".freeze
   CUSTOM_COLOR_CHOICE = "custom".freeze
 
   validates :brand_600, presence: true, format: { with: ColorScale::HEX }
@@ -33,6 +34,7 @@ class Branding < ApplicationRecord
   validate :brand_600_meets_contrast_minimum
   validate :brand_background_meets_contrast_minimum
   validate :brand_600_stands_out_on_background, if: -> { will_save_change_to_brand_600? || will_save_change_to_brand_background? }
+  validate :brand_background_separates_card, if: -> { will_save_change_to_brand_background? }
   validate :logo_meets_upload_constraints
 
   def self.platform_default
@@ -136,6 +138,13 @@ class Branding < ApplicationRecord
     return if Tones.new(role: :brand_600, background: brand_background).stands_out?(brand_600)
 
     errors.add(:brand_600, STANDS_OUT_MESSAGE)
+  end
+
+  def brand_background_separates_card
+    return unless hex?(brand_background)
+    return if Tones.new(role: :brand_background).separates_card?(brand_background)
+
+    errors.add(:brand_background, INVISIBLE_CARDS_MESSAGE)
   end
 
   def validate_contrast(attribute)
