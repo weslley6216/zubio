@@ -19,7 +19,7 @@ class Views::Owner::Appointments::Index < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "Agenda · #{@tenant.name}", branding: @branding, flash_in_content: true, page_refresh: :morph) do
+    render Views::Layouts::Application.new(title: "Agenda · #{@tenant.name}", branding: @branding, flash_in_content: true, page_refresh: :morph, panel: true) do
       div(data: { controller: "refresh-on-visible" }) { turbo_stream_from @tenant, :agenda }
       render Components::Owner::Header.new(tenant: @tenant, branding: @branding, current_section: @current_section, subtitle: @subtitle)
       div(class: "contents", data: { controller: "frame-cache", frame_cache_frame_value: Components::Owner::AgendaDay::FRAME_ID }) do

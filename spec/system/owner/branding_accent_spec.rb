@@ -9,8 +9,8 @@ RSpec.describe "Owner branding accent", type: :system, js: true do
 
       sign_in_owner(create(:user, tenant: tenant))
 
-      expect(opaque?("span.bg-brand-accent")).to be true
-      expect(contrast_ratio("span.bg-brand-accent")).to be >= Branding::ColorScale::MIN_CONTRAST
+      expect(opaque?("[data-brand-initial]")).to be true
+      expect(contrast_ratio("[data-brand-initial]")).to be >= Branding::ColorScale::MIN_CONTRAST
     end
 
     it "underlines the current section with the accent mark and never the support color, in #{scheme}" do
@@ -22,8 +22,11 @@ RSpec.describe "Owner branding accent", type: :system, js: true do
 
       visit "http://barbearia-do-ze.zubio.com.br#{owner_services_path}"
 
-      expect(computed_hex("nav a[aria-current='page']", "borderBottomColor")).to eq(branding.css_variables[/--brand-mark-#{scheme}:(#\h{6});/, 1].upcase)
-      expect(computed_hex("nav a[aria-current='page']", "color")).to eq(branding.css_variables[/--brand-ink-#{scheme}:(#\h{6});/, 1].upcase)
+      expected_mark = scheme == "light" ? branding.panel_scale.foreground.upcase : branding.css_variables[/--brand-mark-dark:(#\h{6});/, 1].upcase
+      expected_text = scheme == "light" ? branding.panel_scale.foreground.upcase : Branding::PanelPalette.new(branding.panel_scale).neutrals(:dark).fetch("ink").upcase
+
+      expect(computed_hex("nav a[aria-current='page']", "borderBottomColor")).to eq(expected_mark)
+      expect(computed_hex("nav a[aria-current='page']", "color")).to eq(expected_text)
       expect(computed_hex("nav a[aria-current='page']", "borderBottomColor")).not_to eq("#E8493C")
       expect(computed("nav a[aria-current='page']", "backgroundColor")).to eq("rgba(0, 0, 0, 0)")
     end
@@ -38,10 +41,10 @@ RSpec.describe "Owner branding accent", type: :system, js: true do
       visit "http://bicho-feliz-pet.zubio.com.br#{owner_services_path}"
 
       underline = computed_hex("nav a[aria-current='page']", "borderBottomColor")
-      band = computed_hex("[data-owner-band]", "backgroundColor")
+      bar = computed_hex("[data-owner-header]", "backgroundColor")
 
       expect(underline).not_to eq("#F2B33D")
-      expect(Branding::ColorScale.new(underline).contrast_against(Branding::ColorScale.new(band))).to be >= Branding::ColorScale::MIN_NON_TEXT_CONTRAST
+      expect(Branding::ColorScale.new(underline).contrast_against(Branding::ColorScale.new(bar))).to be >= Branding::ColorScale::MIN_NON_TEXT_CONTRAST
     end
 
     it "lights the current section in the brand inside the phone menu, in #{scheme}" do

@@ -58,7 +58,7 @@ class Views::Owner::Appointments::New < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: @tenant.name, branding: @branding) do
+    render Views::Layouts::Application.new(title: @tenant.name, branding: @branding, panel: true) do
       div(class: PAGE_CLASS) do
         render_header
         @published ? render_published : render_unpublished_main

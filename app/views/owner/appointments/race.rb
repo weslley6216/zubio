@@ -57,7 +57,7 @@ class Views::Owner::Appointments::Race < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: @tenant.name, branding: @branding) do
+    render Views::Layouts::Application.new(title: @tenant.name, branding: @branding, panel: true) do
       div(class: PAGE_CLASS) do
         render_header
         form_with(url: owner_appointments_path, method: :post, class: "contents", data: {

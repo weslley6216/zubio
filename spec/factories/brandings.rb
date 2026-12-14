@@ -15,6 +15,10 @@ FactoryBot.define do
       brand_600 { "#F0617A" }
     end
 
+    trait :with_panel_color do
+      panel_color { "#1D4ED8" }
+    end
+
     trait :with_logo do
       after(:build) do |branding|
         branding.logo.attach(

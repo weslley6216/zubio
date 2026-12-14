@@ -15,7 +15,7 @@ class Views::Layouts::Application < Views::Base
   FLASH_CLASS = "mx-auto grid w-full max-w-6xl gap-2 px-6 pt-4".freeze
   BODY_CLASS = "min-h-dvh font-sans max-lg:[&:has([data-owner-menu][open])>:not(header)]:pointer-events-none max-lg:[&:has([data-owner-menu][open])>:not(header)]:opacity-45".freeze
 
-  def initialize(title:, branding:, page_stylesheet: nil, view_transition: false, social: nil, flash_in_content: false, page_refresh: nil)
+  def initialize(title:, branding:, page_stylesheet: nil, view_transition: false, social: nil, flash_in_content: false, page_refresh: nil, panel: false)
     @title = title
     @branding = branding
     @page_stylesheet = page_stylesheet
@@ -23,13 +23,14 @@ class Views::Layouts::Application < Views::Base
     @social = social
     @flash_in_content = flash_in_content
     @page_refresh = page_refresh
+    @panel = panel
   end
 
   def view_template(&block)
     doctype
     html(lang: "pt-BR", class: SURFACE_CLASS) do
       head { render_head }
-      body(class: BODY_CLASS) do
+      body(class: BODY_CLASS, data: (@panel ? { panel: true } : {})) do
         render Components::FlashBanner.new(container_class: FLASH_CLASS) unless @flash_in_content
         yield if block
       end
@@ -48,7 +49,7 @@ class Views::Layouts::Application < Views::Base
     render @social if @social
     csrf_meta_tags
     csp_meta_tag
-    meta(name: "theme-color", content: @branding.brand_600)
+    render_theme_color_meta
     meta(name: "apple-mobile-web-app-capable", content: "yes")
     meta(name: "mobile-web-app-capable", content: "yes")
     link(rel: "icon", href: "/icon.png", type: "image/png")
@@ -59,6 +60,14 @@ class Views::Layouts::Application < Views::Base
     link(rel: "stylesheet", href: branding_stylesheet_path(v: @branding.stylesheet_digest), data: { turbo_track: "dynamic" })
     link(rel: "stylesheet", href: @page_stylesheet, data: { turbo_track: "dynamic" }) if @page_stylesheet
     javascript_importmap_tags
+  end
+
+  def render_theme_color_meta
+    return meta(name: "theme-color", content: @branding.brand_600) unless @panel
+
+    colors = @branding.panel_theme_colors
+    meta(name: "theme-color", content: colors.fetch(:light), media: "(prefers-color-scheme: light)")
+    meta(name: "theme-color", content: colors.fetch(:dark), media: "(prefers-color-scheme: dark)")
   end
 
   def render_theme_bootstrap

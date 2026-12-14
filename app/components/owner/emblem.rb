@@ -12,7 +12,8 @@ class Components::Owner::Emblem < Components::Base
   }.freeze
   TONES = {
     accent: "bg-brand-accent text-on-brand-accent",
-    card: "bg-(--theme-card) text-(--theme-on-card)"
+    card: "bg-(--theme-card) text-(--theme-on-card)",
+    panel: "bg-(--panel-emblem) text-(--on-panel-emblem)"
   }.freeze
   IMAGE_CLASS = "flex-none object-cover".freeze
   INITIAL_CLASS = "grid flex-none place-items-center font-extrabold".freeze

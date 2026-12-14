@@ -130,6 +130,15 @@ RSpec.describe "Owner brand color tones", type: :request do
       expect(response.headers["Cache-Control"]).to include("public")
     end
 
+    it "responds for the panel role with its own tones frame" do
+      sign_in_owner(owner)
+
+      get owner_brand_color_tones_path(role: "panel", hue: 0)
+
+      document = Nokogiri::HTML5.fragment(response.body)
+      expect(document.at_css(%(turbo-frame#tones-panel))).to be_present
+    end
+
     it "rejects an unknown role" do
       sign_in_owner(owner)
 

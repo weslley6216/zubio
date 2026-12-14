@@ -16,6 +16,20 @@ RSpec.describe Branding::Palette do
     it "opens the accent suggestions with the canvas pairs, in product-decided order" do
       expect(described_class::SUGGESTIONS.fetch(:brand_600).first(3)).to eq(%w[#F0617A #8E4B6B #F2B33D])
     end
+
+    it "opens the panel suggestions with the curated five, in canvas order" do
+      expect(described_class::SUGGESTIONS.fetch(:panel_color)).to eq(described_class::PANEL)
+    end
+  end
+
+  describe "PANEL" do
+    it "lists the five panel-only colors the canvas shows" do
+      expect(described_class::PANEL).to eq(%w[#1D4ED8 #0F766E #6D28D9 #334155 #F9C5D9])
+    end
+
+    it "stays out of the swatches union, which keeps its own ten" do
+      expect(described_class.swatches & described_class::PANEL).to be_empty
+    end
   end
 
   describe "STARTING" do
@@ -61,7 +75,17 @@ RSpec.describe Branding::Palette do
   describe ".stylesheet" do
     it "carries one background rule per swatch, addressable by the swatch value" do
       expect(described_class.stylesheet).to include(%([data-swatch="#{described_class::BACKGROUNDS.first}"]))
-      expect(described_class.stylesheet.scan("background:").size).to eq(described_class.swatches.size)
+      expect(described_class.stylesheet.scan("background:").size).to eq(described_class.swatches.size + described_class::PANEL.size)
+    end
+
+    it "carries a swatch rule for each panel color too, even though panel stays out of .swatches" do
+      expect(described_class.stylesheet).to include(%([data-swatch="#{described_class::PANEL.first}"]))
+    end
+
+    it "pre-bakes the preview-panel rule for each curated panel color, so it paints without a round trip" do
+      hex = described_class::PANEL.first
+
+      expect(described_class.stylesheet).to include(Branding::PreviewSheet.panel_rule(hex))
     end
 
     it "carries a background preview rule for each literal background" do

@@ -17,7 +17,7 @@ class StylesheetsController < ApplicationController
   end
 
   def preview
-    sheet = Branding::PreviewSheet.new(bg: valid_hex(:bg), accent: valid_hex(:accent))
+    sheet = Branding::PreviewSheet.new(bg: valid_hex(:bg), accent: valid_hex(:accent), panel: valid_hex(:panel))
     return head :not_found if sheet.stylesheet.empty?
 
     expires_in(CACHE_WINDOW, public: true)

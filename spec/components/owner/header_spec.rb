@@ -27,7 +27,14 @@ RSpec.describe Components::Owner::Header, type: :component do
 
     expect(pill["aria-current"]).to eq("page")
     expect(pill["class"]).to eq("#{Components::Owner::Header::PILL_CLASS} #{Components::Owner::Header::PILL_CURRENT_CLASS}")
-    expect(gear["class"]).to include("text-brand-mark")
+    expect(gear["class"]).not_to include("text-brand-mark")
+  end
+
+  it "marks the header element so it can be measured" do
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :services))
+
+    document = Nokogiri::HTML5.fragment(html)
+    expect(document.at_css("header[data-owner-header]")).to be_present
   end
 
   it "marks nothing when the section is not in the band" do

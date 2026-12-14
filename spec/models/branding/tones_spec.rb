@@ -149,6 +149,29 @@ RSpec.describe Branding::Tones do
     end
   end
 
+  describe "role panel" do
+    it "keeps every curated panel color valid" do
+      tones = described_class.new(role: :panel)
+
+      Branding::Palette::PANEL.each { |hex| expect(tones.valid?(hex)).to be true }
+    end
+
+    it "rejects a mid-luminance gray that fails the text contrast" do
+      tones = described_class.new(role: :panel)
+
+      expect(tones.valid?("#808080")).to be false
+    end
+
+    it "adjusts the gray to a valid near tone" do
+      tones = described_class.new(role: :panel)
+
+      result = tones.nearest_valid("#808080")
+
+      expect(result).not_to eq("#808080")
+      expect(tones.valid?(result)).to be true
+    end
+  end
+
   describe "a nil background" do
     it "falls back to the neutral surface-2, matching an empty string background" do
       with_nil = described_class.new(role: :brand_600, background: nil)

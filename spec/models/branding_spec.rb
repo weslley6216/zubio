@@ -349,6 +349,47 @@ RSpec.describe Branding, type: :model do
 
       expect(branding).to be_valid
     end
+
+    it "is valid without a panel_color" do
+      branding = build(:branding, panel_color: nil)
+
+      expect(branding).to be_valid
+    end
+
+    it "is valid with a well-formed panel_color" do
+      branding = build(:branding, panel_color: "#F9C5D9")
+
+      expect(branding).to be_valid
+    end
+
+    it "is invalid when panel_color is not a hex color" do
+      branding = build(:branding, panel_color: "azul")
+
+      expect(branding).not_to be_valid
+    end
+
+    it "is invalid when panel_color is blank" do
+      branding = build(:branding, panel_color: "")
+
+      expect(branding).not_to be_valid
+    end
+
+    it "is invalid when panel_color is a well-formed hex that fails contrast" do
+      branding = build(:branding, panel_color: "#808080")
+
+      expect(branding).not_to be_valid
+      expect(branding.errors[:panel_color]).to eq([ Branding::CONTRAST_MESSAGE ])
+    end
+
+    it "keeps an illegible stored panel_color valid when only brand_600 changes" do
+      branding = create(:branding)
+      ActsAsTenant.with_tenant(branding.tenant) { branding.update_column(:panel_color, "#808080") }
+      branding.reload
+
+      branding.brand_600 = "#1E60C4"
+
+      expect(branding).to be_valid
+    end
   end
 
   describe ".platform_default" do
@@ -485,6 +526,20 @@ RSpec.describe Branding, type: :model do
     end
   end
 
+  describe "#panel_scale" do
+    it "falls back to the brand scale when there is no panel_color" do
+      branding = build(:branding, brand_600: "#B58128")
+
+      expect(branding.panel_scale.hex).to eq("#B58128")
+    end
+
+    it "uses the panel_color when it is set" do
+      branding = build(:branding, brand_600: "#B58128", panel_color: "#1D4ED8")
+
+      expect(branding.panel_scale.hex).to eq("#1D4ED8")
+    end
+  end
+
   describe "#light_ink" do
     it "keeps a brand dark enough to read on the light surfaces" do
       branding = build(:branding, brand_600: "#B5123E")
@@ -510,6 +565,43 @@ RSpec.describe Branding, type: :model do
       expect(branding.stylesheet).to include("--brand-600:#4F46E5;")
       expect(branding.stylesheet).to end_with("}")
     end
+
+    it "dresses the panel light rule in the tinted canvas and both dark rules in the tinted surface" do
+      branding = build(:branding, brand_600: "#B58128")
+
+      stylesheet = branding.stylesheet
+
+      expect(stylesheet).to include("--canvas:#f7f6f3;")
+      expect(stylesheet).to include("--panel:#B58128;")
+      expect(stylesheet).to include("--on-panel:#0e1a24;")
+      expect(stylesheet.scan("--surface:#201d16;").size).to eq(2)
+    end
+
+    it "overrides the light brand-600 with the action tone and the dark one with the raw panel color" do
+      branding = build(:branding, panel_color: "#F9C5D9")
+
+      stylesheet = branding.stylesheet
+      light_rule = stylesheet[/#{Regexp.escape(described_class::PANEL_ROOT)}\{(.*?)\}/m, 1]
+
+      expect(light_rule.scan(/--brand-600:(#\h{6});/).last.first).to eq("#c21457")
+      expect(light_rule.scan(/--on-brand:(#\h{6});/).last.first).to eq("#ffffff")
+      expect(stylesheet.scan("--brand-600:#F9C5D9;").size).to eq(3)
+    end
+
+    it "keeps css_variables free of panel variables while :root still carries the brand ramp" do
+      branding = build(:branding, brand_600: "#4F46E5", panel_color: "#1D4ED8")
+
+      expect(branding.stylesheet).to start_with(":root{#{branding.css_variables}}")
+      expect(branding.css_variables).not_to include("--panel")
+    end
+  end
+
+  describe "#panel_theme_colors" do
+    it "pairs the raw panel color with its tinted dark surface" do
+      branding = build(:branding, brand_600: "#B58128")
+
+      expect(branding.panel_theme_colors).to eq(light: "#B58128", dark: "#201d16")
+    end
   end
 
   describe "#stylesheet_digest" do
@@ -520,6 +612,13 @@ RSpec.describe Branding, type: :model do
 
       expect(indigo.stylesheet_digest).to eq(twin.stylesheet_digest)
       expect(indigo.stylesheet_digest).not_to eq(crimson.stylesheet_digest)
+    end
+
+    it "changes when only panel_color changes" do
+      without_panel = build(:branding, brand_600: "#4F46E5")
+      with_panel = build(:branding, brand_600: "#4F46E5", panel_color: "#1D4ED8")
+
+      expect(without_panel.stylesheet_digest).not_to eq(with_panel.stylesheet_digest)
     end
 
     it "is short enough to travel in a URL" do

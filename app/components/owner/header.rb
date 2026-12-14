@@ -7,13 +7,13 @@ class Components::Owner::Header < Components::Base
   SIGN_OUT_LABEL = "Sair".freeze
   PANEL_SUBTITLE = "Painel".freeze
 
-  TAB_CLASS = "inline-flex h-16 items-center px-3.5 text-[14px] leading-[normal]".freeze
-  TAB_CURRENT_CLASS = "-mb-px border-b-[3px] border-brand-mark font-extrabold text-brand-ink".freeze
-  TAB_RESTING_CLASS = "font-bold text-ink-muted hover:text-ink".freeze
+  TAB_CLASS = "inline-flex h-16 items-center px-3.5 text-[14px] leading-[normal] focus-visible:outline-(--on-panel-bar)".freeze
+  TAB_CURRENT_CLASS = "-mb-px border-b-[3px] border-(--panel-mark) font-extrabold".freeze
+  TAB_RESTING_CLASS = "font-bold".freeze
 
-  PILL_CLASS = "inline-flex min-h-10 items-center gap-2 rounded-[10px] border px-3.5 text-[14px] leading-[normal] font-bold".freeze
-  PILL_CURRENT_CLASS = "border-brand-mark text-brand-ink".freeze
-  PILL_RESTING_CLASS = "border-line text-ink".freeze
+  PILL_CLASS = "inline-flex min-h-10 items-center gap-2 rounded-[10px] border px-3.5 text-[14px] leading-[normal] font-bold focus-visible:outline-(--on-panel-bar)".freeze
+  PILL_CURRENT_CLASS = "border-(--panel-mark) font-extrabold".freeze
+  PILL_RESTING_CLASS = "border-(--panel-control-line)".freeze
 
   def initialize(tenant:, branding:, current_section:, subtitle: PANEL_SUBTITLE)
     @tenant = tenant
@@ -23,7 +23,7 @@ class Components::Owner::Header < Components::Base
   end
 
   def view_template
-    header(class: "sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur", data: { controller: "theme" }) do
+    header(class: "sticky top-0 z-20 bg-(--panel-bar) text-(--on-panel-bar) [border-bottom:var(--panel-bar-line)]", data: { owner_header: true, controller: "theme" }) do
       render_desktop_band
       render_mobile_bar
     end
@@ -32,18 +32,18 @@ class Components::Owner::Header < Components::Base
   private
 
   def render_desktop_band
-    div(class: "hidden h-16 items-center gap-6 bg-surface px-10 lg:flex", data: { owner_band: true }) do
+    div(class: "hidden h-16 items-center gap-6 px-10 lg:flex", data: { owner_band: true }) do
       render_band_identity
-      div(class: "h-7 w-px flex-none bg-line")
+      div(class: "h-7 w-px flex-none bg-(--panel-divider)")
       nav(class: "flex grow") { nav_items.each { |label, href, current| render_tab(label, href, current) } }
-      render Components::ThemeToggle.new(hidden_on_phone: false)
+      render Components::ThemeToggle.new(hidden_on_phone: false, tone: :panel)
       render_settings_pill
     end
   end
 
   def render_band_identity
-    a(href: owner_appointments_path, class: "flex min-w-0 items-center gap-3 font-extrabold text-ink") do
-      render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :header)
+    a(href: owner_appointments_path, class: "flex min-w-0 items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)") do
+      render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :header, tone: :panel)
       span(class: "truncate text-[15px] leading-[normal] tracking-[-0.01em]") { @tenant.name }
     end
   end
@@ -57,13 +57,13 @@ class Components::Owner::Header < Components::Base
     current = @current_section == :settings
     a(href: owner_settings_path, aria_current: current ? "page" : nil,
       class: "#{PILL_CLASS} #{current ? PILL_CURRENT_CLASS : PILL_RESTING_CLASS}") do
-      render_gear(current)
+      render_gear
       plain SETTINGS_LABEL
     end
   end
 
-  def render_gear(current)
-    render Components::Icon.new(:settings, class: "h-[17px] w-[17px] flex-none #{current ? "text-brand-mark" : "text-ink-muted"}")
+  def render_gear
+    render Components::Icon.new(:settings, class: "h-[17px] w-[17px] flex-none")
   end
 
   def render_mobile_bar
@@ -75,11 +75,11 @@ class Components::Owner::Header < Components::Base
 
   def render_mobile_identity
     a(href: owner_appointments_path, aria_current: @current_section == :agenda ? "page" : nil,
-      class: "flex min-h-11 min-w-0 grow items-center gap-3 font-extrabold text-ink") do
-      render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :header)
+      class: "flex min-h-11 min-w-0 grow items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)") do
+      render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :header, tone: :panel)
       span(class: "grid min-w-0 gap-px leading-[normal]") do
         span(class: "truncate text-[14px] tracking-[-0.01em]") { @tenant.name }
-        span(class: "min-w-0 truncate text-[11px] font-normal text-ink-muted", data: { panel_subtitle: true }) { @subtitle }
+        span(class: "min-w-0 truncate text-[11px] font-normal text-(--on-panel-bar)", data: { panel_subtitle: true }) { @subtitle }
       end
     end
   end

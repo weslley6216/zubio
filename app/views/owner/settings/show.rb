@@ -10,6 +10,9 @@ class Views::Owner::Settings::Show < Views::Base
   LOGO_INITIAL = "Usando a inicial".freeze
   LOGO_UPLOADED = "Logo enviada".freeze
   COLORS_LABEL = "Cores".freeze
+  PANEL_LABEL = "Painel".freeze
+  PANEL_FOLLOWING = "Igual à marca".freeze
+  PANEL_CUSTOM = "Cor própria".freeze
   BACKGROUND_PREFIX = "Fundo".freeze
   ACCENT_PREFIX = "Destaque".freeze
   NEUTRAL_BACKGROUND = "Fundo neutro".freeze
@@ -49,7 +52,7 @@ class Views::Owner::Settings::Show < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "#{TITLE} · #{@tenant.name}", branding: @branding) do
+    render Views::Layouts::Application.new(title: "#{TITLE} · #{@tenant.name}", branding: @branding, panel: true) do
       render_top_bar
       main(class: PAGE_CLASS) do
         render_brand_group
@@ -77,6 +80,7 @@ class Views::Owner::Settings::Show < Views::Base
         render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :small)
       end
       render_link_row("colors", COLORS_LABEL, colors_summary, edit_owner_brand_colors_path) { render_chips }
+      render_link_row("panel", PANEL_LABEL, panel_summary, edit_owner_panel_colors_path) { render_panel_chip }
       render_row("address", ADDRESS_LABEL, @tenant.canonical_host)
     end
   end
@@ -134,6 +138,12 @@ class Views::Owner::Settings::Show < Views::Base
     end
   end
 
+  def render_panel_chip
+    return unless @branding.panel_color.present?
+
+    span(class: CHIPS_CLASS) { render Components::ColorChip.new(attribute: :panel_color, size: :large, data: { chip: "panel" }) }
+  end
+
   def render_chevron
     render Components::Icon.new(:chevron_right, stroke_width: "2.5", class: CHEVRON_CLASS)
   end
@@ -149,6 +159,8 @@ class Views::Owner::Settings::Show < Views::Base
 
     "#{BACKGROUND_PREFIX} #{@branding.brand_background.upcase}"
   end
+
+  def panel_summary = @branding.panel_color.present? ? PANEL_CUSTOM : PANEL_FOLLOWING
 
   def services_summary
     total = @service_counts.values.sum

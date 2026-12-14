@@ -119,6 +119,32 @@ RSpec.describe "Application layout branding", type: :request do
     expect(response.body).to include(%(<html lang="pt-BR" class="bg-canvas text-ink [color-scheme:light_dark]">))
   end
 
+  it "marks the document for the panel theme and splits theme-color by scheme when the view opts in" do
+    tenant = create(:tenant, subdomain: "joes-barbershop")
+    create(:branding, tenant: tenant, brand_600: "#B58128")
+    host! "joes-barbershop.zubio.com.br"
+
+    get "/layout_probe", params: { panel: "true" }
+
+    document = Nokogiri::HTML5(response.body)
+    expect(document.at_css("body[data-panel]")).to be_present
+    theme_colors = document.css('meta[name="theme-color"]')
+    expect(theme_colors.map { |meta| meta["media"] }).to contain_exactly("(prefers-color-scheme: light)", "(prefers-color-scheme: dark)")
+    expect(theme_colors.map { |meta| meta["content"] }).to contain_exactly("#B58128", "#201d16")
+  end
+
+  it "leaves the document without the panel theme and with a single theme-color when the view does not opt in" do
+    tenant = create(:tenant, subdomain: "joes-barbershop")
+    create(:branding, tenant: tenant, brand_600: "#4F46E5")
+    host! "joes-barbershop.zubio.com.br"
+
+    get "/layout_probe"
+
+    document = Nokogiri::HTML5(response.body)
+    expect(document.at_css("body[data-panel]")).to be_nil
+    expect(document.css('meta[name="theme-color"]').size).to eq(1)
+  end
+
   it "announces nothing to share when a view passes no social metadata, leaving the head as before" do
     tenant = create(:tenant, subdomain: "joes-barbershop")
     create(:branding, tenant: tenant, brand_600: "#4F46E5")

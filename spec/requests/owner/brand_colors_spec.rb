@@ -152,6 +152,15 @@ RSpec.describe "Owner brand colors", type: :request do
       expect(response.body).not_to include("is invalid")
     end
 
+    it "leaves the panel color untouched when only the accent is submitted" do
+      create(:branding, :with_background, :with_panel_color, tenant: tenant)
+      sign_in_owner(owner)
+
+      patch owner_brand_colors_path, params: { branding: { brand_600: "#F2B33D" } }
+
+      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.panel_color).to eq("#1D4ED8") }
+    end
+
     it "does not touch another establishment's brand" do
       other_tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
       create(:branding, tenant: other_tenant, brand_600: "#000000")

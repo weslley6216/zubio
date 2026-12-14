@@ -217,6 +217,41 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
     end
   end
 
+  describe "a role apart from the attribute, for a field with no role of its own (panel)" do
+    it "queries tones and the frame by the given role, not by the field attribute" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Painel", hint: "", attribute: :panel_color, role: :panel, selected: "#1D4ED8")))
+
+      expect(document.at_css("turbo-frame#tones-panel")).to be_present
+    end
+
+    it "keeps the field name on the attribute, not the role" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Painel", hint: "", attribute: :panel_color, role: :panel, selected: "#1D4ED8")))
+
+      expect(document.at_css(%(input[name="branding[panel_color_custom]"]))).to be_present
+    end
+
+    it "opens the customize card for an off-palette panel color without raising" do
+      expect {
+        render_phlex(described_class.new(label: "Painel", hint: "", attribute: :panel_color, role: :panel, selected: "#123456"))
+      }.not_to raise_error
+    end
+
+    it "shows the off-palette chip through the panel token" do
+      html = render_phlex(described_class.new(label: "Painel", hint: "", attribute: :panel_color, role: :panel, selected: "#123456"))
+
+      expect(html).to include("bg-(--panel)")
+    end
+  end
+
+  describe "a blank hint renders no empty span" do
+    it "skips the hint span when the hint is blank" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Painel", hint: "", attribute: :panel_color, role: :panel, selected: nil)))
+
+      legend = document.at_css("legend")
+      expect(legend.css("span").map(&:text)).to eq([ "Painel" ])
+    end
+  end
+
   describe "a stored color the tone rule now rejects marks no tone, keeping the stored code (AC5)" do
     it "marks no background tone when the stored color fails the card-separation rule, keeping the stored code" do
       document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :brand_background, selected: "#FFFFFF")))

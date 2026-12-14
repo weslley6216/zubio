@@ -19,7 +19,7 @@ class Views::Owner::Services::Form < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "#{form_title} · #{@tenant.name}", branding: @branding, flash_in_content: true) do
+    render Views::Layouts::Application.new(title: "#{form_title} · #{@tenant.name}", branding: @branding, flash_in_content: true, panel: true) do
       render Components::Owner::Header.new(tenant: @tenant, branding: @branding, current_section: @current_section, subtitle: @subtitle)
       render Components::FlashBanner.new(container_class: "#{Components::Owner::Panel::CONTENT} grid gap-2 pt-4")
       render Components::Owner::FormCard.new(title: form_title, subtitle: SUBTITLE) { render_form }
