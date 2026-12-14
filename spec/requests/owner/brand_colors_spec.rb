@@ -130,6 +130,17 @@ RSpec.describe "Owner brand colors", type: :request do
       ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.brand_600).to eq("#F0617A") }
     end
 
+    it "refuses a white background that hides the cards, on the same screen, and keeps the stored one" do
+      create(:branding, :with_background, tenant: tenant)
+      sign_in_owner(owner)
+
+      patch owner_brand_colors_path, params: { branding: { brand_600: "#4F46E5", brand_background: "custom", brand_background_custom: "#FFFFFF" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(Branding::INVISIBLE_CARDS_MESSAGE)
+      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.brand_background).to eq("#16324A") }
+    end
+
     it "states an unrecognised color in Portuguese, not the default English" do
       create(:branding, :with_background, tenant: tenant)
       sign_in_owner(owner)

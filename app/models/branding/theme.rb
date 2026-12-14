@@ -44,6 +44,10 @@ class Branding::Theme
     accent_scale.contrast_against(Branding::ColorScale.new(background)) >= Branding::ColorScale::MIN_NON_TEXT_CONTRAST
   end
 
+  def card
+    @card ||= dark_background? ? background_scale.tokens[CARD_STEP] : Branding::ColorScale::WHITE
+  end
+
   private
 
   attr_reader :accent
@@ -72,7 +76,6 @@ class Branding::Theme
     @background_tokens ||= begin
       bg = background
       on_bg = background_scale.foreground
-      card = dark_background? ? background_scale.tokens[CARD_STEP] : Branding::ColorScale::WHITE
       on_card = Branding::ColorScale.new(card).foreground
 
       on_bg_muted = climb(on_bg, over: bg, from: MUTED_FROM, minimum: Branding::ColorScale::MIN_CONTRAST)
@@ -113,7 +116,6 @@ class Branding::Theme
   def cross_tokens
     return {} unless accent
 
-    card = background_tokens.fetch("card")
     on_card = background_tokens.fetch("on-card")
     tokens = { "focus" => focus(bg: background_tokens.fetch("bg"), card: card, on_card: on_card) }
     tokens["selected-ring"] = on_card if accent_scale.contrast_against(Branding::ColorScale.new(card)) < Branding::ColorScale::MIN_NON_TEXT_CONTRAST

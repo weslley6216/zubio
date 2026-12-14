@@ -154,8 +154,6 @@ class Components::Form::ColorSwatches < Components::Base
   def initial_tones = tones.options(hue_or_neutral)
 
   def initial_selected
-    return nil unless hex?(resolved)
-
-    tones.valid?(resolved) ? resolved : tones.nearest_valid(resolved)
+    resolved if hex?(resolved) && tones.valid?(resolved)
   end
 end

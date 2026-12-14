@@ -28,6 +28,18 @@ RSpec.describe Branding::ColorScale do
     end
   end
 
+  describe "#distance_to" do
+    it "is zero for the same color" do
+      expect(described_class.new("#FFFFF0").distance_to(described_class.new("#FFFFF0"))).to eq(0.0)
+    end
+
+    it "grows with how different the colors look, even at similar luminance" do
+      ivory = described_class.new("#FFFFF0")
+
+      expect(ivory.distance_to(described_class.new("#F3F3E2"))).to be < ivory.distance_to(described_class.new("#F7F7AB"))
+    end
+  end
+
   describe "#contrast_against_foreground" do
     it "measures against the dark neutral when that is the foreground it picks" do
       color_scale = described_class.new("#ff00bb")
