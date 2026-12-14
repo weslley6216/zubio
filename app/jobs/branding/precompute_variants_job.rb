@@ -7,6 +7,7 @@ class Branding
         branding = tenant.branding
         branding&.icon_variants&.each { |entry| entry[:variant].processed }
         branding&.header_logo&.processed
+        branding&.apple_touch_icon&.processed
       end
     end
   end

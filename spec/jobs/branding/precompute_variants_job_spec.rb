@@ -28,4 +28,13 @@ RSpec.describe Branding::PrecomputeVariantsJob, type: :job do
 
     expect(branding.header_logo.image).to be_present
   end
+
+  it "processes the apple touch icon variant for the given tenant's branding" do
+    tenant = create(:tenant)
+    branding = create(:branding, :with_logo, tenant: tenant)
+
+    described_class.perform_now(tenant.id)
+
+    expect(branding.apple_touch_icon.image).to be_present
+  end
 end
