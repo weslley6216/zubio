@@ -27,7 +27,7 @@ class Components::Form::ColorSwatches < Components::Base
     "[&::-moz-range-track]:h-2 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,red,yellow,lime,cyan,blue,magenta,red)]".freeze
   NEUTRAL_BUTTON_CLASS = "h-11 min-w-11 shrink-0 px-2 text-xs font-bold text-ink-muted".freeze
 
-  def initialize(label:, hint:, attribute:, selected:, fallback: Branding::DEFAULT_BRAND_600, background: nil, role: attribute)
+  def initialize(label:, hint:, attribute:, selected:, fallback: Branding::DEFAULT_BRAND_600, background: nil, role: attribute, label_class: LABEL_CLASS)
     @label = label
     @hint = hint
     @attribute = attribute
@@ -35,12 +35,13 @@ class Components::Form::ColorSwatches < Components::Base
     @fallback = fallback
     @background = background
     @role = role
+    @label_class = label_class
   end
 
   def view_template
     fieldset(aria_label: @label, class: FIELDSET_CLASS) do
       legend(class: LEGEND_CLASS) do
-        span(class: LABEL_CLASS) { @label }
+        span(class: @label_class) { @label }
         span(class: HINT_CLASS) { @hint } if @hint.present?
       end
       div(class: "group contents") do

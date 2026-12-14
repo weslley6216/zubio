@@ -75,6 +75,16 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
     expect(computed_hex("[data-preview-role='book']", "backgroundColor")).to eq("#F0617A")
   end
 
+  it "draws the swatch group label at the size the canvas asks for" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, tenant: tenant, brand_600: "#4F46E5")
+    sign_in_owner(create(:user, tenant: tenant))
+
+    visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_panel_colors_path}"
+
+    expect(computed("legend span", "fontSize")).to eq("15px")
+  end
+
   it "fits the panel color screen to the phone width in light and dark" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
     create(:branding, tenant: tenant, brand_600: "#4F46E5")

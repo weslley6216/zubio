@@ -21,6 +21,7 @@ class Components::Owner::BrandQuestion::PanelColor < Components::Base
   FOLLOW_HINT_CLASS = "text-[12px] text-ink-muted".freeze
   FOLLOW_DOT_CLASS = "h-5 w-5 flex-none rounded-full border-2 border-line-strong peer-checked:border-[6px] peer-checked:border-ink".freeze
   GROUP_CLASS = "flex flex-col gap-2.5".freeze
+  GROUP_LABEL_CLASS = "text-[15px] font-extrabold text-ink".freeze
   PREVIEW_CLASS = "flex flex-col gap-2".freeze
   PREVIEW_FRAME_CLASS = "overflow-hidden rounded-[14px] border border-line bg-canvas".freeze
   PREVIEW_HEADER_CLASS = "flex items-center gap-2.5 bg-(--panel) px-3.5 py-2.5 text-(--on-panel)".freeze
@@ -70,7 +71,7 @@ class Components::Owner::BrandQuestion::PanelColor < Components::Base
 
   def render_group
     div(class: GROUP_CLASS) do
-      render Components::Form::ColorSwatches.new(label: GROUP_LABEL, hint: "", attribute: :panel_color, role: :panel, selected: @branding.panel_color)
+      render Components::Form::ColorSwatches.new(label: GROUP_LABEL, hint: "", attribute: :panel_color, role: :panel, selected: @branding.panel_color, label_class: GROUP_LABEL_CLASS)
     end
   end
 
