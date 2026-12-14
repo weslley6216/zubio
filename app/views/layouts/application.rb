@@ -28,9 +28,9 @@ class Views::Layouts::Application < Views::Base
 
   def view_template(&block)
     doctype
-    html(lang: "pt-BR", class: SURFACE_CLASS, data: (@panel ? { panel: true } : {})) do
+    html(lang: "pt-BR", class: SURFACE_CLASS) do
       head { render_head }
-      body(class: BODY_CLASS) do
+      body(class: BODY_CLASS, data: (@panel ? { panel: true } : {})) do
         render Components::FlashBanner.new(container_class: FLASH_CLASS) unless @flash_in_content
         yield if block
       end

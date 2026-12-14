@@ -28,6 +28,7 @@ class Branding < ApplicationRecord
   INVISIBLE_CARDS_MESSAGE = "deixa os cartões da página invisíveis".freeze
   CUSTOM_COLOR_CHOICE = "custom".freeze
   FOLLOW_BRAND_CHOICE = "brand".freeze
+  PANEL_ROOT = "html:has(>body[data-panel])".freeze
 
   validates :brand_600, presence: true, format: { with: ColorScale::HEX }
   validates :brand_secondary_600, format: { with: ColorScale::HEX }, allow_blank: true
@@ -163,9 +164,9 @@ class Branding < ApplicationRecord
       "--panel-control-line:var(--line);" \
       "--panel-divider:var(--line);"
 
-    %(html[data-panel]{#{light}}) +
-      %(@media (prefers-color-scheme: dark){html[data-panel]:not([data-theme="light"]){#{dark}}}) +
-      %(html[data-panel][data-theme="dark"]{#{dark}})
+    %(#{PANEL_ROOT}{#{light}}) +
+      %(@media (prefers-color-scheme: dark){#{PANEL_ROOT}:not([data-theme="light"]){#{dark}}}) +
+      %(#{PANEL_ROOT}[data-theme="dark"]{#{dark}})
   end
 
   def hex?(value) = value.present? && value.match?(ColorScale::HEX)

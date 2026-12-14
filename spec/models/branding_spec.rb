@@ -581,7 +581,7 @@ RSpec.describe Branding, type: :model do
       branding = build(:branding, panel_color: "#F9C5D9")
 
       stylesheet = branding.stylesheet
-      light_rule = stylesheet[/html\[data-panel\]\{(.*?)\}/m, 1]
+      light_rule = stylesheet[/#{Regexp.escape(described_class::PANEL_ROOT)}\{(.*?)\}/m, 1]
 
       expect(light_rule.scan(/--brand-600:(#\h{6});/).last.first).to eq("#c21457")
       expect(light_rule.scan(/--on-brand:(#\h{6});/).last.first).to eq("#ffffff")

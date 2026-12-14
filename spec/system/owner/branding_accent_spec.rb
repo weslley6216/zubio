@@ -8,7 +8,6 @@ RSpec.describe "Owner branding accent", type: :system, js: true do
       emulate_color_scheme(scheme)
 
       sign_in_owner(create(:user, tenant: tenant))
-      visit "http://estudio-aurora.zubio.com.br#{owner_appointments_path}"
 
       expect(opaque?("[data-brand-initial]")).to be true
       expect(contrast_ratio("[data-brand-initial]")).to be >= Branding::ColorScale::MIN_CONTRAST

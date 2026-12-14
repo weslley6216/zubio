@@ -127,7 +127,7 @@ RSpec.describe "Application layout branding", type: :request do
     get "/layout_probe", params: { panel: "true" }
 
     document = Nokogiri::HTML5(response.body)
-    expect(document.at_css("html[data-panel]")).to be_present
+    expect(document.at_css("body[data-panel]")).to be_present
     theme_colors = document.css('meta[name="theme-color"]')
     expect(theme_colors.map { |meta| meta["media"] }).to contain_exactly("(prefers-color-scheme: light)", "(prefers-color-scheme: dark)")
     expect(theme_colors.map { |meta| meta["content"] }).to contain_exactly("#B58128", "#201d16")
@@ -141,7 +141,7 @@ RSpec.describe "Application layout branding", type: :request do
     get "/layout_probe"
 
     document = Nokogiri::HTML5(response.body)
-    expect(document.at_css("html[data-panel]")).to be_nil
+    expect(document.at_css("body[data-panel]")).to be_nil
     expect(document.css('meta[name="theme-color"]').size).to eq(1)
   end
 

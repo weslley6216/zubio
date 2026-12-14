@@ -10,7 +10,6 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     tenant = create(:tenant, subdomain: "estudio-aurora")
     create(:branding, tenant: tenant, brand_600: "#B58128")
     sign_in_owner(create(:user, tenant: tenant))
-    visit "http://estudio-aurora.zubio.com.br#{owner_appointments_path}"
 
     expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#B58128")
     expect(computed_hex("[data-panel-subtitle]", "color")).to eq("#0E1A24")
@@ -24,7 +23,6 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     create(:branding, tenant: tenant, brand_600: "#B58128")
     emulate_color_scheme("dark")
     sign_in_owner(create(:user, tenant: tenant))
-    visit "http://estudio-aurora.zubio.com.br#{owner_appointments_path}"
 
     expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#201D16")
     expect(computed("[data-owner-header]", "borderBottomWidth")).to eq("3px")
@@ -36,7 +34,6 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     tenant = create(:tenant, subdomain: "estudio-aurora")
     create(:branding, tenant: tenant, brand_600: "#F0617A", brand_background: "#16324A", panel_color: "#1D4ED8")
     sign_in_owner(create(:user, tenant: tenant))
-    visit "http://estudio-aurora.zubio.com.br#{owner_appointments_path}"
 
     expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#1D4ED8")
     expect(computed_hex("a[aria-current='date']", "backgroundColor")).to eq("#1D4ED8")
@@ -48,7 +45,6 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     tenant = create(:tenant, subdomain: "estudio-aurora")
     create(:branding, tenant: tenant, panel_color: "#F9C5D9")
     sign_in_owner(create(:user, tenant: tenant))
-    visit "http://estudio-aurora.zubio.com.br#{owner_appointments_path}"
 
     expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#F9C5D9")
     expect(computed_hex("[data-owner-header]", "color")).to eq("#0E1A24")
@@ -61,7 +57,6 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     create(:branding, tenant: tenant, brand_600: "#B58128")
     emulate_desktop_screen(width: 1440)
     sign_in_owner(create(:user, tenant: tenant))
-    visit "http://estudio-aurora.zubio.com.br#{owner_appointments_path}"
 
     expect(opaque?("[data-owner-band]")).to be false
     expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#B58128")
@@ -91,7 +86,6 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     tenant = create(:tenant, subdomain: "estudio-aurora")
     create(:branding, tenant: tenant, brand_600: "#B58128")
     sign_in_owner(create(:user, tenant: tenant))
-    visit "http://estudio-aurora.zubio.com.br#{owner_appointments_path}"
 
     page.execute_script("document.querySelector('[data-owner-menu] summary').focus()")
 
@@ -128,12 +122,35 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     owner = create(:user, tenant: tenant)
     sign_in_owner(owner)
 
-    expect(page).to have_no_css("html[data-panel]")
+    expect(page).to have_no_css("body[data-panel]")
 
     tenant.update!(name: "Estúdio Aurora", onboarding_completed_at: Time.current)
     visit "http://estudio-aurora.zubio.com.br#{owner_appointments_path}"
 
-    expect(page).to have_css("html[data-panel]")
+    expect(page).to have_css("body[data-panel]")
+  end
+
+  it "dresses the agenda the owner lands on right after signing in" do
+    tenant = create(:tenant, subdomain: "estudio-aurora")
+    create(:branding, tenant: tenant, brand_600: "#B58128")
+
+    sign_in_owner(create(:user, tenant: tenant))
+
+    expect(page).to have_css("[data-owner-header]")
+    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#B58128")
+    expect(computed_hex("html", "backgroundColor")).to eq("#F7F6F3")
+  end
+
+  it "undresses the login page the owner lands on right after signing out" do
+    tenant = create(:tenant, subdomain: "estudio-aurora")
+    create(:branding, tenant: tenant, brand_600: "#B58128")
+    sign_in_owner(create(:user, tenant: tenant))
+
+    find("[data-owner-menu] summary").click
+    click_on Components::Owner::Header::SIGN_OUT_LABEL
+
+    expect(page).to have_button("Entrar")
+    expect(computed_hex("html", "backgroundColor")).to eq(Branding::PanelPalette::PRODUCT_NEUTRALS.fetch(:light).fetch("canvas").upcase)
   end
 
   it "fits the agenda to the phone width in light and dark" do
