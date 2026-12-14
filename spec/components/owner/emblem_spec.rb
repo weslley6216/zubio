@@ -73,6 +73,22 @@ RSpec.describe Components::Owner::Emblem, type: :component do
     expect(html).not_to include("bg-brand-accent")
   end
 
+  it "paints the initial with the panel tone when asked for it" do
+    html = described_class.new(tenant: tenant, branding: branding, size: :header, tone: :panel).call
+
+    expect(html).to include("bg-(--panel-emblem)")
+    expect(html).to include("text-(--on-panel-emblem)")
+    expect(html).not_to include("bg-brand-accent")
+  end
+
+  it "still shows the logo image in the panel tone when there is one" do
+    logo_branding = create(:branding, :with_logo, tenant: tenant)
+
+    html = render_phlex(described_class.new(tenant: tenant, branding: logo_branding, size: :header, tone: :panel))
+
+    expect(html).to include("<img")
+  end
+
   it "still shows the logo image in the card tone when there is one" do
     logo_branding = create(:branding, :with_logo, tenant: tenant)
 

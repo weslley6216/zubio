@@ -49,7 +49,7 @@ class Views::Owner::Settings::Show < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "#{TITLE} · #{@tenant.name}", branding: @branding) do
+    render Views::Layouts::Application.new(title: "#{TITLE} · #{@tenant.name}", branding: @branding, panel: true) do
       render_top_bar
       main(class: PAGE_CLASS) do
         render_brand_group

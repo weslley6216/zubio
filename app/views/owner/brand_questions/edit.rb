@@ -14,7 +14,7 @@ class Views::Owner::BrandQuestions::Edit < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "Marca · #{@tenant.name}", branding: @branding, page_stylesheet: @page_stylesheet, flash_in_content: true) do
+    render Views::Layouts::Application.new(title: "Marca · #{@tenant.name}", branding: @branding, page_stylesheet: @page_stylesheet, flash_in_content: true, panel: true) do
       render Components::Owner::Header.new(tenant: @tenant, branding: @branding, current_section: @current_section, subtitle: @subtitle)
       render Components::FlashBanner.new(container_class: "#{Components::Owner::Panel::CONTENT} grid gap-2 pt-4")
       main(class: Components::Owner::FormCard::PAGE_CLASS) do

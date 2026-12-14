@@ -1,6 +1,10 @@
 class LayoutProbeController < ApplicationController
   def show
-    render Views::Layouts::Application.new(title: "Zubio", branding: ActsAsTenant.current_tenant.branding_or_default)
+    render Views::Layouts::Application.new(
+      title: "Zubio",
+      branding: ActsAsTenant.current_tenant.branding_or_default,
+      panel: params[:panel] == "true"
+    )
   end
 end
 
