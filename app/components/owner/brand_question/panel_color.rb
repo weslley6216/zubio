@@ -11,11 +11,11 @@ class Components::Owner::BrandQuestion::PanelColor < Components::Base
   PREVIEW_STATUS = "Confirmado".freeze
   PREVIEW_CAPTION = "Prévia: o topo e a agenda do seu painel".freeze
 
-  ROOT_CLASS = "flex flex-col gap-3.5 leading-[normal]".freeze
+  ROOT_CLASS = "flex flex-col gap-5 leading-[normal]".freeze
   HEADING_BLOCK_CLASS = "flex flex-col gap-1.5".freeze
   TITLE_CLASS = "text-[24px] font-extrabold tracking-[-0.02em] text-ink".freeze
   HELP_CLASS = "text-[14px] leading-[1.5] text-ink-muted".freeze
-  FOLLOW_ROW_CLASS = "flex min-h-14 items-center gap-3 rounded-[14px] border border-line px-3.5 py-2.5".freeze
+  FOLLOW_ROW_CLASS = "flex min-h-[78px] items-center gap-3 rounded-[14px] border border-line px-3.5 py-2.5".freeze
   FOLLOW_TEXT_CLASS = "flex flex-grow flex-col gap-0.5".freeze
   FOLLOW_LABEL_CLASS = "text-[14px] font-bold text-ink".freeze
   FOLLOW_HINT_CLASS = "text-[12px] text-ink-muted".freeze
@@ -75,14 +75,14 @@ class Components::Owner::BrandQuestion::PanelColor < Components::Base
   end
 
   def render_preview
-    div(class: PREVIEW_CLASS) do
+    div(class: PREVIEW_CLASS, data: { "color-swatch-target": "preview", preview_panel: @branding.panel_scale.hex.upcase }) do
       div(class: PREVIEW_FRAME_CLASS) do
-        div(class: PREVIEW_HEADER_CLASS) do
+        div(class: PREVIEW_HEADER_CLASS, data: { preview_role: "panel-top" }) do
           div(class: PREVIEW_EMBLEM_CLASS) { @tenant.initial }
           span(class: PREVIEW_NAME_CLASS) { @tenant.name }
         end
         div(class: PREVIEW_AGENDA_CLASS) do
-          div(class: PREVIEW_DAY_CLASS) do
+          div(class: PREVIEW_DAY_CLASS, data: { preview_role: "panel-day" }) do
             span(class: PREVIEW_DAY_LABEL_CLASS) { PREVIEW_TODAY_LABEL }
             span(class: PREVIEW_DAY_NUMBER_CLASS) { PREVIEW_DAY_NUMBER }
           end

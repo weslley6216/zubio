@@ -75,7 +75,17 @@ RSpec.describe Branding::Palette do
   describe ".stylesheet" do
     it "carries one background rule per swatch, addressable by the swatch value" do
       expect(described_class.stylesheet).to include(%([data-swatch="#{described_class::BACKGROUNDS.first}"]))
-      expect(described_class.stylesheet.scan("background:").size).to eq(described_class.swatches.size)
+      expect(described_class.stylesheet.scan("background:").size).to eq(described_class.swatches.size + described_class::PANEL.size)
+    end
+
+    it "carries a swatch rule for each panel color too, even though panel stays out of .swatches" do
+      expect(described_class.stylesheet).to include(%([data-swatch="#{described_class::PANEL.first}"]))
+    end
+
+    it "pre-bakes the preview-panel rule for each curated panel color, so it paints without a round trip" do
+      hex = described_class::PANEL.first
+
+      expect(described_class.stylesheet).to include(Branding::PreviewSheet.panel_rule(hex))
     end
 
     it "carries a background preview rule for each literal background" do

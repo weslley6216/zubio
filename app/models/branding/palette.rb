@@ -20,12 +20,13 @@ class Branding::Palette
   end
 
   def self.stylesheet
-    @stylesheet ||= swatches.map { |hex| %([data-swatch="#{hex}"]{background:#{hex};color:#{hex}}) }.join + preview_rules
+    @stylesheet ||= (swatches + PANEL).uniq.map { |hex| %([data-swatch="#{hex}"]{background:#{hex};color:#{hex}}) }.join + preview_rules
   end
 
   def self.preview_rules
     BACKGROUNDS.map { |hex| %([data-preview-bg="#{hex}"]{#{Branding::Theme.background_variables(hex)}}) }.join +
       ACCENTS.map { |hex| %([data-preview-accent="#{hex}"]{#{Branding::Theme.accent_variables(hex)}}) }.join +
+      PANEL.map { |hex| Branding::PreviewSheet.panel_rule(hex) }.join +
       %([data-preview-bg="none"]{#{Branding::Theme.background_variables(nil)}})
   end
 end

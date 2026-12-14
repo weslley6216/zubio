@@ -177,6 +177,8 @@ RSpec.describe "Generated stylesheets", type: :request do
       expect(response.body).to include(%([data-swatch="#{Branding::Palette::BACKGROUNDS.first}"]))
       expect(response.body).to include(%([data-preview-bg="#{Branding::Palette::BACKGROUNDS.first}"]{))
       expect(response.body).to include(%([data-preview-accent="#{Branding::Palette::ACCENTS.first}"]{))
+      expect(response.body).to include(%([data-swatch="#{Branding::Palette::PANEL.first}"]))
+      expect(response.body).to include(%([data-preview-panel="#{Branding::Palette::PANEL.first}"]{))
     end
 
     it "is built from the families alone and never carries a stored brand color" do
@@ -238,6 +240,22 @@ RSpec.describe "Generated stylesheets", type: :request do
       get "/preview.css", params: { accent: "#E8493C" }
 
       expect(response.body).to include(%([data-preview-accent="#E8493C"]{))
+    end
+
+    it "serves the panel tokens for a valid hex" do
+      host! "zubio.com.br"
+
+      get "/preview.css", params: { panel: "#1D4ED8" }
+
+      expect(response.body).to include(%([data-preview-panel="#1D4ED8"]{))
+    end
+
+    it "answers not found when the panel code is not a color" do
+      host! "zubio.com.br"
+
+      get "/preview.css", params: { panel: "#ZZZ123" }
+
+      expect(response).to have_http_status(:not_found)
     end
 
     it "answers not found when the code is not a color" do

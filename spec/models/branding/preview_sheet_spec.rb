@@ -34,5 +34,35 @@ RSpec.describe Branding::PreviewSheet do
     it "is empty when neither hex is given" do
       expect(described_class.new(bg: nil, accent: nil).stylesheet).to eq("")
     end
+
+    it "carries the panel rule addressable by the hex" do
+      sheet = described_class.new(bg: nil, accent: nil, panel: "#F9C5D9").stylesheet
+
+      expect(sheet).to include(%([data-preview-panel="#F9C5D9"]{))
+      expect(sheet).to include("--panel:#F9C5D9;")
+    end
+
+    it "carries no panel rule when the panel hex is absent" do
+      sheet = described_class.new(bg: nil, accent: "#F0617A").stylesheet
+
+      expect(sheet).not_to include("data-preview-panel")
+    end
+  end
+
+  describe ".panel_rule" do
+    it "opens with the attribute selector for the given hex" do
+      expect(described_class.panel_rule("#F9C5D9")).to start_with(%([data-preview-panel="#F9C5D9"]{))
+    end
+
+    it "carries the panel surface, the action color and the soft badge tokens" do
+      rule = described_class.panel_rule("#F9C5D9")
+
+      expect(rule).to include("--panel:#F9C5D9;")
+      expect(rule).to include("--on-panel:#0e1a24;")
+      expect(rule).to include("--brand-600:#c21457;")
+      expect(rule).to include("--on-brand:#ffffff;")
+      expect(rule).to include("--brand-soft:#fef1f6;")
+      expect(rule).to include("--brand-ink:#c21457;")
+    end
   end
 end

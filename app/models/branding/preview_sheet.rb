@@ -1,11 +1,21 @@
 class Branding::PreviewSheet
-  def initialize(bg:, accent:)
+  def self.panel_rule(hex)
+    scale = Branding::ColorScale.new(hex)
+    soft = scale.tokens.fetch(Branding::SOFT_STEP.fetch(:light))
+    ink = scale.tokens.fetch(Branding.ink_step(scale, :light))
+
+    %([data-preview-panel="#{hex}"]{--panel:#{scale.hex};--on-panel:#{scale.foreground};) +
+      "#{Branding.action_variables(scale)}--brand-soft:#{soft};--brand-ink:#{ink};}"
+  end
+
+  def initialize(bg:, accent:, panel: nil)
     @bg = bg
     @accent = accent
+    @panel = panel
   end
 
   def stylesheet
-    bg_rule + accent_rule
+    bg_rule + accent_rule + panel_rule
   end
 
   private
@@ -20,5 +30,11 @@ class Branding::PreviewSheet
     return "" if @accent.blank?
 
     %([data-preview-accent="#{@accent}"]{#{Branding::Theme.accent_variables(@accent)}})
+  end
+
+  def panel_rule
+    return "" if @panel.blank?
+
+    self.class.panel_rule(@panel)
   end
 end

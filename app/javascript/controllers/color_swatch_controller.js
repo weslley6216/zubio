@@ -3,9 +3,10 @@ import { Controller } from "@hotwired/stimulus"
 const HEX = /^#[0-9a-fA-F]{6}$/
 const ROLE = {
   "branding[brand_background]": "previewBg",
-  "branding[brand_600]": "previewAccent"
+  "branding[brand_600]": "previewAccent",
+  "branding[panel_color]": "previewPanel"
 }
-const PARAM = { previewBg: "bg", previewAccent: "accent" }
+const PARAM = { previewBg: "bg", previewAccent: "accent", previewPanel: "panel" }
 const BACKGROUND = "branding[brand_background]"
 const ACCENT = "branding[brand_600]"
 const BACKGROUND_CODE = "branding[brand_background_custom]"
@@ -128,8 +129,16 @@ export default class extends Controller {
     const role = ROLE[radio.name]
     if (!role || !radio.checked) return
 
+    if (radio.dataset.hex) { this.#applyDataHex(role, radio); return }
     if (radio.value === "custom") this.#applyCustom(radio.closest("fieldset"))
     else if (HEX.test(radio.value)) this.#applyHex(role, radio.value.toUpperCase(), radio)
+  }
+
+  #applyDataHex(role, radio) {
+    const hex = radio.dataset.hex.toUpperCase()
+    this.#ensureSheet(role, hex).then((loaded) => {
+      if (loaded && radio.checked) this.#paint(role, hex)
+    })
   }
 
   #applyHex(role, hex, radio) {
