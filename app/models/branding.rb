@@ -16,6 +16,8 @@ class Branding < ApplicationRecord
   ON_SOFT_STEPS = { light: [ 700, 800, 900 ], dark: [ 300, 200, 100, 50 ] }.freeze
   ICON_SIZES = [ [ 192, "any" ], [ 512, "any" ], [ 512, "maskable" ] ].freeze
   INVITE_ICON_SIZE = 192
+  APPLE_TOUCH_ICON_SIZE = 180
+  OPAQUE_BACKGROUND = [ 255, 255, 255 ].freeze
   SOCIAL_IMAGE_SIZE = 512
   EMBLEM_LOGO_SIZE = 128
   LOGO_CONTENT_TYPES = %w[image/png image/jpeg image/webp].freeze
@@ -139,6 +141,12 @@ class Branding < ApplicationRecord
     return unless logo.attached? && logo.blob.persisted?
 
     square_logo_variant(INVITE_ICON_SIZE)
+  end
+
+  def apple_touch_icon
+    return unless logo.attached? && logo.blob.persisted?
+
+    logo.variant(resize_to_fill: [ APPLE_TOUCH_ICON_SIZE, APPLE_TOUCH_ICON_SIZE ], format: :jpeg, saver: { background: OPAQUE_BACKGROUND, Q: 90 })
   end
 
   private
