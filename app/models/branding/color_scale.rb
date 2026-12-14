@@ -30,6 +30,10 @@ class Branding::ColorScale
     contrast_ratio(luminance, other.luminance)
   end
 
+  def distance_to(other)
+    Math.sqrt(rgb.zip(other.rgb).sum { |own, counterpart| (own - counterpart)**2 })
+  end
+
   def self.luminance_of(hex)
     new(hex).luminance
   end

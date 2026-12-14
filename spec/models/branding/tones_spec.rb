@@ -131,6 +131,14 @@ RSpec.describe Branding::Tones do
       expect(options).not_to include("#FBFBDA")
     end
 
+    it "adjusts an ivory to the pale tone beside it, not to a vivid yellow of similar luminance" do
+      tones = described_class.new(role: :brand_background)
+
+      result = tones.nearest_valid("#FFFFF0")
+
+      expect(result).to eq("#F3F3E2")
+    end
+
     it "adjusts white to a valid near tone" do
       tones = described_class.new(role: :brand_background)
 

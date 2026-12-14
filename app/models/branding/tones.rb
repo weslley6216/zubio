@@ -21,9 +21,9 @@ class Branding::Tones
   def nearest_valid(hex)
     return hex.upcase if valid?(hex)
 
-    target = Branding::ColorScale.new(hex).luminance
+    target = Branding::ColorScale.new(hex)
 
-    options(self.class.hue_of(hex)).min_by { |candidate| (Branding::ColorScale.new(candidate).luminance - target).abs }
+    options(self.class.hue_of(hex)).min_by { |candidate| gap(target, Branding::ColorScale.new(candidate)) }
   end
 
   def valid?(hex)
@@ -48,6 +48,12 @@ class Branding::Tones
   private
 
   attr_reader :role, :background
+
+  def gap(target, candidate)
+    return target.distance_to(candidate) if role == :brand_background
+
+    (candidate.luminance - target.luminance).abs
+  end
 
   def candidates(hue)
     if hue == NEUTRAL
