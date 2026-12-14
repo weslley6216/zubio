@@ -52,14 +52,27 @@ class Views::Layouts::Application < Views::Base
     render_theme_color_meta
     meta(name: "apple-mobile-web-app-capable", content: "yes")
     meta(name: "mobile-web-app-capable", content: "yes")
-    link(rel: "icon", href: "/icon.png", type: "image/png")
-    link(rel: "icon", href: "/icon.svg", type: "image/svg+xml")
-    link(rel: "apple-touch-icon", href: "/icon.png")
+    render_icon_links
     link(rel: "manifest", href: pwa_manifest_path)
     stylesheet_link_tag(:app, "data-turbo-track": "reload")
     link(rel: "stylesheet", href: branding_stylesheet_path(v: @branding.stylesheet_digest), data: { turbo_track: "dynamic" })
     link(rel: "stylesheet", href: @page_stylesheet, data: { turbo_track: "dynamic" }) if @page_stylesheet
     javascript_importmap_tags
+  end
+
+  def render_icon_links
+    icon = @branding.apple_touch_icon
+    return render_platform_icon_links unless icon
+
+    href = rails_storage_proxy_path(icon)
+    link(rel: "icon", href: href, type: "image/jpeg")
+    link(rel: "apple-touch-icon", href: href)
+  end
+
+  def render_platform_icon_links
+    link(rel: "icon", href: "/icon.png", type: "image/png")
+    link(rel: "icon", href: "/icon.svg", type: "image/svg+xml")
+    link(rel: "apple-touch-icon", href: "/icon.png")
   end
 
   def render_theme_color_meta

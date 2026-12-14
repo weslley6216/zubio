@@ -145,6 +145,18 @@ RSpec.describe "Application layout branding", type: :request do
     expect(document.css('meta[name="theme-color"]').size).to eq(1)
   end
 
+  it "points the tab icon and apple-touch-icon at the platform icons when the tenant has no logo" do
+    tenant = create(:tenant, subdomain: "no-logo-icons")
+    create(:branding, tenant: tenant)
+    host! "no-logo-icons.zubio.com.br"
+
+    get "/layout_probe"
+
+    expect(response.body).to include('<link rel="apple-touch-icon" href="/icon.png">')
+    expect(response.body).to include('<link rel="icon" href="/icon.png" type="image/png">')
+    expect(response.body).to include('<link rel="icon" href="/icon.svg" type="image/svg+xml">')
+  end
+
   it "announces nothing to share when a view passes no social metadata, leaving the head as before" do
     tenant = create(:tenant, subdomain: "joes-barbershop")
     create(:branding, tenant: tenant, brand_600: "#4F46E5")
