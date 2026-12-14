@@ -122,6 +122,15 @@ RSpec.describe Branding::Tones do
       options.each { |hex| expect(tones.separates_card?(hex)).to be true }
     end
 
+    it "drops the pale yellow the card would vanish on, keeping the next one" do
+      tones = described_class.new(role: :brand_background)
+
+      options = tones.options(60)
+
+      expect(options).to include("#F3F3E2")
+      expect(options).not_to include("#FBFBDA")
+    end
+
     it "adjusts white to a valid near tone" do
       tones = described_class.new(role: :brand_background)
 

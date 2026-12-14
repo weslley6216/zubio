@@ -13,8 +13,7 @@ RSpec.describe "Public booking card separation", type: :system, js: true do
 
     background = Branding::ColorScale.new(computed_hex("[data-page]", "backgroundColor"))
     grid = Branding::ColorScale.new(computed_hex("turbo-frame#booking-grid > div", "backgroundColor"))
-    service_card_rgb = find("[data-price]").find(:xpath, "..").evaluate_script("getComputedStyle(this).backgroundColor")
-    service_card = Branding::ColorScale.new("#" + service_card_rgb.scan(/\d+/).first(3).map { |channel| channel.to_i.to_s(16).rjust(2, "0") }.join.upcase)
+    service_card = Branding::ColorScale.new(computed_hex("div:has(> [data-price])", "backgroundColor"))
     expect(grid.contrast_against(background)).to be >= Branding::Tones::MIN_CARD_SEPARATION
     expect(service_card.contrast_against(background)).to be >= Branding::Tones::MIN_CARD_SEPARATION
     expect(page).to fit_the_phone_width
