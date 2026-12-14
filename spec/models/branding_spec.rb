@@ -738,4 +738,27 @@ RSpec.describe Branding, type: :model do
       expect(branding.invite_icon).to be_nil
     end
   end
+
+  describe "#apple_touch_icon" do
+    it "is nil when no logo is attached" do
+      branding = create(:branding)
+
+      expect(branding.apple_touch_icon).to be_nil
+    end
+
+    it "fills a 180 square jpeg and flattens transparency onto a white background, so iOS shows no black corners" do
+      branding = create(:branding, :with_logo)
+
+      transformations = branding.apple_touch_icon.variation.transformations
+      expect(transformations[:resize_to_fill]).to eq([ 180, 180 ])
+      expect(transformations[:format]).to eq(:jpeg)
+      expect(transformations[:saver]).to eq(background: [ 255, 255, 255 ], Q: 90)
+    end
+
+    it "is nil when a rejected upload left an attachment whose blob was never persisted" do
+      branding = build(:branding, :with_logo)
+
+      expect(branding.apple_touch_icon).to be_nil
+    end
+  end
 end
