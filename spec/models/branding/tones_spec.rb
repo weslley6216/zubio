@@ -83,6 +83,53 @@ RSpec.describe Branding::Tones do
 
       expect(tones.valid?("#808080")).to be false
     end
+
+    it "rejects pure white, whose generated card is white too" do
+      tones = described_class.new(role: :brand_background)
+
+      expect(tones.valid?("#FFFFFF")).to be false
+    end
+
+    it "accepts a pink tint that the card stands out over" do
+      tones = described_class.new(role: :brand_background)
+
+      expect(tones.valid?("#F6EEF2")).to be true
+    end
+
+    it "keeps every curated background valid" do
+      tones = described_class.new(role: :brand_background)
+
+      Branding::Palette::BACKGROUNDS.each do |background|
+        expect(tones.valid?(background)).to be true
+      end
+    end
+
+    it "offers no neutral tone the card would vanish on" do
+      tones = described_class.new(role: :brand_background)
+
+      options = tones.options(described_class::NEUTRAL)
+
+      expect(options).not_to be_empty
+      options.each { |hex| expect(tones.separates_card?(hex)).to be true }
+    end
+
+    it "offers no tinted tone the card would vanish on" do
+      tones = described_class.new(role: :brand_background)
+
+      options = tones.options(330)
+
+      expect(options).not_to be_empty
+      options.each { |hex| expect(tones.separates_card?(hex)).to be true }
+    end
+
+    it "adjusts white to a valid near tone" do
+      tones = described_class.new(role: :brand_background)
+
+      result = tones.nearest_valid("#FFFFFF")
+
+      expect(result).not_to eq("#FFFFFF")
+      expect(tones.valid?(result)).to be true
+    end
   end
 
   describe "a nil background" do

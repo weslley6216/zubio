@@ -2,6 +2,7 @@ class Branding::Tones
   LIGHTNESSES = [ 0.12, 0.22, 0.32, 0.42, 0.52, 0.62, 0.72, 0.82, 0.92 ].freeze
   SATURATIONS = [ 0.82, 0.42 ].freeze
   NEUTRAL = :neutral
+  MIN_CARD_SEPARATION = 1.08
 
   def self.hue_of(hex)
     scale = Branding::ColorScale.new(hex)
@@ -26,7 +27,9 @@ class Branding::Tones
   end
 
   def valid?(hex)
-    text_legible?(hex) && (role != :brand_600 || stands_out?(hex))
+    text_legible?(hex) &&
+      (role != :brand_600 || stands_out?(hex)) &&
+      (role != :brand_background || separates_card?(hex))
   end
 
   def text_legible?(hex)
@@ -35,6 +38,11 @@ class Branding::Tones
 
   def stands_out?(hex)
     Branding::Theme.new(background: background.presence, accent: hex).accent_stands_out?
+  end
+
+  def separates_card?(hex)
+    theme = Branding::Theme.new(background: hex, accent: nil)
+    Branding::ColorScale.new(hex).contrast_against(Branding::ColorScale.new(theme.card)) >= MIN_CARD_SEPARATION
   end
 
   private
