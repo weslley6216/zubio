@@ -216,4 +216,23 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
       expect(document.at_css(%(input[name="branding[brand_600_custom]"]))).to be_present
     end
   end
+
+  describe "a stored color the tone rule now rejects marks no tone, keeping the stored code (AC5)" do
+    it "marks no background tone when the stored color fails the card-separation rule, keeping the stored code" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :brand_background, selected: "#FFFFFF")))
+
+      expect(document.css("turbo-frame#tones-brand_background input[type=radio][checked]")).to be_empty
+      expect(document.at_css(%(input[name="branding[brand_background_custom]"]))["value"]).to eq("#FFFFFF")
+    end
+
+    it "marks the stored custom tone when it is a valid color in use" do
+      tones = Branding::Tones.new(role: :brand_background)
+      valid_tone = tones.options(Branding::Tones::NEUTRAL).find { |hex| tones.valid?(hex) && !Branding::Palette::SUGGESTIONS.fetch(:brand_background).include?(hex) }
+
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :brand_background, selected: valid_tone)))
+
+      expect(valid_tone).to be_present
+      expect(document.at_css(%(turbo-frame#tones-brand_background input[value="#{valid_tone}"])).key?("checked")).to be(true)
+    end
+  end
 end
