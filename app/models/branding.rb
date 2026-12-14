@@ -60,17 +60,26 @@ class Branding < ApplicationRecord
     scale.first_step_reaching(ColorScale::MIN_CONTRAST, steps: ON_NEUTRAL_STEPS.fetch(theme), against: NEUTRALS.fetch(theme).values)
   end
 
+  def self.mark_step(scale, theme)
+    scale.first_step_reaching(ColorScale::MIN_NON_TEXT_CONTRAST, steps: ON_NEUTRAL_STEPS.fetch(theme), against: NEUTRALS.fetch(theme).values)
+  end
+
   def self.role_variables(prefix, scale, theme)
-    neutrals = NEUTRALS.fetch(theme).values
     soft_step = SOFT_STEP.fetch(theme)
     steps = {
       "ink" => ink_step(scale, theme),
-      "mark" => scale.first_step_reaching(ColorScale::MIN_NON_TEXT_CONTRAST, steps: ON_NEUTRAL_STEPS.fetch(theme), against: neutrals),
+      "mark" => mark_step(scale, theme),
       "soft" => soft_step,
       "soft-ink" => scale.first_step_reaching(ColorScale::MIN_CONTRAST, steps: ON_SOFT_STEPS.fetch(theme), against: [ scale.tokens.fetch(soft_step) ])
     }
 
     steps.map { |role, step| "--#{prefix}-#{role}-#{theme}:#{scale.tokens.fetch(step)};" }.join
+  end
+
+  def self.action_variables(scale)
+    action = ColorScale.new(scale.tokens.fetch(mark_step(scale, :light)))
+
+    "--brand-600:#{action.hex};--on-brand:#{action.foreground};"
   end
 
   def color_scale
@@ -94,7 +103,11 @@ class Branding < ApplicationRecord
   end
 
   def stylesheet
-    ":root{#{css_variables}}"
+    ":root{#{css_variables}}#{panel_block}"
+  end
+
+  def panel_theme_colors
+    { light: panel_scale.hex, dark: PanelPalette.new(panel_scale).neutrals(:dark).fetch("surface") }
   end
 
   def icon_variants
@@ -128,6 +141,32 @@ class Branding < ApplicationRecord
   end
 
   private
+
+  def panel_block
+    scale = panel_scale
+    light = PanelPalette.new(scale).neutrals(:light).map { |name, hex| "--#{name}:#{hex};" }.join +
+      self.class.ramp_variables("brand", scale) +
+      self.class.action_variables(scale) +
+      "--panel:#{scale.hex};--on-panel:#{scale.foreground};" \
+      "--panel-emblem:#ffffff;--on-panel-emblem:var(--brand-ink-light);" \
+      "--panel-bar:var(--panel);--on-panel-bar:var(--on-panel);" \
+      "--panel-bar-line:0;" \
+      "--panel-mark:var(--on-panel);" \
+      "--panel-control-line:color-mix(in srgb, var(--on-panel) 28%, transparent);" \
+      "--panel-divider:color-mix(in srgb, var(--on-panel) 25%, transparent);"
+    dark = PanelPalette.new(scale).neutrals(:dark).map { |name, hex| "--#{name}:#{hex};" }.join +
+      "--brand-600:#{scale.hex};--on-brand:#{scale.foreground};" \
+      "--panel-emblem:var(--brand-accent);--on-panel-emblem:var(--on-brand-accent);" \
+      "--panel-bar:var(--surface);--on-panel-bar:var(--ink);" \
+      "--panel-bar-line:3px solid var(--brand-mark);" \
+      "--panel-mark:var(--brand-mark);" \
+      "--panel-control-line:var(--line);" \
+      "--panel-divider:var(--line);"
+
+    %(html[data-panel]{#{light}}) +
+      %(@media (prefers-color-scheme: dark){html[data-panel]:not([data-theme="light"]){#{dark}}}) +
+      %(html[data-panel][data-theme="dark"]{#{dark}})
+  end
 
   def hex?(value) = value.present? && value.match?(ColorScale::HEX)
 

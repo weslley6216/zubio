@@ -22,6 +22,19 @@ RSpec.describe "Generated stylesheets", type: :request do
       expect(response.body).not_to include("#DC2626")
     end
 
+    it "serves the establishment's own panel color and never another one's" do
+      ze = create(:tenant, subdomain: "barbearia-do-ze")
+      other = create(:tenant, subdomain: "salon-b")
+      branding = create(:branding, :with_panel_color, tenant: ze)
+      create(:branding, tenant: other, panel_color: "#0F766E")
+      host! "barbearia-do-ze.zubio.com.br"
+
+      get branding_stylesheet_path(v: branding.stylesheet_digest)
+
+      expect(response.body).to include("--panel:#1D4ED8;")
+      expect(response.body).not_to include("#0F766E")
+    end
+
     it "carries the eighteen theme tokens, every one a six-digit hex" do
       ze = create(:tenant, subdomain: "barbearia-do-ze")
       branding = create(:branding, :with_background, tenant: ze)
