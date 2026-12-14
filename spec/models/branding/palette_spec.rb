@@ -16,6 +16,20 @@ RSpec.describe Branding::Palette do
     it "opens the accent suggestions with the canvas pairs, in product-decided order" do
       expect(described_class::SUGGESTIONS.fetch(:brand_600).first(3)).to eq(%w[#F0617A #8E4B6B #F2B33D])
     end
+
+    it "opens the panel suggestions with the curated five, in canvas order" do
+      expect(described_class::SUGGESTIONS.fetch(:panel_color)).to eq(described_class::PANEL)
+    end
+  end
+
+  describe "PANEL" do
+    it "lists the five panel-only colors the canvas shows" do
+      expect(described_class::PANEL).to eq(%w[#1D4ED8 #0F766E #6D28D9 #334155 #F9C5D9])
+    end
+
+    it "stays out of the swatches union, which keeps its own ten" do
+      expect(described_class.swatches & described_class::PANEL).to be_empty
+    end
   end
 
   describe "STARTING" do

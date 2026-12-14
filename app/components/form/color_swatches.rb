@@ -27,20 +27,21 @@ class Components::Form::ColorSwatches < Components::Base
     "[&::-moz-range-track]:h-2 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,red,yellow,lime,cyan,blue,magenta,red)]".freeze
   NEUTRAL_BUTTON_CLASS = "h-11 min-w-11 shrink-0 px-2 text-xs font-bold text-ink-muted".freeze
 
-  def initialize(label:, hint:, attribute:, selected:, fallback: Branding::DEFAULT_BRAND_600, background: nil)
+  def initialize(label:, hint:, attribute:, selected:, fallback: Branding::DEFAULT_BRAND_600, background: nil, role: attribute)
     @label = label
     @hint = hint
     @attribute = attribute
     @selected = selected
     @fallback = fallback
     @background = background
+    @role = role
   end
 
   def view_template
     fieldset(aria_label: @label, class: FIELDSET_CLASS) do
       legend(class: LEGEND_CLASS) do
         span(class: LABEL_CLASS) { @label }
-        span(class: HINT_CLASS) { @hint }
+        span(class: HINT_CLASS) { @hint } if @hint.present?
       end
       div(class: "group contents") do
         div(class: ROW_CLASS, data: { swatch_row: true }) do
@@ -118,7 +119,7 @@ class Components::Form::ColorSwatches < Components::Base
   end
 
   def render_tones_frame
-    render Components::Form::ColorTones.new(role: @attribute, tones: initial_tones, selected: initial_selected, advise: false)
+    render Components::Form::ColorTones.new(role: @role, tones: initial_tones, selected: initial_selected, advise: false)
   end
 
   def error_id = "#{@attribute}-color-error"
@@ -143,7 +144,7 @@ class Components::Form::ColorSwatches < Components::Base
 
   def hex?(value) = value.to_s.match?(Branding::ColorScale::HEX)
 
-  def tones = @tones ||= Branding::Tones.new(role: @attribute, background: @background)
+  def tones = @tones ||= Branding::Tones.new(role: @role, background: @background)
 
   def hue_source = hex?(resolved) ? resolved : normalized(@fallback) || Branding::DEFAULT_BRAND_600
 

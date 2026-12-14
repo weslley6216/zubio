@@ -22,6 +22,19 @@ RSpec.describe Components::ColorChip, type: :component do
     expect(html).not_to include("bg-brand-600")
   end
 
+  it "paints the panel chip with the panel token" do
+    html = described_class.new(attribute: :panel_color, size: :small).call
+
+    expect(html).to include("bg-(--panel)")
+    expect(html).not_to include("bg-brand-600")
+  end
+
+  it "sizes a settings row chip at 32 by 32 with a soft corner" do
+    html = described_class.new(attribute: :panel_color, size: :row).call
+
+    expect(html).to include(described_class::SIZES.fetch(:row))
+  end
+
   it "sizes the chip for a form readout or for a settings row" do
     small = described_class.new(attribute: :brand_600, size: :small).call
     large = described_class.new(attribute: :brand_600, size: :large).call

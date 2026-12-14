@@ -1,9 +1,7 @@
 class Views::Owner::BrandQuestions::Edit < Views::Base
-  include Components::Form::Styles
-
   SUBMIT_LABEL = "Salvar".freeze
 
-  def initialize(tenant:, branding:, current_section:, subtitle:, body:, url:, page_stylesheet:)
+  def initialize(tenant:, branding:, current_section:, subtitle:, body:, url:, page_stylesheet:, submit_class:)
     @tenant = tenant
     @branding = branding
     @current_section = current_section
@@ -11,6 +9,7 @@ class Views::Owner::BrandQuestions::Edit < Views::Base
     @body = body
     @url = url
     @page_stylesheet = page_stylesheet
+    @submit_class = submit_class
   end
 
   def view_template
@@ -22,7 +21,7 @@ class Views::Owner::BrandQuestions::Edit < Views::Base
         section(aria_labelledby: @body::HEADING_ID, data: preview_data, class: Components::Owner::FormCard::CARD_CLASS) do
           form_with(url: @url, method: :patch, multipart: true, class: Components::Owner::FormCard::FORM_CLASS) do |form|
             render @body.new(tenant: @tenant, branding: @branding)
-            form.submit(SUBMIT_LABEL, class: PLATFORM_SUBMIT, data: { turbo_submits_with: "Enviando…" })
+            form.submit(SUBMIT_LABEL, class: @submit_class, data: { turbo_submits_with: "Enviando…" })
           end
         end
       end
