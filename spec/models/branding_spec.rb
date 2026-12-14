@@ -349,6 +349,47 @@ RSpec.describe Branding, type: :model do
 
       expect(branding).to be_valid
     end
+
+    it "is valid without a panel_color" do
+      branding = build(:branding, panel_color: nil)
+
+      expect(branding).to be_valid
+    end
+
+    it "is valid with a well-formed panel_color" do
+      branding = build(:branding, panel_color: "#F9C5D9")
+
+      expect(branding).to be_valid
+    end
+
+    it "is invalid when panel_color is not a hex color" do
+      branding = build(:branding, panel_color: "azul")
+
+      expect(branding).not_to be_valid
+    end
+
+    it "is invalid when panel_color is blank" do
+      branding = build(:branding, panel_color: "")
+
+      expect(branding).not_to be_valid
+    end
+
+    it "is invalid when panel_color is a well-formed hex that fails contrast" do
+      branding = build(:branding, panel_color: "#808080")
+
+      expect(branding).not_to be_valid
+      expect(branding.errors[:panel_color]).to eq([ Branding::CONTRAST_MESSAGE ])
+    end
+
+    it "keeps an illegible stored panel_color valid when only brand_600 changes" do
+      branding = create(:branding)
+      ActsAsTenant.with_tenant(branding.tenant) { branding.update_column(:panel_color, "#808080") }
+      branding.reload
+
+      branding.brand_600 = "#1E60C4"
+
+      expect(branding).to be_valid
+    end
   end
 
   describe ".platform_default" do
@@ -482,6 +523,20 @@ RSpec.describe Branding, type: :model do
       expect(branding.css_variables).not_to include("--secondary-")
       expect(branding.css_variables.downcase).not_to include("e8493c")
       expect(branding.css_variables).to include("--brand-mark-light:")
+    end
+  end
+
+  describe "#panel_scale" do
+    it "falls back to the brand scale when there is no panel_color" do
+      branding = build(:branding, brand_600: "#B58128")
+
+      expect(branding.panel_scale.hex).to eq("#B58128")
+    end
+
+    it "uses the panel_color when it is set" do
+      branding = build(:branding, brand_600: "#B58128", panel_color: "#1D4ED8")
+
+      expect(branding.panel_scale.hex).to eq("#1D4ED8")
     end
   end
 

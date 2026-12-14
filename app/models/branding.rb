@@ -27,12 +27,15 @@ class Branding < ApplicationRecord
   STANDS_OUT_MESSAGE = "não aparece sobre o fundo escolhido".freeze
   INVISIBLE_CARDS_MESSAGE = "deixa os cartões da página invisíveis".freeze
   CUSTOM_COLOR_CHOICE = "custom".freeze
+  FOLLOW_BRAND_CHOICE = "brand".freeze
 
   validates :brand_600, presence: true, format: { with: ColorScale::HEX }
   validates :brand_secondary_600, format: { with: ColorScale::HEX }, allow_blank: true
   validates :brand_background, format: { with: ColorScale::HEX }, allow_blank: true
+  validates :panel_color, format: { with: ColorScale::HEX }, allow_nil: true
   validate :brand_600_meets_contrast_minimum
   validate :brand_background_meets_contrast_minimum
+  validate :panel_color_meets_contrast_minimum, if: -> { will_save_change_to_panel_color? }
   validate :brand_600_stands_out_on_background, if: -> { will_save_change_to_brand_600? || will_save_change_to_brand_background? }
   validate :brand_background_separates_card, if: -> { will_save_change_to_brand_background? }
   validate :logo_meets_upload_constraints
@@ -72,6 +75,10 @@ class Branding < ApplicationRecord
 
   def color_scale
     @color_scale ||= ColorScale.new(hex?(brand_600) ? brand_600 : DEFAULT_BRAND_600)
+  end
+
+  def panel_scale
+    hex?(panel_color) ? ColorScale.new(panel_color) : color_scale
   end
 
   def light_ink
@@ -138,6 +145,13 @@ class Branding < ApplicationRecord
     return if Tones.new(role: :brand_600, background: brand_background).stands_out?(brand_600)
 
     errors.add(:brand_600, STANDS_OUT_MESSAGE)
+  end
+
+  def panel_color_meets_contrast_minimum
+    return unless hex?(panel_color)
+    return if Tones.new(role: :panel).valid?(panel_color)
+
+    errors.add(:panel_color, CONTRAST_MESSAGE)
   end
 
   def brand_background_separates_card
