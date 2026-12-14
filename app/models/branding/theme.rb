@@ -116,7 +116,6 @@ class Branding::Theme
   def cross_tokens
     return {} unless accent
 
-    card = background_tokens.fetch("card")
     on_card = background_tokens.fetch("on-card")
     tokens = { "focus" => focus(bg: background_tokens.fetch("bg"), card: card, on_card: on_card) }
     tokens["selected-ring"] = on_card if accent_scale.contrast_against(Branding::ColorScale.new(card)) < Branding::ColorScale::MIN_NON_TEXT_CONTRAST
