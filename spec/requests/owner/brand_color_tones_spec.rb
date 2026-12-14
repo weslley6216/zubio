@@ -161,6 +161,30 @@ RSpec.describe "Owner brand color tones", type: :request do
 
       expect(response).to have_http_status(:not_found)
     end
+
+    it "returns only background tones the card stands out over, for the neutral point" do
+      sign_in_owner(owner)
+
+      get owner_brand_color_tones_path(role: "brand_background", hue: "neutral")
+
+      document = Nokogiri::HTML5.fragment(response.body)
+      tones = Branding::Tones.new(role: :brand_background)
+      document.css(%(input[type="radio"])).each do |radio|
+        expect(tones.separates_card?(radio["value"])).to be true
+      end
+    end
+
+    it "adjusts a typed white background to the nearest valid tone, with the advice" do
+      sign_in_owner(owner)
+
+      get owner_brand_color_tones_path(role: "brand_background", hex: "#FFFFFF")
+
+      document = Nokogiri::HTML5.fragment(response.body)
+      checked = document.at_css(%(input[type="radio"][checked]))
+      expect(checked).to be_present
+      expect(checked["value"]).not_to eq("#FFFFFF")
+      expect(document.at_css(%([data-tone-advice]))).to be_present
+    end
   end
 
   describe "GET /owner/brand_accent_swatches" do
