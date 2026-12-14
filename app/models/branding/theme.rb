@@ -44,6 +44,10 @@ class Branding::Theme
     accent_scale.contrast_against(Branding::ColorScale.new(background)) >= Branding::ColorScale::MIN_NON_TEXT_CONTRAST
   end
 
+  def card
+    @card ||= dark_background? ? background_scale.tokens[CARD_STEP] : Branding::ColorScale::WHITE
+  end
+
   private
 
   attr_reader :accent
@@ -72,7 +76,6 @@ class Branding::Theme
     @background_tokens ||= begin
       bg = background
       on_bg = background_scale.foreground
-      card = dark_background? ? background_scale.tokens[CARD_STEP] : Branding::ColorScale::WHITE
       on_card = Branding::ColorScale.new(card).foreground
 
       on_bg_muted = climb(on_bg, over: bg, from: MUTED_FROM, minimum: Branding::ColorScale::MIN_CONTRAST)

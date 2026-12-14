@@ -242,6 +242,28 @@ RSpec.describe Branding::Theme do
     end
   end
 
+  describe "#card" do
+    it "cuts the card to white over a light background" do
+      theme = described_class.new(background: "#F6EEF2", accent: nil)
+
+      expect(theme.card).to eq("#ffffff")
+    end
+
+    it "cuts the card from step 100 of the ramp over a dark background" do
+      theme = described_class.new(background: "#16324A", accent: nil)
+
+      expect(theme.card).to eq(Branding::ColorScale.new("#16324A").tokens[100])
+    end
+
+    it "feeds the card token from the same source" do
+      light = described_class.new(background: "#F6EEF2", accent: "#8E4B6B")
+      dark = described_class.new(background: "#16324A", accent: "#F0617A")
+
+      expect(light.tokens["card"]).to eq(light.card)
+      expect(dark.tokens["card"]).to eq(dark.card)
+    end
+  end
+
   describe "#css_variables" do
     it "serializes each token as a theme custom property, in order" do
       theme = described_class.new(background: "#16324A", accent: "#F0617A")
