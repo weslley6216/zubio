@@ -33,12 +33,19 @@ RSpec.describe "Login links", type: :request do
       expect(response.body).to include(%(value="ana@example.com"))
     end
 
-    it "sends nothing and makes no account lookup on GET" do
+    it "sends nothing for a known owner's address until the form is confirmed" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
       create(:user, tenant: tenant, email: "ze@example.com", role: "owner")
 
       expect { get new_login_link_path, params: { email: "ze@example.com" } }
         .not_to have_enqueued_mail(OwnerMailer, :login_links)
+    end
+
+    it "prefills the address without looking the account up" do
+      queries = count_queries { get new_login_link_path, params: { email: "ze@example.com" } }
+
+      expect(response.body).to include(%(value="ze@example.com"))
+      expect(queries).to eq(0)
     end
 
     it "escapes the e-mail so a crafted link cannot inject markup" do
