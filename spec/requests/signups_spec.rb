@@ -165,7 +165,7 @@ RSpec.describe "Signup", type: :request do
       expect(existing_tenant.status).to eq("active")
     end
 
-    it "emails the new owner the provisional address" do
+    it "emails the new owner the platform entrance instead of the provisional address" do
       perform_enqueued_jobs do
         post signup_path, params: { user: { name: "Ana Lima", email: "ana@example.com", password: "s3cr3t123" } }
       end
@@ -173,7 +173,8 @@ RSpec.describe "Signup", type: :request do
       tenant = User.unscoped.sole.tenant
       delivery = ActionMailer::Base.deliveries.last
       expect(delivery.subject).to eq("Sua conta no Zubio está pronta")
-      expect(delivery.body.to_s).to include(tenant.subdomain)
+      expect(delivery.body.to_s).to include("zubio.com.br/login_link/new?email=ana%40example.com")
+      expect(delivery.body.to_s).not_to include(tenant.subdomain)
     end
   end
 end
