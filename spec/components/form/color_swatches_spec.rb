@@ -234,5 +234,22 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
       expect(valid_tone).to be_present
       expect(document.at_css(%(turbo-frame#tones-brand_background input[value="#{valid_tone}"])).key?("checked")).to be(true)
     end
+
+    it "marks no accent tone when the stored accent vanishes on the background, keeping the stored code" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :brand_600, selected: "#F0D0D8", background: "#F6EEF2")))
+
+      expect(document.css("turbo-frame#tones-brand_600 input[type=radio][checked]")).to be_empty
+      expect(document.at_css(%(input[name="branding[brand_600_custom]"]))["value"]).to eq("#F0D0D8")
+    end
+
+    it "marks the stored custom accent when it stands out on the background" do
+      suggestions = Branding::Palette.accent_suggestions(background: "#F6EEF2")
+      valid_tone = Branding::Tones.new(role: :brand_600, background: "#F6EEF2").options(200).find { |hex| !suggestions.include?(hex) }
+
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :brand_600, selected: valid_tone, background: "#F6EEF2")))
+
+      expect(valid_tone).to be_present
+      expect(document.css("turbo-frame#tones-brand_600 input[type=radio][checked]").map { |radio| radio["value"] }).to eq([ valid_tone ])
+    end
   end
 end
