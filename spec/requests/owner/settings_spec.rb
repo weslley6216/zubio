@@ -59,6 +59,30 @@ RSpec.describe "Owner settings", type: :request do
       expect(document.at_css("[data-setting='sign-out']").at_css(%(form[action="#{owner_session_path}"]) + " button").text).to eq(Components::Owner::Header::SIGN_OUT_LABEL)
     end
 
+    it "shows the panel row right after colors, following the brand when no panel color is stored" do
+      create(:branding, tenant: tenant)
+      sign_in_owner(owner)
+
+      get owner_settings_path
+
+      document = Nokogiri::HTML5(response.body)
+      keys = document.css("[data-setting]").map { |row| row["data-setting"] }
+      expect(keys.index("panel")).to eq(keys.index("colors") + 1)
+      expect(document.at_css("[data-setting='panel'] [data-summary]").text).to eq(Views::Owner::Settings::Show::PANEL_FOLLOWING)
+      expect(document.at_css("[data-setting='panel']").css("[data-chip]")).to be_empty
+    end
+
+    it "shows the panel row with its own color and chip when a panel color is stored" do
+      create(:branding, :with_panel_color, tenant: tenant)
+      sign_in_owner(owner)
+
+      get owner_settings_path
+
+      document = Nokogiri::HTML5(response.body)
+      expect(document.at_css("[data-setting='panel'] [data-summary]").text).to eq(Views::Owner::Settings::Show::PANEL_CUSTOM)
+      expect(document.at_css("[data-setting='panel']").css("[data-chip]").map { |chip| chip["data-chip"] }).to eq(%w[panel])
+    end
+
     it "shows the uploaded logo on the logo row instead of the initial" do
       create(:branding, :with_logo, tenant: tenant)
       sign_in_owner(owner)
@@ -127,7 +151,7 @@ RSpec.describe "Owner settings", type: :request do
 
       document = Nokogiri::HTML5(response.body)
       expect(document.css("[data-setting]").map { |row| row["data-setting"] })
-        .to contain_exactly("name", "logo", "colors", "address", "services", "working_hours", "schedule_exceptions", "sign-out")
+        .to contain_exactly("name", "logo", "colors", "panel", "address", "services", "working_hours", "schedule_exceptions", "sign-out")
       expect(response.body).not_to include("Minha agenda")
       expect(response.body).not_to include("Meu link")
       expect(response.body).not_to include("Ajuda")
@@ -143,7 +167,8 @@ RSpec.describe "Owner settings", type: :request do
       get owner_settings_path
 
       document = Nokogiri::HTML5(response.body)
-      expect(%w[name logo colors].map { |key| document.at_css("[data-setting='#{key}'] a")["href"] }).to eq([ edit_owner_brand_name_path, edit_owner_brand_logo_path, edit_owner_brand_colors_path ])
+      expect(%w[name logo colors panel].map { |key| document.at_css("[data-setting='#{key}'] a")["href"] })
+        .to eq([ edit_owner_brand_name_path, edit_owner_brand_logo_path, edit_owner_brand_colors_path, edit_owner_panel_colors_path ])
       expect(document.at_css("[data-setting='services'] a")["href"]).to eq(owner_services_path)
       expect(document.at_css("[data-setting='working_hours'] a")["href"]).to eq(edit_owner_working_hours_path)
       expect(document.at_css("[data-setting='address'] a")).to be_nil
