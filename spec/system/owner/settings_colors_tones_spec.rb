@@ -140,4 +140,22 @@ RSpec.describe "Owner brand colors tones selector", type: :system, js: true do
     expect(page).to have_css(%(turbo-frame#accent-swatches input[value="#F0617A"]:checked), visible: :all)
     expect(page).to have_css(%([data-color-swatch-target="preview"][data-preview-accent="#F0617A"]))
   end
+
+  it "turns a typed white background into the nearest valid tone and says it adjusted" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, :with_background, tenant: tenant)
+    adjusted = Branding::Tones.new(role: :brand_background).nearest_valid("#FFFFFF")
+    sign_in_owner(create(:user, tenant: tenant))
+    visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_brand_colors_path}"
+
+    within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::BACKGROUND_LABEL}"])) do
+      find("[data-more-toggle]", visible: :all).ancestor("label").click
+      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
+      fill_in "branding[brand_background_custom]", with: "#FFFFFF"
+    end
+
+    expect(adjusted).not_to eq("#FFFFFF")
+    expect(page).to have_field("branding[brand_background_custom]", with: adjusted)
+    expect(page).to have_css("[data-tone-advice]")
+  end
 end
