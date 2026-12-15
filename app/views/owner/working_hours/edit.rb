@@ -21,7 +21,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   TOGGLE_THUMB_CLASS = "h-5 w-5 rounded-full bg-white shadow-[0_1px_2px_rgba(14,26,36,0.2)] transition-transform group-has-checked:translate-x-5".freeze
   FIELDS_CLASS = "hidden min-w-0 gap-2.5 group-has-checked:grid".freeze
   ROW_CLASS = "flex min-w-0 items-center gap-2".freeze
-  FIELD_CLASS = "min-h-11 min-w-0 grow rounded-lg px-3 text-[15px] leading-[normal] font-bold tabular-nums text-ink".freeze
+  FIELD_CLASS = "min-h-11 min-w-0 grow rounded-lg px-3 text-base leading-[normal] font-bold tabular-nums text-ink".freeze
   FIELD_BORDER = "border border-line-strong".freeze
   FIELD_GUILTY_BORDER = "border border-danger".freeze
   JOINER_CLASS = "text-[13px] leading-[normal] text-ink-muted".freeze
