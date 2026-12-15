@@ -86,4 +86,15 @@ RSpec.describe "Owner clients screen", type: :system, js: true do
     expect(computed("input[name=q]", "outlineStyle")).to eq("none")
     expect(computed_hex("form:has(> input[name=q])", "borderTopColor")).to eq("#8E4B6B")
   end
+
+  it "keeps the search field at a zoom-safe size on a phone" do
+    tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+    create(:branding, tenant: tenant)
+    owner = create(:user, :with_professional, tenant: tenant)
+    sign_in_owner(owner)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_clients_path}"
+
+    expect(page).to keep_fields_zoom_safe
+  end
 end
