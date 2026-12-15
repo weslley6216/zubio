@@ -568,4 +568,30 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     expect(page).to have_css("[data-day-strip-overflow-target='forward']", visible: :hidden)
     expect(page).to have_css("[data-day-strip-overflow-target='backward']", visible: :hidden)
   end
+
+  it "keeps every field at a zoom-safe size on a phone" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    professional = create(:professional, tenant: tenant)
+    service = create(:service, tenant: tenant, duration_minutes: 60)
+    tuesday = Date.current.next_week(:tuesday)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "11:00")
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
+
+    expect(page).to keep_fields_zoom_safe
+  end
+
+  it "keeps the booking whole on a 390px phone after the client types the WhatsApp" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    professional = create(:professional, tenant: tenant)
+    service = create(:service, tenant: tenant, duration_minutes: 60)
+    tuesday = Date.current.next_week(:tuesday)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "11:00")
+    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
+
+    fill_in "phone", with: "11988771234"
+
+    expect(page).to have_button("Confirmar", disabled: :all)
+    expect(page).to fit_the_phone_width
+  end
 end
