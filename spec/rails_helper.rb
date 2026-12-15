@@ -22,6 +22,7 @@ require_relative "support/query_count"
 require_relative "support/skeleton_probe"
 require_relative "support/submit_lock_probe"
 require_relative "support/waiting"
+require_relative "support/zoom_safe_fields"
 require "webmock/rspec"
 
 WebMock.disable_net_connect!(allow_localhost: true)
