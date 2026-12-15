@@ -15,7 +15,7 @@ class Components::Owner::Service::Fields < Components::Base
   DURATION_PLACEHOLDER = "30 min".freeze
   PRICE_PLACEHOLDER = "R$ —".freeze
   ONBOARDING_CONTROL = "h-12 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-base font-bold text-ink placeholder:font-normal placeholder:text-ink-subtle".freeze
-  ONBOARDING_ROW_CONTROL = "h-12 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-[15px] font-bold text-ink placeholder:font-normal placeholder:text-ink-subtle".freeze
+  ONBOARDING_ROW_CONTROL = "h-12 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-base font-bold text-ink placeholder:font-normal placeholder:text-ink-subtle".freeze
   NAME_ERROR_ID = "service_name-error".freeze
   SHOW_PRICE_LABEL = "Exibir o preço na página".freeze
   SHOW_PRICE_ROW_CLASS = "flex items-center gap-2 text-sm font-medium text-ink".freeze

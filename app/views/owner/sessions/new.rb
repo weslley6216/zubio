@@ -14,7 +14,7 @@ class Views::Owner::Sessions::New < Views::Base
   CARD_CLASS = "flex flex-col gap-[14px] rounded-2xl border border-line bg-surface p-5".freeze
   FIELD_CLASS = "flex flex-col gap-1.5".freeze
   LABEL_CLASS = "text-[11px] leading-[normal] font-bold uppercase tracking-[0.06em] text-ink-muted".freeze
-  EMAIL_CONTROL_CLASS = "min-h-[50px] w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-[15px] leading-[normal] font-bold tabular-nums text-ink".freeze
+  EMAIL_CONTROL_CLASS = "min-h-[50px] w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-base leading-[normal] font-bold tabular-nums text-ink".freeze
   PASSWORD_BOX_CLASS = "flex min-h-[52px] items-center gap-2 rounded-[10px] border-2 border-brand-600 bg-surface pl-3.5 pr-1.5".freeze
   PASSWORD_CONTROL_CLASS = "w-full border-0 bg-transparent p-0 text-[18px] leading-[normal] tracking-[0.2em] text-ink focus:outline-none".freeze
   TOGGLE_CLASS = "flex min-h-9 flex-none cursor-pointer border-0 bg-transparent text-[13px] leading-[normal] font-bold text-brand-600".freeze

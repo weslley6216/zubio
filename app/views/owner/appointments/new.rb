@@ -26,10 +26,10 @@ class Views::Owner::Appointments::New < Views::Base
   SECTION_LABEL_CLASS = "text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted".freeze
   PHONE_FIELD_CLASS = "flex min-h-[48px] items-center gap-2.5 rounded-[10px] border-2 border-brand-600 bg-surface px-3.5".freeze
   PHONE_ICON_CLASS = "h-[18px] w-[18px] flex-none text-ink-subtle".freeze
-  PHONE_INPUT_CLASS = "min-w-0 flex-grow bg-transparent text-[15px] font-bold tabular-nums text-ink placeholder:text-ink-subtle placeholder:font-normal focus:outline-none".freeze
-  NAME_FIELD_CLASS = "min-h-[46px] w-full rounded-lg border border-line-strong bg-surface px-3 text-[15px] text-ink placeholder:text-ink-subtle".freeze
+  PHONE_INPUT_CLASS = "min-w-0 flex-grow bg-transparent text-base font-bold tabular-nums text-ink placeholder:text-ink-subtle placeholder:font-normal focus:outline-none".freeze
+  NAME_FIELD_CLASS = "min-h-[46px] w-full rounded-lg border border-line-strong bg-surface px-3 text-base text-ink placeholder:text-ink-subtle".freeze
   SERVICE_SELECT_WRAPPER_CLASS = "relative".freeze
-  SERVICE_SELECT_CLASS = "min-h-[52px] w-full appearance-none rounded-[10px] border border-line-strong bg-surface px-3.5 pr-10 text-[15px] font-bold text-ink".freeze
+  SERVICE_SELECT_CLASS = "min-h-[52px] w-full appearance-none rounded-[10px] border border-line-strong bg-surface px-3.5 pr-10 text-base font-bold text-ink".freeze
   SERVICE_CHEVRON_CLASS = "pointer-events-none absolute right-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-subtle".freeze
   SELECTOR_CLASS = Components::DayPill::STRIP
   DAY_BASE_CLASS = "#{Components::DayPill::ITEM} #{Components::DayPill::FRAME}".freeze

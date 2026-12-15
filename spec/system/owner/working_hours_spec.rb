@@ -89,4 +89,16 @@ RSpec.describe "Owner working hours", type: :system, js: true do
     expect(page.evaluate_script("document.querySelector(\"[data-day='2'] label\").getBoundingClientRect().height")).to be >= 26
     expect(page).to fit_the_phone_width
   end
+
+  it "keeps the time fields at a zoom-safe size on a phone" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    owner = create(:user, tenant: tenant)
+    professional = create(:professional, tenant: tenant, user: owner)
+    ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "18:00" ] ]) }
+    sign_in_owner(owner)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+
+    expect(page).to keep_fields_zoom_safe
+  end
 end

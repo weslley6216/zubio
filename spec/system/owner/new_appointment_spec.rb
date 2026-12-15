@@ -162,4 +162,18 @@ RSpec.describe "Owner books a new appointment", type: :system, js: true do
     expect(page).to have_content("Juliana Prado")
     expect(page).to fit_the_phone_width
   end
+
+  it "keeps every field at a zoom-safe size on a phone" do
+    travel_to Time.zone.local(2026, 9, 8, 7, 0)
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Mary Sombracelhas")
+    owner = create(:user, :with_professional, tenant: tenant, name: "Mary Sombracelhas", email: "mary@example.com", password: "s3cr3t123")
+    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    service = create(:service, tenant: tenant, name: "Design com henna", duration_minutes: 60)
+    create(:working_hour, tenant: tenant, professional: owner.professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+    sign_in_owner(owner)
+
+    visit new_owner_appointment_url(host: "#{tenant.subdomain}.zubio.com.br", service_id: service.id)
+
+    expect(page).to keep_fields_zoom_safe
+  end
 end

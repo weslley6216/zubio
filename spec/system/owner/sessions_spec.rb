@@ -37,4 +37,12 @@ RSpec.describe "Owner login screen", type: :system, js: true do
     expect(email_outline).to eq("solid")
     expect(computed("input[type=password]", "outlineStyle")).to eq("none")
   end
+
+  it "keeps the e-mail field at a zoom-safe size on a phone" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+
+    visit new_owner_session_url(host: "#{tenant.subdomain}.zubio.com.br")
+
+    expect(page).to keep_fields_zoom_safe
+  end
 end

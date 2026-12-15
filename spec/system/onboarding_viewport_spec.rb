@@ -61,4 +61,11 @@ RSpec.describe "Onboarding viewport", type: :system, js: true do
       expect(without_floating_card).to eq("welcome" => true, "final" => true)
     end
   end
+
+  it "keeps every onboarding field at a zoom-safe size on a phone" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+
+    expect(page).to keep_fields_zoom_safe
+  end
 end

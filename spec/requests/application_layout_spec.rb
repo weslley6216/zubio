@@ -167,4 +167,15 @@ RSpec.describe "Application layout branding", type: :request do
     expect(response.body).to include('<meta name="theme-color" content="#4F46E5">')
     expect(Nokogiri::HTML5(response.body).css('meta[property^="og:"]')).to be_empty
   end
+
+  it "keeps the page zoomable, pinning neither the scale nor the pinch gesture" do
+    tenant = create(:tenant, subdomain: "joes-barbershop")
+    create(:branding, tenant: tenant)
+    host! "joes-barbershop.zubio.com.br"
+
+    get "/layout_probe"
+
+    viewport = Nokogiri::HTML5(response.body).at_css('meta[name="viewport"]')["content"]
+    expect(viewport).to eq("width=device-width, initial-scale=1")
+  end
 end
