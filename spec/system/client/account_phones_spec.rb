@@ -13,5 +13,6 @@ RSpec.describe "Client WhatsApp step", type: :system, js: true do
 
     expect(page).to have_content("Qual é o seu WhatsApp?")
     expect(page).to keep_fields_zoom_safe
+    expect(page).to fit_the_phone_width
   end
 end
