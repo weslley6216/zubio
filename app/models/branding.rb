@@ -21,10 +21,11 @@ class Branding < ApplicationRecord
   OWNER_ICON_SIZES = [ [ 192, "any" ], [ 512, "any" ], [ 512, "maskable" ] ].freeze
   OWNER_APPLE_TOUCH_SIZE = 180
   OWNER_ICON_VARIANTS = (OWNER_ICON_SIZES + [ [ OWNER_APPLE_TOUCH_SIZE, "apple" ] ]).freeze
-  OWNER_BADGE_DIAMETER_RATIO = 0.40
-  OWNER_BADGE_RING_RATIO = 0.10
-  OWNER_BADGE_INSET_RATIO = 0.075
-  OWNER_BADGE_GLYPH_RATIO = 0.55
+  OWNER_BADGE_SIDE_RATIO = 24 / 52.0
+  OWNER_BADGE_INSET_RATIO = 2 / 52.0
+  OWNER_BADGE_RING_RATIO = 2 / 24.0
+  OWNER_BADGE_RADIUS_RATIO = 8 / 24.0
+  OWNER_BADGE_GLYPH_RATIO = 0.62
   OWNER_BADGE_SUPERSAMPLE = 3
   BADGE_GLYPH_PATH = Rails.root.join("app/assets/images/pwa/calendar-badge.png").freeze
   SOCIAL_IMAGE_SIZE = 512
@@ -191,31 +192,31 @@ class Branding < ApplicationRecord
   end
 
   def owner_badge(icon_side)
-    diameter = (icon_side * OWNER_BADGE_DIAMETER_RATIO).round
-    ring = (diameter * OWNER_BADGE_RING_RATIO).round * OWNER_BADGE_SUPERSAMPLE
-    supersampled_diameter = diameter * OWNER_BADGE_SUPERSAMPLE
+    side = (icon_side * OWNER_BADGE_SIDE_RATIO).round
+    ring = (side * OWNER_BADGE_RING_RATIO).round * OWNER_BADGE_SUPERSAMPLE
+    supersampled_side = side * OWNER_BADGE_SUPERSAMPLE
+    radius = supersampled_side * OWNER_BADGE_RADIUS_RATIO
 
-    outer = owner_badge_disc(supersampled_diameter, OPAQUE_BACKGROUND)
-    inner = owner_badge_disc(supersampled_diameter - (2 * ring), hex_rgb(panel_scale.hex))
+    outer = owner_badge_tile(supersampled_side, radius, OPAQUE_BACKGROUND)
+    inner = owner_badge_tile(supersampled_side - (2 * ring), radius - ring, hex_rgb(panel_scale.hex))
     badge = outer.composite2(inner, "over", x: ring, y: ring)
 
-    glyph_size = (diameter * OWNER_BADGE_GLYPH_RATIO).round * OWNER_BADGE_SUPERSAMPLE
+    glyph_size = (side * OWNER_BADGE_GLYPH_RATIO).round * OWNER_BADGE_SUPERSAMPLE
     glyph = owner_badge_glyph(glyph_size)
-    glyph_offset = ((supersampled_diameter - glyph_size) / 2.0).round
+    glyph_offset = ((supersampled_side - glyph_size) / 2.0).round
     badge = badge.composite2(glyph, "over", x: glyph_offset, y: glyph_offset)
 
-    badge.thumbnail_image(diameter, height: diameter, size: :force)
+    badge.thumbnail_image(side, height: side, size: :force)
   end
 
-  def owner_badge_disc(diameter, rgb)
-    xyz = Vips::Image.xyz(diameter, diameter)
-    center = (diameter - 1) / 2.0
-    dx = xyz[0] - center
-    dy = xyz[1] - center
-    radius = diameter / 2.0
-    mask = ((dx * dx) + (dy * dy)) <= (radius * radius)
+  def owner_badge_tile(side, radius, rgb)
+    center = (side - 1) / 2.0
+    corner_start = (side / 2.0) - radius
+    distance = (Vips::Image.xyz(side, side) - center).abs - corner_start
+    beyond_corner = (distance > 0).ifthenelse(distance, 0)
+    mask = ((beyond_corner[0]**2) + (beyond_corner[1]**2)) <= (radius**2)
 
-    color = (Vips::Image.black(diameter, diameter, bands: 3) + rgb).cast(:uchar).copy(interpretation: :srgb)
+    color = (Vips::Image.black(side, side, bands: 3) + rgb).cast(:uchar).copy(interpretation: :srgb)
     color.bandjoin(mask.cast(:uchar))
   end
 

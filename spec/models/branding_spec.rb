@@ -793,32 +793,35 @@ RSpec.describe Branding, type: :model do
       expect(image.has_alpha?).to be(true)
     end
 
-    it "paints the badge disc in the panel colour at the bottom-right corner" do
-      branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
-      size = 192
-      diameter = (size * Branding::OWNER_BADGE_DIAMETER_RATIO).round
-      inset = (size * Branding::OWNER_BADGE_INSET_RATIO).round
-      center = size - inset - (diameter / 2)
+    it "paints the badge in the panel colour at the bottom-right corner" do
+      branding = create(:branding, :with_wide_logo, panel_color: "#2F6FEB")
 
-      icon = branding.owner_app_icon(size: size, purpose: "any")
+      icon = branding.owner_app_icon(size: 520, purpose: "any")
       image = Vips::Image.new_from_buffer(icon[:data], "")
 
-      expect(image.getpoint(center, center).first(3)).to eq([ 47, 111, 235 ])
+      expect(image.getpoint(380, 300).first(3)).to eq([ 47, 111, 235 ])
       expect(image.getpoint(5, 5).first(3)).not_to eq([ 47, 111, 235 ])
+    end
+
+    it "shapes the badge as a rounded square, filling where a circle would leave the logo showing" do
+      branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
+
+      icon = branding.owner_app_icon(size: 520, purpose: "any")
+      image = Vips::Image.new_from_buffer(icon[:data], "")
+
+      expect(image.getpoint(305, 305).first(3)).to eq([ 47, 111, 235 ])
+      expect(image.getpoint(262, 262).first(3)).not_to eq([ 255, 255, 255 ])
     end
 
     it "rings the badge in white so it reads over any logo" do
       branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
-      size = 192
-      diameter = (size * Branding::OWNER_BADGE_DIAMETER_RATIO).round
-      inset = (size * Branding::OWNER_BADGE_INSET_RATIO).round
-      badge_origin = size - inset - diameter
-      ring_x = badge_origin + (diameter / 2)
 
-      icon = branding.owner_app_icon(size: size, purpose: "any")
+      icon = branding.owner_app_icon(size: 520, purpose: "any")
       image = Vips::Image.new_from_buffer(icon[:data], "")
 
-      expect(image.getpoint(ring_x, badge_origin + 2).first(3)).to eq([ 255, 255, 255 ])
+      expect(image.getpoint(380, 270).first(3)).to eq([ 255, 255, 255 ])
+      expect(image.getpoint(380, 250).first(3)).not_to eq([ 255, 255, 255 ])
+      expect(image.getpoint(490, 380).first(3)).to eq([ 255, 255, 255 ])
     end
 
     it "serves the apple-touch purpose as an opaque jpeg with no alpha" do
