@@ -29,7 +29,7 @@ RSpec.describe ClientMailer, type: :mailer do
     it "names the establishment in the subject" do
       mail = described_class.booking_receipt(tenant.id, appointment.id)
 
-      expect(mail.subject).to eq("Seu horário na Barbearia 2K")
+      expect(mail.subject).to eq("Seu horário: Barbearia 2K")
     end
 
     it "is delivered as HTML with a plain-text alternative" do
@@ -64,7 +64,7 @@ RSpec.describe ClientMailer, type: :mailer do
       mail = described_class.booking_receipt(tenant.id, appointment.id)
 
       expect(mail.text_part.decoded).to include("Olá, Ana!")
-      expect(mail.text_part.decoded).to include("Seu horário na Barbearia 2K está confirmado:")
+      expect(mail.text_part.decoded).to include("Seu horário está confirmado. Barbearia 2K:")
     end
 
     it "shows the initial when the establishment has no logo" do
