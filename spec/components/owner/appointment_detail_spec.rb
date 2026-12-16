@@ -119,7 +119,9 @@ RSpec.describe Components::Owner::AppointmentDetail, type: :component do
 
     trigger = fragment.at_css(%(button[type="button"][data-action="dialog#open"]))
     expect(trigger.text).to include("Desmarcar este horário")
-    expect(html).to include("O horário volta a aparecer livre na sua página. A Ana não é avisada sozinha: mande uma mensagem para ela.")
+    expect(html).to include("O horário volta a aparecer livre na sua página. Ana não recebe aviso automático: mande uma mensagem.")
+    expect(html).not_to include("A Ana não é avisada")
+    expect(html).not_to include("para ela")
     sheet = fragment.at_css(%(dialog[data-dialog-target="sheet"]))
     expect(sheet.text).to include("Desmarcar terça, 8 set, às 09:45?")
     expect(sheet.text).to include("O horário volta a ficar livre para outras pessoas. Não dá para desfazer.")
