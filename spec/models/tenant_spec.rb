@@ -725,6 +725,56 @@ RSpec.describe Tenant, type: :model do
 
       expect(tenant_a.manifest_identity[:id]).not_to eq(tenant_b.manifest_identity[:id])
     end
+
+    context "owner audience" do
+      it "serves the owner app on the agenda with its own scope" do
+        tenant = create(:tenant)
+
+        identity = tenant.manifest_identity(audience: :owner)
+
+        expect(identity[:start_url]).to eq("/owner/appointments")
+        expect(identity[:scope]).to eq("/owner")
+      end
+
+      it "names the owner app Agenda with the establishment after it" do
+        tenant = create(:tenant, name: "Barbearia do Zé")
+
+        identity = tenant.manifest_identity(audience: :owner)
+
+        expect(identity[:name]).to eq("Agenda · Barbearia do Zé")
+        expect(identity[:short_name]).to eq("Agenda")
+      end
+
+      it "gives the owner app an id distinct from the client app, so both coexist" do
+        tenant = create(:tenant, subdomain: "joes-barbershop")
+
+        owner_id = tenant.manifest_identity(audience: :owner)[:id]
+
+        expect(owner_id).to eq("/owner?tenant=joes-barbershop")
+        expect(owner_id).not_to eq(tenant.manifest_identity[:id])
+      end
+
+      it "keeps the client identity unchanged when no audience is given" do
+        tenant = create(:tenant, subdomain: "joes-barbershop")
+
+        identity = tenant.manifest_identity
+
+        expect(identity[:id]).to eq("/?tenant=joes-barbershop")
+        expect(identity[:start_url]).to eq("/")
+        expect(identity[:scope]).to eq("/")
+      end
+
+      it "isolates the owner identity between tenants" do
+        tenant_b = create(:tenant, subdomain: "salon-b", name: "Salão B")
+        tenant_a = create(:tenant, subdomain: "salon-a", name: "Salão A")
+
+        identity_a = tenant_a.manifest_identity(audience: :owner)
+        identity_b = tenant_b.manifest_identity(audience: :owner)
+
+        expect(identity_a[:id]).not_to eq(identity_b[:id])
+        expect(identity_a[:name]).not_to eq(identity_b[:name])
+      end
+    end
   end
 
   describe ".platform_host?" do

@@ -21,6 +21,10 @@ class Tenant < ApplicationRecord
   DEFAULT_SUBDOMAIN_BASE = "estabelecimento".freeze
   PROVISIONAL_SUBDOMAIN_LENGTH = 12
   PROVISIONAL_MANIFEST_NAME = "Zubio".freeze
+  OWNER_START_URL = "/owner/appointments".freeze
+  OWNER_SCOPE = "/owner".freeze
+  OWNER_MANIFEST_SHORT_NAME = "Agenda".freeze
+  OWNER_MANIFEST_NAME_PREFIX = "Agenda · ".freeze
 
   has_one :branding, dependent: :destroy
   has_many :users, dependent: :restrict_with_error
@@ -168,19 +172,32 @@ class Tenant < ApplicationRecord
     end
   end
 
-  def manifest_identity
+  def manifest_identity(audience: :public)
     display = name.presence || PROVISIONAL_MANIFEST_NAME
 
-    {
-      id: "/?tenant=#{subdomain}",
-      name: display,
-      short_name: display.truncate(12, omission: ""),
-      start_url: "/",
-      scope: "/",
-      display: "standalone",
-      orientation: "portrait",
-      lang: "pt-BR"
-    }
+    if audience == :owner
+      {
+        id: "/owner?tenant=#{subdomain}",
+        name: "#{OWNER_MANIFEST_NAME_PREFIX}#{display}",
+        short_name: OWNER_MANIFEST_SHORT_NAME,
+        start_url: OWNER_START_URL,
+        scope: OWNER_SCOPE,
+        display: "standalone",
+        orientation: "portrait",
+        lang: "pt-BR"
+      }
+    else
+      {
+        id: "/?tenant=#{subdomain}",
+        name: display,
+        short_name: display.truncate(12, omission: ""),
+        start_url: "/",
+        scope: "/",
+        display: "standalone",
+        orientation: "portrait",
+        lang: "pt-BR"
+      }
+    end
   end
 
   private
