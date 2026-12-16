@@ -17,13 +17,13 @@ class Components::InstallInvite < Components::Base
   IDENTITY_CLASS = "flex items-center gap-3.5".freeze
   ICON_CLASS = "h-13 w-13 flex-none rounded-[14px]".freeze
   TEXT_COLUMN_CLASS = "grid flex-grow gap-[3px]".freeze
-  ACTIONS_CLASS = "flex gap-2".freeze
+  ACTIONS_CLASS = "flex gap-2.5".freeze
   STEPS_CLASS = "grid gap-2.5".freeze
   INSTALL_ICON_CLASS = "h-4.5 w-4.5".freeze
 
   CARD_CLASS = {
-    "owner" => "grid gap-4 rounded-[18px] border border-line bg-surface p-5 shadow-[0_8px_24px_rgba(14,26,36,0.10)]",
-    "client" => "grid gap-4 rounded-[18px] bg-(--theme-card) p-5 shadow-[0_8px_24px_rgba(14,26,36,0.10)]"
+    "owner" => "grid gap-3.5 rounded-2xl border border-line bg-surface p-5",
+    "client" => "grid gap-3.5 rounded-2xl bg-(--theme-card) p-5"
   }.freeze
   INITIAL_CLASS = {
     "owner" => "grid place-items-center bg-brand-600 text-[22px] leading-[normal] font-extrabold text-on-brand",
@@ -54,16 +54,20 @@ class Components::InstallInvite < Components::Base
     "client" => "grid h-6 w-6 flex-none place-items-center rounded-full bg-(--theme-accent) text-xs leading-[normal] font-extrabold text-(--theme-on-accent)"
   }.freeze
   STEP_TEXT_CLASS = {
-    "owner" => "flex-grow text-[13px] leading-[normal] text-ink",
-    "client" => "flex-grow text-[13px] leading-[normal] text-(--theme-on-card)"
+    "owner" => "flex-grow text-[14px] leading-[normal] text-ink",
+    "client" => "flex-grow text-[14px] leading-[normal] text-(--theme-on-card)"
   }.freeze
   STEP_ICON_CLASS = {
     "owner" => "h-5 w-5 flex-none text-ink",
     "client" => "h-5 w-5 flex-none text-(--theme-on-card)"
   }.freeze
   INSTALLED_CLASS = {
-    "owner" => "inline-flex min-h-11 flex-1 items-center justify-center rounded-[10px] border border-line bg-surface px-4 text-sm leading-[normal] font-bold text-ink-muted",
-    "client" => "inline-flex min-h-11 flex-1 items-center justify-center rounded-[10px] border border-(--theme-ghost) px-4 text-sm leading-[normal] font-bold text-(--theme-on-card-muted)"
+    "owner" => "inline-flex min-h-[46px] flex-1 items-center justify-center rounded-xl border border-line px-4 text-sm leading-[normal] font-extrabold text-ink",
+    "client" => "inline-flex min-h-[46px] flex-1 items-center justify-center rounded-xl border border-(--theme-ghost) px-4 text-sm leading-[normal] font-extrabold text-(--theme-on-card)"
+  }.freeze
+  INSTRUCTIONS_DISMISS_CLASS = {
+    "owner" => "inline-flex min-h-[46px] flex-1 items-center justify-center rounded-xl px-4 text-sm leading-[normal] font-extrabold text-ink-muted",
+    "client" => "inline-flex min-h-[46px] flex-1 items-center justify-center rounded-xl px-4 text-sm leading-[normal] font-extrabold text-(--theme-on-card-muted)"
   }.freeze
 
   def self.for_owner(name:, icon:, initial:, require_visit: false, mark_visit: false)
@@ -132,8 +136,8 @@ class Components::InstallInvite < Components::Base
         render_step(3, STEP_THREE) { render_check_icon }
       end
       div(class: ACTIONS_CLASS) do
-        button(type: "button", class: "#{tone(DISMISS_CLASS)} flex-1 justify-center", data: { action: "pwa-install#dismiss" }) { @dismiss_label }
         button(type: "button", class: tone(INSTALLED_CLASS), data: { action: "pwa-install#dismiss", pwa_install_forever_param: true }) { INSTALLED_LABEL }
+        button(type: "button", class: tone(INSTRUCTIONS_DISMISS_CLASS), data: { action: "pwa-install#dismiss" }) { @dismiss_label }
       end
     end
   end

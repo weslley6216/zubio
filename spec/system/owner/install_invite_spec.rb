@@ -30,7 +30,7 @@ RSpec.describe "Owner install invite", type: :system, js: true do
     expect(install_prompt_called?).to be(true)
   end
 
-  it "gives an iPhone the two manual steps and no install action" do
+  it "gives an iPhone the three manual steps and no install action" do
     create(:branding, tenant: tenant)
     emulate_iphone
     sign_in_owner(owner)
@@ -38,8 +38,26 @@ RSpec.describe "Owner install invite", type: :system, js: true do
 
     expect(page).to have_css("[data-pwa-install-target='instructions']:not([hidden])")
     expect(page).to have_text("Compartilhar")
+    expect(page).to have_text("Ver Mais")
     expect(page).to have_text("Adicionar à Tela de Início")
+    expect(page).to have_text("Adicionar")
     expect(page).to have_no_button(Components::InstallInvite::INSTALL_LABEL)
+    expect(page).to fit_the_phone_width
+  end
+
+  it "lets the owner refuse on the iPhone with Depois" do
+    create(:branding, tenant: tenant)
+    emulate_iphone
+    sign_in_owner(owner)
+    visit dashboard_url
+
+    click_on Components::InstallInvite::OWNER_DISMISS
+    expect(page).to have_css("[data-controller='pwa-install'][hidden]", visible: :all)
+
+    visit dashboard_url
+
+    expect(page).to have_css("[data-controller='pwa-install'][hidden]", visible: :all)
+    expect(page).to fit_the_phone_width
   end
 
   it "gives an iPad that presents itself as a Mac the two manual steps" do

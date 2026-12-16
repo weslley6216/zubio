@@ -13,8 +13,8 @@ export default class extends Controller {
 
   connect() {
     if (this.standalonePathValue && this.#isStandalone()) this.#recordInstallation()
-    if (this.markVisitValue) this.#markVisit()
     this.invited = !this.#dismissed() && (!this.requireVisitValue || this.#visited())
+    if (this.markVisitValue) this.#markVisit()
 
     this.installEvent = null
     this.onBeforeInstallPrompt = (event) => this.#capture(event)
