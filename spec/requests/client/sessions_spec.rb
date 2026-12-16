@@ -13,6 +13,8 @@ RSpec.describe "Client session", type: :request do
 
       expect(response.body).to include("Entre para agendar", "Continuar com o Google", "Continuar sem conta")
       expect(response.body).to include(%(href="#{new_client_service_booking_path(service)}"))
+      expect(response.body).to include("Entre para marcar e acompanhar seus horários.")
+      expect(response.body).not_to include("seus horários na")
     end
 
     it "paints the logo-less initial on the theme card instead of the brand accent" do
