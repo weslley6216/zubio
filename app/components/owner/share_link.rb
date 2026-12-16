@@ -69,7 +69,7 @@ class Components::Owner::ShareLink < Components::Base
 
   def address = "https://#{@host}"
 
-  def message = "Oi! Agende seu horário na #{@name}: #{address}"
+  def message = "Oi! Agende seu horário: #{@name}, #{address}"
 
   def whatsapp_url = "https://wa.me/?text=#{CGI.escape(message)}"
 end

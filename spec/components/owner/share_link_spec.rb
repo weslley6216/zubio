@@ -21,7 +21,8 @@ RSpec.describe Components::Owner::ShareLink, type: :component do
     document = Nokogiri::HTML5.fragment(described_class.new(host: "barbearia-do-ze.zubio.com.br", name: "Barbearia do Zé").call)
 
     message = CGI.unescape(document.at_css("a[href*='wa.me']")["href"].split("text=").last)
-    expect(message).to include("Oi! Agende seu horário na Barbearia do Zé")
+    expect(message).to include("Oi! Agende seu horário: Barbearia do Zé,")
+    expect(message).not_to include("horário na Barbearia")
     expect(message).to include("https://barbearia-do-ze.zubio.com.br")
   end
 
