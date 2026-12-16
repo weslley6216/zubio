@@ -96,6 +96,15 @@ RSpec.describe Components::InstallInvite, type: :component do
     expect(fragment.at_css("[data-pwa-install-target='instructions'] [class*='bg-surface-2']")).not_to be_nil
   end
 
+  it "keeps the install card raised while the iPhone card stays flat, each on its own prancheta" do
+    html = render_phlex(described_class.for_owner(name: "Barbearia do Zé", icon: nil, initial: "B"))
+
+    fragment = Nokogiri::HTML5.fragment(html)
+    expect(fragment.at_css("[data-pwa-install-target='action']")["class"]).to include("gap-4", "rounded-[18px]", "shadow-")
+    expect(fragment.at_css("[data-pwa-install-target='instructions']")["class"]).to include("gap-3.5", "rounded-2xl")
+    expect(fragment.at_css("[data-pwa-install-target='instructions']")["class"]).not_to include("shadow-")
+  end
+
   it "does not render the reference-board eyebrows or the dashed cross-persona note" do
     html = render_phlex(described_class.for_owner(name: "Barbearia do Zé", icon: nil, initial: "B"))
 

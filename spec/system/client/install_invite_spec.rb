@@ -18,7 +18,7 @@ RSpec.describe "Client install invite", type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
-  it "gives an iPhone the two Safari steps on the receipt, with no install button" do
+  it "gives an iPhone the three Safari steps on the receipt, with no install button" do
     appointment = create(:appointment, tenant: tenant)
     emulate_iphone
     sign_in_client(appointment.client)
@@ -158,9 +158,9 @@ RSpec.describe "Client install invite", type: :system, js: true do
     instructions = "[data-pwa-install-target='instructions']"
     expect(page).to have_css("#{instructions}:not([hidden])")
     expect(computed("#{instructions} p", "lineHeight")).to eq("normal")
-    expect(computed("#{instructions} p", "letterSpacing")).to eq("-0.16px")
-    expect(computed("#{instructions} p + p", "lineHeight")).to eq("normal")
-    expect(computed("#{instructions} strong", "lineHeight")).to eq("normal")
+    expect(computed("#{instructions} p", "letterSpacing")).to eq("normal")
+    expect(computed("#{instructions} p + p", "lineHeight")).to eq("18.2px")
+    expect(computed("#{instructions} strong", "lineHeight")).to eq("19.6px")
     expect(computed("#{instructions} button", "lineHeight")).to eq("normal")
   end
 

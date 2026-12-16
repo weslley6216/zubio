@@ -60,7 +60,7 @@ RSpec.describe "Owner install invite", type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
-  it "gives an iPad that presents itself as a Mac the two manual steps" do
+  it "gives an iPad that presents itself as a Mac the three manual steps" do
     create(:branding, tenant: tenant)
     emulate_ipad_in_desktop_mode
     sign_in_owner(owner)
