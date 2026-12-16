@@ -14,7 +14,7 @@ class Views::Owner::Appointments::New < Views::Base
   TODAY_LABEL = "hoje".freeze
   MARK_LABEL = "Marcar".freeze
   PHONE_PLACEHOLDER = "(11) 90000-0000".freeze
-  NAME_PLACEHOLDER = "Como ela se chama".freeze
+  NAME_PLACEHOLDER = "Nome do cliente".freeze
 
   PAGE_CLASS = "mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-surface-2 leading-[normal] text-ink".freeze
   HEADER_CLASS = "flex items-center gap-3 border-b border-line bg-surface px-5 py-3.5".freeze
