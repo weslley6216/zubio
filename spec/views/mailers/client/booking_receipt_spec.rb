@@ -51,8 +51,24 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
     expect(html).to include("45 min · termina 10:30")
     expect(html).to include("R$ 60,00")
     expect(html).to include("Horário confirmado")
-    expect(html).to include("A Mary já está sabendo, Ana.")
+    expect(html).to include("Mary já está sabendo, Ana.")
+    expect(html).not_to include("A Mary já está sabendo")
     expect(Nokogiri::HTML5(html).at_css("html")["lang"]).to eq("pt-BR")
+  end
+
+  it "greets without an article before a masculine professional's name" do
+    tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
+    branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
+    professional = create(:professional, tenant: tenant, display_name: "Kauê Souza")
+    service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
+    client = create(:client, tenant: tenant, name: "Rafael Lima")
+    appointment = create(:appointment, tenant: tenant, professional: professional, service: service, client: client,
+      starts_at: Time.zone.local(2026, 11, 10, 9, 45))
+
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, appointment: appointment))
+
+    expect(html).to include("Kauê já está sabendo, Rafael.")
+    expect(html).not_to include("A Kauê")
   end
 
   it "links the button to the appointment on the establishment's host" do
