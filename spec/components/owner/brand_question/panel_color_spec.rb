@@ -8,6 +8,8 @@ RSpec.describe Components::Owner::BrandQuestion::PanelColor, type: :component do
 
     expect(html).to include(described_class::TITLE)
     expect(html).to include(described_class::HELP)
+    expect(html).to include("A página dos seus clientes continua")
+    expect(html).not_to include("suas clientes")
   end
 
   it "offers a row that follows the brand accent, marked when no panel color is stored" do
