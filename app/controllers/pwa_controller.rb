@@ -1,7 +1,6 @@
 class PwaController < ApplicationController
   skip_forgery_protection only: :service_worker
 
-  BACKGROUND_COLOR = "#ffffff".freeze
   CACHE_WINDOW = 365.days
   STARTUP_SCHEMES = %w[light dark].freeze
   DEFAULT_ICONS = [
@@ -15,7 +14,7 @@ class PwaController < ApplicationController
 
     render json: tenant.manifest_identity.merge(
       theme_color: branding.brand_600,
-      background_color: BACKGROUND_COLOR,
+      background_color: branding.theme.background,
       icons: icons_for(branding)
     ), content_type: "application/manifest+json"
   end
@@ -26,7 +25,7 @@ class PwaController < ApplicationController
 
     render json: tenant.manifest_identity(audience: :owner).merge(
       theme_color: branding.panel_scale.hex,
-      background_color: BACKGROUND_COLOR,
+      background_color: branding.panel_background(:light),
       icons: owner_icons_for(branding)
     ), content_type: "application/manifest+json"
   end

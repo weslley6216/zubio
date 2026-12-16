@@ -77,6 +77,15 @@ RSpec.describe "PWA manifest", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
+    it "paints the install background with the tenant's theme background, not white" do
+      create(:branding, :with_background, tenant: create(:tenant, subdomain: "themed"))
+      host! "themed.zubio.com.br"
+
+      get "/manifest.webmanifest"
+
+      expect(JSON.parse(response.body)["background_color"]).to eq("#16324A")
+    end
+
     describe "tenant isolation" do
       it "resolves the manifest icons to the tenant's own logo blob" do
         earlier_tenant = create(:tenant, subdomain: "earlier-tenant")
@@ -146,6 +155,17 @@ RSpec.describe "PWA manifest", type: :request do
         [ "512x512", "maskable" ]
       )
       expect(icons.map { |icon| icon["src"] }).to all(start_with("/owner/app-icon"))
+    end
+
+    it "paints the owner install background with the light panel canvas, not white" do
+      tenant = create(:tenant, subdomain: "agenda")
+      branding = create(:branding, tenant: tenant, panel_color: "#2F6FEB")
+      host! "agenda.zubio.com.br"
+
+      get "/owner/manifest.webmanifest"
+
+      expect(JSON.parse(response.body)["background_color"]).to eq(branding.panel_background(:light))
+      expect(JSON.parse(response.body)["background_color"]).not_to eq("#ffffff")
     end
 
     it "serves each owner icon same-origin with 200" do
