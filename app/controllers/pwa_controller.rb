@@ -3,6 +3,7 @@ class PwaController < ApplicationController
 
   BACKGROUND_COLOR = "#ffffff".freeze
   CACHE_WINDOW = 365.days
+  STARTUP_SCHEMES = %w[light dark].freeze
   DEFAULT_ICONS = [
     { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "any" },
     { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
@@ -43,11 +44,41 @@ class PwaController < ApplicationController
     send_data icon[:data], type: icon[:content_type], disposition: "inline"
   end
 
+  def startup_image
+    device = startup_device
+    return head :not_found unless device
+
+    branding = ActsAsTenant.current_tenant.branding_or_default
+    image = Rails.cache.fetch("#{cache_key_prefix}/startup/#{startup_cache_suffix(device)}") { branding.client_startup_image(**device) }
+    apply_cache_policy(branding.owner_icon_digest)
+    send_data image[:data], type: image[:content_type], disposition: "inline"
+  end
+
+  def owner_startup_image
+    device = startup_device
+    scheme = params[:scheme].to_s
+    return head :not_found unless device && STARTUP_SCHEMES.include?(scheme)
+
+    branding = ActsAsTenant.current_tenant.branding_or_default
+    image = Rails.cache.fetch("#{cache_key_prefix}/owner-startup/#{scheme}/#{startup_cache_suffix(device)}") { branding.owner_startup_image(scheme: scheme.to_sym, **device) }
+    apply_cache_policy(branding.owner_icon_digest)
+    send_data image[:data], type: image[:content_type], disposition: "inline"
+  end
+
   def service_worker
     render template: "pwa/service-worker", layout: false
   end
 
   private
+
+  def startup_device
+    tuple = { width: params[:w].to_i, height: params[:h].to_i, ratio: params[:r].to_i }
+    Branding::STARTUP_IMAGE_DEVICES.find { |device| device == tuple }
+  end
+
+  def startup_cache_suffix(device)
+    "#{device[:width]}x#{device[:height]}@#{device[:ratio]}"
+  end
 
   def icons_for(branding)
     variants = branding.icon_variants
