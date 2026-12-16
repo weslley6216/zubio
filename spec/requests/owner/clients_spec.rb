@@ -5,7 +5,7 @@ RSpec.describe "Owner clients", type: :request do
   let(:owner) { create(:user, :with_professional, tenant: tenant, name: "Ana Lima", email: "ana@example.com", password: "s3cr3t123") }
 
   describe "GET /owner/clients" do
-    it "shows 'Suas clientes', the count and one row per client with initials and name" do
+    it "shows 'Seus clientes', the count and one row per client with initials and name" do
       travel_to Time.zone.local(2026, 9, 8, 7, 0) do
         create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
         create(:client, tenant: tenant, name: "Bruna Salles")
@@ -15,7 +15,8 @@ RSpec.describe "Owner clients", type: :request do
         get owner_clients_path
 
         document = Nokogiri::HTML5(response.body)
-        expect(document.text).to include("Suas clientes")
+        expect(document.text).to include("Seus clientes")
+        expect(document.text).not_to include("Suas clientes")
         expect(document.text).to include("3")
         expect(document.text).to include("Ana Paula Ribeiro").and include("AP")
         expect(document.text).to include("Bruna Salles").and include("BS")
@@ -97,7 +98,7 @@ RSpec.describe "Owner clients", type: :request do
 
       get owner_clients_path(q: "zzz")
 
-      expect(response.body).to include("Nenhuma cliente com esse nome ou telefone.")
+      expect(response.body).to include("Nenhum cliente com esse nome ou telefone.")
       expect(response.body).not_to include("Camila Nunes")
     end
 
@@ -127,6 +128,10 @@ RSpec.describe "Owner clients", type: :request do
 
       expect(response.body).to include(tenant.canonical_host)
       expect(response.body).to include(Components::Owner::ShareLink::WHATSAPP_LABEL)
+      expect(response.body).to include("Nenhum cliente ainda")
+      expect(response.body).to include("Mande esse endereço para os seus clientes.")
+      expect(response.body).not_to include("suas clientes")
+      expect(response.body).not_to include("elas")
     end
 
     it "redirects an anonymous visitor to the login and leaks no name or phone" do

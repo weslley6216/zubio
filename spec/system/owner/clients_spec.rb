@@ -14,7 +14,7 @@ RSpec.describe "Owner clients screen", type: :system, js: true do
 
       visit "http://#{tenant.subdomain}.zubio.com.br#{owner_clients_path}"
 
-      expect(page).to have_text("Suas clientes")
+      expect(page).to have_text("Seus clientes")
       expect(page).to fit_the_phone_width
     end
   end

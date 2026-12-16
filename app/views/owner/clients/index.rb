@@ -1,5 +1,5 @@
 class Views::Owner::Clients::Index < Views::Base
-  TITLE = "Suas clientes".freeze
+  TITLE = "Seus clientes".freeze
   SEARCH_PLACEHOLDER = "Nome ou telefone".freeze
   SEARCH_LABEL = "Buscar cliente por nome ou telefone".freeze
   FOOTER_MOBILE = "Quem agenda pelo seu link entra aqui sozinho. A lista é sua e não aparece para nenhum outro estabelecimento.".freeze
