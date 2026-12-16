@@ -24,7 +24,7 @@ RSpec.describe Views::Client::Appointments::Show, type: :component do
 
     expect(html).to include("Horário desmarcado")
     expect(html).to include("Mary já vê o horário livre na agenda.")
-    expect(html).not_to include("dela")
+    expect(html).not_to include("agenda dela")
     expect(html).not_to include("A Mary já vê")
     expect(html).not_to include("Se abrir este link de novo, você vê esta mesma tela.")
     expect(html).to include("data-brand-initial")

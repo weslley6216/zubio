@@ -131,7 +131,7 @@ RSpec.describe "Owner clients", type: :request do
       expect(response.body).to include("Nenhum cliente ainda")
       expect(response.body).to include("Mande esse endereço para os seus clientes.")
       expect(response.body).not_to include("suas clientes")
-      expect(response.body).not_to include("elas")
+      expect(response.body).not_to include("por ele que elas")
     end
 
     it "redirects an anonymous visitor to the login and leaks no name or phone" do

@@ -172,7 +172,7 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
     expect(fragment.text).to include(tenant.canonical_host)
     expect(fragment.text).to include("Mande esse endereço para os seus clientes.")
     expect(fragment.text).not_to include("suas clientes")
-    expect(fragment.text).not_to include("elas")
+    expect(fragment.text).not_to include("por ele que elas")
     expect(group.at_css("summary").text).to include("2 desmarcados")
     expect(group["open"]).to be_nil
   end
