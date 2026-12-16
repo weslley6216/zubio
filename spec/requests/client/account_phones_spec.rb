@@ -16,6 +16,8 @@ RSpec.describe "Client account phone", type: :request do
     get new_client_account_phone_path(token: identity_token)
 
     expect(response.body).to include("Qual é o seu WhatsApp?", "Ana Paula Ribeiro")
+    expect(response.body).to include("Usamos só para falar dos seus horários. Pedimos só desta vez.")
+    expect(response.body).not_to include("fala com você sobre seus horários")
   end
 
   it "themes the phone field with a visible focus ring" do
