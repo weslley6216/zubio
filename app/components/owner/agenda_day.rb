@@ -5,7 +5,7 @@ class Components::Owner::AgendaDay < Components::Base
 
   EMPTY_TITLE = "Nenhum agendamento neste dia.".freeze
   SHARE_LABEL = "Seu link".freeze
-  SHARE_HELPER = "Mande esse endereço para suas clientes. É por ele que elas escolhem o horário.".freeze
+  SHARE_HELPER = "Mande esse endereço para os seus clientes. É por ele que eles marcam horário.".freeze
   NEW_APPOINTMENT_LABEL = "Novo agendamento".freeze
   NEW_APPOINTMENT_CLASS = "flex min-h-[40px] flex-none items-center gap-1.5 rounded-[10px] bg-brand-600 px-3.5 text-[13px] font-bold text-on-brand".freeze
   NEW_APPOINTMENT_ICON_CLASS = "h-4 w-4 flex-none".freeze
