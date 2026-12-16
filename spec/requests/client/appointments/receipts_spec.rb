@@ -47,6 +47,19 @@ RSpec.describe "Public booking receipt", type: :request do
     expect(response.body).not_to include("Barba do Zé")
   end
 
+  it "greets the client without an article before the professional's name" do
+    professional = create(:professional, tenant: tenant, display_name: "Kauê Souza")
+    service = create(:service, tenant: tenant, name: "Design de sobrancelhas")
+    client = create(:client, tenant: tenant, name: "Rafael Lima")
+    appointment = create(:appointment, tenant: tenant, professional: professional, service: service, client: client)
+    host! "mary.zubio.com.br"
+
+    get client_receipt_path(appointment.cancel_token)
+
+    expect(response.body).to include("Kauê já está sabendo, Rafael.")
+    expect(response.body).not_to include("A Kauê")
+  end
+
   it "offers the install invite to a client who has not installed the app yet" do
     appointment = create(:appointment, tenant: tenant)
     sign_in_client(appointment.client)

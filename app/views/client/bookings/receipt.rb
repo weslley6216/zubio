@@ -1,6 +1,6 @@
 class Views::Client::Bookings::Receipt < Views::Base
   SUCCESS_TITLE = "Horário confirmado".freeze
-  SUBTITLE = "A %<professional>s já está sabendo, %<client>s.".freeze
+  SUBTITLE = "%<professional>s já está sabendo, %<client>s.".freeze
   WHEN_LABEL = "Quando".freeze
   SERVICE_LABEL = "Serviço".freeze
   DURATION_LABEL = "Duração".freeze
@@ -9,7 +9,7 @@ class Views::Client::Bookings::Receipt < Views::Base
   SENT_BODY_TAIL = ". Este horário também fica em Meus agendamentos, onde você pode desmarcar.".freeze
   MY_APPOINTMENTS_LABEL = "Ver meus agendamentos".freeze
   INVITE_TITLE = "Não perca este horário".freeze
-  INVITE_BODY = "Entre com o Google e ele fica salvo em Meus agendamentos, com o comprovante no seu e-mail. Sem conta, para desmarcar você fala com a %<professional>s.".freeze
+  INVITE_BODY = "Entre com o Google e ele fica salvo em Meus agendamentos, com o comprovante no seu e-mail. Sem conta, para desmarcar você fala com %<professional>s.".freeze
   REBOOK_LABEL = "Marcar outro horário".freeze
   CANCEL_LABEL = "Desmarcar este horário".freeze
   FOOTER_NOTE = "Esta tela também é o comprovante.".freeze
