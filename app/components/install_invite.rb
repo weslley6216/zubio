@@ -1,15 +1,16 @@
 class Components::InstallInvite < Components::Base
-  IOS_HELPER = "São dois toques no Safari.".freeze
   INSTALL_LABEL = "Instalar agora".freeze
   INSTALLED_LABEL = "Já instalei".freeze
-  STEP_ONE = [ "Toque em ", "Compartilhar", " na barra do Safari" ].freeze
-  STEP_TWO = [ "Escolha ", "Adicionar à Tela de Início", "" ].freeze
+  STEP_ONE = [ [ "No menu do Safari, toque em ", false ], [ "Compartilhar", true ] ].freeze
+  STEP_TWO = [ [ "Escolha ", false ], [ "Adicionar à Tela de Início", true ],
+               [ ". Se não aparecer, toque antes em ", false ], [ "Ver Mais", true ] ].freeze
+  STEP_THREE = [ [ "Confirme em ", false ], [ "Adicionar", true ] ].freeze
 
   OWNER_TITLE = "Tenha sua agenda na tela inicial".freeze
-  OWNER_ACTION_HELPER = "Abre como aplicativo, com sua marca e sem navegador.".freeze
+  OWNER_ACTION_HELPER = "Abre direto nos atendimentos do dia.".freeze
   OWNER_DISMISS = "Depois".freeze
   CLIENT_TITLE = "%s na sua tela inicial".freeze
-  CLIENT_ACTION_HELPER = "Marque o próximo horário em um toque e veja seus agendamentos.".freeze
+  CLIENT_ACTION_HELPER = "Marque o próximo horário e veja os seus.".freeze
   CLIENT_DISMISS = "Agora não".freeze
   CLIENT_SNOOZE_DAYS = 7
 
@@ -61,13 +62,14 @@ class Components::InstallInvite < Components::Base
     "client" => "h-5 w-5 flex-none text-(--theme-on-card)"
   }.freeze
   INSTALLED_CLASS = {
-    "owner" => "inline-flex min-h-11 items-center justify-self-start rounded-[10px] border border-line bg-surface px-4 text-sm leading-[normal] font-bold text-ink-muted",
-    "client" => "inline-flex min-h-11 items-center justify-self-start rounded-[10px] border border-(--theme-ghost) px-4 text-sm leading-[normal] font-bold text-(--theme-on-card-muted)"
+    "owner" => "inline-flex min-h-11 flex-1 items-center justify-center rounded-[10px] border border-line bg-surface px-4 text-sm leading-[normal] font-bold text-ink-muted",
+    "client" => "inline-flex min-h-11 flex-1 items-center justify-center rounded-[10px] border border-(--theme-ghost) px-4 text-sm leading-[normal] font-bold text-(--theme-on-card-muted)"
   }.freeze
 
-  def self.for_owner(name:, icon:, initial:)
+  def self.for_owner(name:, icon:, initial:, require_visit: false, mark_visit: false)
     new(name: name, icon: icon, initial: initial,
-        title: OWNER_TITLE, action_helper: OWNER_ACTION_HELPER, dismiss_label: OWNER_DISMISS, audience: "owner")
+        title: OWNER_TITLE, action_helper: OWNER_ACTION_HELPER, dismiss_label: OWNER_DISMISS, audience: "owner",
+        require_visit: require_visit, mark_visit: mark_visit)
   end
 
   def self.for_client(name:, icon:, initial:, require_visit: false, mark_visit: false, standalone_path: nil)
@@ -123,12 +125,16 @@ class Components::InstallInvite < Components::Base
 
   def render_instructions_card
     div(class: tone(CARD_CLASS), data: { pwa_install_target: "instructions" }, hidden: true) do
-      render_identity(IOS_HELPER)
+      render_identity(@action_helper)
       div(class: STEPS_CLASS) do
         render_step(1, STEP_ONE) { render_share_icon }
         render_step(2, STEP_TWO) { render_plus_square_icon }
+        render_step(3, STEP_THREE) { render_check_icon }
       end
-      button(type: "button", class: tone(INSTALLED_CLASS), data: { action: "pwa-install#dismiss", pwa_install_forever_param: true }) { INSTALLED_LABEL }
+      div(class: ACTIONS_CLASS) do
+        button(type: "button", class: "#{tone(DISMISS_CLASS)} flex-1 justify-center", data: { action: "pwa-install#dismiss" }) { @dismiss_label }
+        button(type: "button", class: tone(INSTALLED_CLASS), data: { action: "pwa-install#dismiss", pwa_install_forever_param: true }) { INSTALLED_LABEL }
+      end
     end
   end
 
@@ -144,20 +150,18 @@ class Components::InstallInvite < Components::Base
 
   def render_icon
     if @icon
-      img(src: rails_storage_proxy_path(@icon), alt: @name, class: "#{ICON_CLASS} object-cover")
+      src = @icon.is_a?(String) ? @icon : rails_storage_proxy_path(@icon)
+      img(src: src, alt: @name, class: "#{ICON_CLASS} object-cover")
     else
       span(class: "#{ICON_CLASS} #{tone(INITIAL_CLASS)}", data: { brand_initial: true }) { @initial }
     end
   end
 
-  def render_step(number, parts)
-    prefix, highlight, suffix = parts
+  def render_step(number, segments)
     div(class: tone(STEP_ROW_CLASS)) do
       span(class: tone(STEP_NUMBER_CLASS)) { number.to_s }
       span(class: tone(STEP_TEXT_CLASS)) do
-        plain prefix
-        strong { highlight }
-        plain suffix
+        segments.each { |text, strong_text| strong_text ? strong { text } : plain(text) }
       end
       yield
     end
@@ -173,5 +177,9 @@ class Components::InstallInvite < Components::Base
 
   def render_plus_square_icon
     render Components::Icon.new(:square_plus, class: tone(STEP_ICON_CLASS))
+  end
+
+  def render_check_icon
+    render Components::Icon.new(:check, class: tone(STEP_ICON_CLASS))
   end
 end

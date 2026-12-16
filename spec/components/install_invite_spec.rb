@@ -37,19 +37,55 @@ RSpec.describe Components::InstallInvite, type: :component do
     expect(action.at_css("[data-action='pwa-install#install']")).not_to be_nil
   end
 
-  it "spells the two Safari steps in the instructions card and never offers to install there" do
+  it "gives an iPhone the three manual steps and never offers to install there" do
     html = render_phlex(described_class.for_owner(name: "Barbearia do Zé", icon: nil, initial: "B"))
 
     instructions = Nokogiri::HTML5.fragment(html).at_css("[data-pwa-install-target='instructions']")
-    expect(instructions.text).to include("Compartilhar", "Adicionar à Tela de Início", described_class::INSTALLED_LABEL)
+    expect(instructions.text).to include("Compartilhar", "Ver Mais", "Adicionar à Tela de Início", "Adicionar")
     expect(instructions.text).not_to include(described_class::INSTALL_LABEL)
+  end
+
+  it "never promises a number of taps" do
+    html = render_phlex(described_class.for_owner(name: "Barbearia do Zé", icon: nil, initial: "B"))
+
+    expect(html).not_to include("dois toques")
+    expect(html).not_to include("São dois toques")
+  end
+
+  it "offers both Depois and Já instalei on the iPhone card" do
+    html = render_phlex(described_class.for_owner(name: "Barbearia do Zé", icon: nil, initial: "B"))
+
+    instructions = Nokogiri::HTML5.fragment(html).at_css("[data-pwa-install-target='instructions']")
+    dismissers = instructions.css("[data-action*='pwa-install#dismiss']")
+    forever = instructions.css("[data-pwa-install-forever-param]")
+
+    expect(dismissers.map(&:text)).to contain_exactly(described_class::OWNER_DISMISS, described_class::INSTALLED_LABEL)
+    expect(forever.map(&:text)).to contain_exactly(described_class::INSTALLED_LABEL)
+  end
+
+  it "subtitles the owner invite with the canvas copy" do
+    html = render_phlex(described_class.for_owner(name: "Barbearia do Zé", icon: nil, initial: "B"))
+
+    expect(html).to include("Abre direto nos atendimentos do dia.")
+    expect(html).not_to include("com sua marca e sem navegador")
+  end
+
+  it "shows the badged owner icon from a url when given one" do
+    html = render_phlex(described_class.for_owner(name: "Barbearia do Zé", icon: "/owner/app-icon?size=192&purpose=any&v=abc123", initial: "B"))
+
+    image = Nokogiri::HTML5.fragment(html).at_css("img")
+    expect(image["src"]).to eq("/owner/app-icon?size=192&purpose=any&v=abc123")
   end
 
   it "wires both the defer and the already-installed buttons to dismiss" do
     html = render_phlex(described_class.for_owner(name: "Barbearia do Zé", icon: nil, initial: "B"))
+    fragment = Nokogiri::HTML5.fragment(html)
 
-    dismissers = Nokogiri::HTML5.fragment(html).css("[data-action*='pwa-install#dismiss']")
-    expect(dismissers.map(&:text)).to contain_exactly(described_class::OWNER_DISMISS, described_class::INSTALLED_LABEL)
+    action_dismissers = fragment.at_css("[data-pwa-install-target='action']").css("[data-action*='pwa-install#dismiss']")
+    instructions_dismissers = fragment.at_css("[data-pwa-install-target='instructions']").css("[data-action*='pwa-install#dismiss']")
+
+    expect(action_dismissers.map(&:text)).to contain_exactly(described_class::OWNER_DISMISS)
+    expect(instructions_dismissers.map(&:text)).to contain_exactly(described_class::OWNER_DISMISS, described_class::INSTALLED_LABEL)
   end
 
   it "dresses the card in theme tokens so it reads in light and dark" do
@@ -83,7 +119,7 @@ RSpec.describe Components::InstallInvite, type: :component do
       fragment = Nokogiri::HTML5.fragment(html)
       expect(html).to include("Titiko Crochê na sua tela inicial")
       expect(html).not_to include("Tenha a Titiko Crochê")
-      expect(html).to include("Marque o próximo horário em um toque e veja seus agendamentos.")
+      expect(html).to include("Marque o próximo horário e veja os seus.")
       action = fragment.at_css("[data-pwa-install-target='action']")
       expect(action.text).to include("Agora não")
       expect(fragment.at_css("[data-controller='pwa-install']")["data-pwa-install-snooze-days-value"]).to eq("7")
