@@ -5,14 +5,14 @@ RSpec.describe "Owner appointments client search", type: :request do
   let(:owner) { create(:user, :with_professional, tenant: tenant, name: "Ana Lima", email: "ana@example.com", password: "s3cr3t123") }
 
   describe "GET /owner/appointments/client_search" do
-    it "shows the matched client with 'já é sua cliente'" do
+    it "shows the matched client with 'já é cliente'" do
       create(:client, tenant: tenant, name: "Juliana Prado", phone: "11991234455")
       sign_in_owner(owner)
 
       get owner_appointments_client_search_path(phone: "(11) 99123")
 
       expect(response.body).to include("Juliana Prado")
-      expect(response.body).to include("já é sua cliente")
+      expect(response.body).to include("já é cliente")
     end
 
     it "offers 'Cliente nova com este telefone' and asks for the name when nothing matches" do
@@ -21,7 +21,7 @@ RSpec.describe "Owner appointments client search", type: :request do
       get owner_appointments_client_search_path(phone: "(11) 97000-1111")
 
       expect(response.body).to include("Cliente nova com este telefone")
-      expect(response.body).not_to include("já é sua cliente")
+      expect(response.body).not_to include("já é cliente")
     end
 
     it "returns an empty frame below four digits" do
@@ -30,7 +30,7 @@ RSpec.describe "Owner appointments client search", type: :request do
 
       get owner_appointments_client_search_path(phone: "119")
 
-      expect(response.body).not_to include("já é sua cliente")
+      expect(response.body).not_to include("já é cliente")
       expect(response.body).not_to include("Cliente nova com este telefone")
     end
 

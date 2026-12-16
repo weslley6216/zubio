@@ -34,7 +34,7 @@ RSpec.describe "Owner books a new appointment", type: :system, js: true do
     fill_in "phone", with: "11 99123"
 
     expect(page).to have_content("Juliana Prado")
-    expect(page).to have_content("já é sua cliente")
+    expect(page).to have_content("já é cliente")
     find("[data-client-id='#{client.id}']").click
 
     expect(page).to have_select("service_id", selected: "Design com henna · 60 min")

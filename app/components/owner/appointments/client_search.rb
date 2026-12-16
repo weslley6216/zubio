@@ -2,7 +2,7 @@ class Components::Owner::Appointments::ClientSearch < Components::Base
   include Phlex::Rails::Helpers::TurboFrameTag
 
   FRAME_ID = "client-search-results".freeze
-  MATCH_LABEL = "já é sua cliente".freeze
+  MATCH_LABEL = "já é cliente".freeze
   NEW_CLIENT_LABEL = "Cliente nova com este telefone".freeze
 
   CARD_CLASS = "rounded-xl border border-line bg-surface overflow-hidden".freeze
