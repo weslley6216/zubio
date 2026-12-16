@@ -37,4 +37,21 @@ RSpec.describe Branding::PrecomputeVariantsJob, type: :job do
 
     expect(branding.apple_touch_icon.image).to be_present
   end
+
+  it "warms the owner badged icons for the tenant's branding" do
+    tenant = create(:tenant)
+    create(:branding, :with_logo, tenant: tenant)
+
+    described_class.perform_now(tenant.id)
+
+    expect(Rails.cache.read("#{tenant.cache_key_prefix}/owner-icon/192/any")).to be_present
+  end
+
+  it "skips owner icons when the tenant has no logo" do
+    tenant = create(:tenant)
+    create(:branding, tenant: tenant)
+
+    expect { described_class.perform_now(tenant.id) }.not_to raise_error
+    expect(Rails.cache.read("#{tenant.cache_key_prefix}/owner-icon/192/any")).to be_nil
+  end
 end

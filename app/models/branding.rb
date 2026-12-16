@@ -20,6 +20,7 @@ class Branding < ApplicationRecord
   OPAQUE_BACKGROUND = [ 255, 255, 255 ].freeze
   OWNER_ICON_SIZES = [ [ 192, "any" ], [ 512, "any" ], [ 512, "maskable" ] ].freeze
   OWNER_APPLE_TOUCH_SIZE = 180
+  OWNER_ICON_VARIANTS = (OWNER_ICON_SIZES + [ [ OWNER_APPLE_TOUCH_SIZE, "apple" ] ]).freeze
   OWNER_BADGE_DIAMETER_RATIO = 0.40
   OWNER_BADGE_RING_RATIO = 0.10
   OWNER_BADGE_INSET_RATIO = 0.075

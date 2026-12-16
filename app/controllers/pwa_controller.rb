@@ -7,7 +7,6 @@ class PwaController < ApplicationController
     { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "any" },
     { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
   ].freeze
-  OWNER_ICON_VARIANTS = (Branding::OWNER_ICON_SIZES + [ [ Branding::OWNER_APPLE_TOUCH_SIZE, "apple" ] ]).freeze
 
   def manifest
     tenant = ActsAsTenant.current_tenant
@@ -34,7 +33,7 @@ class PwaController < ApplicationController
   def owner_icon
     size = params[:size].to_i
     purpose = params[:purpose].to_s
-    return head :not_found unless OWNER_ICON_VARIANTS.include?([ size, purpose ])
+    return head :not_found unless Branding::OWNER_ICON_VARIANTS.include?([ size, purpose ])
 
     branding = ActsAsTenant.current_tenant.branding_or_default
     icon = Rails.cache.fetch("#{cache_key_prefix}/owner-icon/#{size}/#{purpose}") { branding.owner_app_icon(size: size, purpose: purpose) }
