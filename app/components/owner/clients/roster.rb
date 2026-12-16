@@ -2,11 +2,11 @@ class Components::Owner::Clients::Roster < Components::Base
   include Phlex::Rails::Helpers::TurboFrameTag
 
   FRAME_ID = "clients".freeze
-  EMPTY_TITLE = "Nenhuma cliente ainda".freeze
+  EMPTY_TITLE = "Nenhum cliente ainda".freeze
   EMPTY_BODY = "Quem agenda pelo seu link aparece aqui.".freeze
   SHARE_LABEL = "Seu link".freeze
-  SHARE_HELPER = "Mande esse endereço para suas clientes. É por ele que elas escolhem o horário.".freeze
-  NO_RESULTS = "Nenhuma cliente com esse nome ou telefone.".freeze
+  SHARE_HELPER = "Mande esse endereço para os seus clientes. É por ele que eles marcam horário.".freeze
+  NO_RESULTS = "Nenhum cliente com esse nome ou telefone.".freeze
 
   def initialize(entries:, total:, tenant:)
     @entries = entries
