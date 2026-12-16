@@ -1,6 +1,6 @@
 class Views::Mailers::Client::BookingReceipt < Views::Base
   SUCCESS_TITLE = "Horário confirmado".freeze
-  SUBTITLE = "A %<professional>s já está sabendo, %<client>s.".freeze
+  SUBTITLE = "%<professional>s já está sabendo, %<client>s.".freeze
   WHEN_LABEL = "Quando".freeze
   SERVICE_LABEL = "Serviço".freeze
   DURATION_LABEL = "Duração".freeze

@@ -380,6 +380,8 @@ RSpec.describe "Owner services catalog", type: :request do
       expect(document.at_css("[data-owner-band] nav a[href='#{owner_services_path}']")["aria-current"]).to eq("page")
       expect(response.body).to include(Views::Owner::Services::Form::CREATE_LABEL)
       expect(document.at_css("[data-field='price'] input")["value"]).to be_nil
+      expect(response.body).to include("Como ele aparece para o cliente e quanto tempo ocupa a sua agenda.")
+      expect(response.body).not_to include("para a cliente")
     end
 
     it "requires the name and the duration but not the price or the description" do

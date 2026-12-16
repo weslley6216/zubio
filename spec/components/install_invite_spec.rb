@@ -81,11 +81,19 @@ RSpec.describe Components::InstallInvite, type: :component do
       html = render_phlex(described_class.for_client(name: "Titiko Crochê", icon: nil, initial: "T"))
 
       fragment = Nokogiri::HTML5.fragment(html)
-      expect(html).to include("Tenha a Titiko Crochê na tela inicial")
+      expect(html).to include("Titiko Crochê na sua tela inicial")
+      expect(html).not_to include("Tenha a Titiko Crochê")
       expect(html).to include("Marque o próximo horário em um toque e veja seus agendamentos.")
       action = fragment.at_css("[data-pwa-install-target='action']")
       expect(action.text).to include("Agora não")
       expect(fragment.at_css("[data-controller='pwa-install']")["data-pwa-install-snooze-days-value"]).to eq("7")
+    end
+
+    it "names the establishment without an article before any client's name" do
+      html = render_phlex(described_class.for_client(name: "Studio Aurora", icon: nil, initial: "S"))
+
+      expect(html).to include("Studio Aurora na sua tela inicial")
+      expect(html).not_to include("Tenha a Studio Aurora")
     end
 
     it "themes the client invite card, install accent and ghost dismiss" do

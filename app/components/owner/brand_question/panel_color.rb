@@ -1,7 +1,7 @@
 class Components::Owner::BrandQuestion::PanelColor < Components::Base
   HEADING_ID = "form-heading".freeze
   TITLE = "A cor do seu painel".freeze
-  HELP = "Só você vê. A página das suas clientes continua com as cores da sua marca.".freeze
+  HELP = "Só você vê. A página dos seus clientes continua com as cores da sua marca.".freeze
   FOLLOW_LABEL = "Igual ao destaque da marca".freeze
   FOLLOW_HINT = "Segue a cor do botão da sua página".freeze
   GROUP_LABEL = "Ou uma cor só do painel".freeze

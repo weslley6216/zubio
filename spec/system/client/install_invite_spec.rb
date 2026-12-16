@@ -13,7 +13,7 @@ RSpec.describe "Client install invite", type: :system, js: true do
     visit "http://#{tenant.subdomain}.zubio.com.br#{client_receipt_path(appointment.cancel_token)}"
     wait_until { fire_before_install_prompt; page.has_css?("[data-pwa-install-target='action']:not([hidden])", wait: 0) }
 
-    expect(page).to have_text("Tenha a Titiko Crochê na tela inicial")
+    expect(page).to have_text("Titiko Crochê na sua tela inicial")
     expect(page).to have_button(Components::InstallInvite::INSTALL_LABEL)
     expect(page).to fit_the_phone_width
   end
@@ -43,7 +43,7 @@ RSpec.describe "Client install invite", type: :system, js: true do
     rebook_bottom = find("[data-rebook-link]").evaluate_script("this.getBoundingClientRect().bottom")
     invite_top = find("[data-pwa-install-target='action']").evaluate_script("this.getBoundingClientRect().top")
     expect(invite_top).to be > rebook_bottom
-    expect(page).to have_text("Tenha a Titiko Crochê na tela inicial")
+    expect(page).to have_text("Titiko Crochê na sua tela inicial")
     expect(page).to fit_the_phone_width
   end
 

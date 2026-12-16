@@ -1,4 +1,6 @@
 class Components::Owner::ShareLink < Components::Base
+  LABEL = "Seu link".freeze
+  HELPER = "Mande esse endereço para os seus clientes. É por ele que eles marcam horário.".freeze
   COPY_LABEL = "Copiar".freeze
   COPIED_LABEL = "Copiado!".freeze
   WHATSAPP_LABEL = "Enviar no WhatsApp".freeze
@@ -69,7 +71,7 @@ class Components::Owner::ShareLink < Components::Base
 
   def address = "https://#{@host}"
 
-  def message = "Oi! Agende seu horário na #{@name}: #{address}"
+  def message = "Oi! Agende seu horário: #{@name}, #{address}"
 
   def whatsapp_url = "https://wa.me/?text=#{CGI.escape(message)}"
 end

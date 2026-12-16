@@ -6,7 +6,7 @@ class ClientMailer < ApplicationMailer
       appointment = Appointment.find(appointment_id)
 
       mail(from: email_address_with_name(self.class.default_params[:from], tenant.name), to: appointment.client.email,
-        subject: "Seu horário na #{tenant.name}") do |format|
+        subject: "Seu horário: #{tenant.name}") do |format|
         format.text { render plain: booking_receipt_text(tenant, appointment) }
         format.html { render Views::Mailers::Client::BookingReceipt.new(tenant: tenant, branding: tenant.branding_or_default, appointment: appointment) }
       end
@@ -22,7 +22,7 @@ class ClientMailer < ApplicationMailer
     <<~TEXT
       Olá, #{client.name.split.first}!
 
-      Seu horário na #{tenant.name} está confirmado:
+      Seu horário está confirmado. #{tenant.name}:
 
       - Quando: #{labels.when_label}
       - Serviço: #{appointment.service.name}

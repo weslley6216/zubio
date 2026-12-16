@@ -1,7 +1,7 @@
 class Views::Client::AccountPhones::New < Views::Base
   BACK_LABEL = "Voltar".freeze
   TITLE = "Qual é o seu WhatsApp?".freeze
-  SUBTITLE = "É por ele que a %s fala com você sobre seus horários. Pedimos só desta vez.".freeze
+  SUBTITLE = "Usamos só para falar dos seus horários. Pedimos só desta vez.".freeze
   NAME_LABEL = "Nome".freeze
   PHONE_LABEL = "WhatsApp".freeze
   PHONE_PLACEHOLDER = "(11) 90000-0000".freeze
@@ -60,7 +60,7 @@ class Views::Client::AccountPhones::New < Views::Base
     main(class: MAIN_CLASS) do
       div(class: HEADING_BLOCK_CLASS) do
         h1(class: HEADING_CLASS) { TITLE }
-        p(class: SUBTITLE_CLASS) { SUBTITLE % @tenant.name }
+        p(class: SUBTITLE_CLASS) { SUBTITLE }
       end
       render_form
     end

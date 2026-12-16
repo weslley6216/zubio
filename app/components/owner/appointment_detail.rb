@@ -21,7 +21,7 @@ class Components::Owner::AppointmentDetail < Components::Base
   WHATSAPP_LABEL = "Chamar no WhatsApp".freeze
   CALL_LABEL = "Ligar".freeze
   CANCEL_LABEL = "Desmarcar este horário".freeze
-  CANCEL_NOTE = "O horário volta a aparecer livre na sua página. A %<name>s não é avisada sozinha: mande uma mensagem para ela.".freeze
+  CANCEL_NOTE = "O horário volta a aparecer livre na sua página. %<name>s não recebe aviso automático: mande uma mensagem.".freeze
   KEEP_LABEL = "Manter agendamento".freeze
   ATTEND_LABEL = "Atendi".freeze
   NO_SHOW_ACTION_LABEL = "Não veio".freeze

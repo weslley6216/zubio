@@ -21,7 +21,8 @@ RSpec.describe Components::Owner::ShareLink, type: :component do
     document = Nokogiri::HTML5.fragment(described_class.new(host: "barbearia-do-ze.zubio.com.br", name: "Barbearia do Zé").call)
 
     message = CGI.unescape(document.at_css("a[href*='wa.me']")["href"].split("text=").last)
-    expect(message).to include("Oi! Agende seu horário na Barbearia do Zé")
+    expect(message).to include("Oi! Agende seu horário: Barbearia do Zé,")
+    expect(message).not_to include("horário na Barbearia")
     expect(message).to include("https://barbearia-do-ze.zubio.com.br")
   end
 
@@ -40,12 +41,12 @@ RSpec.describe Components::Owner::ShareLink, type: :component do
         host: "barbearia-do-ze.zubio.com.br",
         name: "Barbearia do Zé",
         label: "Seu link",
-        helper: "Mande esse endereço para suas clientes."
+        helper: "Mande esse endereço para os seus clientes."
       ).call
     )
 
     expect(document.text).to include("Seu link")
-    expect(document.text).to include("Mande esse endereço para suas clientes.")
+    expect(document.text).to include("Mande esse endereço para os seus clientes.")
   end
 
   it "omits the label and helper when not given" do

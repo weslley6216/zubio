@@ -8,7 +8,7 @@ class Components::InstallInvite < Components::Base
   OWNER_TITLE = "Tenha sua agenda na tela inicial".freeze
   OWNER_ACTION_HELPER = "Abre como aplicativo, com sua marca e sem navegador.".freeze
   OWNER_DISMISS = "Depois".freeze
-  CLIENT_TITLE = "Tenha a %s na tela inicial".freeze
+  CLIENT_TITLE = "%s na sua tela inicial".freeze
   CLIENT_ACTION_HELPER = "Marque o próximo horário em um toque e veja seus agendamentos.".freeze
   CLIENT_DISMISS = "Agora não".freeze
   CLIENT_SNOOZE_DAYS = 7

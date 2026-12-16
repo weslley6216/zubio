@@ -1,7 +1,7 @@
 class Views::Client::Sessions::New < Views::Base
   BACK_LABEL = "Voltar".freeze
   TITLE = "Entre para agendar".freeze
-  SUBTITLE = "Entre para marcar e acompanhar seus horários na %s.".freeze
+  SUBTITLE = "Entre para marcar e acompanhar seus horários.".freeze
   GUEST_LABEL = "Continuar sem conta".freeze
   NOTE = "Com a conta, seus horários ficam salvos e você desmarca quando quiser.".freeze
 
@@ -59,7 +59,7 @@ class Views::Client::Sessions::New < Views::Base
       render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :login, tone: :card)
       div(class: HEADING_BLOCK_CLASS) do
         h1(class: HEADING_CLASS) { TITLE }
-        span(class: SUBTITLE_CLASS) { SUBTITLE % @tenant.name }
+        span(class: SUBTITLE_CLASS) { SUBTITLE }
       end
     end
   end

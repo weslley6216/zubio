@@ -23,7 +23,9 @@ RSpec.describe Views::Client::Appointments::Show, type: :component do
     html = Nokogiri::HTML5(render_phlex(described_class.new(tenant: tenant, branding: branding, appointment: appointment, service: appointment.service, professional: professional))).at_css("[data-appointment]").to_html
 
     expect(html).to include("Horário desmarcado")
-    expect(html).to include("A Mary já vê o horário livre na agenda dela.")
+    expect(html).to include("Mary já vê o horário livre na agenda.")
+    expect(html).not_to include("agenda dela")
+    expect(html).not_to include("A Mary já vê")
     expect(html).not_to include("Se abrir este link de novo, você vê esta mesma tela.")
     expect(html).to include("data-brand-initial")
     expect(html).to include("line-through")

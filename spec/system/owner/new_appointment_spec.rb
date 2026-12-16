@@ -34,7 +34,7 @@ RSpec.describe "Owner books a new appointment", type: :system, js: true do
     fill_in "phone", with: "11 99123"
 
     expect(page).to have_content("Juliana Prado")
-    expect(page).to have_content("já é sua cliente")
+    expect(page).to have_content("já é cliente")
     find("[data-client-id='#{client.id}']").click
 
     expect(page).to have_select("service_id", selected: "Design com henna · 60 min")
@@ -115,13 +115,13 @@ RSpec.describe "Owner books a new appointment", type: :system, js: true do
 
     fill_in "phone", with: "11 90000"
 
-    expect(page).to have_content("Cliente nova com este telefone")
+    expect(page).to have_content("Novo cliente com este telefone")
     expect(page).to have_no_content("Juliana Prado")
     expect(find("input[name='client_id']", visible: :hidden).value).to eq("")
     expect(page).to have_field("name")
   end
 
-  it "offers 'Cliente nova com este telefone' for an unknown number and asks the name" do
+  it "offers 'Novo cliente com este telefone' for an unknown number and asks the name" do
     travel_to Time.zone.local(2026, 9, 8, 7, 0)
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Mary Sombracelhas")
     owner = create(:user, :with_professional, tenant: tenant, name: "Mary Sombracelhas", email: "mary@example.com", password: "s3cr3t123")
@@ -135,7 +135,7 @@ RSpec.describe "Owner books a new appointment", type: :system, js: true do
 
     fill_in "phone", with: "11 90000"
 
-    expect(page).to have_content("Cliente nova com este telefone")
+    expect(page).to have_content("Novo cliente com este telefone")
     expect(page).to have_field("name")
   end
 

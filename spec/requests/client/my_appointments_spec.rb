@@ -69,6 +69,8 @@ RSpec.describe "My appointments", type: :request do
 
     page = Nokogiri::HTML5(response.body)
     expect(page.text).to include("Você não tem horários marcados aqui")
+    expect(page.text).to include("Os horários que você marcar aparecem nesta lista.")
+    expect(page.text).not_to include("marcar na")
     expect(page.text).to include("Marcar um horário")
     expect(page.at_css("[data-rebook-link]")["href"]).to eq(establishment_path)
   end

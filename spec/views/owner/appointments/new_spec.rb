@@ -20,6 +20,8 @@ RSpec.describe Views::Owner::Appointments::New, type: :component do
     expect(html).not_to match(/#[0-9a-f]{6}/i)
     expect(html).not_to include("rgb(")
     expect(html).not_to include("text-white")
+    expect(html).to include(%(placeholder="Nome do cliente"))
+    expect(html).not_to include("Como ela se chama")
   end
 
   it "labels today's day pill 'HOJE' and the others by weekday abbreviation" do

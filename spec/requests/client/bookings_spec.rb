@@ -638,7 +638,8 @@ RSpec.describe "Public booking day and time selection", type: :request do
 
       token = ActsAsTenant.with_tenant(tenant) { Appointment.occupying.sole.cancel_token }
       expect(response.body).to include("Não perca este horário")
-      expect(response.body).to include("Sem conta, para desmarcar você fala com a Mary.")
+      expect(response.body).to include("Sem conta, para desmarcar você fala com Mary.")
+      expect(response.body).not_to include("fala com a Mary")
       expect(response.body).to include("Continuar com o Google")
       expect(response.body).to include("appointment_token=#{token}")
       expect(response.body).not_to include("Comprovante enviado")
