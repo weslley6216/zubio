@@ -54,4 +54,32 @@ RSpec.describe Branding::PrecomputeVariantsJob, type: :job do
     expect { described_class.perform_now(tenant.id) }.not_to raise_error
     expect(Rails.cache.read("#{tenant.cache_key_prefix}/owner-icon/192/any")).to be_nil
   end
+
+  it "warms the client startup image for each supported device" do
+    tenant = create(:tenant)
+    create(:branding, :with_logo, tenant: tenant)
+
+    described_class.perform_now(tenant.id)
+
+    expect(Rails.cache.read("#{tenant.cache_key_prefix}/startup/390x844@3")).to be_present
+  end
+
+  it "warms the owner light and dark startup images" do
+    tenant = create(:tenant)
+    create(:branding, :with_logo, tenant: tenant)
+
+    described_class.perform_now(tenant.id)
+
+    expect(Rails.cache.read("#{tenant.cache_key_prefix}/owner-startup/dark/390x844@3")).to be_present
+    expect(Rails.cache.read("#{tenant.cache_key_prefix}/owner-startup/light/390x844@3")).to be_present
+  end
+
+  it "warms startup images even when the tenant has no logo" do
+    tenant = create(:tenant)
+    create(:branding, tenant: tenant)
+
+    described_class.perform_now(tenant.id)
+
+    expect(Rails.cache.read("#{tenant.cache_key_prefix}/startup/390x844@3")).to be_present
+  end
 end
