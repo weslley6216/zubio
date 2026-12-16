@@ -7,7 +7,7 @@ class Views::Client::MyAppointments::Index < Views::Base
   HINT = "Toque num horário para ver ou desmarcar.".freeze
   REBOOK_LABEL = "Marcar outro horário".freeze
   EMPTY_TITLE = "Você não tem horários marcados aqui".freeze
-  EMPTY_SUBTITLE = "Os que você marcar na %s aparecem nesta lista.".freeze
+  EMPTY_SUBTITLE = "Os horários que você marcar aparecem nesta lista.".freeze
   EMPTY_CTA_LABEL = "Marcar um horário".freeze
   FOOTER_LEAD = "Você entrou como".freeze
   SIGN_OUT_LABEL = "Sair".freeze
@@ -127,7 +127,7 @@ class Views::Client::MyAppointments::Index < Views::Base
       div(class: EMPTY_ICON_WRAP_CLASS) { render_calendar_icon }
       div(class: EMPTY_TEXT_CLASS) do
         h1(class: EMPTY_TITLE_CLASS) { EMPTY_TITLE }
-        span(class: EMPTY_SUBTITLE_CLASS) { EMPTY_SUBTITLE % @tenant.name }
+        span(class: EMPTY_SUBTITLE_CLASS) { EMPTY_SUBTITLE }
       end
       a(href: establishment_path, class: EMPTY_CTA_CLASS, data: { rebook_link: true }) { EMPTY_CTA_LABEL }
     end
