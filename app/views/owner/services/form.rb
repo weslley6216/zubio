@@ -3,7 +3,7 @@ class Views::Owner::Services::Form < Views::Base
 
   NEW_TITLE = "Novo serviço".freeze
   EDIT_TITLE = "Editar serviço".freeze
-  SUBTITLE = "Como ele aparece para a cliente e quanto tempo ocupa a sua agenda.".freeze
+  SUBTITLE = "Como ele aparece para o cliente e quanto tempo ocupa a sua agenda.".freeze
   CREATE_LABEL = "Cadastrar serviço".freeze
   UPDATE_LABEL = "Salvar alterações".freeze
   DURATION_HINT_ID = Components::Owner::Service::Fields::DURATION_HINT_ID
