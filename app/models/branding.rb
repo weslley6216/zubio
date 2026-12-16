@@ -41,7 +41,9 @@ class Branding < ApplicationRecord
     { width: 402, height: 874, ratio: 3 },
     { width: 440, height: 956, ratio: 3 }
   ].freeze
-  STARTUP_LOGO_RATIO = 0.42
+  STARTUP_LOGO_RATIO = 90 / 292.0
+  STARTUP_LOGO_RADIUS_RATIO = 21 / 90.0
+  STARTUP_LOGO_SUPERSAMPLE = 3
   SOCIAL_IMAGE_SIZE = 512
   EMBLEM_LOGO_SIZE = 128
   LOGO_CONTENT_TYPES = %w[image/png image/jpeg image/webp].freeze
@@ -212,19 +214,34 @@ class Branding < ApplicationRecord
     resized.has_alpha? ? resized : resized.bandjoin(255)
   end
 
+  def rounded_logo_image(size)
+    side = size * STARTUP_LOGO_SUPERSAMPLE
+    tile = owner_badge_tile(side, side * STARTUP_LOGO_RADIUS_RATIO, OPAQUE_BACKGROUND)
+    mask = tile.extract_band(3).thumbnail_image(size, height: size, size: :force)
+    square = square_logo_image(size)
+    alpha = (square.extract_band(square.bands - 1) * mask / 255.0).round(:rint).cast(:uchar)
+
+    square.extract_band(0, n: square.bands - 1).bandjoin(alpha)
+  end
+
   def compose_owner_icon(size)
-    resized = square_logo_image(size)
+    with_owner_badge(square_logo_image(size))
+  end
+
+  def with_owner_badge(icon)
+    size = icon.width
     badge = owner_badge(size)
     offset = size - (size * OWNER_BADGE_INSET_RATIO).round - badge.width
 
-    resized.composite2(badge, "over", x: offset, y: offset)
+    icon.composite2(badge, "over", x: offset, y: offset)
   end
 
   def startup_glyph(width, height, ratio, badge:)
     return nil unless logo.attached? && logo.blob.persisted?
 
     size = ([ (width * ratio).round, (height * ratio).round ].min * STARTUP_LOGO_RATIO).round
-    badge ? compose_owner_icon(size) : square_logo_image(size)
+    icon = rounded_logo_image(size)
+    badge ? with_owner_badge(icon) : icon
   end
 
   def compose_startup_image(width:, height:, ratio:, background:, glyph:)
