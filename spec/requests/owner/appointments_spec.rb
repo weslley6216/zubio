@@ -597,6 +597,31 @@ RSpec.describe "Owner appointments", type: :request do
       expect(document.at_css("[data-day-selector]")).to be_nil
     end
 
+    it "keeps the invite free of the second-visit wait when the day changes and an appointment exists" do
+      create(:branding, tenant: tenant)
+      service = create(:service, tenant: tenant)
+      client = create(:client, tenant: tenant)
+      ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional, service: service, client: client, starts_at: Time.current.change(hour: 9)) }
+      sign_in_owner(owner)
+
+      get owner_appointments_path(day: Date.tomorrow.iso8601), headers: { "Turbo-Frame" => "agenda_day" }
+
+      invite = Nokogiri::HTML5(response.body).at_css("[data-controller='pwa-install']")
+      expect(invite["data-pwa-install-require-visit-value"]).to be_nil
+    end
+
+    it "keeps the second-visit wait when the day changes and only another tenant has an appointment" do
+      other_tenant = create(:tenant, subdomain: "other-salon")
+      create(:appointment, tenant: other_tenant)
+      create(:branding, tenant: tenant)
+      sign_in_owner(owner)
+
+      get owner_appointments_path(day: Date.tomorrow.iso8601), headers: { "Turbo-Frame" => "agenda_day" }
+
+      invite = Nokogiri::HTML5(response.body).at_css("[data-controller='pwa-install']")
+      expect(invite["data-pwa-install-require-visit-value"]).not_to be_nil
+    end
+
     it "responds to the detail frame with only the detail, without the list" do
       travel_to Time.zone.local(2026, 9, 8, 7, 0)
       create(:branding, tenant: tenant)

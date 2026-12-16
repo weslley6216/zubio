@@ -99,7 +99,7 @@ class Owner::AppointmentsController < Owner::BaseController
       appointments = Appointment.for_day(day)
       render Components::Owner::AgendaDay.new(tenant: ActsAsTenant.current_tenant, branding: current_branding, day: day,
         appointments: appointments, out_of_hours: out_of_hours(day, appointments),
-        selected: selected, selected_visit_number: selected_visit_number)
+        selected: selected, selected_visit_number: selected_visit_number, tenant_has_appointment: Appointment.exists?)
     when Components::Owner::AppointmentDetail::FRAME_ID
       render Components::Owner::AppointmentDetailFrame.new(selected: selected, selected_visit_number: selected_visit_number)
     else
