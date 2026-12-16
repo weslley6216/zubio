@@ -16,7 +16,7 @@ class Components::Owner::AgendaDay < Components::Base
   SKELETON_ROW_BADGE_CLASS = "h-5 w-20 rounded-full bg-line-strong".freeze
   SKELETON_ROWS = 3
 
-  def initialize(tenant:, branding:, day:, appointments:, out_of_hours: Set.new, selected: nil, selected_visit_number: nil)
+  def initialize(tenant:, branding:, day:, appointments:, out_of_hours: Set.new, selected: nil, selected_visit_number: nil, tenant_has_appointment: false)
     @tenant = tenant
     @branding = branding
     @day = day
@@ -24,6 +24,7 @@ class Components::Owner::AgendaDay < Components::Base
     @out_of_hours = out_of_hours
     @selected = selected
     @selected_visit_number = selected_visit_number
+    @tenant_has_appointment = tenant_has_appointment
   end
 
   def view_template
@@ -150,6 +151,15 @@ class Components::Owner::AgendaDay < Components::Base
   end
 
   def render_install_invite
-    render Components::InstallInvite.for_owner(name: @tenant.name, icon: @branding.invite_icon, initial: @tenant.initial)
+    render Components::InstallInvite.for_owner(
+      name: @tenant.name, icon: owner_invite_icon_src, initial: @tenant.initial,
+      require_visit: !@tenant_has_appointment, mark_visit: true
+    )
+  end
+
+  def owner_invite_icon_src
+    return unless @branding.has_owner_badge?
+
+    owner_app_icon_path(size: 192, purpose: "any", v: @branding.owner_icon_digest)
   end
 end

@@ -504,6 +504,54 @@ RSpec.describe "Owner appointments", type: :request do
       expect(response.body).to include("Desmarcado")
       expect(response.body).not_to include("Desmarcar este horário")
     end
+
+    it "holds the invite until the second visit when the agenda is empty" do
+      create(:branding, tenant: tenant)
+      sign_in_owner(owner)
+
+      get owner_appointments_path
+
+      invite = Nokogiri::HTML5(response.body).at_css("[data-controller='pwa-install']")
+      expect(invite["data-pwa-install-require-visit-value"]).not_to be_nil
+    end
+
+    it "drops the wait once an appointment exists" do
+      create(:branding, tenant: tenant)
+      service = create(:service, tenant: tenant)
+      client = create(:client, tenant: tenant)
+      ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional, service: service, client: client, starts_at: Time.current.change(hour: 9)) }
+      sign_in_owner(owner)
+
+      get owner_appointments_path
+
+      invite = Nokogiri::HTML5(response.body).at_css("[data-controller='pwa-install']")
+      expect(invite["data-pwa-install-require-visit-value"]).to be_nil
+    end
+
+    it "counts only the current tenant's appointments for the invite timing" do
+      other_tenant = create(:tenant, subdomain: "other-salon")
+      other_professional = create(:user, :with_professional, tenant: other_tenant).professional
+      other_service = create(:service, tenant: other_tenant)
+      other_client = create(:client, tenant: other_tenant)
+      ActsAsTenant.with_tenant(other_tenant) do
+        create(:appointment, tenant: other_tenant, professional: other_professional, service: other_service, client: other_client, starts_at: Time.current.change(hour: 9))
+      end
+      create(:branding, tenant: tenant)
+      sign_in_owner(owner)
+
+      get owner_appointments_path
+
+      invite = Nokogiri::HTML5(response.body).at_css("[data-controller='pwa-install']")
+      expect(invite["data-pwa-install-require-visit-value"]).not_to be_nil
+    end
+
+    it "sends the owner app's start_url to the panel login when the session expired" do
+      host! "#{tenant.subdomain}.zubio.com.br"
+
+      get "/owner/appointments"
+
+      expect(response).to redirect_to(new_owner_session_path)
+    end
   end
 
   describe "GET /owner/appointments without a selected appointment" do

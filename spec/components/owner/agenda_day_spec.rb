@@ -193,4 +193,35 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
     expect(summary.text).to include("1 desmarcado")
     expect(summary.text).not_to include("1 desmarcados")
   end
+
+  it "asks the owner to come back before inviting when there are no appointments yet" do
+    tenant = create(:tenant)
+    branding = create(:branding, tenant: tenant)
+
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: Date.current, appointments: [], tenant_has_appointment: false))
+
+    install = Nokogiri::HTML5.fragment(html).at_css("[data-controller='pwa-install']")
+    expect(install["data-pwa-install-require-visit-value"]).not_to be_nil
+    expect(install["data-pwa-install-mark-visit-value"]).not_to be_nil
+  end
+
+  it "invites right away once the establishment has an appointment" do
+    tenant = create(:tenant)
+    branding = create(:branding, tenant: tenant)
+
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: Date.current, appointments: [], tenant_has_appointment: true))
+
+    install = Nokogiri::HTML5.fragment(html).at_css("[data-controller='pwa-install']")
+    expect(install["data-pwa-install-require-visit-value"]).to be_nil
+  end
+
+  it "shows the badged owner icon in the invite when there is a logo" do
+    tenant = create(:tenant)
+    branding = create(:branding, :with_logo, tenant: tenant)
+
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: Date.current, appointments: []))
+
+    image = Nokogiri::HTML5.fragment(html).at_css("[data-controller='pwa-install'] img")
+    expect(image["src"]).to start_with("/owner/app-icon")
+  end
 end

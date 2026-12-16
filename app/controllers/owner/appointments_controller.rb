@@ -114,7 +114,8 @@ class Owner::AppointmentsController < Owner::BaseController
         selected: selected,
         selected_visit_number: selected_visit_number,
         current_section: panel_section,
-        subtitle: panel_subtitle
+        subtitle: panel_subtitle,
+        tenant_has_appointment: Appointment.exists?
       )
     end
   end
