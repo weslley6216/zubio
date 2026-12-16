@@ -54,17 +54,31 @@ RSpec.describe "PWA startup image", type: :request do
 
   describe "tenant isolation" do
     it "serves the tenant's own startup image bytes, never another tenant's" do
-      own = create(:tenant, subdomain: "own")
       other = create(:tenant, subdomain: "other")
-      other_bytes = ActsAsTenant.with_tenant(other) do
-        create(:branding, tenant: other).client_startup_image(width: 390, height: 844, ratio: 3)[:data].bytesize
-      end
-      ActsAsTenant.with_tenant(own) { create(:branding, :with_background, tenant: own) }
+      own = create(:tenant, subdomain: "own")
+      device = { width: 390, height: 844, ratio: 3 }
+      other_image = ActsAsTenant.with_tenant(other) { create(:branding, tenant: other).client_startup_image(**device)[:data] }
+      own_image = ActsAsTenant.with_tenant(own) { create(:branding, :with_background, tenant: own).client_startup_image(**device)[:data] }
       host! "own.zubio.com.br"
 
       get "/startup-image", params: { w: 390, h: 844, r: 3 }
 
-      expect(response.body.bytesize).not_to eq(other_bytes)
+      expect(response.body.b == own_image).to be(true)
+      expect(response.body.b == other_image).to be(false)
+    end
+
+    it "serves the owner's own startup image bytes, never another tenant's" do
+      other = create(:tenant, subdomain: "other")
+      own = create(:tenant, subdomain: "own")
+      device = { width: 390, height: 844, ratio: 3, scheme: :light }
+      other_image = ActsAsTenant.with_tenant(other) { create(:branding, :with_logo, tenant: other, panel_color: "#B42318").owner_startup_image(**device)[:data] }
+      own_image = ActsAsTenant.with_tenant(own) { create(:branding, :with_logo, tenant: own, panel_color: "#2F6FEB").owner_startup_image(**device)[:data] }
+      host! "own.zubio.com.br"
+
+      get "/owner/startup-image", params: { w: 390, h: 844, r: 3, scheme: "light" }
+
+      expect(response.body.b == own_image).to be(true)
+      expect(response.body.b == other_image).to be(false)
     end
   end
 end
