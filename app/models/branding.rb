@@ -18,6 +18,14 @@ class Branding < ApplicationRecord
   INVITE_ICON_SIZE = 192
   APPLE_TOUCH_ICON_SIZE = 180
   OPAQUE_BACKGROUND = [ 255, 255, 255 ].freeze
+  OWNER_ICON_SIZES = [ [ 192, "any" ], [ 512, "any" ], [ 512, "maskable" ] ].freeze
+  OWNER_APPLE_TOUCH_SIZE = 180
+  OWNER_BADGE_DIAMETER_RATIO = 0.40
+  OWNER_BADGE_RING_RATIO = 0.10
+  OWNER_BADGE_INSET_RATIO = 0.075
+  OWNER_BADGE_GLYPH_RATIO = 0.55
+  OWNER_BADGE_SUPERSAMPLE = 3
+  BADGE_GLYPH_PATH = Rails.root.join("app/assets/images/pwa/calendar-badge.png").freeze
   SOCIAL_IMAGE_SIZE = 512
   EMBLEM_LOGO_SIZE = 128
   LOGO_CONTENT_TYPES = %w[image/png image/jpeg image/webp].freeze
@@ -149,7 +157,77 @@ class Branding < ApplicationRecord
     logo.variant(resize_to_fill: [ APPLE_TOUCH_ICON_SIZE, APPLE_TOUCH_ICON_SIZE ], format: :jpeg, saver: { background: OPAQUE_BACKGROUND, Q: 90 })
   end
 
+  def has_owner_badge?
+    logo.attached? && logo.blob.persisted?
+  end
+
+  def owner_app_icon(size:, purpose:)
+    return nil unless has_owner_badge?
+
+    image = compose_owner_icon(size)
+
+    if purpose == "apple"
+      { data: image.flatten(background: OPAQUE_BACKGROUND).jpegsave_buffer(Q: 90), content_type: "image/jpeg" }
+    else
+      { data: image.pngsave_buffer, content_type: "image/png" }
+    end
+  end
+
+  def owner_icon_digest
+    Digest::SHA256.hexdigest(tenant.cache_key_prefix).first(16)
+  end
+
   private
+
+  def compose_owner_icon(size)
+    resized = Vips::Image.thumbnail_buffer(logo.download, size, height: size, crop: :centre)
+    resized = resized.bandjoin(255) unless resized.has_alpha?
+
+    badge = owner_badge(size)
+    offset = size - (size * OWNER_BADGE_INSET_RATIO).round - badge.width
+
+    resized.composite2(badge, "over", x: offset, y: offset)
+  end
+
+  def owner_badge(icon_side)
+    diameter = (icon_side * OWNER_BADGE_DIAMETER_RATIO).round
+    ring = (diameter * OWNER_BADGE_RING_RATIO).round * OWNER_BADGE_SUPERSAMPLE
+    supersampled_diameter = diameter * OWNER_BADGE_SUPERSAMPLE
+
+    outer = owner_badge_disc(supersampled_diameter, OPAQUE_BACKGROUND)
+    inner = owner_badge_disc(supersampled_diameter - (2 * ring), hex_rgb(panel_scale.hex))
+    badge = outer.composite2(inner, "over", x: ring, y: ring)
+
+    glyph_size = (diameter * OWNER_BADGE_GLYPH_RATIO).round * OWNER_BADGE_SUPERSAMPLE
+    glyph = owner_badge_glyph(glyph_size)
+    glyph_offset = ((supersampled_diameter - glyph_size) / 2.0).round
+    badge = badge.composite2(glyph, "over", x: glyph_offset, y: glyph_offset)
+
+    badge.thumbnail_image(diameter, height: diameter, size: :force)
+  end
+
+  def owner_badge_disc(diameter, rgb)
+    xyz = Vips::Image.xyz(diameter, diameter)
+    center = (diameter - 1) / 2.0
+    dx = xyz[0] - center
+    dy = xyz[1] - center
+    radius = diameter / 2.0
+    mask = ((dx * dx) + (dy * dy)) <= (radius * radius)
+
+    color = (Vips::Image.black(diameter, diameter, bands: 3) + rgb).cast(:uchar).copy(interpretation: :srgb)
+    color.bandjoin(mask.cast(:uchar))
+  end
+
+  def owner_badge_glyph(size)
+    source = Vips::Image.new_from_file(BADGE_GLYPH_PATH.to_s)
+    resized = source.thumbnail_image(size, height: size, size: :force)
+    alpha = resized.extract_band(3)
+
+    color = (Vips::Image.black(size, size, bands: 3) + hex_rgb(panel_scale.foreground)).cast(:uchar).copy(interpretation: :srgb)
+    color.bandjoin(alpha)
+  end
+
+  def hex_rgb(hex) = hex.delete("#").scan(/../).map { |channel| channel.to_i(16) }
 
   def panel_block
     scale = panel_scale

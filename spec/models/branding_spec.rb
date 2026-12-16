@@ -774,4 +774,98 @@ RSpec.describe Branding, type: :model do
       expect(branding.apple_touch_icon).to be_nil
     end
   end
+
+  describe "#owner_app_icon" do
+    it "is nil when no logo is attached" do
+      branding = create(:branding)
+
+      expect(branding.owner_app_icon(size: 192, purpose: "any")).to be_nil
+    end
+
+    it "composes a 192 png the size of the icon with a full alpha channel" do
+      branding = create(:branding, :with_logo)
+
+      icon = branding.owner_app_icon(size: 192, purpose: "any")
+      image = Vips::Image.new_from_buffer(icon[:data], "")
+
+      expect(icon[:content_type]).to eq("image/png")
+      expect(image.size).to eq([ 192, 192 ])
+      expect(image.has_alpha?).to be(true)
+    end
+
+    it "paints the badge disc in the panel colour at the bottom-right corner" do
+      branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
+      size = 192
+      diameter = (size * Branding::OWNER_BADGE_DIAMETER_RATIO).round
+      inset = (size * Branding::OWNER_BADGE_INSET_RATIO).round
+      center = size - inset - (diameter / 2)
+
+      icon = branding.owner_app_icon(size: size, purpose: "any")
+      image = Vips::Image.new_from_buffer(icon[:data], "")
+
+      expect(image.getpoint(center, center).first(3)).to eq([ 47, 111, 235 ])
+      expect(image.getpoint(5, 5).first(3)).not_to eq([ 47, 111, 235 ])
+    end
+
+    it "rings the badge in white so it reads over any logo" do
+      branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
+      size = 192
+      diameter = (size * Branding::OWNER_BADGE_DIAMETER_RATIO).round
+      inset = (size * Branding::OWNER_BADGE_INSET_RATIO).round
+      badge_origin = size - inset - diameter
+      ring_x = badge_origin + (diameter / 2)
+
+      icon = branding.owner_app_icon(size: size, purpose: "any")
+      image = Vips::Image.new_from_buffer(icon[:data], "")
+
+      expect(image.getpoint(ring_x, badge_origin + 2).first(3)).to eq([ 255, 255, 255 ])
+    end
+
+    it "serves the apple-touch purpose as an opaque jpeg with no alpha" do
+      transparent_logo = Vips::Image.black(600, 400, bands: 4).copy(interpretation: :srgb).pngsave_buffer
+      branding = build(:branding)
+      branding.logo.attach(io: StringIO.new(transparent_logo), filename: "logo.png", content_type: "image/png")
+      branding.save!
+
+      icon = branding.owner_app_icon(size: 180, purpose: "apple")
+      image = Vips::Image.new_from_buffer(icon[:data], "")
+
+      expect(icon[:content_type]).to eq("image/jpeg")
+      expect(image.has_alpha?).to be(false)
+      expect(image.getpoint(0, 0)).to eq([ 255, 255, 255 ])
+    end
+
+    it "composes from the tenant's own logo, never another tenant's" do
+      tenant_b = create(:tenant)
+      logo_b = (Vips::Image.black(10, 10, bands: 3).copy(interpretation: :srgb) + [ 10, 200, 10 ]).cast(:uchar).pngsave_buffer
+      branding_b = build(:branding, tenant: tenant_b)
+      branding_b.logo.attach(io: StringIO.new(logo_b), filename: "logo.png", content_type: "image/png")
+      branding_b.save!
+
+      tenant_a = create(:tenant)
+      logo_a = (Vips::Image.black(10, 10, bands: 3).copy(interpretation: :srgb) + [ 200, 10, 10 ]).cast(:uchar).pngsave_buffer
+      branding_a = build(:branding, tenant: tenant_a)
+      branding_a.logo.attach(io: StringIO.new(logo_a), filename: "logo.png", content_type: "image/png")
+      branding_a.save!
+
+      icon_a = Vips::Image.new_from_buffer(branding_a.owner_app_icon(size: 192, purpose: "any")[:data], "")
+      icon_b = Vips::Image.new_from_buffer(branding_b.owner_app_icon(size: 192, purpose: "any")[:data], "")
+
+      expect(icon_a.getpoint(5, 5).first(3)).to eq([ 200, 10, 10 ])
+      expect(icon_a.getpoint(5, 5).first(3)).not_to eq(icon_b.getpoint(5, 5).first(3))
+    end
+  end
+
+  describe "#owner_icon_digest" do
+    it "changes when the panel colour changes" do
+      branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
+
+      before_digest = branding.owner_icon_digest
+      travel 1.second do
+        branding.update!(panel_color: "#16324A")
+      end
+
+      expect(branding.owner_icon_digest).not_to eq(before_digest)
+    end
+  end
 end
