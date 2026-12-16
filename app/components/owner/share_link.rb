@@ -1,4 +1,6 @@
 class Components::Owner::ShareLink < Components::Base
+  LABEL = "Seu link".freeze
+  HELPER = "Mande esse endereço para os seus clientes. É por ele que eles marcam horário.".freeze
   COPY_LABEL = "Copiar".freeze
   COPIED_LABEL = "Copiado!".freeze
   WHATSAPP_LABEL = "Enviar no WhatsApp".freeze

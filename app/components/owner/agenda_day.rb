@@ -4,8 +4,6 @@ class Components::Owner::AgendaDay < Components::Base
   FRAME_ID = "agenda_day".freeze
 
   EMPTY_TITLE = "Nenhum agendamento neste dia.".freeze
-  SHARE_LABEL = "Seu link".freeze
-  SHARE_HELPER = "Mande esse endereço para os seus clientes. É por ele que eles marcam horário.".freeze
   NEW_APPOINTMENT_LABEL = "Novo agendamento".freeze
   NEW_APPOINTMENT_CLASS = "flex min-h-[40px] flex-none items-center gap-1.5 rounded-[10px] bg-brand-600 px-3.5 text-[13px] font-bold text-on-brand".freeze
   NEW_APPOINTMENT_ICON_CLASS = "h-4 w-4 flex-none".freeze
@@ -143,7 +141,7 @@ class Components::Owner::AgendaDay < Components::Base
         render_calendar_icon
         p(class: "text-sm font-bold text-ink") { EMPTY_TITLE }
       end
-      render Components::Owner::ShareLink.new(host: @tenant.canonical_host, name: @tenant.name, label: SHARE_LABEL, helper: SHARE_HELPER)
+      render Components::Owner::ShareLink.new(host: @tenant.canonical_host, name: @tenant.name, label: Components::Owner::ShareLink::LABEL, helper: Components::Owner::ShareLink::HELPER)
     end
   end
 

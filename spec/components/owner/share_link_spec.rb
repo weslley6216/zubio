@@ -41,12 +41,12 @@ RSpec.describe Components::Owner::ShareLink, type: :component do
         host: "barbearia-do-ze.zubio.com.br",
         name: "Barbearia do Zé",
         label: "Seu link",
-        helper: "Mande esse endereço para suas clientes."
+        helper: "Mande esse endereço para os seus clientes."
       ).call
     )
 
     expect(document.text).to include("Seu link")
-    expect(document.text).to include("Mande esse endereço para suas clientes.")
+    expect(document.text).to include("Mande esse endereço para os seus clientes.")
   end
 
   it "omits the label and helper when not given" do

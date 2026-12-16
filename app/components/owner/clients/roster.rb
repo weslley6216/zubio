@@ -4,8 +4,6 @@ class Components::Owner::Clients::Roster < Components::Base
   FRAME_ID = "clients".freeze
   EMPTY_TITLE = "Nenhum cliente ainda".freeze
   EMPTY_BODY = "Quem agenda pelo seu link aparece aqui.".freeze
-  SHARE_LABEL = "Seu link".freeze
-  SHARE_HELPER = "Mande esse endereço para os seus clientes. É por ele que eles marcam horário.".freeze
   NO_RESULTS = "Nenhum cliente com esse nome ou telefone.".freeze
 
   def initialize(entries:, total:, tenant:)
@@ -37,7 +35,7 @@ class Components::Owner::Clients::Roster < Components::Base
         h2(class: "text-sm font-bold text-ink") { EMPTY_TITLE }
         p(class: "text-sm text-ink-muted") { EMPTY_BODY }
       end
-      render Components::Owner::ShareLink.new(host: @tenant.canonical_host, name: @tenant.name, label: SHARE_LABEL, helper: SHARE_HELPER)
+      render Components::Owner::ShareLink.new(host: @tenant.canonical_host, name: @tenant.name, label: Components::Owner::ShareLink::LABEL, helper: Components::Owner::ShareLink::HELPER)
     end
   end
 
