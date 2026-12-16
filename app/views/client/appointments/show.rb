@@ -1,7 +1,7 @@
 class Views::Client::Appointments::Show < Views::Base
   ACTIVE_TITLE = "Seu horário".freeze
   CANCELLED_TITLE = "Horário desmarcado".freeze
-  CANCELLED_SUBTITLE = "A %<professional>s já vê o horário livre na agenda dela.".freeze
+  CANCELLED_SUBTITLE = "%<professional>s já vê o horário livre na agenda.".freeze
   WHEN_LABEL = "Quando".freeze
   SERVICE_LABEL = "Serviço".freeze
   PRICE_LABEL = "Valor".freeze
