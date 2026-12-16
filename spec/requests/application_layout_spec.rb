@@ -7,6 +7,8 @@ RSpec.describe "Application layout branding", type: :request do
       get "manifest.webmanifest" => "pwa#manifest", as: :pwa_manifest
       get "owner/manifest.webmanifest" => "pwa#owner_manifest", as: :owner_pwa_manifest
       get "owner/app-icon" => "pwa#owner_icon", as: :owner_app_icon
+      get "startup-image" => "pwa#startup_image", as: :startup_image
+      get "owner/startup-image" => "pwa#owner_startup_image", as: :owner_startup_image
       get "branding.css" => "stylesheets#branding", as: :branding_stylesheet
     end
   end

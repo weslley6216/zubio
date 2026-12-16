@@ -53,6 +53,7 @@ class Views::Layouts::Application < Views::Base
     meta(name: "apple-mobile-web-app-capable", content: "yes")
     meta(name: "mobile-web-app-capable", content: "yes")
     render_icon_links
+    render_startup_images
     meta(name: "apple-mobile-web-app-title", content: "Agenda") if @panel
     link(rel: "manifest", href: @panel ? owner_pwa_manifest_path : pwa_manifest_path)
     stylesheet_link_tag(:app, "data-turbo-track": "reload")
@@ -84,6 +85,33 @@ class Views::Layouts::Application < Views::Base
     link(rel: "icon", href: "/icon.png", type: "image/png")
     link(rel: "icon", href: "/icon.svg", type: "image/svg+xml")
     link(rel: "apple-touch-icon", href: "/icon.png")
+  end
+
+  def render_startup_images
+    @panel ? render_owner_startup_image_links : render_startup_image_links
+  end
+
+  def render_startup_image_links
+    Branding::STARTUP_IMAGE_DEVICES.each do |device|
+      link(rel: "apple-touch-startup-image", media: startup_media(device),
+           href: startup_image_path(w: device[:width], h: device[:height], r: device[:ratio], v: @branding.owner_icon_digest))
+    end
+  end
+
+  def render_owner_startup_image_links
+    Branding::STARTUP_IMAGE_DEVICES.each do |device|
+      %w[light dark].each do |scheme|
+        link(rel: "apple-touch-startup-image", media: startup_media(device, scheme: scheme),
+             href: owner_startup_image_path(w: device[:width], h: device[:height], r: device[:ratio], scheme: scheme, v: @branding.owner_icon_digest))
+      end
+    end
+  end
+
+  def startup_media(device, scheme: nil)
+    parts = [ "screen", "(device-width: #{device[:width]}px)", "(device-height: #{device[:height]}px)",
+              "(-webkit-device-pixel-ratio: #{device[:ratio]})", "(orientation: portrait)" ]
+    parts << "(prefers-color-scheme: #{scheme})" if scheme
+    parts.join(" and ")
   end
 
   def render_theme_color_meta

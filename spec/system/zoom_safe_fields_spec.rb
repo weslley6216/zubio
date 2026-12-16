@@ -5,6 +5,7 @@ RSpec.describe "Zoom-safe field convention", type: :system, js: true do
     Rails.application.routes.draw do
       get "/field_zoom_probe", to: "field_zoom_probe#show"
       get "manifest.webmanifest" => "pwa#manifest", as: :pwa_manifest
+      get "startup-image" => "pwa#startup_image", as: :startup_image
       get "branding.css" => "stylesheets#branding", as: :branding_stylesheet
     end
   end
