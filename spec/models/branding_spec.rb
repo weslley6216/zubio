@@ -859,6 +859,66 @@ RSpec.describe Branding, type: :model do
     end
   end
 
+  describe "#client_startup_image" do
+    it "fills the device pixel size with the theme background and centres the logo" do
+      branding = create(:branding, :with_background, :with_logo)
+
+      image = Vips::Image.new_from_buffer(branding.client_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
+
+      expect(image.size).to eq([ 1170, 2532 ])
+      expect(image.getpoint(5, 5).first(3)).to eq([ 22, 50, 74 ])
+      expect(image.getpoint(585, 1266).first(3)).not_to eq([ 22, 50, 74 ])
+    end
+
+    it "renders a background-only image with no logo so the open is never a black screen" do
+      branding = create(:branding, :with_background)
+
+      image = Vips::Image.new_from_buffer(branding.client_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
+
+      expect(image.getpoint(585, 1266).first(3)).to eq([ 22, 50, 74 ])
+      expect(image.has_alpha?).to be(false)
+    end
+
+    it "composes from the tenant's own background, never another tenant's" do
+      tenant_b = create(:tenant)
+      ActsAsTenant.with_tenant(tenant_b) { create(:branding, tenant: tenant_b) }
+      branding_a = create(:branding, :with_background)
+
+      pixel_a = Vips::Image.new_from_buffer(branding_a.client_startup_image(width: 390, height: 844, ratio: 3)[:data], "").getpoint(5, 5).first(3)
+
+      expect(pixel_a).to eq([ 22, 50, 74 ])
+      expect(pixel_a).not_to eq([ 248, 250, 251 ])
+    end
+  end
+
+  describe "#owner_startup_image" do
+    it "fills the dark variant with the panel's dark canvas and badges the centred logo" do
+      branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
+
+      image = Vips::Image.new_from_buffer(branding.owner_startup_image(width: 390, height: 844, ratio: 3, scheme: :dark)[:data], "")
+
+      expect(image.getpoint(5, 5).first(3)).to eq(branding.send(:hex_rgb, branding.panel_background(:dark)))
+      expect(image.getpoint(5, 5).first(3)).not_to eq([ 0, 0, 0 ])
+    end
+
+    it "uses the light panel canvas for the light variant" do
+      branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
+
+      image = Vips::Image.new_from_buffer(branding.owner_startup_image(width: 390, height: 844, ratio: 3, scheme: :light)[:data], "")
+
+      expect(image.getpoint(5, 5).first(3)).to eq(branding.send(:hex_rgb, branding.panel_background(:light)))
+    end
+  end
+
+  describe "#panel_background" do
+    it "reads the panel canvas for each scheme and never returns pure black for dark" do
+      branding = create(:branding, panel_color: "#2F6FEB")
+
+      expect(branding.panel_background(:light)).to match(Branding::ColorScale::HEX)
+      expect(branding.panel_background(:dark)).not_to eq("#000000")
+    end
+  end
+
   describe "#owner_icon_digest" do
     it "changes when the panel colour changes" do
       branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
@@ -869,6 +929,10 @@ RSpec.describe Branding, type: :model do
       end
 
       expect(branding.owner_icon_digest).not_to eq(before_digest)
+    end
+
+    it "stays computable for the platform default, which has no tenant" do
+      expect(Branding.platform_default.owner_icon_digest).to match(/\A[0-9a-f]{16}\z/)
     end
   end
 end

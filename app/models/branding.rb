@@ -28,6 +28,20 @@ class Branding < ApplicationRecord
   OWNER_BADGE_GLYPH_RATIO = 0.62
   OWNER_BADGE_SUPERSAMPLE = 3
   BADGE_GLYPH_PATH = Rails.root.join("app/assets/images/pwa/calendar-badge.png").freeze
+  STARTUP_IMAGE_DEVICES = [
+    { width: 375, height: 667, ratio: 2 },
+    { width: 414, height: 736, ratio: 3 },
+    { width: 375, height: 812, ratio: 3 },
+    { width: 414, height: 896, ratio: 2 },
+    { width: 414, height: 896, ratio: 3 },
+    { width: 390, height: 844, ratio: 3 },
+    { width: 428, height: 926, ratio: 3 },
+    { width: 393, height: 852, ratio: 3 },
+    { width: 430, height: 932, ratio: 3 },
+    { width: 402, height: 874, ratio: 3 },
+    { width: 440, height: 956, ratio: 3 }
+  ].freeze
+  STARTUP_LOGO_RATIO = 0.42
   SOCIAL_IMAGE_SIZE = 512
   EMBLEM_LOGO_SIZE = 128
   LOGO_CONTENT_TYPES = %w[image/png image/jpeg image/webp].freeze
@@ -176,19 +190,56 @@ class Branding < ApplicationRecord
   end
 
   def owner_icon_digest
-    Digest::SHA256.hexdigest(tenant.cache_key_prefix).first(16)
+    Digest::SHA256.hexdigest(tenant&.cache_key_prefix.to_s).first(16)
+  end
+
+  def client_startup_image(width:, height:, ratio:)
+    compose_startup_image(width:, height:, ratio:, background: theme.background, glyph: startup_glyph(width, height, ratio, badge: false))
+  end
+
+  def owner_startup_image(width:, height:, ratio:, scheme:)
+    compose_startup_image(width:, height:, ratio:, background: panel_background(scheme), glyph: startup_glyph(width, height, ratio, badge: true))
+  end
+
+  def panel_background(scheme)
+    PanelPalette.new(panel_scale).neutrals(scheme).fetch("canvas")
   end
 
   private
 
-  def compose_owner_icon(size)
+  def square_logo_image(size)
     resized = Vips::Image.thumbnail_buffer(logo.download, size, height: size, crop: :centre)
-    resized = resized.bandjoin(255) unless resized.has_alpha?
+    resized.has_alpha? ? resized : resized.bandjoin(255)
+  end
 
+  def compose_owner_icon(size)
+    resized = square_logo_image(size)
     badge = owner_badge(size)
     offset = size - (size * OWNER_BADGE_INSET_RATIO).round - badge.width
 
     resized.composite2(badge, "over", x: offset, y: offset)
+  end
+
+  def startup_glyph(width, height, ratio, badge:)
+    return nil unless logo.attached? && logo.blob.persisted?
+
+    size = ([ (width * ratio).round, (height * ratio).round ].min * STARTUP_LOGO_RATIO).round
+    badge ? compose_owner_icon(size) : square_logo_image(size)
+  end
+
+  def compose_startup_image(width:, height:, ratio:, background:, glyph:)
+    pixel_width = (width * ratio).round
+    pixel_height = (height * ratio).round
+    rgb = hex_rgb(background)
+    base = (Vips::Image.black(pixel_width, pixel_height, bands: 3) + rgb).cast(:uchar).copy(interpretation: :srgb)
+
+    if glyph
+      x = ((pixel_width - glyph.width) / 2.0).round
+      y = ((pixel_height - glyph.height) / 2.0).round
+      base = base.bandjoin(255).composite2(glyph, "over", x:, y:).flatten(background: rgb)
+    end
+
+    { data: base.pngsave_buffer, content_type: "image/png" }
   end
 
   def owner_badge(icon_side)
