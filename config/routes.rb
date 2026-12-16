@@ -6,6 +6,8 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   get "manifest.webmanifest" => "pwa#manifest", as: :pwa_manifest
+  get "owner/manifest.webmanifest" => "pwa#owner_manifest", as: :owner_pwa_manifest
+  get "owner/app-icon" => "pwa#owner_icon", as: :owner_app_icon
   get "service-worker.js" => "pwa#service_worker", as: :pwa_service_worker
 
   post "/rails/active_storage/direct_uploads" => "direct_uploads#create", as: :authenticated_direct_uploads

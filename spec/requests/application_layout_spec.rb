@@ -5,6 +5,8 @@ RSpec.describe "Application layout branding", type: :request do
     Rails.application.routes.draw do
       get "/layout_probe", to: "layout_probe#show"
       get "manifest.webmanifest" => "pwa#manifest", as: :pwa_manifest
+      get "owner/manifest.webmanifest" => "pwa#owner_manifest", as: :owner_pwa_manifest
+      get "owner/app-icon" => "pwa#owner_icon", as: :owner_app_icon
       get "branding.css" => "stylesheets#branding", as: :branding_stylesheet
     end
   end
@@ -177,5 +179,78 @@ RSpec.describe "Application layout branding", type: :request do
 
     viewport = Nokogiri::HTML5(response.body).at_css('meta[name="viewport"]')["content"]
     expect(viewport).to eq("width=device-width, initial-scale=1")
+  end
+
+  it "links the panel to the owner manifest and titles the app Agenda" do
+    tenant = create(:tenant, subdomain: "joes-barbershop")
+    create(:branding, :with_logo, tenant: tenant)
+    host! "joes-barbershop.zubio.com.br"
+
+    get "/layout_probe", params: { panel: "true" }
+
+    expect(response.body).to include('<link rel="manifest" href="/owner/manifest.webmanifest">')
+    expect(response.body).to include('<meta name="apple-mobile-web-app-title" content="Agenda">')
+  end
+
+  it "points the panel icons at the badged owner icon when there is a logo" do
+    tenant = create(:tenant, subdomain: "joes-barbershop")
+    create(:branding, :with_logo, tenant: tenant)
+    host! "joes-barbershop.zubio.com.br"
+
+    get "/layout_probe", params: { panel: "true" }
+
+    head = Nokogiri::HTML5(response.body).at_css("head")
+    expect(head.at_css('link[rel="icon"]')["href"]).to start_with("/owner/app-icon")
+    expect(head.at_css('link[rel="apple-touch-icon"]')["href"]).to start_with("/owner/app-icon")
+  end
+
+  it "keeps a logoless panel on the platform icons" do
+    tenant = create(:tenant, subdomain: "no-logo-panel")
+    create(:branding, tenant: tenant)
+    host! "no-logo-panel.zubio.com.br"
+
+    get "/layout_probe", params: { panel: "true" }
+
+    expect(response.body).to include('<link rel="apple-touch-icon" href="/icon.png">')
+    expect(response.body).to include('<link rel="icon" href="/icon.png" type="image/png">')
+  end
+
+  it "leaves non-panel pages on the client manifest and title" do
+    tenant = create(:tenant, subdomain: "joes-barbershop")
+    create(:branding, tenant: tenant)
+    host! "joes-barbershop.zubio.com.br"
+
+    get "/layout_probe"
+
+    expect(response.body).to include('<link rel="manifest" href="/manifest.webmanifest">')
+    expect(response.body).not_to include("apple-mobile-web-app-title")
+  end
+
+  describe "panel apple-touch-icon tenant isolation" do
+    it "resolves the panel apple-touch-icon to the tenant's own logo" do
+      earlier_tenant = create(:tenant, subdomain: "earlier-panel")
+      own_tenant = create(:tenant, subdomain: "own-panel")
+      create(:branding, :with_logo, tenant: earlier_tenant)
+      own_branding = create(:branding, :with_logo, tenant: own_tenant)
+      host! "own-panel.zubio.com.br"
+
+      get "/layout_probe", params: { panel: "true" }
+
+      href = Nokogiri::HTML5(response.body).at_css('link[rel="apple-touch-icon"]')["href"]
+      expect(href).to include("v=#{own_branding.owner_icon_digest}")
+    end
+
+    it "never resolves the panel apple-touch-icon to another tenant's logo" do
+      tenant_a = create(:tenant, subdomain: "tenant-a-panel")
+      tenant_b = create(:tenant, subdomain: "tenant-b-panel")
+      create(:branding, :with_logo, tenant: tenant_a)
+      other_branding = create(:branding, :with_logo, tenant: tenant_b)
+      host! "tenant-a-panel.zubio.com.br"
+
+      get "/layout_probe", params: { panel: "true" }
+
+      href = Nokogiri::HTML5(response.body).at_css('link[rel="apple-touch-icon"]')["href"]
+      expect(href).not_to include("v=#{other_branding.owner_icon_digest}")
+    end
   end
 end
