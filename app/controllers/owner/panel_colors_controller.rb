@@ -1,7 +1,6 @@
 class Owner::PanelColorsController < Owner::BrandQuestionsController
   self.panel_subtitle = "Configurações"
   self.notice_message = "Painel atualizado.".freeze
-  self.submit_class = Components::Form::Styles::SUBMIT
   self.question_body = Components::Owner::BrandQuestion::PanelColor
 
   private
