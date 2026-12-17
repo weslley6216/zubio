@@ -59,6 +59,7 @@ RSpec.describe "Application head icons", type: :request do
       links = head.css('link[rel="apple-touch-startup-image"]')
       expect(links.size).to eq(Branding::STARTUP_IMAGE_DEVICES.size)
       expect(links).to all(satisfy { |link| link["media"].include?("orientation: portrait") })
+      expect(links.map { |link| link["media"] }).to include(a_string_including("(device-width: 420px) and (device-height: 912px)"))
       expect(links.map { |link| link["href"] }).to all(include("v=#{branding.startup_image_digest}"))
       expect(links.map { |link| link["href"] }).to all(start_with("/startup-image"))
     end
