@@ -59,7 +59,7 @@ RSpec.describe "Application head icons", type: :request do
       links = head.css('link[rel="apple-touch-startup-image"]')
       expect(links.size).to eq(Branding::STARTUP_IMAGE_DEVICES.size)
       expect(links).to all(satisfy { |link| link["media"].include?("orientation: portrait") })
-      expect(links.map { |link| link["href"] }).to all(include("v=#{branding.owner_icon_digest}"))
+      expect(links.map { |link| link["href"] }).to all(include("v=#{branding.startup_image_digest}"))
       expect(links.map { |link| link["href"] }).to all(start_with("/startup-image"))
     end
 
@@ -84,13 +84,13 @@ RSpec.describe "Application head icons", type: :request do
         create(:branding, :with_background, :with_logo, tenant: other)
         own_branding = create(:branding, :with_background, :with_logo, tenant: own)
         create(:service, tenant: own, name: "Corte")
-        other_digest = ActsAsTenant.with_tenant(other) { other.branding.owner_icon_digest }
+        other_digest = ActsAsTenant.with_tenant(other) { other.branding.startup_image_digest }
         host! "own.zubio.com.br"
 
         get root_path
 
         hrefs = Nokogiri::HTML5(response.body).at_css("head").css('link[rel="apple-touch-startup-image"]').map { |link| link["href"] }
-        expect(hrefs).to all(include("v=#{own_branding.owner_icon_digest}"))
+        expect(hrefs).to all(include("v=#{own_branding.startup_image_digest}"))
         expect(hrefs).not_to include(a_string_matching(/v=#{other_digest}/))
       end
     end

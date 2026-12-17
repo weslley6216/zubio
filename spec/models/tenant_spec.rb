@@ -103,6 +103,58 @@ RSpec.describe Tenant, type: :model do
     it { is_expected.to have_many(:professionals).dependent(:restrict_with_error) }
   end
 
+  describe "#owner_icon_cache_key" do
+    it "scopes the key to the tenant, the size and the purpose" do
+      tenant = create(:tenant)
+
+      ActsAsTenant.with_tenant(tenant) do
+        expect(tenant.owner_icon_cache_key(size: 192, purpose: "any")).to eq("#{tenant.cache_key_prefix}/owner-icon/192/any")
+      end
+    end
+  end
+
+  describe "#startup_image_cache_key" do
+    let(:device) { { width: 390, height: 844, ratio: 3 } }
+
+    it "scopes the client key to the tenant, the digest and the device" do
+      tenant = create(:tenant)
+      branding = create(:branding, tenant: tenant)
+
+      ActsAsTenant.with_tenant(tenant) do
+        expect(tenant.startup_image_cache_key(**device)).to eq("#{tenant.cache_key_prefix}/startup/#{branding.startup_image_digest}/390x844@3")
+      end
+    end
+
+    it "keeps each owner scheme under its own key" do
+      tenant = create(:tenant)
+      branding = create(:branding, tenant: tenant)
+
+      ActsAsTenant.with_tenant(tenant) do
+        expect(tenant.startup_image_cache_key(scheme: :dark, **device)).to eq("#{tenant.cache_key_prefix}/owner-startup/dark/#{branding.startup_image_digest}/390x844@3")
+      end
+    end
+
+    it "changes when the establishment is renamed, because the name is drawn on the image" do
+      tenant = create(:tenant, name: "Old Name")
+      create(:branding, tenant: tenant)
+      key_before = ActsAsTenant.with_tenant(tenant) { tenant.startup_image_cache_key(**device) }
+
+      tenant.update!(name: "New Name")
+
+      expect(ActsAsTenant.with_tenant(tenant) { Tenant.find(tenant.id).startup_image_cache_key(**device) }).not_to eq(key_before)
+    end
+
+    it "differs between tenants for the same device" do
+      tenant_a = create(:tenant)
+      tenant_b = create(:tenant)
+
+      key_a = ActsAsTenant.with_tenant(tenant_a) { tenant_a.startup_image_cache_key(**device) }
+      key_b = ActsAsTenant.with_tenant(tenant_b) { tenant_b.startup_image_cache_key(**device) }
+
+      expect(key_a).not_to eq(key_b)
+    end
+  end
+
   describe "#cache_key_prefix" do
     it "includes the tenant id and the branding's updated_at timestamp" do
       tenant = create(:tenant)

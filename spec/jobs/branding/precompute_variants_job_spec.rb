@@ -61,7 +61,7 @@ RSpec.describe Branding::PrecomputeVariantsJob, type: :job do
 
     described_class.perform_now(tenant.id)
 
-    expect(Rails.cache.read("#{tenant.cache_key_prefix}/startup/390x844@3")).to be_present
+    expect(Rails.cache.read(tenant.startup_image_cache_key(width: 390, height: 844, ratio: 3))).to be_present
   end
 
   it "warms the owner light and dark startup images" do
@@ -70,8 +70,8 @@ RSpec.describe Branding::PrecomputeVariantsJob, type: :job do
 
     described_class.perform_now(tenant.id)
 
-    expect(Rails.cache.read("#{tenant.cache_key_prefix}/owner-startup/dark/390x844@3")).to be_present
-    expect(Rails.cache.read("#{tenant.cache_key_prefix}/owner-startup/light/390x844@3")).to be_present
+    expect(Rails.cache.read(tenant.startup_image_cache_key(width: 390, height: 844, ratio: 3, scheme: :dark))).to be_present
+    expect(Rails.cache.read(tenant.startup_image_cache_key(width: 390, height: 844, ratio: 3, scheme: :light))).to be_present
   end
 
   it "warms startup images even when the tenant has no logo" do
@@ -80,6 +80,6 @@ RSpec.describe Branding::PrecomputeVariantsJob, type: :job do
 
     described_class.perform_now(tenant.id)
 
-    expect(Rails.cache.read("#{tenant.cache_key_prefix}/startup/390x844@3")).to be_present
+    expect(Rails.cache.read(tenant.startup_image_cache_key(width: 390, height: 844, ratio: 3))).to be_present
   end
 end

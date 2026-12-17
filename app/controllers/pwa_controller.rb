@@ -35,8 +35,9 @@ class PwaController < ApplicationController
     purpose = params[:purpose].to_s
     return head :not_found unless Branding::OWNER_ICON_VARIANTS.include?([ size, purpose ])
 
-    branding = ActsAsTenant.current_tenant.branding_or_default
-    icon = Rails.cache.fetch("#{cache_key_prefix}/owner-icon/#{size}/#{purpose}") { branding.owner_app_icon(size: size, purpose: purpose) }
+    tenant = ActsAsTenant.current_tenant
+    branding = tenant.branding_or_default
+    icon = Rails.cache.fetch(tenant.owner_icon_cache_key(size: size, purpose: purpose)) { branding.owner_app_icon(size: size, purpose: purpose) }
     return head :not_found if icon.nil?
 
     apply_cache_policy(branding.owner_icon_digest)
@@ -47,9 +48,10 @@ class PwaController < ApplicationController
     device = startup_device
     return head :not_found unless device
 
-    branding = ActsAsTenant.current_tenant.branding_or_default
-    image = Rails.cache.fetch("#{cache_key_prefix}/startup/#{startup_cache_suffix(device)}") { branding.client_startup_image(**device) }
-    apply_cache_policy(branding.owner_icon_digest)
+    tenant = ActsAsTenant.current_tenant
+    branding = tenant.branding_or_default
+    image = Rails.cache.fetch(tenant.startup_image_cache_key(**device)) { branding.client_startup_image(**device) }
+    apply_cache_policy(branding.startup_image_digest)
     send_data image[:data], type: image[:content_type], disposition: "inline"
   end
 
@@ -58,9 +60,10 @@ class PwaController < ApplicationController
     scheme = params[:scheme].to_s
     return head :not_found unless device && STARTUP_SCHEMES.include?(scheme)
 
-    branding = ActsAsTenant.current_tenant.branding_or_default
-    image = Rails.cache.fetch("#{cache_key_prefix}/owner-startup/#{scheme}/#{startup_cache_suffix(device)}") { branding.owner_startup_image(scheme: scheme.to_sym, **device) }
-    apply_cache_policy(branding.owner_icon_digest)
+    tenant = ActsAsTenant.current_tenant
+    branding = tenant.branding_or_default
+    image = Rails.cache.fetch(tenant.startup_image_cache_key(scheme: scheme, **device)) { branding.owner_startup_image(scheme: scheme.to_sym, **device) }
+    apply_cache_policy(branding.startup_image_digest)
     send_data image[:data], type: image[:content_type], disposition: "inline"
   end
 
@@ -73,10 +76,6 @@ class PwaController < ApplicationController
   def startup_device
     tuple = { width: params[:w].to_i, height: params[:h].to_i, ratio: params[:r].to_i }
     Branding::STARTUP_IMAGE_DEVICES.find { |device| device == tuple }
-  end
-
-  def startup_cache_suffix(device)
-    "#{device[:width]}x#{device[:height]}@#{device[:ratio]}"
   end
 
   def icons_for(branding)

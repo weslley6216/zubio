@@ -17,16 +17,15 @@ class Branding
 
     def warm_owner_icons(tenant, branding)
       Branding::OWNER_ICON_VARIANTS.each do |size, purpose|
-        Rails.cache.fetch("#{tenant.cache_key_prefix}/owner-icon/#{size}/#{purpose}") { branding.owner_app_icon(size: size, purpose: purpose) }
+        Rails.cache.fetch(tenant.owner_icon_cache_key(size: size, purpose: purpose)) { branding.owner_app_icon(size: size, purpose: purpose) }
       end
     end
 
     def warm_startup_images(tenant, branding)
       Branding::STARTUP_IMAGE_DEVICES.each do |device|
-        suffix = "#{device[:width]}x#{device[:height]}@#{device[:ratio]}"
-        Rails.cache.fetch("#{tenant.cache_key_prefix}/startup/#{suffix}") { branding.client_startup_image(**device) }
+        Rails.cache.fetch(tenant.startup_image_cache_key(**device)) { branding.client_startup_image(**device) }
         %i[light dark].each do |scheme|
-          Rails.cache.fetch("#{tenant.cache_key_prefix}/owner-startup/#{scheme}/#{suffix}") { branding.owner_startup_image(scheme:, **device) }
+          Rails.cache.fetch(tenant.startup_image_cache_key(scheme:, **device)) { branding.owner_startup_image(scheme:, **device) }
         end
       end
     end

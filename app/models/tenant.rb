@@ -50,6 +50,16 @@ class Tenant < ApplicationRecord
     "t/#{id}/#{branding&.updated_at&.to_i}"
   end
 
+  def owner_icon_cache_key(size:, purpose:)
+    "#{cache_key_prefix}/owner-icon/#{size}/#{purpose}"
+  end
+
+  def startup_image_cache_key(width:, height:, ratio:, scheme: nil)
+    variant = scheme ? "owner-startup/#{scheme}" : "startup"
+
+    "#{cache_key_prefix}/#{variant}/#{branding_or_default.startup_image_digest}/#{width}x#{height}@#{ratio}"
+  end
+
   def self.subdomain_status(subdomain)
     failures = subdomain_failures(subdomain)
     return :available if failures.empty?

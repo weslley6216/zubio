@@ -94,7 +94,7 @@ class Views::Layouts::Application < Views::Base
   def render_startup_image_links
     Branding::STARTUP_IMAGE_DEVICES.each do |device|
       link(rel: "apple-touch-startup-image", media: startup_media(device),
-           href: startup_image_path(w: device[:width], h: device[:height], r: device[:ratio], v: @branding.owner_icon_digest))
+           href: startup_image_path(w: device[:width], h: device[:height], r: device[:ratio], v: @branding.startup_image_digest))
     end
   end
 
@@ -102,7 +102,7 @@ class Views::Layouts::Application < Views::Base
     Branding::STARTUP_IMAGE_DEVICES.each do |device|
       %w[light dark].each do |scheme|
         link(rel: "apple-touch-startup-image", media: startup_media(device, scheme: scheme),
-             href: owner_startup_image_path(w: device[:width], h: device[:height], r: device[:ratio], scheme: scheme, v: @branding.owner_icon_digest))
+             href: owner_startup_image_path(w: device[:width], h: device[:height], r: device[:ratio], scheme: scheme, v: @branding.startup_image_digest))
       end
     end
   end
