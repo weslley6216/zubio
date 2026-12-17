@@ -195,7 +195,7 @@ class Branding < ApplicationRecord
   end
 
   def startup_image_digest
-    artwork_digest(panel_scale.hex, *startup_palette.colors.values, tenant&.name)
+    artwork_digest(panel_scale.hex, color_scale.hex, *startup_palette.colors.values, tenant&.name)
   end
 
   def client_startup_image(**device)
@@ -203,7 +203,7 @@ class Branding < ApplicationRecord
   end
 
   def owner_startup_image(**device)
-    badge = owner_badge(StartupImage.badge_size(**device.slice(:width, :ratio))) if has_owner_badge?
+    badge = owner_badge(StartupImage.badge_size(**device.slice(:width, :ratio)))
 
     startup_image(**device, title: Tenant::OWNER_MANIFEST_SHORT_NAME, title_size: StartupImage::OWNER_TITLE_SIZE, subtitle: tenant&.name, badge: badge)
   end
@@ -244,6 +244,16 @@ class Branding < ApplicationRecord
     @startup_logo.last
   end
 
+  def initial_tile(side)
+    tile = rounded_tile(side, side * STARTUP_LOGO_RADIUS_RATIO, hex_rgb(color_scale.hex))
+    letter = tenant&.initial
+    return tile unless letter
+
+    mask = StartupImage.initial_mask(letter, side:)
+    glyph = (Vips::Image.black(mask.width, mask.height, bands: 3) + hex_rgb(color_scale.foreground)).cast(:uchar).copy(interpretation: :srgb).bandjoin(mask)
+    tile.composite2(glyph, "over", x: ((side - mask.width) / 2.0).round, y: ((side - mask.height) / 2.0).round)
+  end
+
   def rounded_logo_image(size)
     square = square_logo_image(size)
     alpha = (square.extract_band(square.bands - 1) * corner_coverage(size, size * STARTUP_LOGO_RADIUS_RATIO)).round(:rint).cast(:uchar)
@@ -273,7 +283,8 @@ class Branding < ApplicationRecord
   end
 
   def startup_image(width:, ratio:, **options)
-    logo_image = startup_logo(StartupImage.logo_size(width:, ratio:)) if logo_stored?
+    side = StartupImage.logo_size(width:, ratio:)
+    logo_image = logo_stored? ? startup_logo(side) : initial_tile(side)
     image = StartupImage.new(width:, ratio:, logo: logo_image, **startup_palette.colors, **options)
 
     { data: image.to_png, content_type: "image/png" }

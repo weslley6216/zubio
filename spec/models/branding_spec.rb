@@ -896,12 +896,31 @@ RSpec.describe Branding, type: :model do
       expect((image.getpoint(left + 8, top + 8)[0] - image.getpoint(5, top + 8)[0]).abs).to be < 20
     end
 
+    it "draws the initial on a tile in the accent colour when there is no logo" do
+      tenant = create(:tenant, name: "Zeta Studio")
+      branding = create(:branding, :with_background, tenant: tenant)
+
+      image = Vips::Image.new_from_buffer(branding.client_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
+
+      tile = image.crop(330, 1010, 510, 80)
+      expect((tile == [ 240, 97, 122 ]).bandand.avg).to be > 100
+      expect((image.crop(330, 900, 510, 500) == [ 14, 26, 36 ]).bandand.max).to eq(255)
+    end
+
+    it "leaves the tile without a letter when the establishment has no name yet" do
+      branding = Branding.platform_default
+
+      image = Vips::Image.new_from_buffer(branding.client_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
+
+      expect((image.crop(330, 900, 510, 500) == [ 79, 70, 229 ]).bandand.avg).to be > 180
+    end
+
     it "still shows the name over the background when there is no logo" do
       branding = create(:branding, :with_background)
 
       image = Vips::Image.new_from_buffer(branding.client_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
 
-      expect(image.crop(100, 1150, 970, 240).max).to eq(255)
+      expect(image.crop(100, 1500, 970, 200).max).to eq(255)
       expect(image.has_alpha?).to be(false)
     end
 
@@ -939,6 +958,15 @@ RSpec.describe Branding, type: :model do
       expect(format("#%02x%02x%02x", *image.getpoint(0, 0))).to eq(Branding::StartupPalette.new(Branding::ColorScale.new("#16324A")).gradient.first)
     end
 
+    it "keeps the calendar badge on the initial tile when there is no logo" do
+      branding = create(:branding, :with_background, panel_color: "#2F6FEB")
+
+      image = Vips::Image.new_from_buffer(branding.owner_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
+
+      _left, _top, width, _height = (image == [ 47, 111, 235 ]).bandand.find_trim(background: 0)
+      expect(width).to be_within(8).of(184)
+    end
+
     it "hangs the calendar badge in the panel colour over the corner of the logo" do
       branding = create(:branding, :with_background, :with_logo, panel_color: "#2F6FEB")
 
@@ -971,6 +999,16 @@ RSpec.describe Branding, type: :model do
       tenant.update!(name: "New Name")
 
       expect(branding.startup_image_digest).not_to eq(digest_before)
+    end
+
+    it "changes when the accent changes, which paints the tile without a logo" do
+      branding = create(:branding, :with_background)
+      digest_before = branding.startup_image_digest
+
+      branding.update!(brand_600: "#F2B33D")
+
+      reloaded = ActsAsTenant.with_tenant(branding.tenant) { Branding.find(branding.id) }
+      expect(reloaded.startup_image_digest).not_to eq(digest_before)
     end
 
     it "changes when the background changes" do

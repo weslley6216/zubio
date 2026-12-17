@@ -16,6 +16,7 @@ class Branding::StartupImage
   SUBTITLE_GAP = 11
   LINE_TIGHTENING = 0.11
   TITLE_TRACKING = -0.02
+  INITIAL_SHARE = 0.46
   GRADIENT_ANGLE = 160 * Math::PI / 180
   GRADIENT_STEPS = 1025
   PNG_COMPRESSION = 3
@@ -23,6 +24,10 @@ class Branding::StartupImage
   def self.logo_size(width:, ratio:) = (LOGO_SIDE * width * ratio / BOARD_WIDTH).round
 
   def self.badge_size(width:, ratio:) = (BADGE_SIDE * width * ratio / BOARD_WIDTH).round
+
+  def self.initial_mask(letter, side:)
+    Vips::Image.text(CGI.escapeHTML(letter), font: "Plus Jakarta Sans ExtraBold #{(side * INITIAL_SHARE).round}", fontfile: FONT_PATH.to_s, dpi: 72)
+  end
 
   def initialize(width:, height:, ratio:, gradient:, ink:, muted:, logo:, title:, subtitle: nil, badge: nil, title_size: TITLE_SIZE)
     @pixel_width = width * ratio
