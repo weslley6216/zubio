@@ -112,6 +112,16 @@ RSpec.describe Tenant, type: :model do
         expect(tenant.owner_icon_cache_key(size: 192, purpose: "any")).to eq("t/#{tenant.id}/owner-icon/#{branding.owner_icon_digest}/192/any")
       end
     end
+
+    it "differs between tenants for the same size and purpose" do
+      tenant_a = create(:tenant)
+      tenant_b = create(:tenant)
+
+      key_a = ActsAsTenant.with_tenant(tenant_a) { tenant_a.owner_icon_cache_key(size: 192, purpose: "any") }
+      key_b = ActsAsTenant.with_tenant(tenant_b) { tenant_b.owner_icon_cache_key(size: 192, purpose: "any") }
+
+      expect(key_a).not_to eq(key_b)
+    end
   end
 
   describe "#startup_image_cache_key" do
