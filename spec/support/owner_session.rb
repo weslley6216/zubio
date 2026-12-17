@@ -6,9 +6,17 @@ module OwnerSession
     fill_in "E-mail", with: owner.email
     fill_in "Senha", with: owner.password
     click_on "Entrar"
-    wait_until { page.evaluate_script(LOGIN_LEFT) }
+    wait_until { login_left? }
   rescue Timeout::Error
     raise "owner #{owner.email} did not get past the login form"
+  end
+
+  private
+
+  def login_left?
+    return page.has_no_field?("Senha") if page.driver.is_a?(Capybara::RackTest::Driver)
+
+    page.evaluate_script(LOGIN_LEFT)
   end
 end
 
