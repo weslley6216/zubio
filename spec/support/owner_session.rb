@@ -1,10 +1,14 @@
 module OwnerSession
+  LOGIN_LEFT = "document.readyState === 'complete' && !document.querySelector('form input[type=password][name=password]')".freeze
+
   def sign_in_owner(owner)
     visit "http://#{owner.tenant.subdomain}.zubio.com.br#{new_owner_session_path}"
     fill_in "E-mail", with: owner.email
     fill_in "Senha", with: owner.password
     click_on "Entrar"
-    page.has_no_button?("Entrar", disabled: :all) or raise "owner #{owner.email} did not get past the login form"
+    wait_until { page.evaluate_script(LOGIN_LEFT) }
+  rescue Timeout::Error
+    raise "owner #{owner.email} did not get past the login form"
   end
 end
 
