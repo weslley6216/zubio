@@ -183,4 +183,83 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     expect(computed_hex("html", "backgroundColor")).to eq(canvas)
     expect(computed_hex("html", "backgroundColor")).not_to eq("#16324A")
   end
+
+  it "keeps the Zubio emblem in the platform color on the welcome" do
+    emulate_color_scheme("light")
+
+    sign_in_owner(create(:user, :with_professional, tenant: create(:tenant, :onboarding)))
+
+    expect(computed_hex("[data-onboarding-section='welcome'] > div:first-child > span", "backgroundColor")).to eq("#4F46E5")
+  end
+
+  it "writes the services question in the onboarding greys" do
+    emulate_color_scheme("light")
+    sign_in_owner(create(:user, :with_professional, tenant: create(:tenant, :onboarding)))
+
+    click_on "Começar"
+    click_on "Continuar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+
+    expect(computed_hex("[data-onboarding-section='services'] h1 + p", "color")).to eq("#5D6E7F")
+    expect(computed_hex("[data-onboarding-target='cardLabel']", "color")).to eq("#75899A")
+    expect(computed_hex("button[data-action='onboarding#addService'] + p", "color")).to eq("#5D6E7F")
+  end
+
+  it "writes the working hours question in the onboarding greys" do
+    emulate_color_scheme("light")
+    sign_in_owner(create(:user, :with_professional, tenant: create(:tenant, :onboarding)))
+    click_on "Começar"
+    click_on "Continuar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração (minutos)", with: "45"
+    click_on "Adicionar à lista"
+
+    click_on "Continuar com 1 serviço"
+
+    expect(computed_hex("[data-onboarding-section='working_hours'] label span", "color")).to eq("#5D6E7F")
+    expect(computed_hex("[data-onboarding-section='working_hours'] label span", "borderTopColor")).to eq("#CFD9E1")
+    expect(computed_hex("button[data-action='onboarding#selectAllDays']", "color")).to eq("#0E1A24")
+    expect(computed_hex("[data-schedule-card] > span", "color")).to eq("#75899A")
+    expect(computed_hex("[data-schedule-card] > div > span", "color")).to eq("#0E1A24")
+  end
+
+  it "writes the final page in the onboarding greys" do
+    tenant = create(:tenant)
+    emulate_color_scheme("light")
+    sign_in_owner(create(:user, :with_professional, tenant: tenant))
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_onboarding_final_path}"
+
+    expect(computed_hex("main [data-configured-label]", "color")).to eq("#75899A")
+    expect(computed_hex("main [data-logo-notice]", "color")).to eq("#5D6E7F")
+    expect(page.evaluate_script("getComputedStyle(document.querySelector('main h1 + p')).opacity")).to eq("1")
+  end
+
+  it "writes the final page in the dark onboarding greys on a dark phone" do
+    tenant = create(:tenant)
+    emulate_color_scheme("dark")
+    sign_in_owner(create(:user, :with_professional, tenant: tenant))
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_onboarding_final_path}"
+
+    expect(computed_hex("main [data-configured-label]", "color")).to eq("#8EA1B0")
+    expect(computed_hex("main [data-logo-notice]", "color")).to eq("#9BAEBC")
+  end
+
+  it "keeps the panel greys outside the onboarding" do
+    tenant = create(:tenant)
+    create(:branding, tenant: tenant, brand_background: "#16324A", brand_600: "#F0617A")
+    muted = Branding::PanelPalette.new(Branding::ColorScale.new("#F0617A")).neutrals(:light).fetch("ink-muted").upcase
+    emulate_color_scheme("light")
+    sign_in_owner(create(:user, :with_professional, tenant: tenant))
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_brand_name_path}"
+
+    expect(computed_hex("h1 + p", "color")).to eq(muted)
+  end
 end

@@ -13,14 +13,14 @@ class Components::Owner::WorkingHours::Fields < Components::Base
 
   CHIPS_CLASS = "grid grid-cols-4 gap-2".freeze
   CHIP_BASE_CLASS = "grid min-h-13 place-items-center rounded-xl text-sm".freeze
-  CHIP_UNCHECKED_CLASS = "border border-line bg-surface font-bold text-ink-subtle peer-checked:border-2 peer-checked:border-brand-600 peer-checked:bg-brand-soft peer-checked:font-extrabold peer-checked:text-brand-ink".freeze
-  ALL_DAYS_CLASS = "grid min-h-13 place-items-center rounded-xl border border-dashed border-line-strong bg-surface text-xs font-bold text-ink-muted".freeze
+  CHIP_UNCHECKED_CLASS = "border border-line-strong bg-surface font-bold text-ink-muted peer-checked:border-2 peer-checked:border-brand-600 peer-checked:bg-brand-soft peer-checked:font-extrabold peer-checked:text-brand-ink".freeze
+  ALL_DAYS_CLASS = "grid min-h-13 place-items-center rounded-xl border border-dashed border-line-strong bg-surface text-xs font-bold text-ink".freeze
   COUNTER_CLASS = "mt-2 text-xs text-ink-muted".freeze
 
   RANGE_CARD_CLASS = "mt-4 grid gap-3 rounded-2xl border border-line bg-surface p-4".freeze
   RANGE_LABEL_CLASS = "#{SECTION_LABEL} text-ink-subtle".freeze
   RANGE_ROW_CLASS = "flex items-center gap-2.5".freeze
-  RANGE_JOINER_CLASS = "text-sm text-ink-muted".freeze
+  RANGE_JOINER_CLASS = "text-sm text-ink".freeze
   RANGE_FIELD_CLASS = "flex-grow min-h-12 justify-center rounded-lg border border-line-strong text-center text-base font-bold".freeze
 
   BREAK_ROW_CLASS = "flex items-center justify-between gap-3 rounded-[10px] border border-line bg-surface-2 px-3.5 py-3".freeze

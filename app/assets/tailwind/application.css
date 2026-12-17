@@ -62,6 +62,11 @@
   --secondary-soft-ink: var(--secondary-soft-ink-light);
 }
 
+[data-onboarding-ink] {
+  --ink-muted: #5d6e7f;
+  --ink-subtle: #75899a;
+}
+
 /* The dark palette is declared twice on purpose: once for the system
    preference and once for an explicit choice stored on the root. CSS has no
    way to fold a selector inside a media query into one outside it. */
@@ -97,6 +102,11 @@
 
   :root:not([data-theme="light"]) [data-demo-brand] {
     --demo: var(--demo-400);
+  }
+
+  :root:not([data-theme="light"]) [data-onboarding-ink] {
+    --ink-muted: #9baebc;
+    --ink-subtle: #8ea1b0;
   }
 
   :root:not([data-theme="light"]) [data-preview-brand] {
@@ -143,6 +153,11 @@
 
 :root[data-theme="dark"] [data-demo-brand] {
   --demo: var(--demo-400);
+}
+
+:root[data-theme="dark"] [data-onboarding-ink] {
+  --ink-muted: #9baebc;
+  --ink-subtle: #8ea1b0;
 }
 
 :root[data-theme="dark"] [data-preview-brand] {

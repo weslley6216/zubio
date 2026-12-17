@@ -47,7 +47,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
   private
 
   def section_data
-    { onboarding_target: "section", onboarding_section: @section }
+    { onboarding_target: "section", onboarding_section: @section, onboarding_ink: true }
   end
 
   def render_header

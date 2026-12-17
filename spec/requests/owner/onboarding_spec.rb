@@ -155,7 +155,7 @@ RSpec.describe "Owner onboarding", type: :request do
       expect(welcome_stack["class"]).to include("gap-3.5")
     end
 
-    it "styles the new service label with the shared section-label token in the brand ink" do
+    it "styles the new service label with the shared section-label token in the neutral ink" do
       tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
 
@@ -163,7 +163,7 @@ RSpec.describe "Owner onboarding", type: :request do
 
       label = Nokogiri::HTML5(response.body).css("span").find { |node| node.text == Views::Owner::Onboarding::Document::NEW_SERVICE_LABEL }
       expect(label["class"]).to include(Components::Form::Styles::SECTION_LABEL)
-      expect(label["class"]).to include("text-brand-ink")
+      expect(label["class"]).to include("text-ink-subtle")
     end
 
     it "scopes the brand roles to the preview and keeps the welcome in the Zubio color" do
