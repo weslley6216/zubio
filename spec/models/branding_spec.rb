@@ -947,6 +947,35 @@ RSpec.describe Branding, type: :model do
       expect(branding.startup_image_digest).not_to eq(digest_before)
     end
 
+    it "changes when the background changes" do
+      branding = create(:branding, :with_background)
+      digest_before = branding.startup_image_digest
+
+      branding.update!(brand_background: "#1D4D36")
+
+      expect(branding.startup_image_digest).not_to eq(digest_before)
+    end
+
+    it "changes when the logo is replaced" do
+      branding = create(:branding, :with_logo)
+      digest_before = branding.startup_image_digest
+
+      branding.update!(logo: fixture_file_upload("spec/fixtures/files/logo-wide.png", "image/png"))
+
+      expect(branding.startup_image_digest).not_to eq(digest_before)
+    end
+
+    it "survives the logo analysis, which touches the branding after the image was warmed" do
+      branding = create(:branding, :with_logo)
+      digest_before = branding.startup_image_digest
+
+      travel(1.minute) { ActsAsTenant.with_tenant(branding.tenant) { branding.logo.analyze } }
+
+      reloaded = ActsAsTenant.with_tenant(branding.tenant) { Branding.find(branding.id) }
+      expect(reloaded.updated_at).to be > branding.created_at + 30.seconds
+      expect(reloaded.startup_image_digest).to eq(digest_before)
+    end
+
     it "stays computable for the platform default, which has no tenant" do
       expect(Branding.platform_default.startup_image_digest).to match(/\A[0-9a-f]{16}\z/)
     end
@@ -957,11 +986,29 @@ RSpec.describe Branding, type: :model do
       branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
 
       before_digest = branding.owner_icon_digest
-      travel 1.second do
-        branding.update!(panel_color: "#16324A")
-      end
+      branding.update!(panel_color: "#16324A")
 
       expect(branding.owner_icon_digest).not_to eq(before_digest)
+    end
+
+    it "changes when the logo is replaced" do
+      branding = create(:branding, :with_logo)
+      digest_before = branding.owner_icon_digest
+
+      branding.update!(logo: fixture_file_upload("spec/fixtures/files/logo-wide.png", "image/png"))
+
+      expect(branding.owner_icon_digest).not_to eq(digest_before)
+    end
+
+    it "survives the logo analysis, which touches the branding after the icon was warmed" do
+      branding = create(:branding, :with_logo)
+      digest_before = branding.owner_icon_digest
+
+      travel(1.minute) { ActsAsTenant.with_tenant(branding.tenant) { branding.logo.analyze } }
+
+      reloaded = ActsAsTenant.with_tenant(branding.tenant) { Branding.find(branding.id) }
+      expect(reloaded.updated_at).to be > branding.created_at + 30.seconds
+      expect(reloaded.owner_icon_digest).to eq(digest_before)
     end
 
     it "stays computable for the platform default, which has no tenant" do

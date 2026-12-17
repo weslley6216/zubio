@@ -44,7 +44,7 @@ RSpec.describe Branding::PrecomputeVariantsJob, type: :job do
 
     described_class.perform_now(tenant.id)
 
-    expect(Rails.cache.read("#{tenant.cache_key_prefix}/owner-icon/192/any")).to be_present
+    expect(Rails.cache.read(ActsAsTenant.with_tenant(tenant) { tenant.owner_icon_cache_key(size: 192, purpose: "any") })).to be_present
   end
 
   it "skips owner icons when the tenant has no logo" do
@@ -52,7 +52,7 @@ RSpec.describe Branding::PrecomputeVariantsJob, type: :job do
     create(:branding, tenant: tenant)
 
     expect { described_class.perform_now(tenant.id) }.not_to raise_error
-    expect(Rails.cache.read("#{tenant.cache_key_prefix}/owner-icon/192/any")).to be_nil
+    expect(Rails.cache.read(ActsAsTenant.with_tenant(tenant) { tenant.owner_icon_cache_key(size: 192, purpose: "any") })).to be_nil
   end
 
   it "warms the client startup image for each supported device" do
@@ -71,6 +71,31 @@ RSpec.describe Branding::PrecomputeVariantsJob, type: :job do
     described_class.perform_now(tenant.id)
 
     expect(Rails.cache.read(tenant.startup_image_cache_key(width: 390, height: 844, ratio: 3, audience: :owner))).to be_present
+  end
+
+  it "downloads the logo once for every composed image" do
+    tenant = create(:tenant)
+    create(:branding, :with_logo, tenant: tenant)
+    downloads = 0
+
+    ActiveSupport::Notifications.subscribed(->(*) { downloads += 1 }, "service_download.active_storage") do
+      described_class.perform_now(tenant.id)
+    end
+
+    expect(downloads).to eq(1)
+  end
+
+  it "warms the current iPhones first, because the owner installs the app right after publishing" do
+    tenant = create(:tenant)
+    create(:branding, :with_logo, tenant: tenant)
+    warmed = []
+
+    ActiveSupport::Notifications.subscribed(->(*, payload) { warmed << payload[:key] }, "cache_write.active_support") do
+      described_class.perform_now(tenant.id)
+    end
+
+    startup_keys = warmed.grep(/startup/)
+    expect(startup_keys.first(4).map { |key| key[/\d+x\d+@\d/] }).to eq(%w[440x956@3 440x956@3 402x874@3 402x874@3])
   end
 
   it "warms startup images even when the tenant has no logo" do
