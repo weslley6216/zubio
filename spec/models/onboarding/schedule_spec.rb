@@ -43,6 +43,19 @@ RSpec.describe Onboarding::Schedule, type: :model do
     expect(schedule.errors[:break_ends_at]).to include(Onboarding::Schedule::BREAK_OUT_OF_BOUNDS_MESSAGE)
   end
 
+  it "blames the inverted working day, not a well-formed break" do
+    tenant = create(:tenant)
+    professional = create(:professional, :without_user, tenant: tenant)
+
+    schedule = ActsAsTenant.with_tenant(tenant) do
+      described_class.new(professional: professional, weekdays: [ 2 ], opens_at: "18:00", closes_at: "09:00",
+        break_starts_at: "12:00", break_ends_at: "13:00").tap(&:valid?)
+    end
+
+    expect(schedule.errors[:closes_at]).to be_present
+    expect(schedule.errors[:break_ends_at]).to be_empty
+  end
+
   it "flags the lunch end when the break ends before it starts inside the working range" do
     tenant = create(:tenant)
     professional = create(:professional, :without_user, tenant: tenant)
