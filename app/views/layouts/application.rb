@@ -53,6 +53,7 @@ class Views::Layouts::Application < Views::Base
     meta(name: "apple-mobile-web-app-capable", content: "yes")
     meta(name: "mobile-web-app-capable", content: "yes")
     render_icon_links
+    render_startup_images
     meta(name: "apple-mobile-web-app-title", content: "Agenda") if @panel
     link(rel: "manifest", href: @panel ? owner_pwa_manifest_path : pwa_manifest_path)
     stylesheet_link_tag(:app, "data-turbo-track": "reload")
@@ -84,6 +85,18 @@ class Views::Layouts::Application < Views::Base
     link(rel: "icon", href: "/icon.png", type: "image/png")
     link(rel: "icon", href: "/icon.svg", type: "image/svg+xml")
     link(rel: "apple-touch-icon", href: "/icon.png")
+  end
+
+  def render_startup_images
+    Branding::STARTUP_IMAGE_DEVICES.each do |device|
+      query = { w: device[:width], h: device[:height], r: device[:ratio], v: @branding.startup_image_digest }
+      link(rel: "apple-touch-startup-image", media: startup_media(device), href: @panel ? owner_startup_image_path(**query) : startup_image_path(**query))
+    end
+  end
+
+  def startup_media(device)
+    "screen and (device-width: #{device[:width]}px) and (device-height: #{device[:height]}px) " \
+      "and (-webkit-device-pixel-ratio: #{device[:ratio]}) and (orientation: portrait)"
   end
 
   def render_theme_color_meta

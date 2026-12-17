@@ -150,6 +150,7 @@ RSpec.describe "Owner books a new appointment", type: :system, js: true do
     sign_in_owner(owner)
     visit new_owner_appointment_url(host: "#{tenant.subdomain}.zubio.com.br", service_id: service.id)
     fill_in "phone", with: "11991234455"
+    find_button("Novo cliente com este telefone")
     fill_in "name", with: "Juliana Prado"
     find("[data-slot][data-time='09:00']").click
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: owner.professional, service: service, starts_at: Date.new(2026, 9, 8).in_time_zone.change(hour: 9)) }

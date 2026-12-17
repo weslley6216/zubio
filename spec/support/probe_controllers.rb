@@ -8,12 +8,6 @@ class LayoutProbeController < ApplicationController
   end
 end
 
-class CacheKeyPrefixProbeController < ApplicationController
-  def show
-    render plain: cache_key_prefix
-  end
-end
-
 class TenantResolutionProbeController < ApplicationController
   def show
     render plain: ActsAsTenant.current_tenant.subdomain

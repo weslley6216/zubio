@@ -859,6 +859,99 @@ RSpec.describe Branding, type: :model do
     end
   end
 
+  describe "#client_startup_image" do
+    it "fills the device pixel size with the theme background and centres the logo" do
+      branding = create(:branding, :with_background, :with_logo)
+
+      image = Vips::Image.new_from_buffer(branding.client_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
+
+      expect(image.size).to eq([ 1170, 2532 ])
+      expect(image.getpoint(5, 5).first(3)).to eq([ 22, 50, 74 ])
+      expect(image.getpoint(585, 1200).first(3)).not_to eq([ 22, 50, 74 ])
+    end
+
+    it "sizes the logo as drawn on the approved board" do
+      branding = create(:branding, :with_background, :with_logo)
+
+      image = Vips::Image.new_from_buffer(branding.client_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
+
+      expect(image.getpoint(400, 1200).first(3)).to eq([ 22, 50, 74 ])
+      expect(image.getpoint(410, 1200).first(3)).not_to eq([ 22, 50, 74 ])
+    end
+
+    it "rounds the logo corners, which iOS does not do for a startup image" do
+      branding = create(:branding, :with_background, :with_logo)
+
+      image = Vips::Image.new_from_buffer(branding.client_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
+
+      expect(image.getpoint(410, 1027).first(3)).to eq([ 22, 50, 74 ])
+      expect(image.getpoint(585, 1027).first(3)).not_to eq([ 22, 50, 74 ])
+    end
+
+    it "still shows the name over the background when there is no logo" do
+      branding = create(:branding, :with_background)
+
+      image = Vips::Image.new_from_buffer(branding.client_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
+
+      expect(image.getpoint(5, 5).first(3)).to eq([ 22, 50, 74 ])
+      expect(image.crop(100, 1216, 970, 100).max).to eq(255)
+      expect(image.has_alpha?).to be(false)
+    end
+
+    it "draws the establishment name in the ink of the theme under the logo" do
+      branding = create(:branding, :with_background, :with_logo)
+
+      image = Vips::Image.new_from_buffer(branding.client_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
+
+      expect(image.crop(100, 1420, 970, 120).max).to eq(255)
+    end
+
+    it "composes from the tenant's own background, never another tenant's" do
+      tenant_b = create(:tenant)
+      ActsAsTenant.with_tenant(tenant_b) { create(:branding, tenant: tenant_b) }
+      branding_a = create(:branding, :with_background)
+
+      pixel_a = Vips::Image.new_from_buffer(branding_a.client_startup_image(width: 390, height: 844, ratio: 3)[:data], "").getpoint(5, 5).first(3)
+
+      expect(pixel_a).to eq([ 22, 50, 74 ])
+      expect(pixel_a).not_to eq([ 248, 250, 251 ])
+    end
+  end
+
+  describe "#owner_startup_image" do
+    it "opens on the business background, not on the panel neutrals" do
+      branding = create(:branding, :with_background, :with_logo, panel_color: "#2F6FEB")
+
+      image = Vips::Image.new_from_buffer(branding.owner_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
+
+      expect(image.getpoint(5, 5).first(3)).to eq([ 22, 50, 74 ])
+    end
+
+    it "keeps the calendar badge over the rounded logo" do
+      branding = create(:branding, :with_background, :with_logo, panel_color: "#2F6FEB")
+
+      image = Vips::Image.new_from_buffer(branding.owner_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
+
+      expect(image.getpoint(668, 1147).first(3)).to eq([ 255, 255, 255 ])
+    end
+  end
+
+  describe "#startup_image_digest" do
+    it "changes when the establishment is renamed" do
+      tenant = create(:tenant, name: "Old Name")
+      branding = create(:branding, tenant: tenant)
+      digest_before = branding.startup_image_digest
+
+      tenant.update!(name: "New Name")
+
+      expect(branding.startup_image_digest).not_to eq(digest_before)
+    end
+
+    it "stays computable for the platform default, which has no tenant" do
+      expect(Branding.platform_default.startup_image_digest).to match(/\A[0-9a-f]{16}\z/)
+    end
+  end
+
   describe "#owner_icon_digest" do
     it "changes when the panel colour changes" do
       branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
@@ -869,6 +962,10 @@ RSpec.describe Branding, type: :model do
       end
 
       expect(branding.owner_icon_digest).not_to eq(before_digest)
+    end
+
+    it "stays computable for the platform default, which has no tenant" do
+      expect(Branding.platform_default.owner_icon_digest).to match(/\A[0-9a-f]{16}\z/)
     end
   end
 end
