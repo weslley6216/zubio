@@ -110,7 +110,7 @@ RSpec.describe "Application layout branding", type: :request do
 
     get "/layout_probe"
 
-    expect(response.body).to include('<link rel="manifest" href="/manifest.webmanifest">')
+    expect(response.body).to include('<link rel="manifest" href="/manifest.webmanifest" data-turbo-track="reload">')
   end
 
   it "paints every page on the application surface, without each view opting in" do
@@ -190,7 +190,7 @@ RSpec.describe "Application layout branding", type: :request do
 
     get "/layout_probe", params: { panel: "true" }
 
-    expect(response.body).to include('<link rel="manifest" href="/owner/manifest.webmanifest">')
+    expect(response.body).to include('<link rel="manifest" href="/owner/manifest.webmanifest" data-turbo-track="reload">')
     expect(response.body).to include('<meta name="apple-mobile-web-app-title" content="Agenda">')
   end
 
@@ -217,6 +217,31 @@ RSpec.describe "Application layout branding", type: :request do
     expect(response.body).to include('<link rel="icon" href="/icon.png" type="image/png">')
   end
 
+  it "gives a page outside the panel the Agenda identity when it belongs to the owner, keeping its own look" do
+    tenant = create(:tenant, subdomain: "joes-barbershop")
+    create(:branding, :with_logo, tenant: tenant)
+    host! "joes-barbershop.zubio.com.br"
+
+    get "/layout_probe", params: { owner_app: "true" }
+
+    head = Nokogiri::HTML5(response.body).at_css("head")
+    expect(head.at_css('link[rel="manifest"]')["href"]).to eq("/owner/manifest.webmanifest")
+    expect(head.at_css('meta[name="apple-mobile-web-app-title"]')["content"]).to eq("Agenda")
+    expect(head.at_css('link[rel="apple-touch-icon"]')["href"]).to start_with("/owner/app-icon")
+    expect(head.css('link[rel="apple-touch-startup-image"]').map { |link| link["href"] }).to all(start_with("/owner/startup-image"))
+    expect(Nokogiri::HTML5(response.body).at_css("body")["data-panel"]).to be_nil
+  end
+
+  it "reloads the whole page when a visit crosses to the other app, so Safari installs the manifest on screen" do
+    tenant = create(:tenant, subdomain: "joes-barbershop")
+    create(:branding, tenant: tenant)
+    host! "joes-barbershop.zubio.com.br"
+
+    get "/layout_probe"
+
+    expect(Nokogiri::HTML5(response.body).at_css('link[rel="manifest"]')["data-turbo-track"]).to eq("reload")
+  end
+
   it "leaves non-panel pages on the client manifest and title" do
     tenant = create(:tenant, subdomain: "joes-barbershop")
     create(:branding, tenant: tenant)
@@ -224,7 +249,7 @@ RSpec.describe "Application layout branding", type: :request do
 
     get "/layout_probe"
 
-    expect(response.body).to include('<link rel="manifest" href="/manifest.webmanifest">')
+    expect(response.body).to include('<link rel="manifest" href="/manifest.webmanifest" data-turbo-track="reload">')
     expect(response.body).not_to include("apple-mobile-web-app-title")
   end
 

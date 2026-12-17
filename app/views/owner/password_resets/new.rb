@@ -6,7 +6,7 @@ class Views::Owner::PasswordResets::New < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "Recuperar senha · Zubio", branding: @branding) do
+    render Views::Layouts::Application.new(title: "Recuperar senha · Zubio", branding: @branding, owner_app: true) do
       render Components::Panel.new(title: "Recuperar senha") do
         p(class: HINT) { "Informe o e-mail da sua conta. Enviamos um link para você escolher uma nova senha." }
         form_with(url: owner_password_reset_path, method: :post, class: "space-y-4") do |form|

@@ -31,7 +31,7 @@ class Views::Owner::Sessions::New < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "Entrar · Zubio", branding: @branding) do
+    render Views::Layouts::Application.new(title: "Entrar · Zubio", branding: @branding, owner_app: true) do
       div(class: FRAME_CLASS) do
         div(class: CONTENT_CLASS) do
           render_brand_column

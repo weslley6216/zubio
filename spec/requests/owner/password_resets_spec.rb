@@ -7,6 +7,12 @@ RSpec.describe "Owner password reset", type: :request do
   before { host! "#{tenant.subdomain}.zubio.com.br" }
 
   describe "GET /owner/password_reset/new" do
+    it "installs as the Agenda app, not as the client app" do
+      get new_owner_password_reset_path
+
+      expect(Nokogiri::HTML5(response.body).at_css('link[rel="manifest"]')["href"]).to eq(owner_pwa_manifest_path)
+    end
+
     it "renders the email form on the establishment host" do
       get new_owner_password_reset_path
 
@@ -89,6 +95,14 @@ RSpec.describe "Owner password reset", type: :request do
   end
 
   describe "GET /owner/password_reset/edit" do
+    it "installs as the Agenda app, not as the client app" do
+      token = ActsAsTenant.with_tenant(tenant) { owner.issue_password_reset_token! }
+
+      get edit_owner_password_reset_path(token: token)
+
+      expect(Nokogiri::HTML5(response.body).at_css('link[rel="manifest"]')["href"]).to eq(owner_pwa_manifest_path)
+    end
+
     it "opens the new password form from the emailed link" do
       token = ActsAsTenant.with_tenant(tenant) { owner.issue_password_reset_token! }
 
