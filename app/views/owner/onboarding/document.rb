@@ -15,7 +15,7 @@ class Views::Owner::Onboarding::Document < Views::Base
 
   CONTINUE_LABEL = "Continuar".freeze
   SKIP_LABEL = "Pular por enquanto".freeze
-  SUBMIT_LABEL = "Ver minha página".freeze
+  SUBMIT_LABEL = "Publicar minha página".freeze
   SUBMIT_LOCK_LABEL = "Criando sua página…".freeze
 
   SERVICES_TITLE = "Cadastre o que você faz".freeze
@@ -29,7 +29,7 @@ class Views::Owner::Onboarding::Document < Views::Base
   REMOVE_LABEL = "Remover".freeze
 
   HOURS_TITLE = "Em quais dias você atende?".freeze
-  HOURS_SUBTITLE = "Depois você ajusta o horário de cada dia separadamente.".freeze
+  HOURS_SUBTITLE = "Depois você ajusta cada dia separadamente.".freeze
 
   MAIN_CLASS = "mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas".freeze
   CONTROLLER_CLASS = "flex min-h-0 flex-grow flex-col".freeze

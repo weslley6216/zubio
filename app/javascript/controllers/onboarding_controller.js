@@ -3,9 +3,10 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = [
     "section", "back", "servicesList", "serviceRowTemplate", "count",
-    "dayCount", "breakToggle", "break", "breakSummary",
+    "dayCount", "breakToggle", "break", "shortcut",
     "serviceName", "serviceDuration", "servicePrice",
-    "cardLabel", "commitLabel", "serviceNameError"
+    "cardLabel", "commitLabel", "serviceNameError",
+    "weekdaysError", "breakInvertedError", "breakBoundsError"
   ]
   static values = {
     tenant: String, open: String,
@@ -29,42 +30,36 @@ export default class extends Controller {
   next() { this.#go(this.index + 1) }
   back() { this.#go(this.index - 1) }
 
-  selectAllDays() {
+  applyShortcut(event) {
+    const weekdays = event.currentTarget.dataset.weekdays.split(",")
     this.element.querySelectorAll('input[name="working_hours[weekdays][]"]').forEach((checkbox) => {
-      checkbox.checked = true
+      checkbox.checked = weekdays.includes(checkbox.value)
     })
     this.updateDayCount()
     this.#save()
   }
 
   updateDayCount() {
-    const count = this.element.querySelectorAll('input[name="working_hours[weekdays][]"]:checked').length
-    this.dayCountTarget.textContent = `${count} ${count === 1 ? "dia selecionado" : "dias selecionados"}`
+    const count = this.#checkedWeekdays().length
+    this.dayCountTarget.textContent = count === 0 ? "Nenhum dia marcado" : `${count} ${count === 1 ? "dia marcado" : "dias marcados"}`
+    this.#syncShortcuts()
   }
 
   toggleBreak() {
     if (this.breakToggleTarget.checked) {
+      this.breakTarget.hidden = false
       this.#fillBreakDefaults()
     } else {
-      this.breakTarget.classList.add("hidden")
+      this.breakTarget.hidden = true
       this.#breakFields().forEach((field) => { field.value = "" })
+      this.#hideBreakErrors()
     }
-    this.summarizeBreak()
     this.#save()
-  }
-
-  revealBreak() {
-    this.breakTarget.classList.remove("hidden")
   }
 
   paintInitials() {
     const initial = this.element.querySelector("#tenant_name").value.trim().charAt(0).toUpperCase()
     this.element.querySelectorAll("[data-brand-initial]").forEach((emblem) => { emblem.textContent = initial })
-  }
-
-  summarizeBreak() {
-    const [ starts, ends ] = this.#breakFields()
-    this.breakSummaryTarget.textContent = starts.value && ends.value ? `${starts.value} às ${ends.value}` : ""
   }
 
   addService() {
@@ -112,6 +107,23 @@ export default class extends Controller {
 
   submit(event) {
     if (this.index !== this.sectionTargets.length - 1) {
+      event.preventDefault()
+      return
+    }
+
+    this.#clearAnticipated()
+
+    if (this.#checkedWeekdays().length === 0) {
+      this.weekdaysErrorTarget.hidden = false
+      event.preventDefault()
+      this.element.querySelector('input[name="working_hours[weekdays][]"]').focus()
+      return
+    }
+
+    const violation = this.#breakViolation()
+    if (violation) {
+      if (violation === "inverted") this.breakInvertedErrorTarget.hidden = false
+      if (violation === "bounds") this.breakBoundsErrorTarget.hidden = false
       event.preventDefault()
       return
     }
@@ -198,14 +210,55 @@ export default class extends Controller {
   #syncBreak() {
     const filled = this.#breakFields().some((field) => field.value)
     this.breakToggleTarget.checked = filled
-    this.breakTarget.classList.add("hidden")
-    this.summarizeBreak()
+    this.breakTarget.hidden = !filled
   }
 
   #fillBreakDefaults() {
     const [ starts, ends ] = this.#breakFields()
     if (!starts.value) starts.value = "12:00"
-    if (!ends.value) ends.value = "14:00"
+    if (!ends.value) ends.value = "13:00"
+  }
+
+  #checkedWeekdays() {
+    return [ ...this.element.querySelectorAll('input[name="working_hours[weekdays][]"]:checked') ].map((checkbox) => checkbox.value)
+  }
+
+  #syncShortcuts() {
+    const checked = new Set(this.#checkedWeekdays())
+    this.shortcutTargets.forEach((button) => {
+      const days = button.dataset.weekdays.split(",")
+      const matches = days.length === checked.size && days.every((day) => checked.has(day))
+      button.classList.toggle("border-ink", matches)
+      button.classList.toggle("border-line-strong", !matches)
+    })
+  }
+
+  #clearAnticipated() {
+    this.weekdaysErrorTarget.hidden = true
+    this.#hideBreakErrors()
+  }
+
+  #hideBreakErrors() {
+    this.breakInvertedErrorTarget.hidden = true
+    this.breakBoundsErrorTarget.hidden = true
+  }
+
+  #breakViolation() {
+    if (this.breakTarget.hidden) return null
+
+    const [ starts, ends ] = this.#breakFields().map((field) => field.value)
+    if (!starts || !ends) return null
+    if (ends <= starts) return "inverted"
+
+    const opens = this.element.querySelector("#working_hours_opens_at").value
+    const closes = this.element.querySelector("#working_hours_closes_at").value
+    if (this.#rangeWellFormed(opens, closes) && (starts < opens || ends > closes)) return "bounds"
+
+    return null
+  }
+
+  #rangeWellFormed(opens, closes) {
+    return !!opens && !!closes && opens < closes
   }
 
   #serializeFields() {
