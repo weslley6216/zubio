@@ -157,15 +157,13 @@ RSpec.describe "PWA manifest", type: :request do
       expect(icons.map { |icon| icon["src"] }).to all(start_with("/owner/app-icon"))
     end
 
-    it "paints the owner install background with the light panel canvas, not white" do
-      tenant = create(:tenant, subdomain: "agenda")
-      branding = create(:branding, tenant: tenant, panel_color: "#2F6FEB")
+    it "paints the owner install background with the business background, not white" do
+      create(:branding, :with_background, tenant: create(:tenant, subdomain: "agenda"), panel_color: "#2F6FEB")
       host! "agenda.zubio.com.br"
 
       get "/owner/manifest.webmanifest"
 
-      expect(JSON.parse(response.body)["background_color"]).to eq(branding.panel_background(:light))
-      expect(JSON.parse(response.body)["background_color"]).not_to eq("#ffffff")
+      expect(JSON.parse(response.body)["background_color"]).to eq("#16324A")
     end
 
     it "serves each owner icon same-origin with 200" do

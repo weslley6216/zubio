@@ -919,38 +919,20 @@ RSpec.describe Branding, type: :model do
   end
 
   describe "#owner_startup_image" do
-    it "fills the dark variant with the panel's dark canvas and badges the centred logo" do
-      branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
+    it "opens on the business background, not on the panel neutrals" do
+      branding = create(:branding, :with_background, :with_logo, panel_color: "#2F6FEB")
 
-      image = Vips::Image.new_from_buffer(branding.owner_startup_image(width: 390, height: 844, ratio: 3, scheme: :dark)[:data], "")
+      image = Vips::Image.new_from_buffer(branding.owner_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
 
-      expect(image.getpoint(5, 5).first(3)).to eq(branding.send(:hex_rgb, branding.panel_background(:dark)))
-      expect(image.getpoint(5, 5).first(3)).not_to eq([ 0, 0, 0 ])
+      expect(image.getpoint(5, 5).first(3)).to eq([ 22, 50, 74 ])
     end
 
     it "keeps the calendar badge over the rounded logo" do
-      branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
+      branding = create(:branding, :with_background, :with_logo, panel_color: "#2F6FEB")
 
-      image = Vips::Image.new_from_buffer(branding.owner_startup_image(width: 390, height: 844, ratio: 3, scheme: :dark)[:data], "")
+      image = Vips::Image.new_from_buffer(branding.owner_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
 
       expect(image.getpoint(668, 1147).first(3)).to eq([ 255, 255, 255 ])
-    end
-
-    it "uses the light panel canvas for the light variant" do
-      branding = create(:branding, :with_logo, panel_color: "#2F6FEB")
-
-      image = Vips::Image.new_from_buffer(branding.owner_startup_image(width: 390, height: 844, ratio: 3, scheme: :light)[:data], "")
-
-      expect(image.getpoint(5, 5).first(3)).to eq(branding.send(:hex_rgb, branding.panel_background(:light)))
-    end
-  end
-
-  describe "#panel_background" do
-    it "reads the panel canvas for each scheme and never returns pure black for dark" do
-      branding = create(:branding, panel_color: "#2F6FEB")
-
-      expect(branding.panel_background(:light)).to match(Branding::ColorScale::HEX)
-      expect(branding.panel_background(:dark)).not_to eq("#000000")
     end
   end
 

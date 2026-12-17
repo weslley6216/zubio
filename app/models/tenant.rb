@@ -54,8 +54,8 @@ class Tenant < ApplicationRecord
     "#{cache_key_prefix}/owner-icon/#{size}/#{purpose}"
   end
 
-  def startup_image_cache_key(width:, height:, ratio:, scheme: nil)
-    variant = scheme ? "owner-startup/#{scheme}" : "startup"
+  def startup_image_cache_key(width:, height:, ratio:, audience: :public)
+    variant = audience == :owner ? "owner-startup" : "startup"
 
     "#{cache_key_prefix}/#{variant}/#{branding_or_default.startup_image_digest}/#{width}x#{height}@#{ratio}"
   end

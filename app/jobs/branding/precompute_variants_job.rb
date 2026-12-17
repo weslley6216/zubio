@@ -24,9 +24,7 @@ class Branding
     def warm_startup_images(tenant, branding)
       Branding::STARTUP_IMAGE_DEVICES.each do |device|
         Rails.cache.fetch(tenant.startup_image_cache_key(**device)) { branding.client_startup_image(**device) }
-        %i[light dark].each do |scheme|
-          Rails.cache.fetch(tenant.startup_image_cache_key(scheme:, **device)) { branding.owner_startup_image(scheme:, **device) }
-        end
+        Rails.cache.fetch(tenant.startup_image_cache_key(audience: :owner, **device)) { branding.owner_startup_image(**device) }
       end
     end
   end

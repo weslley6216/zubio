@@ -198,24 +198,12 @@ class Branding < ApplicationRecord
     Digest::SHA256.hexdigest("#{tenant&.cache_key_prefix}/#{tenant&.name}").first(16)
   end
 
-  def client_startup_image(width:, height:, ratio:)
-    tokens = theme.tokens
-    logo_image = rounded_logo_image(StartupImage.logo_size(width:, ratio:)) if logo_stored?
-
-    startup_image(width:, height:, ratio:, background: theme.background, ink: tokens.fetch("on-bg"), muted: tokens.fetch("on-bg-muted"),
-                  logo: logo_image, title: tenant&.name)
+  def client_startup_image(**device)
+    startup_image(**device, title: tenant&.name) { |logo_image| logo_image }
   end
 
-  def owner_startup_image(width:, height:, ratio:, scheme:)
-    neutrals = PanelPalette.new(panel_scale).neutrals(scheme)
-    logo_image = with_owner_badge(rounded_logo_image(StartupImage.logo_size(width:, ratio:))) if logo_stored?
-
-    startup_image(width:, height:, ratio:, background: panel_background(scheme), ink: neutrals.fetch("ink"), muted: neutrals.fetch("ink-muted"),
-                  logo: logo_image, title: Tenant::OWNER_MANIFEST_SHORT_NAME, subtitle: tenant&.name)
-  end
-
-  def panel_background(scheme)
-    PanelPalette.new(panel_scale).neutrals(scheme).fetch("canvas")
+  def owner_startup_image(**device)
+    startup_image(**device, title: Tenant::OWNER_MANIFEST_SHORT_NAME, subtitle: tenant&.name) { |logo_image| with_owner_badge(logo_image) }
   end
 
   private
@@ -251,8 +239,11 @@ class Branding < ApplicationRecord
     icon.composite2(badge, "over", x: offset, y: offset)
   end
 
-  def startup_image(background:, ink:, muted:, **options)
-    image = StartupImage.new(background: hex_rgb(background), ink: hex_rgb(ink), muted: hex_rgb(muted), **options)
+  def startup_image(width:, ratio:, **options)
+    tokens = theme.tokens
+    logo_image = yield rounded_logo_image(StartupImage.logo_size(width:, ratio:)) if logo_stored?
+    image = StartupImage.new(width:, ratio:, background: hex_rgb(tokens.fetch("bg")), ink: hex_rgb(tokens.fetch("on-bg")),
+                             muted: hex_rgb(tokens.fetch("on-bg-muted")), logo: logo_image, **options)
 
     { data: image.to_png, content_type: "image/png" }
   end

@@ -125,12 +125,12 @@ RSpec.describe Tenant, type: :model do
       end
     end
 
-    it "keeps each owner scheme under its own key" do
+    it "keeps the owner image under its own key" do
       tenant = create(:tenant)
       branding = create(:branding, tenant: tenant)
 
       ActsAsTenant.with_tenant(tenant) do
-        expect(tenant.startup_image_cache_key(scheme: :dark, **device)).to eq("#{tenant.cache_key_prefix}/owner-startup/dark/#{branding.startup_image_digest}/390x844@3")
+        expect(tenant.startup_image_cache_key(audience: :owner, **device)).to eq("#{tenant.cache_key_prefix}/owner-startup/#{branding.startup_image_digest}/390x844@3")
       end
     end
 

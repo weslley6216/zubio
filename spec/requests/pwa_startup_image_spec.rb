@@ -32,21 +32,21 @@ RSpec.describe "PWA startup image", type: :request do
   end
 
   describe "GET /owner/startup-image" do
-    it "serves the dark variant as a same-origin png" do
+    it "serves a same-origin png for a known device" do
       create(:branding, :with_logo, tenant: create(:tenant, subdomain: "agenda"))
       host! "agenda.zubio.com.br"
 
-      get "/owner/startup-image", params: { w: 390, h: 844, r: 3, scheme: "dark" }
+      get "/owner/startup-image", params: { w: 390, h: 844, r: 3 }
 
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq("image/png")
     end
 
-    it "returns 404 for an unknown scheme" do
+    it "returns 404 for a device outside the supported set" do
       create(:branding, :with_logo, tenant: create(:tenant, subdomain: "agenda"))
       host! "agenda.zubio.com.br"
 
-      get "/owner/startup-image", params: { w: 390, h: 844, r: 3, scheme: "sepia" }
+      get "/owner/startup-image", params: { w: 999, h: 999, r: 9 }
 
       expect(response).to have_http_status(:not_found)
     end
@@ -70,12 +70,12 @@ RSpec.describe "PWA startup image", type: :request do
     it "serves the owner's own startup image bytes, never another tenant's" do
       other = create(:tenant, subdomain: "other")
       own = create(:tenant, subdomain: "own")
-      device = { width: 390, height: 844, ratio: 3, scheme: :light }
+      device = { width: 390, height: 844, ratio: 3 }
       other_image = ActsAsTenant.with_tenant(other) { create(:branding, :with_logo, tenant: other, panel_color: "#B42318").owner_startup_image(**device)[:data] }
       own_image = ActsAsTenant.with_tenant(own) { create(:branding, :with_logo, tenant: own, panel_color: "#2F6FEB").owner_startup_image(**device)[:data] }
       host! "own.zubio.com.br"
 
-      get "/owner/startup-image", params: { w: 390, h: 844, r: 3, scheme: "light" }
+      get "/owner/startup-image", params: { w: 390, h: 844, r: 3 }
 
       expect(response.body.b == own_image).to be(true)
       expect(response.body.b == other_image).to be(false)

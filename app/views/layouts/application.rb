@@ -88,30 +88,15 @@ class Views::Layouts::Application < Views::Base
   end
 
   def render_startup_images
-    @panel ? render_owner_startup_image_links : render_startup_image_links
-  end
-
-  def render_startup_image_links
     Branding::STARTUP_IMAGE_DEVICES.each do |device|
-      link(rel: "apple-touch-startup-image", media: startup_media(device),
-           href: startup_image_path(w: device[:width], h: device[:height], r: device[:ratio], v: @branding.startup_image_digest))
+      query = { w: device[:width], h: device[:height], r: device[:ratio], v: @branding.startup_image_digest }
+      link(rel: "apple-touch-startup-image", media: startup_media(device), href: @panel ? owner_startup_image_path(**query) : startup_image_path(**query))
     end
   end
 
-  def render_owner_startup_image_links
-    Branding::STARTUP_IMAGE_DEVICES.each do |device|
-      %w[light dark].each do |scheme|
-        link(rel: "apple-touch-startup-image", media: startup_media(device, scheme: scheme),
-             href: owner_startup_image_path(w: device[:width], h: device[:height], r: device[:ratio], scheme: scheme, v: @branding.startup_image_digest))
-      end
-    end
-  end
-
-  def startup_media(device, scheme: nil)
-    parts = [ "screen", "(device-width: #{device[:width]}px)", "(device-height: #{device[:height]}px)",
-              "(-webkit-device-pixel-ratio: #{device[:ratio]})", "(orientation: portrait)" ]
-    parts << "(prefers-color-scheme: #{scheme})" if scheme
-    parts.join(" and ")
+  def startup_media(device)
+    "screen and (device-width: #{device[:width]}px) and (device-height: #{device[:height]}px) " \
+      "and (-webkit-device-pixel-ratio: #{device[:ratio]}) and (orientation: portrait)"
   end
 
   def render_theme_color_meta

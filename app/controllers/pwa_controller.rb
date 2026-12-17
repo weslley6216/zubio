@@ -2,7 +2,6 @@ class PwaController < ApplicationController
   skip_forgery_protection only: :service_worker
 
   CACHE_WINDOW = 365.days
-  STARTUP_SCHEMES = %w[light dark].freeze
   DEFAULT_ICONS = [
     { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "any" },
     { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
@@ -25,7 +24,7 @@ class PwaController < ApplicationController
 
     render json: tenant.manifest_identity(audience: :owner).merge(
       theme_color: branding.panel_scale.hex,
-      background_color: branding.panel_background(:light),
+      background_color: branding.theme.background,
       icons: owner_icons_for(branding)
     ), content_type: "application/manifest+json"
   end
@@ -57,12 +56,11 @@ class PwaController < ApplicationController
 
   def owner_startup_image
     device = startup_device
-    scheme = params[:scheme].to_s
-    return head :not_found unless device && STARTUP_SCHEMES.include?(scheme)
+    return head :not_found unless device
 
     tenant = ActsAsTenant.current_tenant
     branding = tenant.branding_or_default
-    image = Rails.cache.fetch(tenant.startup_image_cache_key(scheme: scheme, **device)) { branding.owner_startup_image(scheme: scheme.to_sym, **device) }
+    image = Rails.cache.fetch(tenant.startup_image_cache_key(audience: :owner, **device)) { branding.owner_startup_image(**device) }
     apply_cache_policy(branding.startup_image_digest)
     send_data image[:data], type: image[:content_type], disposition: "inline"
   end

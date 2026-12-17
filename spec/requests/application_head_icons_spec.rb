@@ -63,7 +63,7 @@ RSpec.describe "Application head icons", type: :request do
       expect(links.map { |link| link["href"] }).to all(start_with("/startup-image"))
     end
 
-    it "gives the owner head a light and a dark startup image per device" do
+    it "gives the owner head its own startup image per device" do
       tenant = create(:tenant, subdomain: "agenda")
       owner = create(:user, :with_professional, tenant: tenant, password: "s3cr3t123")
       create(:branding, :with_logo, tenant: tenant)
@@ -72,8 +72,7 @@ RSpec.describe "Application head icons", type: :request do
       get owner_appointments_path
 
       links = Nokogiri::HTML5(response.body).at_css("head").css('link[rel="apple-touch-startup-image"]')
-      expect(links.size).to eq(Branding::STARTUP_IMAGE_DEVICES.size * 2)
-      expect(links.map { |link| link["media"] }).to include(a_string_matching(/prefers-color-scheme: dark/), a_string_matching(/prefers-color-scheme: light/))
+      expect(links.size).to eq(Branding::STARTUP_IMAGE_DEVICES.size)
       expect(links.map { |link| link["href"] }).to all(start_with("/owner/startup-image"))
     end
 
