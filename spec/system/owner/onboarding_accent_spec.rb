@@ -156,4 +156,31 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     expect(readings.except(:welcome).values).to all(eq([]))
     expect(readings.fetch(:welcome)).not_to eq([])
   end
+
+  it "closes on the saved accent" do
+    tenant = create(:tenant)
+    create(:branding, tenant: tenant, brand_background: "#16324A", brand_600: "#F0617A")
+    emulate_color_scheme("light")
+    sign_in_owner(create(:user, :with_professional, tenant: tenant))
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_onboarding_final_path}"
+
+    expect(computed_hex("main > div:first-child", "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex("main a[href='#{owner_appointments_path}']", "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex("main", "backgroundColor")).to eq("#F4F6F8")
+    expect(page).to fit_the_phone_width
+  end
+
+  it "opens the agenda on neutrals, not on the chosen background" do
+    tenant = create(:tenant)
+    create(:branding, tenant: tenant, brand_background: "#16324A", brand_600: "#F0617A")
+    canvas = Branding::PanelPalette.new(Branding::ColorScale.new("#F0617A")).neutrals(:light).fetch("canvas").upcase
+    emulate_color_scheme("light")
+    sign_in_owner(create(:user, :with_professional, tenant: tenant))
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
+
+    expect(computed_hex("html", "backgroundColor")).to eq(canvas)
+    expect(computed_hex("html", "backgroundColor")).not_to eq("#16324A")
+  end
 end

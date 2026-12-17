@@ -486,7 +486,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(page).to have_content("Sua página está no ar, Ana")
     expect(welcome_color).to eq("#4F46E5")
     expect([ gallery_color, add_service_color ]).to all(eq("#F2B33D"))
-    expect(computed_hex("main a[href='#{owner_appointments_path}']", "backgroundColor")).to eq("#4F46E5")
+    expect(computed_hex("main a[href='#{owner_appointments_path}']", "backgroundColor")).to eq("#F2B33D")
   end
 
   it "repaints the screen from a code typed behind the plus" do
