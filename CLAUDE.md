@@ -44,9 +44,9 @@ O mínimo de 100% de cobertura só é exigido com `COVERAGE_GATE=1` (ligado no C
 - **Colisão de nome a vigiar**: o domínio tem um substantivo de negócio "serviço" (o que o estabelecimento oferece — corte, sessão) sem relação com "service object". `app/models/service.rb` é válido; `app/services/` não deve existir.
 - **Toda tabela de negócio tem `tenant_id`, todo model correspondente declara `acts_as_tenant`.** Nenhuma query em model com `tenant_id` pode rodar sem o escopo do tenant atual. Todo background job recebe `tenant_id` explícito e reabre o escopo dentro do `perform` — nunca herda do momento de enfileiramento. Toda chave de cache é prefixada por tenant.
 - **Resolução de tenant é sempre pelo host da requisição**, nunca por parâmetro vindo do usuário.
-- **Todo valor de estilo do whitelabel vindo do banco passa por allowlist antes de virar CSS custom property** — ver [[ADR-004 Whitelabel por CSS custom properties]].
+- **Todo valor de estilo do whitelabel vindo do banco passa por allowlist antes de virar CSS custom property** — ver [[ADR-017 Tema em três papéis]], que mantém essa invariante da [[ADR-004 Whitelabel por CSS custom properties]].
 - **`users` (autenticação) é separado de `professionals` (agenda)** — `professionals.user_id` é nullable. Agendamento referencia `professional_id`, nunca `user_id`. Ver [[ADR-002 Separação Usuário x Profissional]].
-- **Autenticação dupla**: `User` com senha (Admin/Owner/Professional) e `Client` com OTP sem senha, sessões desacopladas — não confundir os dois sistemas no mesmo código. Ver [[ADR-008 Autenticação dupla User e Client]].
+- **Autenticação dupla**: `User` com senha (Admin/Owner/Professional) e `Client` sem senha, com conta Google opcional, sessões desacopladas — não confundir os dois sistemas no mesmo código. Ver [[ADR-008 Autenticação dupla User e Client]] e [[ADR-016 Cliente entra com o Google, conta opcional]].
 - **Controllers namespaced por persona desde o primeiro commit**: `app/controllers/{admin,owner,professional,client}/`, cada namespace com seu próprio `BaseController`. Ver [[ADR-007 Controllers namespaced por persona]].
 - **Phlex, não ERB**: views são arquivos `.rb`.
 - **Cobertura 100%**: SimpleCov bloqueia se cair. Toda linha nova precisa de spec.
@@ -76,7 +76,8 @@ Detalhamento e *shape* de spec por camada: skill `arch-spec`.
 - **`/discovery NN` → `/plan NN` → `/execute NN` → `/deliver`** — skills locais deste repo (`.claude/skills/`, não versionadas, exceto `arch-*`). Gates de qualidade do `/deliver` substituem revisão de PR: um único OK humano, depois `git merge --no-ff` na main + push.
 - **Commits**: em inglês, Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`, `docs:`), **sem `Co-authored-by`**.
 - Artefatos do fluxo no vault Obsidian (`~/Obsidian/Zubio/`), nunca em `docs/` deste repo.
-- **Design**: o protótipo é desenhado no artifact "Design system do Zubio" do Claude (Claude Design avulso fecha em 14/12/2026). A skill pessoal `/design` (`.claude/skills/design/`) faz `pull` (páginas + cards do `project/outbox/tasks/` → vault, numerados no épico) no começo do `/discovery` e `push` (páginas + contexto da main, do vault e dos épicos em `project/context/`) no fim do `/deliver`. O vault segue sendo o que o fluxo lê; ver [[Design System]].
+- **O protótipo vence.** Todo elemento desenhado é entrega; onde o código divergir do protótipo, o código é corrigido. Exceção: quando o desenho esbarra em segurança, contraste mínimo de leitura ou limite técnico, mostrar o caso ao usuário e, com o OK dele, ajustar o protótipo na mesma tarefa. As divergências listadas em [[Design System]] § Divergências valem até o usuário revê-las.
+- **Design**: o protótipo é desenhado no artifact "Design system do Zubio" do Claude. A skill pessoal `/design` (`.claude/skills/design/`) faz `pull` (páginas + cards do `project/outbox/tasks/` → vault, numerados no épico) no começo do `/discovery` e `push` (páginas + contexto da main, do vault e dos épicos em `project/context/`) no fim do `/deliver`. O vault segue sendo o que o fluxo lê; ver [[Design System]].
 
 ## Documentação completa
 
