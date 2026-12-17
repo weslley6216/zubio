@@ -433,7 +433,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(page.driver.network_traffic.count { |exchange| exchange.url&.include?("/rails/active_storage/direct_uploads") }).to eq(0)
   end
 
-  it "paints the current screen and its continue button the moment a swatch is chosen" do
+  it "keeps the colors continue button apart from the preview" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
@@ -443,10 +443,11 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     expect(page).to have_css("[data-controller='onboarding'][data-preview-accent='#{chosen}']", visible: :all)
     expect(computed_hex("[data-onboarding-section='colors'] [data-progress-bar] > div:first-child", "backgroundColor")).to eq(chosen)
-    expect(computed_hex("[data-onboarding-section='colors'] button[data-action='onboarding#next']", "backgroundColor")).to eq(chosen)
+    expect(computed_hex("[data-preview-role='book']", "backgroundColor")).to eq(chosen)
+    expect(computed_hex("[data-onboarding-section='colors'] button[data-action='onboarding#next']", "backgroundColor")).to eq("#4F46E5")
   end
 
-  it "carries the chosen color into the next questions while their continue button stays in the Zubio color" do
+  it "carries the chosen color into the next question and its continue button" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
@@ -457,10 +458,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     expect(page).to have_css("[data-controller='onboarding'][data-preview-accent='#{chosen}']", visible: :all)
     expect(computed_hex("[data-onboarding-section='name'] [data-progress-bar] > div:first-child", "backgroundColor")).to eq(chosen)
-    expect(computed_hex("[data-onboarding-section='name'] button[data-action='onboarding#next']", "backgroundColor")).to eq("#4F46E5")
+    expect(computed_hex("[data-onboarding-section='name'] button[data-action='onboarding#next']", "backgroundColor")).to eq(chosen)
   end
 
-  it "paints every onboarding action in the Zubio color while the screens take the chosen color" do
+  it "paints every action after the colors in the chosen accent" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     welcome_color = computed_hex("button[data-action='onboarding#next']", "backgroundColor")
@@ -483,7 +484,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Ver minha página"
 
     expect(page).to have_content("Sua página está no ar, Ana")
-    expect([ welcome_color, gallery_color, add_service_color ]).to all(eq("#4F46E5"))
+    expect(welcome_color).to eq("#4F46E5")
+    expect([ gallery_color, add_service_color ]).to all(eq("#F2B33D"))
     expect(computed_hex("main a[href='#{owner_appointments_path}']", "backgroundColor")).to eq("#4F46E5")
   end
 

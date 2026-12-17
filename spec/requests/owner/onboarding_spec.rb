@@ -165,6 +165,32 @@ RSpec.describe "Owner onboarding", type: :request do
       expect(label["class"]).to include(Components::Form::Styles::SECTION_LABEL)
       expect(label["class"]).to include("text-brand-ink")
     end
+
+    it "scopes the brand roles to the preview and keeps the welcome in the Zubio color" do
+      sign_in_owner(create(:user, :with_professional, tenant: create(:tenant, :onboarding)))
+
+      get owner_onboarding_path
+
+      document = Nokogiri::HTML5(response.body)
+      expect(document.at_css("[data-controller='onboarding']").key?("data-preview-brand")).to be(true)
+      expect(document.at_css("[data-onboarding-section='welcome'] button")["class"].split).to include("bg-zubio")
+      expect(document.css("[data-onboarding-section='colors'] .bg-zubio").map { |node| node.text.strip }).to eq([ "Continuar" ])
+      expect(document.css("[data-onboarding-section]:not([data-onboarding-section='welcome']):not([data-onboarding-section='colors']) .bg-zubio")).to be_empty
+    end
+
+    it "opens on its own accent, never on another tenant's" do
+      other_tenant = create(:tenant, :onboarding)
+      create(:branding, tenant: other_tenant, brand_600: "#0F766E")
+      tenant = create(:tenant, :onboarding)
+      create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+      sign_in_owner(create(:user, :with_professional, tenant: tenant))
+
+      get owner_onboarding_path
+
+      accents = Nokogiri::HTML5(response.body).css("[data-preview-accent]").map { |node| node["data-preview-accent"] }
+      expect(accents).to include("#8E4B6B")
+      expect(accents).not_to include("#0F766E")
+    end
   end
 
   describe "POST /owner/onboarding" do
