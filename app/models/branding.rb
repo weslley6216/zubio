@@ -26,11 +26,11 @@ class Branding < ApplicationRecord
   OWNER_BADGE_RING_RATIO = 2 / 24.0
   OWNER_BADGE_RADIUS_RATIO = 8 / 24.0
   OWNER_BADGE_GLYPH_RATIO = 0.62
-  OWNER_BADGE_SUPERSAMPLE = 3
   BADGE_GLYPH_PATH = Rails.root.join("app/assets/images/pwa/calendar-badge.png").freeze
   STARTUP_IMAGE_DEVICES = [
     { width: 440, height: 956, ratio: 3 },
     { width: 402, height: 874, ratio: 3 },
+    { width: 420, height: 912, ratio: 3 },
     { width: 430, height: 932, ratio: 3 },
     { width: 393, height: 852, ratio: 3 },
     { width: 390, height: 844, ratio: 3 },
@@ -41,7 +41,8 @@ class Branding < ApplicationRecord
     { width: 414, height: 736, ratio: 3 },
     { width: 375, height: 667, ratio: 2 }
   ].freeze
-  STARTUP_LOGO_RADIUS_RATIO = 21 / 90.0
+  STARTUP_LOGO_RADIUS_RATIO = 31 / 132.0
+  ARTWORK_VERSION = 2
   SOCIAL_IMAGE_SIZE = 512
   EMBLEM_LOGO_SIZE = 128
   LOGO_CONTENT_TYPES = %w[image/png image/jpeg image/webp].freeze
@@ -194,15 +195,17 @@ class Branding < ApplicationRecord
   end
 
   def startup_image_digest
-    artwork_digest(panel_scale.hex, *theme.tokens.values_at("bg", "on-bg", "on-bg-muted"), tenant&.name)
+    artwork_digest(panel_scale.hex, *startup_palette.colors.values, tenant&.name)
   end
 
   def client_startup_image(**device)
-    startup_image(**device, title: tenant&.name) { |logo_image| logo_image }
+    startup_image(**device, title: tenant&.name)
   end
 
   def owner_startup_image(**device)
-    startup_image(**device, title: Tenant::OWNER_MANIFEST_SHORT_NAME, subtitle: tenant&.name) { |logo_image| with_owner_badge(logo_image) }
+    badge = owner_badge(StartupImage.badge_size(**device.slice(:width, :ratio))) if has_owner_badge?
+
+    startup_image(**device, title: Tenant::OWNER_MANIFEST_SHORT_NAME, title_size: StartupImage::OWNER_TITLE_SIZE, subtitle: tenant&.name, badge: badge)
   end
 
   private
@@ -214,7 +217,7 @@ class Branding < ApplicationRecord
   def artwork_digest(*drawn)
     logo_key = logo.blob.key if logo_stored?
 
-    Digest::SHA256.hexdigest([ tenant_id, logo_key, *drawn ].to_json).first(16)
+    Digest::SHA256.hexdigest([ ARTWORK_VERSION, tenant_id, logo_key, *drawn ].to_json).first(16)
   end
 
   def logo_bytes
@@ -223,8 +226,22 @@ class Branding < ApplicationRecord
   end
 
   def square_logo_image(size)
-    resized = Vips::Image.thumbnail_buffer(logo_bytes, size, height: size, crop: :centre)
+    resized = without_colour_profile(Vips::Image.thumbnail_buffer(logo_bytes, size, height: size, crop: :centre, export_profile: "srgb"))
     resized.has_alpha? ? resized : resized.bandjoin(255)
+  end
+
+  def without_colour_profile(image)
+    return image unless image.get_fields.include?("icc-profile-data")
+
+    image.mutate { |mutable| mutable.remove!("icc-profile-data") }
+  end
+
+  def startup_logo(size)
+    drawn = [ logo.blob.key, size ]
+    return @startup_logo.last if @startup_logo&.first == drawn
+
+    @startup_logo = [ drawn, rounded_logo_image(size).copy_memory ]
+    @startup_logo.last
   end
 
   def rounded_logo_image(size)
@@ -249,49 +266,36 @@ class Branding < ApplicationRecord
   end
 
   def compose_owner_icon(size)
-    with_owner_badge(square_logo_image(size))
-  end
-
-  def with_owner_badge(icon)
-    size = icon.width
-    badge = owner_badge(size)
+    badge = owner_badge((size * OWNER_BADGE_SIDE_RATIO).round)
     offset = size - (size * OWNER_BADGE_INSET_RATIO).round - badge.width
 
-    icon.composite2(badge, "over", x: offset, y: offset)
+    square_logo_image(size).composite2(badge, "over", x: offset, y: offset)
   end
 
   def startup_image(width:, ratio:, **options)
-    tokens = theme.tokens
-    logo_image = yield rounded_logo_image(StartupImage.logo_size(width:, ratio:)) if logo_stored?
-    image = StartupImage.new(width:, ratio:, background: hex_rgb(tokens.fetch("bg")), ink: hex_rgb(tokens.fetch("on-bg")),
-                             muted: hex_rgb(tokens.fetch("on-bg-muted")), logo: logo_image, **options)
+    logo_image = startup_logo(StartupImage.logo_size(width:, ratio:)) if logo_stored?
+    image = StartupImage.new(width:, ratio:, logo: logo_image, **startup_palette.colors, **options)
 
     { data: image.to_png, content_type: "image/png" }
   end
 
-  def owner_badge(icon_side)
-    side = (icon_side * OWNER_BADGE_SIDE_RATIO).round
-    ring = (side * OWNER_BADGE_RING_RATIO).round * OWNER_BADGE_SUPERSAMPLE
-    supersampled_side = side * OWNER_BADGE_SUPERSAMPLE
-    radius = supersampled_side * OWNER_BADGE_RADIUS_RATIO
+  def startup_palette = StartupPalette.new(ColorScale.new(theme.background))
 
-    outer = rounded_tile(supersampled_side, radius, OPAQUE_BACKGROUND)
-    inner = rounded_tile(supersampled_side - (2 * ring), radius - ring, hex_rgb(panel_scale.hex))
-    badge = outer.composite2(inner, "over", x: ring, y: ring)
+  def owner_badge(side)
+    ring = (side * OWNER_BADGE_RING_RATIO).round
+    radius = side * OWNER_BADGE_RADIUS_RATIO
+    glyph_size = (side * OWNER_BADGE_GLYPH_RATIO).round
+    glyph_offset = ((side - glyph_size) / 2.0).round
 
-    glyph_size = (side * OWNER_BADGE_GLYPH_RATIO).round * OWNER_BADGE_SUPERSAMPLE
-    glyph = owner_badge_glyph(glyph_size)
-    glyph_offset = ((supersampled_side - glyph_size) / 2.0).round
-    badge = badge.composite2(glyph, "over", x: glyph_offset, y: glyph_offset)
-
-    badge.thumbnail_image(side, height: side, size: :force)
+    rounded_tile(side, radius, OPAQUE_BACKGROUND)
+      .composite2(rounded_tile(side - (2 * ring), radius - ring, hex_rgb(panel_scale.hex)), "over", x: ring, y: ring)
+      .composite2(owner_badge_glyph(glyph_size), "over", x: glyph_offset, y: glyph_offset)
   end
 
   def rounded_tile(side, radius, rgb)
-    mask = corner_distance(side, radius) <= radius
-
     color = (Vips::Image.black(side, side, bands: 3) + rgb).cast(:uchar).copy(interpretation: :srgb)
-    color.bandjoin(mask.cast(:uchar))
+
+    color.bandjoin((corner_coverage(side, radius) * 255).round(:rint).cast(:uchar))
   end
 
   def owner_badge_glyph(size)

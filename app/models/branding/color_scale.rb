@@ -67,6 +67,15 @@ class Branding::ColorScale
     to_hsl.second
   end
 
+  def lightness
+    to_hsl.third
+  end
+
+  def shift(lightness:, saturation:)
+    own_hue, own_saturation, own_lightness = to_hsl
+    self.class.from_hsl(own_hue, (own_saturation * saturation).clamp(0, 1), (own_lightness + lightness).clamp(0, 1))
+  end
+
   def luminance
     r, g, b = rgb
     0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b)
