@@ -315,4 +315,162 @@ RSpec.describe "Onboarding weekday chips and lunch break", type: :system, js: tr
     expect(heights).to all(be >= 44)
     expect(page).to fit_the_phone_width
   end
+
+  it "drops the missing day warning once a day is marked" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    find("[data-swatch-row] [data-swatch]", match: :first).click
+    click_on "Continuar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração (minutos)", with: "45"
+    fill_in "Preço (R$, opcional)", with: "90,00"
+    click_on "Adicionar à lista"
+    click_on "Continuar com 1 serviço"
+    click_on "Publicar minha página"
+    find("[data-onboarding-target='weekdaysError']", text: Onboarding::Schedule::NO_WEEKDAY_MESSAGE)
+
+    click_on "Seg a Sex"
+
+    expect(page).to have_content("5 dias marcados")
+    expect(page).not_to have_content(Onboarding::Schedule::NO_WEEKDAY_MESSAGE)
+  end
+
+  it "drops the break warning once the schedule is edited" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    find("[data-swatch-row] [data-swatch]", match: :first).click
+    click_on "Continuar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração (minutos)", with: "45"
+    fill_in "Preço (R$, opcional)", with: "90,00"
+    click_on "Adicionar à lista"
+    click_on "Continuar com 1 serviço"
+    click_on "Seg a Sex"
+    find("label:has([data-onboarding-target='breakToggle'])").click
+    fill_in "working_hours_break_starts_at", with: "14:00"
+    click_on "Publicar minha página"
+    find("[data-onboarding-target='breakInvertedError']", text: Onboarding::Schedule::BREAK_INVERTED_MESSAGE)
+
+    fill_in "working_hours_break_ends_at", with: "15:00"
+
+    expect(page).to have_field("working_hours_break_ends_at", with: "15:00")
+    expect(page).not_to have_content(Onboarding::Schedule::BREAK_INVERTED_MESSAGE)
+  end
+
+  it "shows the break message once when the server already refused it" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    find("[data-swatch-row] [data-swatch]", match: :first).click
+    click_on "Continuar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração (minutos)", with: "45"
+    fill_in "Preço (R$, opcional)", with: "90,00"
+    click_on "Adicionar à lista"
+    click_on "Continuar com 1 serviço"
+    click_on "Seg a Sex"
+    fill_in "working_hours_opens_at", with: "09:00"
+    fill_in "working_hours_closes_at", with: "13:00"
+    find("label:has([data-onboarding-target='breakToggle'])").click
+    fill_in "working_hours_break_ends_at", with: "18:00"
+    page.execute_script("document.querySelector('form:has([data-schedule-card])').submit()")
+    find("[data-alert]", text: Owner::OnboardingController::REFUSED)
+
+    click_on "Publicar minha página"
+
+    expect(page).to have_content(Onboarding::Schedule::BREAK_OUT_OF_BOUNDS_MESSAGE, count: 1)
+  end
+
+  it "drops the refused break message when the toggle turns off" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    find("[data-swatch-row] [data-swatch]", match: :first).click
+    click_on "Continuar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração (minutos)", with: "45"
+    fill_in "Preço (R$, opcional)", with: "90,00"
+    click_on "Adicionar à lista"
+    click_on "Continuar com 1 serviço"
+    click_on "Seg a Sex"
+    fill_in "working_hours_opens_at", with: "09:00"
+    fill_in "working_hours_closes_at", with: "13:00"
+    find("label:has([data-onboarding-target='breakToggle'])").click
+    fill_in "working_hours_break_ends_at", with: "18:00"
+    page.execute_script("document.querySelector('form:has([data-schedule-card])').submit()")
+    find("[data-alert]", text: Owner::OnboardingController::REFUSED)
+
+    find("label:has([data-onboarding-target='breakToggle'])").click
+
+    expect(page).to have_css("#working_hours_break_starts_at", visible: :hidden)
+    expect(page).not_to have_content(Onboarding::Schedule::BREAK_OUT_OF_BOUNDS_MESSAGE)
+  end
+
+  it "drops the refused closing time message once the range is edited" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    find("[data-swatch-row] [data-swatch]", match: :first).click
+    click_on "Continuar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração (minutos)", with: "45"
+    fill_in "Preço (R$, opcional)", with: "90,00"
+    click_on "Adicionar à lista"
+    click_on "Continuar com 1 serviço"
+    click_on "Seg a Sex"
+    fill_in "working_hours_opens_at", with: "18:00"
+    fill_in "working_hours_closes_at", with: "09:00"
+    click_on "Publicar minha página"
+    find("[data-onboarding-target='rangeError']", text: "o fechamento precisa ser depois da abertura")
+
+    fill_in "working_hours_opens_at", with: "08:00"
+
+    expect(page).to have_field("working_hours_opens_at", with: "08:00")
+    expect(page).not_to have_content("o fechamento precisa ser depois da abertura")
+  end
+
+  it "takes a tap anywhere within 44px of the lunch toggle" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    find("[data-swatch-row] [data-swatch]", match: :first).click
+    click_on "Continuar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração (minutos)", with: "45"
+    fill_in "Preço (R$, opcional)", with: "90,00"
+    click_on "Adicionar à lista"
+    click_on "Continuar com 1 serviço"
+    wait_until { page.evaluate_script("!!document.elementFromPoint(195, 400)?.closest('[data-onboarding-section=working_hours]')") }
+
+    hits = page.evaluate_script(<<~JS)
+      (() => {
+        const toggle = document.querySelector("label:has([data-onboarding-target='breakToggle'])")
+        const box = toggle.getBoundingClientRect()
+        const middle = box.top + box.height / 2
+        return [ middle - 21, middle + 21 ].map((y) => document.elementFromPoint(box.left + box.width / 2, y) === toggle)
+      })()
+    JS
+
+    expect(hits).to eq([ true, true ])
+  end
 end

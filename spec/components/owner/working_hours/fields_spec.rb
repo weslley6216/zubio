@@ -106,7 +106,8 @@ RSpec.describe Components::Owner::WorkingHours::Fields, type: :component do
 
     document = Nokogiri::HTML5.fragment(described_class.new(schedule: schedule).call)
 
-    expect(document.at_css("[data-onboarding-target='break']").parent.text).to include(Onboarding::Schedule::BREAK_INVERTED_MESSAGE)
+    expect(document.at_css("[data-schedule-card] [data-onboarding-target='breakInvertedError']")["hidden"]).to be_nil
+    expect(document.at_css("[data-schedule-card] [data-onboarding-target='breakBoundsError']")["hidden"]).not_to be_nil
   end
 
   it "renders no day marked and no values without a schedule" do

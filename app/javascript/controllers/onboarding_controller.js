@@ -6,7 +6,7 @@ export default class extends Controller {
     "dayCount", "breakToggle", "break", "shortcut",
     "serviceName", "serviceDuration", "servicePrice",
     "cardLabel", "commitLabel", "serviceNameError",
-    "weekdaysError", "breakInvertedError", "breakBoundsError"
+    "weekdaysError", "rangeError", "breakInvertedError", "breakBoundsError"
   ]
   static values = {
     tenant: String, open: String,
@@ -42,6 +42,7 @@ export default class extends Controller {
   updateDayCount() {
     const count = this.#checkedWeekdays().length
     this.dayCountTarget.textContent = count === 0 ? "Nenhum dia marcado" : `${count} ${count === 1 ? "dia marcado" : "dias marcados"}`
+    if (count > 0) this.weekdaysErrorTarget.hidden = true
     this.#syncShortcuts()
   }
 
@@ -52,10 +53,17 @@ export default class extends Controller {
     } else {
       this.breakTarget.hidden = true
       this.#breakFields().forEach((field) => { field.value = "" })
-      this.#hideBreakErrors()
+      this.hideBreakErrors()
     }
     this.#save()
   }
+
+  hideBreakErrors() {
+    this.breakInvertedErrorTarget.hidden = true
+    this.breakBoundsErrorTarget.hidden = true
+  }
+
+  hideRangeError() { this.rangeErrorTarget.hidden = true }
 
   paintInitials() {
     const initial = this.element.querySelector("#tenant_name").value.trim().charAt(0).toUpperCase()
@@ -235,12 +243,7 @@ export default class extends Controller {
 
   #clearAnticipated() {
     this.weekdaysErrorTarget.hidden = true
-    this.#hideBreakErrors()
-  }
-
-  #hideBreakErrors() {
-    this.breakInvertedErrorTarget.hidden = true
-    this.breakBoundsErrorTarget.hidden = true
+    this.hideBreakErrors()
   }
 
   #breakViolation() {

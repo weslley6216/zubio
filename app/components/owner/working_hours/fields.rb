@@ -23,7 +23,7 @@ class Components::Owner::WorkingHours::Fields < Components::Base
   CHIP_CLASS = "grid min-h-13 place-items-center rounded-[11px] border border-line-strong bg-surface text-[13px] leading-[normal] font-extrabold text-ink-muted peer-checked:border-2 peer-checked:border-brand-600 peer-checked:bg-brand-soft peer-checked:text-brand-ink".freeze
   COUNTER_CLASS = "-mt-1 text-[12px] leading-[normal] font-semibold text-ink-muted".freeze
 
-  ANTICIPATED_ERROR_CLASS = "mt-1 text-sm text-danger".freeze
+  ERROR_CLASS = "mt-1 text-sm text-danger".freeze
 
   RANGE_CARD_CLASS = "flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4".freeze
   RANGE_LABEL_CLASS = "#{SECTION_LABEL} leading-[normal] text-ink-subtle".freeze
@@ -51,8 +51,7 @@ class Components::Owner::WorkingHours::Fields < Components::Base
     render_shortcuts
     div(class: CHIPS_CLASS, data: { weekday_chips: true }) { WorkingHour::WEEKDAYS.each { |weekday| render_weekday_chip(weekday) } }
     span(class: COUNTER_CLASS, data: { onboarding_target: "dayCount" })
-    render Components::Form::Errors.new(messages: errors_for(:weekdays))
-    render_anticipated_error("weekdaysError", Onboarding::Schedule::NO_WEEKDAY_MESSAGE)
+    render_error("weekdaysError", :weekdays, Onboarding::Schedule::NO_WEEKDAY_MESSAGE)
   end
 
   def render_weekday_chip(weekday)
@@ -73,10 +72,10 @@ class Components::Owner::WorkingHours::Fields < Components::Base
   end
 
   def render_schedule_card
-    div(class: RANGE_CARD_CLASS, data: { schedule_card: true }) do
+    div(class: RANGE_CARD_CLASS, data: { schedule_card: true, action: "input->onboarding#hideBreakErrors" }) do
       span(class: RANGE_LABEL_CLASS) { RANGE_LABEL }
-      render_time_range([ :opens_at, OPENS_LABEL ], [ :closes_at, CLOSES_LABEL ])
-      render Components::Form::Errors.new(messages: errors_for(:opens_at) + errors_for(:closes_at))
+      render_time_range([ :opens_at, OPENS_LABEL ], [ :closes_at, CLOSES_LABEL ], action: "input->onboarding#hideRangeError")
+      render_range_error(errors_for(:opens_at) + errors_for(:closes_at))
       div(class: DIVIDER_CLASS)
       render_break
     end
@@ -91,21 +90,24 @@ class Components::Owner::WorkingHours::Fields < Components::Base
       render_time_range([ :break_starts_at, BREAK_STARTS_LABEL ], [ :break_ends_at, BREAK_ENDS_LABEL ])
       span(class: BREAK_LEGEND_CLASS) { BREAK_LEGEND }
     end
-    render Components::Form::Errors.new(messages: errors_for(:break_starts_at) + errors_for(:break_ends_at))
-    render_anticipated_error("breakInvertedError", Onboarding::Schedule::BREAK_INVERTED_MESSAGE)
-    render_anticipated_error("breakBoundsError", Onboarding::Schedule::BREAK_OUT_OF_BOUNDS_MESSAGE)
+    render_error("breakInvertedError", :break_ends_at, Onboarding::Schedule::BREAK_INVERTED_MESSAGE)
+    render_error("breakBoundsError", :break_ends_at, Onboarding::Schedule::BREAK_OUT_OF_BOUNDS_MESSAGE)
   end
 
-  def render_time_range(starting, ending)
-    div(class: RANGE_ROW_CLASS) do
+  def render_range_error(messages)
+    div(hidden: messages.empty?, data: { onboarding_target: "rangeError" }) { render Components::Form::Errors.new(messages: messages) }
+  end
+
+  def render_time_range(starting, ending, action: nil)
+    div(class: RANGE_ROW_CLASS, data: { action: action }) do
       render_time_field(*starting)
       span(class: RANGE_JOINER_CLASS) { RANGE_JOINER }
       render_time_field(*ending)
     end
   end
 
-  def render_anticipated_error(target, message)
-    p(class: ANTICIPATED_ERROR_CLASS, hidden: true, role: "alert", data: { onboarding_target: target }) { message }
+  def render_error(target, attribute, message)
+    p(class: ERROR_CLASS, hidden: errors_for(attribute).exclude?(message), role: "alert", data: { onboarding_target: target }) { message }
   end
 
   def render_time_field(name, label_text)
