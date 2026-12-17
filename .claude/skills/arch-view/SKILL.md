@@ -24,10 +24,10 @@ Referência de como o Zubio renderiza. Views são **sempre Phlex** (`.rb`), nunc
 
 | Papel | Classe |
 |-------|--------|
-| Layout que injeta o whitelabel | `Views::Layouts::Application` — `css_variables` sob `raw safe(...)`, valor já filtrado por `Branding::ColorScale` |
+| Layout que injeta o whitelabel | `Views::Layouts::Application` — liga a folha do tenant por URL; o valor sai de `Branding#stylesheet`, já filtrado por `Branding::ColorScale` |
 | Página composta por seções | `Views::Pages::Home` — orquestra `Views::Pages::Home::*`, cada seção um arquivo |
-| Component com estado de tom | `Components::Signup::SubdomainStatus` — tom e mensagem no mesmo `STATES`, `fetch` com fallback |
-| View de formulário | `Views::Owner::Brandings::Edit` — `form_with` + `Components::Form::Errors` por campo, classes de `Components::Form::Styles` |
+| Component com estado de tom | `Components::Alert` — contorno, cor e ícone no mesmo `TONES`, lidos com `fetch` |
+| View de formulário | `Views::Owner::Services::Form` — `form_with` dentro de `Components::Owner::FormCard`, campos em componente próprio, classes de `Components::Form::Styles` |
 
 ## Quando usar
 

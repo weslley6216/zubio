@@ -13,12 +13,12 @@ Referência de como o Zubio organiza a camada de **orquestração HTTP**. Sem se
 
 | Papel | Classe | O que copiar dela |
 |-------|--------|-------------------|
-| Resolução de tenant comum aos 4 | `ApplicationController` | `set_current_tenant_through_filter` + `before_action :resolve_tenant` resolvendo por `request.host`, nunca por param |
-| `BaseController` de persona | `Owner::BaseController` | `before_action :require_owner_session!` + `current_owner` memoizado sobre `session[:user_id]`, escopado pelo tenant do host |
-| Action fina | `Owner::DashboardController#show` | uma chamada, um `render` de view Phlex com os dados por argumento |
+| Resolução de tenant comum aos 4 | concern `TenantResolution`, incluído em `ApplicationController` | `set_current_tenant_through_filter` + `before_action :resolve_tenant` resolvendo por `request.host`, nunca por param |
+| `BaseController` de persona | `Owner::BaseController` | `before_action :require_owner_session!` + `before_action :enforce_onboarding_gate`; `current_owner` vem do concern `Owner::CurrentOwner`, memoizado sobre a `Session` do cookie assinado `session_id` |
+| Action fina | `Owner::ClientsController#index` | um objeto de leitura do model (`Client::Roster`), um `render` de view Phlex com os dados por argumento |
 | Entrada de sessão | `Owner::SessionsController` + `Owner::SessionStart` | herda de `ApplicationController`, não do `BaseController` da persona — a tela de login não pode exigir a sessão que ela cria; o `reset_session` mora no concern para não ser esquecido por um segundo caminho de login |
 
-`Admin::BaseController`, `Professional::BaseController` e `Client::BaseController` são stubs vazios por decisão de [[ADR-007 Controllers namespaced por persona]] — a pasta existe antes da persona ter tela. Não são código morto e não devem ser removidos.
+`Client::BaseController` não exige login: inclui `Client::CurrentClient` e libera navegador antigo, porque a conta da cliente é opcional. `Admin::BaseController` e `Professional::BaseController` são stubs vazios por decisão de [[ADR-007 Controllers namespaced por persona]] — a pasta existe antes da persona ter tela. Não são código morto e não devem ser removidos.
 
 ## Quando usar
 
@@ -42,7 +42,7 @@ Cada `<Namespace>::BaseController < ApplicationController` concentra a autentica
 
 | Aspecto | Regra |
 |---------|-------|
-| Autenticação | `User` com senha para Admin/Owner/Professional; `Client` com OTP sem senha, sessão desacoplada — nunca misturar os dois sistemas no mesmo controller (ver [[ADR-008 Autenticação dupla User e Client]]) |
+| Autenticação | `User` com senha para Admin/Owner/Professional; `Client` sem senha, com conta Google opcional, sessão desacoplada — nunca misturar os dois sistemas no mesmo controller (ver [[ADR-008 Autenticação dupla User e Client]] e [[ADR-016 Cliente entra com o Google, conta opcional]]) |
 | Tenant | Resolvido sempre pelo host da requisição (subdomínio), nunca por parâmetro vindo do usuário |
 | Action | Só params, chamada a método de model, redirect/render. Nada de query direta, cálculo de negócio ou orquestração de múltiplos models na action |
 | Autorização | No `BaseController` do namespace via `before_action`, não checagem inline (`if current_user.admin?`) espalhada pelas actions |
