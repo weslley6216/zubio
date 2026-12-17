@@ -104,11 +104,12 @@ RSpec.describe Tenant, type: :model do
   end
 
   describe "#owner_icon_cache_key" do
-    it "scopes the key to the tenant, the size and the purpose" do
+    it "scopes the key to the tenant, the digest, the size and the purpose" do
       tenant = create(:tenant)
+      branding = create(:branding, tenant: tenant)
 
       ActsAsTenant.with_tenant(tenant) do
-        expect(tenant.owner_icon_cache_key(size: 192, purpose: "any")).to eq("#{tenant.cache_key_prefix}/owner-icon/192/any")
+        expect(tenant.owner_icon_cache_key(size: 192, purpose: "any")).to eq("t/#{tenant.id}/owner-icon/#{branding.owner_icon_digest}/192/any")
       end
     end
   end
@@ -121,7 +122,7 @@ RSpec.describe Tenant, type: :model do
       branding = create(:branding, tenant: tenant)
 
       ActsAsTenant.with_tenant(tenant) do
-        expect(tenant.startup_image_cache_key(**device)).to eq("#{tenant.cache_key_prefix}/startup/#{branding.startup_image_digest}/390x844@3")
+        expect(tenant.startup_image_cache_key(**device)).to eq("t/#{tenant.id}/startup/#{branding.startup_image_digest}/390x844@3")
       end
     end
 
@@ -130,7 +131,7 @@ RSpec.describe Tenant, type: :model do
       branding = create(:branding, tenant: tenant)
 
       ActsAsTenant.with_tenant(tenant) do
-        expect(tenant.startup_image_cache_key(audience: :owner, **device)).to eq("#{tenant.cache_key_prefix}/owner-startup/#{branding.startup_image_digest}/390x844@3")
+        expect(tenant.startup_image_cache_key(audience: :owner, **device)).to eq("t/#{tenant.id}/owner-startup/#{branding.startup_image_digest}/390x844@3")
       end
     end
 
@@ -152,47 +153,6 @@ RSpec.describe Tenant, type: :model do
       key_b = ActsAsTenant.with_tenant(tenant_b) { tenant_b.startup_image_cache_key(**device) }
 
       expect(key_a).not_to eq(key_b)
-    end
-  end
-
-  describe "#cache_key_prefix" do
-    it "includes the tenant id and the branding's updated_at timestamp" do
-      tenant = create(:tenant)
-      branding = create(:branding, tenant: tenant)
-
-      ActsAsTenant.with_tenant(tenant) do
-        expect(tenant.cache_key_prefix).to eq("t/#{tenant.id}/#{branding.updated_at.to_i}")
-      end
-    end
-
-    it "omits the timestamp when the tenant has no branding" do
-      tenant = create(:tenant)
-
-      ActsAsTenant.with_tenant(tenant) do
-        expect(tenant.cache_key_prefix).to eq("t/#{tenant.id}/")
-      end
-    end
-
-    it "differs between tenants" do
-      tenant_a = create(:tenant)
-      tenant_b = create(:tenant)
-
-      prefix_a = ActsAsTenant.with_tenant(tenant_a) { tenant_a.cache_key_prefix }
-      prefix_b = ActsAsTenant.with_tenant(tenant_b) { tenant_b.cache_key_prefix }
-
-      expect(prefix_a).not_to eq(prefix_b)
-    end
-
-    it "changes when the tenant's branding is updated" do
-      tenant = create(:tenant)
-      branding = create(:branding, tenant: tenant)
-      ActsAsTenant.with_tenant(tenant) do
-        prefix_before = tenant.cache_key_prefix
-
-        branding.update_column(:updated_at, branding.updated_at + 1.hour)
-
-        expect(tenant.reload.cache_key_prefix).not_to eq(prefix_before)
-      end
     end
   end
 
@@ -299,13 +259,22 @@ RSpec.describe Tenant, type: :model do
       }.to have_enqueued_job(Branding::PrecomputeVariantsJob).with(tenant.id)
     end
 
-    it "does not enqueue variant precomputation when no logo is included" do
+    it "enqueues variant precomputation when only a color changes, because the startup image is painted with it" do
       tenant = create(:tenant)
-      create(:branding, tenant: tenant)
+      create(:branding, tenant: tenant, brand_600: "#2F6FED")
 
       expect {
         tenant.update_branding!(tenant_attrs: { name: tenant.name }, branding_attrs: { brand_600: "#4F46E5" }, remove_logo: false)
-      }.not_to have_enqueued_job(Branding::PrecomputeVariantsJob)
+      }.to have_enqueued_job(Branding::PrecomputeVariantsJob).with(tenant.id)
+    end
+
+    it "enqueues variant precomputation when only the name changes, because the startup image shows it" do
+      tenant = create(:tenant, name: "Old Name")
+      create(:branding, tenant: tenant)
+
+      expect {
+        tenant.update_branding!(tenant_attrs: { name: "New Name" }, branding_attrs: {}, remove_logo: false)
+      }.to have_enqueued_job(Branding::PrecomputeVariantsJob).with(tenant.id)
     end
 
     it "purges the current logo when remove_logo is true and no replacement is given" do
@@ -489,6 +458,17 @@ RSpec.describe Tenant, type: :model do
         expect(Service.pluck(:name)).to eq([ "Corte" ])
         expect(professional.working_hours.count).to eq(2)
         expect(tenant.onboarding_completed?).to be(true)
+      end
+    end
+
+    it "enqueues the app artwork for its own tenant, so it is ready before the owner installs the app" do
+      tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
+      owner = create(:user, tenant: tenant, name: "Ana Lima", email: "ana@example.com")
+      professional = create(:professional, tenant: tenant, user: owner)
+
+      ActsAsTenant.with_tenant(tenant) do
+        expect { tenant.complete_onboarding!(professional: professional, **answers) }
+          .to have_enqueued_job(Branding::PrecomputeVariantsJob).with(tenant.id)
       end
     end
 

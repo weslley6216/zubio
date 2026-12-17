@@ -88,8 +88,9 @@ class Views::Layouts::Application < Views::Base
   end
 
   def render_startup_images
+    digest = @branding.startup_image_digest
     Branding::STARTUP_IMAGE_DEVICES.each do |device|
-      query = { w: device[:width], h: device[:height], r: device[:ratio], v: @branding.startup_image_digest }
+      query = { w: device[:width], h: device[:height], r: device[:ratio], v: digest }
       link(rel: "apple-touch-startup-image", media: startup_media(device), href: @panel ? owner_startup_image_path(**query) : startup_image_path(**query))
     end
   end

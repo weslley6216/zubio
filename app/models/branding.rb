@@ -29,20 +29,19 @@ class Branding < ApplicationRecord
   OWNER_BADGE_SUPERSAMPLE = 3
   BADGE_GLYPH_PATH = Rails.root.join("app/assets/images/pwa/calendar-badge.png").freeze
   STARTUP_IMAGE_DEVICES = [
-    { width: 375, height: 667, ratio: 2 },
-    { width: 414, height: 736, ratio: 3 },
-    { width: 375, height: 812, ratio: 3 },
-    { width: 414, height: 896, ratio: 2 },
-    { width: 414, height: 896, ratio: 3 },
+    { width: 440, height: 956, ratio: 3 },
+    { width: 402, height: 874, ratio: 3 },
+    { width: 430, height: 932, ratio: 3 },
+    { width: 393, height: 852, ratio: 3 },
     { width: 390, height: 844, ratio: 3 },
     { width: 428, height: 926, ratio: 3 },
-    { width: 393, height: 852, ratio: 3 },
-    { width: 430, height: 932, ratio: 3 },
-    { width: 402, height: 874, ratio: 3 },
-    { width: 440, height: 956, ratio: 3 }
+    { width: 375, height: 812, ratio: 3 },
+    { width: 414, height: 896, ratio: 3 },
+    { width: 414, height: 896, ratio: 2 },
+    { width: 414, height: 736, ratio: 3 },
+    { width: 375, height: 667, ratio: 2 }
   ].freeze
   STARTUP_LOGO_RADIUS_RATIO = 21 / 90.0
-  STARTUP_LOGO_SUPERSAMPLE = 3
   SOCIAL_IMAGE_SIZE = 512
   EMBLEM_LOGO_SIZE = 128
   LOGO_CONTENT_TYPES = %w[image/png image/jpeg image/webp].freeze
@@ -191,11 +190,11 @@ class Branding < ApplicationRecord
   end
 
   def owner_icon_digest
-    Digest::SHA256.hexdigest(tenant&.cache_key_prefix.to_s).first(16)
+    artwork_digest(panel_scale.hex)
   end
 
   def startup_image_digest
-    Digest::SHA256.hexdigest("#{tenant&.cache_key_prefix}/#{tenant&.name}").first(16)
+    artwork_digest(panel_scale.hex, *theme.tokens.values_at("bg", "on-bg", "on-bg-muted"), tenant&.name)
   end
 
   def client_startup_image(**device)
@@ -212,19 +211,41 @@ class Branding < ApplicationRecord
     logo.attached? && logo.blob.persisted?
   end
 
+  def artwork_digest(*drawn)
+    logo_key = logo.blob.key if logo_stored?
+
+    Digest::SHA256.hexdigest([ tenant_id, logo_key, *drawn ].to_json).first(16)
+  end
+
+  def logo_bytes
+    @logo_bytes ||= {}
+    @logo_bytes[logo.blob.key] ||= logo.download
+  end
+
   def square_logo_image(size)
-    resized = Vips::Image.thumbnail_buffer(logo.download, size, height: size, crop: :centre)
+    resized = Vips::Image.thumbnail_buffer(logo_bytes, size, height: size, crop: :centre)
     resized.has_alpha? ? resized : resized.bandjoin(255)
   end
 
   def rounded_logo_image(size)
-    side = size * STARTUP_LOGO_SUPERSAMPLE
-    tile = rounded_tile(side, side * STARTUP_LOGO_RADIUS_RATIO, OPAQUE_BACKGROUND)
-    mask = tile.extract_band(3).thumbnail_image(size, height: size, size: :force)
     square = square_logo_image(size)
-    alpha = (square.extract_band(square.bands - 1) * mask / 255.0).round(:rint).cast(:uchar)
+    alpha = (square.extract_band(square.bands - 1) * corner_coverage(size, size * STARTUP_LOGO_RADIUS_RATIO)).round(:rint).cast(:uchar)
 
     square.extract_band(0, n: square.bands - 1).bandjoin(alpha)
+  end
+
+  def corner_coverage(side, radius)
+    coverage = (corner_distance(side, radius) * -1) + radius + 0.5
+    capped = (coverage > 1).ifthenelse(1, coverage)
+
+    (capped < 0).ifthenelse(0, capped)
+  end
+
+  def corner_distance(side, radius)
+    offset = (Vips::Image.xyz(side, side) - ((side - 1) / 2.0)).abs - ((side / 2.0) - radius)
+    beyond_corner = (offset > 0).ifthenelse(offset, 0)
+
+    ((beyond_corner[0]**2) + (beyond_corner[1]**2))**0.5
   end
 
   def compose_owner_icon(size)
@@ -267,11 +288,7 @@ class Branding < ApplicationRecord
   end
 
   def rounded_tile(side, radius, rgb)
-    center = (side - 1) / 2.0
-    corner_start = (side / 2.0) - radius
-    distance = (Vips::Image.xyz(side, side) - center).abs - corner_start
-    beyond_corner = (distance > 0).ifthenelse(distance, 0)
-    mask = ((beyond_corner[0]**2) + (beyond_corner[1]**2)) <= (radius**2)
+    mask = corner_distance(side, radius) <= radius
 
     color = (Vips::Image.black(side, side, bands: 3) + rgb).cast(:uchar).copy(interpretation: :srgb)
     color.bandjoin(mask.cast(:uchar))

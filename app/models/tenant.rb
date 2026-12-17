@@ -46,18 +46,14 @@ class Tenant < ApplicationRecord
     uniqueness: { case_sensitive: false, allow_blank: true }
   validate :custom_domain_is_not_platform_host
 
-  def cache_key_prefix
-    "t/#{id}/#{branding&.updated_at&.to_i}"
-  end
-
   def owner_icon_cache_key(size:, purpose:)
-    "#{cache_key_prefix}/owner-icon/#{size}/#{purpose}"
+    "t/#{id}/owner-icon/#{branding_or_default.owner_icon_digest}/#{size}/#{purpose}"
   end
 
   def startup_image_cache_key(width:, height:, ratio:, audience: :public)
     variant = audience == :owner ? "owner-startup" : "startup"
 
-    "#{cache_key_prefix}/#{variant}/#{branding_or_default.startup_image_digest}/#{width}x#{height}@#{ratio}"
+    "t/#{id}/#{variant}/#{branding_or_default.startup_image_digest}/#{width}x#{height}@#{ratio}"
   end
 
   def self.subdomain_status(subdomain)
@@ -117,7 +113,7 @@ class Tenant < ApplicationRecord
     end
 
     branding.logo.purge_later if remove_logo && !logo_replaced
-    Branding::PrecomputeVariantsJob.perform_later(id) if logo_replaced
+    Branding::PrecomputeVariantsJob.perform_later(id)
   end
 
   def self.provision_owner!(owner_attributes:)
@@ -180,6 +176,8 @@ class Tenant < ApplicationRecord
       professional.replace_weekly_hours!(**new_schedule.schedule_attributes)
       update!(onboarding_completed_at: Time.current)
     end
+
+    Branding::PrecomputeVariantsJob.perform_later(id)
   end
 
   def manifest_identity(audience: :public)

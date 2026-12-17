@@ -24,10 +24,9 @@ class Branding::StartupImage
   def to_png
     canvas = solid(@pixel_width, @pixel_height, @background)
     stacked_rows.each do |image, top|
-      canvas = canvas.composite2(image, "over", x: ((@pixel_width - image.width) / 2.0).round, y: top)
+      canvas = canvas.insert(image.colourspace(:srgb).flatten(background: @background), ((@pixel_width - image.width) / 2.0).round, top)
     end
 
-    canvas = canvas.flatten(background: @background) if canvas.has_alpha?
     canvas.pngsave_buffer
   end
 
