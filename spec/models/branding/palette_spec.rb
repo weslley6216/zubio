@@ -109,6 +109,12 @@ RSpec.describe Branding::Palette do
     it "never carries an accent none rule, because the accent has no empty state" do
       expect(described_class.stylesheet).not_to include(%([data-preview-accent="none"]))
     end
+
+    it "pre-bakes the shared accent rule for each literal accent" do
+      described_class::ACCENTS.each do |hex|
+        expect(described_class.stylesheet).to include(Branding::PreviewSheet.accent_rule(hex))
+      end
+    end
   end
 
   describe ".stylesheet_digest" do

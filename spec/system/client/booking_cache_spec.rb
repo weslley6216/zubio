@@ -33,6 +33,7 @@ RSpec.describe "Public booking day cache", type: :system, js: true do
     find("a[data-day='#{wednesday.iso8601}']").click
     expect(page).to have_css("[data-slots] [data-slot][data-time='14:00']")
     expect(page.all("[data-slots] [data-slot]").map(&:text)).to eq([ "14:00", "15:00" ])
+    wait_until { page.driver.network_traffic.count { |exchange| exchange.url&.include?("day=#{tuesday.iso8601}") && exchange.finished? } >= 2 }
     watch_skeleton("booking-grid")
 
     find("a[data-day='#{tuesday.iso8601}']").click

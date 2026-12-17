@@ -17,11 +17,11 @@ class Components::Owner::Onboarding::Screen < Components::Base
     regular: { body: "px-6", footer: "px-6 pt-3 pb-5" },
     t1: { body: "px-5", footer: "px-5 pb-6" }
   }.freeze
-  PRIMARY_CLASS = "min-h-13 w-full rounded-xl bg-zubio text-base font-extrabold text-on-zubio".freeze
-  ACCENT_PRIMARY_CLASS = "min-h-13 w-full rounded-[14px] bg-(--theme-accent) text-[16px] leading-[normal] font-extrabold text-(--theme-on-accent)".freeze
+  PRIMARY_CLASS = "min-h-13 w-full rounded-xl bg-(--theme-accent) text-base font-extrabold text-(--theme-on-accent)".freeze
+  PLATFORM_PRIMARY_CLASS = "min-h-13 w-full rounded-[14px] bg-zubio text-[16px] leading-[normal] font-extrabold text-on-zubio".freeze
   SECONDARY_CLASS = "mt-2 min-h-10 w-full bg-none text-sm font-bold text-ink-muted".freeze
 
-  def initialize(section:, group:, position:, primary:, total: 5, submit: false, secondary: nil, count: false, hidden: false, accent_primary: false, gutter: :regular)
+  def initialize(section:, group:, position:, primary:, total: 5, submit: false, secondary: nil, count: false, hidden: false, platform_primary: false, gutter: :regular)
     @section = section
     @group = group
     @position = position
@@ -31,7 +31,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
     @secondary = secondary
     @count = count
     @hidden = hidden
-    @accent_primary = accent_primary
+    @platform_primary = platform_primary
     @gutter = GUTTERS.fetch(gutter)
   end
 
@@ -47,7 +47,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
   private
 
   def section_data
-    { onboarding_target: "section", onboarding_section: @section }
+    { onboarding_target: "section", onboarding_section: @section, onboarding_ink: true }
   end
 
   def render_header
@@ -83,7 +83,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
     end
   end
 
-  def primary_class = @accent_primary ? ACCENT_PRIMARY_CLASS : PRIMARY_CLASS
+  def primary_class = @platform_primary ? PLATFORM_PRIMARY_CLASS : PRIMARY_CLASS
 
   def primary_data
     data = { action: "onboarding#next" }

@@ -55,9 +55,9 @@ class Views::Owner::Onboarding::Document < Views::Base
   SERVICE_ACTION_CLASS = "grid h-9 w-9 flex-none place-items-center rounded-lg border border-line bg-surface".freeze
   SERVICE_ICON_CLASS = "h-4 w-4".freeze
   NEW_SERVICE_CARD_CLASS = "grid gap-3 rounded-2xl border-2 border-brand-600 bg-surface p-4 shadow-[0_2px_8px_rgba(44,108,176,0.12)]".freeze
-  NEW_SERVICE_LABEL_CLASS = "#{SECTION_LABEL} text-brand-ink".freeze
-  ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-lg bg-zubio text-[15px] font-bold text-on-zubio".freeze
-  SERVICES_HELP_CLASS = "text-xs leading-snug text-ink-subtle".freeze
+  NEW_SERVICE_LABEL_CLASS = "#{SECTION_LABEL} text-ink-subtle".freeze
+  ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-lg bg-(--theme-accent) text-[15px] font-bold text-(--theme-on-accent)".freeze
+  SERVICES_HELP_CLASS = "text-xs leading-snug text-ink-muted".freeze
 
   HOURS_TITLE_CLASS = "text-[28px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink".freeze
   HOURS_SUBTITLE_CLASS = "text-sm leading-[1.55] text-ink-muted".freeze
@@ -81,7 +81,7 @@ class Views::Owner::Onboarding::Document < Views::Base
             action: "input->onboarding#save change->onboarding#save submit->onboarding#submit #{SUBMIT_LOCK_ACTIONS}"
           }) do
             render_welcome
-            render Components::Owner::Onboarding::Screen.new(section: "colors", group: BRAND_GROUP, position: 1, primary: CONTINUE_LABEL, accent_primary: true, gutter: :t1, hidden: @open_section != "colors") do
+            render Components::Owner::Onboarding::Screen.new(section: "colors", group: BRAND_GROUP, position: 1, primary: CONTINUE_LABEL, platform_primary: true, gutter: :t1, hidden: @open_section != "colors") do
               render Components::Owner::BrandQuestion::Colors.new(tenant: @tenant, branding: @branding)
             end
             render Components::Owner::Onboarding::Screen.new(section: "name", group: BRAND_GROUP, position: 2, primary: CONTINUE_LABEL, hidden: @open_section != "name") do
@@ -114,7 +114,8 @@ class Views::Owner::Onboarding::Document < Views::Base
       onboarding_add_service_label_value: ADD_SERVICE_LABEL,
       onboarding_save_service_label_value: SAVE_SERVICE_LABEL,
       preview_bg: @branding.brand_background.presence || "none",
-      preview_accent: @branding.brand_600
+      preview_accent: @branding.brand_600,
+      preview_brand: true
     }
   end
 

@@ -7,7 +7,6 @@ class Owner::BrandQuestionsController < Owner::BaseController
 
   class_attribute :question_body, instance_writer: false
   class_attribute :notice_message, default: NOTICE, instance_writer: false
-  class_attribute :submit_class, default: Components::Form::Styles::PLATFORM_SUBMIT, instance_writer: false
 
   def edit
     render frame(current_branding)
@@ -33,8 +32,7 @@ class Owner::BrandQuestionsController < Owner::BaseController
       subtitle: panel_subtitle,
       body: question_body,
       url: submit_path,
-      page_stylesheet: page_stylesheet,
-      submit_class: submit_class
+      page_stylesheet: page_stylesheet
     )
   end
 

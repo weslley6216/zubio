@@ -15,7 +15,7 @@ class Views::Owner::Onboarding::Final < Views::Base
   BADGE_CLASS = "grid h-14 w-14 place-items-center rounded-full bg-white/22".freeze
   BADGE_ICON_CLASS = "h-7.5 w-7.5".freeze
   HEADING_CLASS = "text-[27px] leading-tight font-extrabold tracking-tight text-balance".freeze
-  SUBTITLE_CLASS = "text-sm leading-relaxed opacity-[0.92]".freeze
+  SUBTITLE_CLASS = "text-sm leading-relaxed".freeze
 
   BODY_CLASS = "-mt-5 mx-auto flex w-full max-w-md flex-grow flex-col gap-3.5 px-6 pb-6".freeze
   CONFIGURED_LABEL_CLASS = "text-xs font-medium uppercase tracking-wide text-ink-subtle".freeze
@@ -28,7 +28,7 @@ class Views::Owner::Onboarding::Final < Views::Base
   LOGO_NOTICE_CLASS = "flex items-center gap-3 rounded-xl border border-dashed border-line-strong bg-surface px-4 py-3.5 text-[13px] leading-relaxed text-ink-muted".freeze
   LOGO_NOTICE_ICON_CLASS = "h-5 w-5 flex-none text-ink-muted".freeze
   FOOTER_CLASS = "mt-auto flex flex-col gap-2.5".freeze
-  DASHBOARD_LINK_CLASS = "grid min-h-13 place-items-center rounded-xl bg-zubio text-base font-extrabold text-on-zubio".freeze
+  DASHBOARD_LINK_CLASS = "grid min-h-13 place-items-center rounded-xl bg-(--theme-accent) text-base font-extrabold text-(--theme-on-accent)".freeze
   ADD_SERVICE_CLASS = "text-[13px] font-bold text-brand-ink".freeze
 
   def initialize(tenant:, branding:, owner_name:, services:, working_hours:, logo_attached:)
@@ -42,7 +42,7 @@ class Views::Owner::Onboarding::Final < Views::Base
 
   def view_template
     render Views::Layouts::Application.new(title: TITLE, branding: @branding, view_transition: true) do
-      main(class: MAIN_CLASS) do
+      main(class: MAIN_CLASS, data: { onboarding_ink: true }) do
         render_banner
         render_body
       end
@@ -68,7 +68,7 @@ class Views::Owner::Onboarding::Final < Views::Base
   def render_body
     div(class: BODY_CLASS) do
       render Components::Owner::ShareLink.new(host: @tenant.canonical_host, name: @tenant.name)
-      span(class: CONFIGURED_LABEL_CLASS) { CONFIGURED_LABEL }
+      span(class: CONFIGURED_LABEL_CLASS, data: { configured_label: true }) { CONFIGURED_LABEL }
       div(class: ROWS_CLASS) do
         render_brand_row
         render_services_row
@@ -111,7 +111,7 @@ class Views::Owner::Onboarding::Final < Views::Base
   end
 
   def render_logo_notice
-    div(class: LOGO_NOTICE_CLASS) do
+    div(class: LOGO_NOTICE_CLASS, data: { logo_notice: true }) do
       render_logo_icon
       plain LOGO_NOTICE
     end

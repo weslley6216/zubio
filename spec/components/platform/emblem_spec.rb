@@ -11,4 +11,11 @@ RSpec.describe Components::Platform::Emblem, type: :component do
   it "grows the mark for the onboarding welcome" do
     expect(described_class.new(size: :onboarding).call).to include("h-13")
   end
+
+  it "stays in the Zubio color on the onboarding, whatever the accent around it" do
+    html = described_class.new(size: :onboarding).call
+
+    expect(html).to include("bg-zubio", "text-on-zubio")
+    expect(html).not_to include("brand-accent")
+  end
 end

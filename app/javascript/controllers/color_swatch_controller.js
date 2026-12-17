@@ -13,6 +13,7 @@ const BACKGROUND_CODE = "branding[brand_background_custom]"
 const TONES_PATH = "/owner/brand_color_tones"
 const ACCENT_PATH = "/owner/brand_accent_swatches"
 const HUE_DELAY = 150
+const SHEET_VERSION = 2
 
 export default class extends Controller {
   static targets = ["preview"]
@@ -170,7 +171,7 @@ export default class extends Controller {
   #ensureSheet(role, hex) {
     const param = PARAM[role]
     const id = `preview-sheet-${param}`
-    const href = `/preview.css?${param}=${encodeURIComponent(hex)}`
+    const href = `/preview.css?v=${SHEET_VERSION}&${param}=${encodeURIComponent(hex)}`
     return new Promise((resolve) => {
       let link = document.getElementById(id)
       if (link && link.getAttribute("href") === href && link.dataset.state) { resolve(link.dataset.state === "loaded"); return }
