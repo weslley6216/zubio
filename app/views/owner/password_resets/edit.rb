@@ -8,7 +8,7 @@ class Views::Owner::PasswordResets::Edit < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "Nova senha · Zubio", branding: @branding) do
+    render Views::Layouts::Application.new(title: "Nova senha · Zubio", branding: @branding, owner_app: true) do
       render Components::Panel.new(title: "Escolher nova senha") do
         form_with(url: owner_password_reset_path, method: :patch, class: "space-y-4") do |form|
           form.hidden_field :token, value: @token

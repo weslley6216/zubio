@@ -73,7 +73,7 @@ class Views::Owner::Onboarding::Document < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: TITLE, branding: @branding, page_stylesheet: @page_stylesheet, view_transition: true) do
+    render Views::Layouts::Application.new(title: TITLE, branding: @branding, page_stylesheet: @page_stylesheet, view_transition: true, owner_app: true) do
       main(class: MAIN_CLASS) do
         div(class: CONTROLLER_CLASS, data: root_data) do
           form_with(url: owner_onboarding_path, method: :post, class: CONTROLLER_CLASS, data: {

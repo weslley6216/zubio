@@ -3,7 +3,8 @@ class LayoutProbeController < ApplicationController
     render Views::Layouts::Application.new(
       title: "Zubio",
       branding: ActsAsTenant.current_tenant.branding_or_default,
-      panel: params[:panel] == "true"
+      panel: params[:panel] == "true",
+      owner_app: params[:panel] == "true" || params[:owner_app] == "true"
     )
   end
 end

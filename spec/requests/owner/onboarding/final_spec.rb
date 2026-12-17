@@ -2,6 +2,17 @@ require "rails_helper"
 
 RSpec.describe "Owner onboarding final", type: :request do
   describe "GET /owner/onboarding/final" do
+    it "installs as the Agenda app, not as the client app" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant, name: "Ana Lima")
+      create(:professional, tenant: tenant, user: owner)
+      sign_in_owner(owner)
+
+      get owner_onboarding_final_path
+
+      expect(Nokogiri::HTML5(response.body).at_css('link[rel="manifest"]')["href"]).to eq(owner_pwa_manifest_path)
+    end
+
     it "shows the owner's first name, the full address, the copy and WhatsApp actions, and the summary" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
       owner = create(:user, tenant: tenant, name: "Ana Lima")

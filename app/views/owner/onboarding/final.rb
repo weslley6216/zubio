@@ -41,7 +41,7 @@ class Views::Owner::Onboarding::Final < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: TITLE, branding: @branding, view_transition: true) do
+    render Views::Layouts::Application.new(title: TITLE, branding: @branding, view_transition: true, owner_app: true) do
       main(class: MAIN_CLASS, data: { onboarding_ink: true }) do
         render_banner
         render_body

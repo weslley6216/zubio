@@ -15,7 +15,7 @@ class Views::Layouts::Application < Views::Base
   FLASH_CLASS = "mx-auto grid w-full max-w-6xl gap-2 px-6 pt-4".freeze
   BODY_CLASS = "min-h-dvh font-sans max-lg:[&:has([data-owner-menu][open])>:not(header)]:pointer-events-none max-lg:[&:has([data-owner-menu][open])>:not(header)]:opacity-45".freeze
 
-  def initialize(title:, branding:, page_stylesheet: nil, view_transition: false, social: nil, flash_in_content: false, page_refresh: nil, panel: false)
+  def initialize(title:, branding:, page_stylesheet: nil, view_transition: false, social: nil, flash_in_content: false, page_refresh: nil, panel: false, owner_app: panel)
     @title = title
     @branding = branding
     @page_stylesheet = page_stylesheet
@@ -24,6 +24,7 @@ class Views::Layouts::Application < Views::Base
     @flash_in_content = flash_in_content
     @page_refresh = page_refresh
     @panel = panel
+    @owner_app = owner_app
   end
 
   def view_template(&block)
@@ -54,8 +55,8 @@ class Views::Layouts::Application < Views::Base
     meta(name: "mobile-web-app-capable", content: "yes")
     render_icon_links
     render_startup_images
-    meta(name: "apple-mobile-web-app-title", content: "Agenda") if @panel
-    link(rel: "manifest", href: @panel ? owner_pwa_manifest_path : pwa_manifest_path)
+    meta(name: "apple-mobile-web-app-title", content: "Agenda") if @owner_app
+    link(rel: "manifest", href: @owner_app ? owner_pwa_manifest_path : pwa_manifest_path, data: { turbo_track: "reload" })
     stylesheet_link_tag(:app, "data-turbo-track": "reload")
     link(rel: "stylesheet", href: branding_stylesheet_path(v: @branding.stylesheet_digest), data: { turbo_track: "dynamic" })
     link(rel: "stylesheet", href: @page_stylesheet, data: { turbo_track: "dynamic" }) if @page_stylesheet
@@ -63,7 +64,7 @@ class Views::Layouts::Application < Views::Base
   end
 
   def render_icon_links
-    return render_owner_icon_links if @panel
+    return render_owner_icon_links if @owner_app
 
     icon = @branding.apple_touch_icon
     return render_platform_icon_links unless icon
@@ -91,7 +92,7 @@ class Views::Layouts::Application < Views::Base
     digest = @branding.startup_image_digest
     Branding::STARTUP_IMAGE_DEVICES.each do |device|
       query = { w: device[:width], h: device[:height], r: device[:ratio], v: digest }
-      link(rel: "apple-touch-startup-image", media: startup_media(device), href: @panel ? owner_startup_image_path(**query) : startup_image_path(**query))
+      link(rel: "apple-touch-startup-image", media: startup_media(device), href: @owner_app ? owner_startup_image_path(**query) : startup_image_path(**query))
     end
   end
 

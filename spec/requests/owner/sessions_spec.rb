@@ -6,6 +6,12 @@ RSpec.describe "Owner session", type: :request do
   before { host! "#{tenant.subdomain}.zubio.com.br" }
 
   describe "GET /owner/session/new" do
+    it "installs as the Agenda app, not as the client app" do
+      get new_owner_session_path
+
+      expect(Nokogiri::HTML5(response.body).at_css('link[rel="manifest"]')["href"]).to eq(owner_pwa_manifest_path)
+    end
+
     it "renders the login form" do
       get new_owner_session_path
 

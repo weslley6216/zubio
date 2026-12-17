@@ -11,6 +11,15 @@ RSpec.describe "Owner onboarding", type: :request do
   end
 
   describe "GET /owner/onboarding" do
+    it "installs as the Agenda app, not as the client app" do
+      tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
+      sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
+
+      get owner_onboarding_path
+
+      expect(Nokogiri::HTML5(response.body).at_css('link[rel="manifest"]')["href"]).to eq(owner_pwa_manifest_path)
+    end
+
     it "renders welcome and the five questions in one document, only welcome visible" do
       tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
