@@ -223,7 +223,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
 
     expect(computed_hex("[data-onboarding-section='working_hours'] label span", "color")).to eq("#5D6E7F")
     expect(computed_hex("[data-onboarding-section='working_hours'] label span", "borderTopColor")).to eq("#CFD9E1")
-    expect(computed_hex("button[data-action='onboarding#selectAllDays']", "color")).to eq("#0E1A24")
+    expect(computed_hex("button[data-action='onboarding#applyShortcut']", "color")).to eq("#0E1A24")
     expect(computed_hex("[data-schedule-card] > span", "color")).to eq("#75899A")
     expect(computed_hex("[data-schedule-card] > div > span", "color")).to eq("#0E1A24")
   end

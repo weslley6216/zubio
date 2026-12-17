@@ -42,7 +42,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     fill_in "working_hours_opens_at", with: "09:00"
     fill_in "working_hours_closes_at", with: "18:00"
 
-    click_on "Ver minha página"
+    click_on "Publicar minha página"
 
     expect(page).to have_content("Sua página está no ar, Ana")
     expect(page).to have_content("barbearia-do-ze.zubio.com.br")
@@ -69,11 +69,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     fill_in "working_hours_opens_at", with: "18:00"
     fill_in "working_hours_closes_at", with: "09:00"
     find("label:has([data-onboarding-target='breakToggle'])").click
-    find("[data-onboarding-target='breakSummary']").click
     fill_in "working_hours_break_starts_at", with: "12:30"
     fill_in "working_hours_break_ends_at", with: "13:30"
 
-    click_on "Ver minha página"
+    click_on "Publicar minha página"
 
     expect(page).to have_content(Owner::OnboardingController::REFUSED)
     expect(page).to have_css(%(input[name="working_hours[weekdays][]"][value="2"]:checked), visible: :all)
@@ -104,15 +103,14 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     fill_in "working_hours_opens_at", with: "18:00"
     fill_in "working_hours_closes_at", with: "09:00"
     find("label:has([data-onboarding-target='breakToggle'])").click
-    find("[data-onboarding-target='breakSummary']").click
     fill_in "working_hours_break_starts_at", with: "12:30"
     fill_in "working_hours_break_ends_at", with: "13:30"
-    click_on "Ver minha página"
+    click_on "Publicar minha página"
     find("[data-alert]", text: Owner::OnboardingController::REFUSED)
 
     fill_in "working_hours_opens_at", with: "09:00"
     fill_in "working_hours_closes_at", with: "18:00"
-    click_on "Ver minha página"
+    click_on "Publicar minha página"
 
     expect(page).to have_content("Sua página está no ar, Ana")
     expect(ActsAsTenant.with_tenant(tenant) { tenant.reload.branding.logo }).to be_attached
@@ -210,7 +208,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     fill_in "working_hours_opens_at", with: "09:00"
     fill_in "working_hours_closes_at", with: "18:00"
 
-    click_on "Ver minha página"
+    click_on "Publicar minha página"
 
     expect(page).to have_content("Sua página está no ar, Ana")
     expect(page).to have_no_content(Views::Owner::Onboarding::Final::LOGO_NOTICE)
@@ -340,7 +338,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     fill_in "working_hours_opens_at", with: "09:00"
     fill_in "working_hours_closes_at", with: "18:00"
 
-    click_on "Ver minha página"
+    click_on "Publicar minha página"
 
     expect(page).to have_button("Enviando a sua logo…", disabled: true)
     expect(page).to have_no_content("Sua página está no ar")
@@ -370,7 +368,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     %w[Ter Qua].each { |weekday| find("label", text: weekday, exact_text: true).click }
     fill_in "working_hours_opens_at", with: "09:00"
     fill_in "working_hours_closes_at", with: "18:00"
-    click_on "Ver minha página"
+    click_on "Publicar minha página"
     find_button("Enviando a sua logo…", disabled: true)
 
     held.continue
@@ -481,7 +479,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     fill_in "working_hours_opens_at", with: "09:00"
     fill_in "working_hours_closes_at", with: "18:00"
 
-    click_on "Ver minha página"
+    click_on "Publicar minha página"
 
     expect(page).to have_content("Sua página está no ar, Ana")
     expect(welcome_color).to eq("#4F46E5")
@@ -705,7 +703,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     fill_in "working_hours_opens_at", with: "18:00"
     fill_in "working_hours_closes_at", with: "09:00"
 
-    click_on "Ver minha página"
+    click_on "Publicar minha página"
 
     expect(page).to have_content(Owner::OnboardingController::REFUSED)
     expect(find("[data-service-meta]", visible: :all).text(:all)).to eq("1 h · R$ 80,00")
@@ -757,7 +755,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     fill_in "working_hours_opens_at", with: "09:00"
     fill_in "working_hours_closes_at", with: "18:00"
 
-    click_on "Ver minha página"
+    click_on "Publicar minha página"
 
     expect(page).to have_content(Owner::OnboardingController::REFUSED)
     expect(all("[data-service-meta]", visible: :all).map { |meta| meta.text(:all) }).to eq([
@@ -895,7 +893,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     find("label", text: "Ter", exact_text: true).click
     fill_in "working_hours_opens_at", with: "09:00"
     fill_in "working_hours_closes_at", with: "18:00"
-    click_on "Ver minha página"
+    click_on "Publicar minha página"
     find("[data-service-row]", text: Service::PRICE_UNREADABLE_MESSAGE)
 
     within(first("[data-service-row]")) { click_on "Editar" }

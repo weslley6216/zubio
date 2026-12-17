@@ -21,7 +21,7 @@ RSpec.describe "Onboarding service duration parity", type: :system, js: true do
     find("label", text: "Ter", exact_text: true).click
     fill_in "working_hours_opens_at", with: "18:00"
     fill_in "working_hours_closes_at", with: "09:00"
-    click_on "Ver minha página"
+    click_on "Publicar minha página"
 
     expect(page).to have_content(Owner::OnboardingController::REFUSED)
     expect(find("[data-service-meta]", visible: :all).text(:all)).to eq("1 h 30 min · R$ 80,00")

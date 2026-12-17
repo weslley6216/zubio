@@ -38,13 +38,13 @@ RSpec.describe "Onboarding viewport", type: :system, js: true do
       fill_in "Preço (R$, opcional)", with: "90,00"
       click_on "Adicionar à lista"
       click_on "Continuar com 1 serviço"
-      find_button("Ver minha página")
+      find_button("Publicar minha página")
       taller_than_screen["working_hours"] = page.evaluate_script("document.documentElement.scrollHeight > window.innerHeight")
       scroll_width["working_hours"] = page.evaluate_script("document.documentElement.scrollWidth")
       %w[Ter Qua Qui Sex Sáb].each { |weekday| find("label", text: weekday, exact_text: true).click }
       fill_in "working_hours_opens_at", with: "09:00"
       fill_in "working_hours_closes_at", with: "18:00"
-      click_on "Ver minha página"
+      click_on "Publicar minha página"
       find("body", text: "Sua página está no ar")
       taller_than_screen["final"] = page.evaluate_script("document.documentElement.scrollHeight > window.innerHeight")
       scroll_width["final"] = page.evaluate_script("document.documentElement.scrollWidth")
