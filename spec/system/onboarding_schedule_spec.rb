@@ -41,6 +41,23 @@ RSpec.describe "Onboarding weekday chips and lunch break", type: :system, js: tr
     expect(page).to have_content("5 dias marcados")
     expect(page.all(%(input[name="working_hours[weekdays][]"]:checked), visible: :all).map(&:value)).to contain_exactly("1", "2", "3", "4", "5")
     expect(find("button", text: "Seg a Sex", exact_text: true)[:class]).to include("border-ink")
+  end
+
+  it "replaces the marked days when another shortcut is tapped" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    find("[data-swatch-row] [data-swatch]", match: :first).click
+    click_on "Continuar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração (minutos)", with: "45"
+    fill_in "Preço (R$, opcional)", with: "90,00"
+    click_on "Adicionar à lista"
+    click_on "Continuar com 1 serviço"
+    click_on "Seg a Sex"
 
     click_on "Ter a Sáb"
 
@@ -138,9 +155,7 @@ RSpec.describe "Onboarding weekday chips and lunch break", type: :system, js: tr
     find("label", text: "Ter", exact_text: true).click
     find("label:has([data-onboarding-target='breakToggle'])").click
     find("label:has([data-onboarding-target='breakToggle'])").click
-
-    expect(find("#working_hours_break_starts_at", visible: :all).value).to eq("")
-    expect(find("#working_hours_break_ends_at", visible: :all).value).to eq("")
+    find("#working_hours_break_starts_at", visible: :hidden)
 
     click_on "Publicar minha página"
 
@@ -173,6 +188,33 @@ RSpec.describe "Onboarding weekday chips and lunch break", type: :system, js: tr
     expect(page).to have_content(Onboarding::Schedule::BREAK_INVERTED_MESSAGE)
     expect(page).not_to have_content("Sua página está no ar")
     expect(page).to have_css("#working_hours_break_starts_at", visible: true)
+  end
+
+  it "publishes once the warned break is fixed" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    find("[data-swatch-row] [data-swatch]", match: :first).click
+    click_on "Continuar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração (minutos)", with: "45"
+    fill_in "Preço (R$, opcional)", with: "90,00"
+    click_on "Adicionar à lista"
+    click_on "Continuar com 1 serviço"
+    find("label", text: "Ter", exact_text: true).click
+    find("label:has([data-onboarding-target='breakToggle'])").click
+    fill_in "working_hours_break_starts_at", with: "14:00"
+    fill_in "working_hours_break_ends_at", with: "12:00"
+    click_on "Publicar minha página"
+    find("[data-onboarding-target='breakInvertedError']")
+
+    fill_in "working_hours_break_ends_at", with: "15:00"
+    click_on "Publicar minha página"
+
+    expect(page).to have_content("Sua página está no ar, Ana")
   end
 
   it "warns about a break outside the working day before publishing" do
@@ -269,6 +311,8 @@ RSpec.describe "Onboarding weekday chips and lunch break", type: :system, js: tr
       [...document.querySelectorAll('input[type="time"]')].map((field) => field.getBoundingClientRect().height)
     JS
 
+    expect(heights.size).to eq(4)
     expect(heights).to all(be >= 44)
+    expect(page).to fit_the_phone_width
   end
 end

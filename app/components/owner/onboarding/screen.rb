@@ -3,10 +3,10 @@ class Components::Owner::Onboarding::Screen < Components::Base
   HEADER_CLASS = "flex items-center gap-3.5 px-6 pt-5 pb-3.5".freeze
   BACK_CLASS = "grid h-11 w-11 flex-none place-items-center rounded-full border border-line bg-surface".freeze
   BACK_ICON_CLASS = "h-5 w-5 text-ink".freeze
-  GROUP_CLASS = "flex-grow text-sm font-bold text-ink-muted".freeze
-  COUNTER_CLASS = "text-[13px] font-bold text-ink-subtle".freeze
+  GROUP_CLASS = "flex-grow text-[14px] leading-[normal] font-bold text-ink-muted".freeze
+  COUNTER_CLASS = "text-[13px] leading-[normal] font-bold text-ink-subtle".freeze
 
-  BAR_CLASS = "flex gap-1.5 px-6 pb-6".freeze
+  BAR_CLASS = "flex gap-1.5 px-6".freeze
   SEGMENT_CLASS = "h-[5px] flex-grow rounded-full".freeze
   SEGMENT_FILLED_CLASS = "bg-(--theme-accent)".freeze
   SEGMENT_EMPTY_CLASS = "bg-line".freeze
@@ -14,9 +14,11 @@ class Components::Owner::Onboarding::Screen < Components::Base
   BODY_CLASS = "flex flex-grow flex-col gap-3.5 overflow-y-auto".freeze
 
   GUTTERS = {
-    regular: { body: "px-6", footer: "px-6 pt-3 pb-5" },
-    t1: { body: "px-5", footer: "px-5 pb-6" }
+    regular: { bar: "pb-6", body: "px-6", footer: "px-6 pt-3 pb-5" },
+    t1: { bar: "pb-6", body: "px-5", footer: "px-5 pb-6" },
+    journey: { bar: "pb-[22px]", body: "px-6", footer: "px-6 pt-4 pb-6" }
   }.freeze
+  SUBMIT_CLASS = "min-h-12.5 w-full rounded-xl bg-(--theme-accent) text-[16px] leading-[normal] font-extrabold text-(--theme-on-accent)".freeze
   PRIMARY_CLASS = "min-h-13 w-full rounded-xl bg-(--theme-accent) text-base font-extrabold text-(--theme-on-accent)".freeze
   PLATFORM_PRIMARY_CLASS = "min-h-13 w-full rounded-[14px] bg-zubio text-[16px] leading-[normal] font-extrabold text-on-zubio".freeze
   SECONDARY_CLASS = "mt-2 min-h-10 w-full bg-none text-sm font-bold text-ink-muted".freeze
@@ -63,7 +65,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
   end
 
   def render_bar
-    div(class: BAR_CLASS, data: { progress_bar: true }) do
+    div(class: "#{BAR_CLASS} #{@gutter.fetch(:bar)}", data: { progress_bar: true }) do
       @total.times { |index| div(class: "#{SEGMENT_CLASS} #{index < @position ? SEGMENT_FILLED_CLASS : SEGMENT_EMPTY_CLASS}") }
     end
   end
@@ -77,7 +79,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
 
   def render_primary
     if @submit
-      button(type: "submit", class: primary_class, data: { submit_lock_target: "button" }) { @primary }
+      button(type: "submit", class: SUBMIT_CLASS, data: { submit_lock_target: "button" }) { @primary }
     else
       button(type: "button", class: primary_class, data: primary_data) { @primary }
     end

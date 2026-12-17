@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Components::Owner::WorkingHours::Fields, type: :component do
   it "draws the seven weekday chips and no all-days chip in the grid" do
     document = Nokogiri::HTML5.fragment(described_class.new.call)
-    grid = document.at_css(".grid.grid-cols-4")
+    grid = document.at_css("[data-weekday-chips]")
 
     expect(grid.css("label").map { |label| label.text.strip }).to contain_exactly("Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb")
     expect(grid.css(%(button[data-action="onboarding#applyShortcut"]))).to be_empty
