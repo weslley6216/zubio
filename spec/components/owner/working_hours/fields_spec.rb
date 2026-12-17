@@ -1,34 +1,66 @@
 require "rails_helper"
 
 RSpec.describe Components::Owner::WorkingHours::Fields, type: :component do
-  it "draws the seven weekday chips plus an all-days chip" do
-    html = described_class.new.call
+  it "draws the seven weekday chips and no all-days chip in the grid" do
+    document = Nokogiri::HTML5.fragment(described_class.new.call)
+    grid = document.at_css("[data-weekday-chips]")
 
-    expect(Nokogiri::HTML5.fragment(html).css("label").map { |label| label.text.strip }).to include("Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb")
-    expect(html).to include(%(data-action="onboarding#selectAllDays"))
+    expect(grid.css("label").map { |label| label.text.strip }).to contain_exactly("Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb")
+    expect(grid.css(%(button[data-action="onboarding#applyShortcut"]))).to be_empty
   end
 
-  it "counts the selected days in a target the client updates" do
+  it "offers the Seg a Sex, Ter a Sáb and Todos shortcuts with their weekday sets" do
+    document = Nokogiri::HTML5.fragment(described_class.new.call)
+    shortcuts = document.css(%(button[data-action="onboarding#applyShortcut"]))
+
+    expect(shortcuts.map { |button| button.text.strip }).to eq([ "Seg a Sex", "Ter a Sáb", "Todos" ])
+    expect(shortcuts.map { |button| button["data-weekdays"] }).to eq([ "1,2,3,4,5", "2,3,4,5,6", "0,1,2,3,4,5,6" ])
+  end
+
+  it "counts the days in a target the client updates" do
     html = described_class.new.call
 
     expect(html).to include(%(data-onboarding-target="dayCount"))
   end
 
-  it "starts the lunch break collapsed behind a toggle" do
+  it "lays the lunch fields out like the range, joined by 'até'" do
     document = Nokogiri::HTML5.fragment(described_class.new.call)
+    break_fields = document.at_css(%([data-onboarding-target="break"]))
 
-    expect(document.at_css(%([data-onboarding-target="breakToggle"]))).not_to be_nil
-    expect(document.at_css(%([data-onboarding-target="break"]))["class"]).to include("hidden")
+    expect(break_fields.css(%(input[type="time"])).size).to eq(2)
+    expect(break_fields.at_css("span").text).to eq(Components::Owner::WorkingHours::Fields::RANGE_JOINER)
+    expect(document.at_css(%([data-onboarding-target="breakSummary"]))).to be_nil
+    expect(document.css(%([data-action*="revealBreak"]))).to be_empty
+    expect(document.css(%([data-action*="summarizeBreak"]))).to be_empty
   end
 
-  it "summarizes the lunch break in a button that reveals the fields" do
-    document = Nokogiri::HTML5.fragment(described_class.new.call)
-    summary = document.at_css(%([data-onboarding-target="breakSummary"]))
+  it "legends the lunch break" do
+    html = described_class.new.call
 
-    expect(summary.name).to eq("button")
-    expect(summary["data-action"]).to include("onboarding#revealBreak")
-    expect(document.at_css("#working_hours_break_starts_at")["data-action"]).to include("onboarding#summarizeBreak")
-    expect(document.at_css("#working_hours_opens_at")["data-action"]).to be_nil
+    expect(html).to include(Components::Owner::WorkingHours::Fields::BREAK_LEGEND)
+  end
+
+  it "keeps the lunch fields hidden until the break is filled" do
+    without_schedule = Nokogiri::HTML5.fragment(described_class.new.call)
+    schedule = Onboarding::Schedule.new(weekdays: [ 2 ], opens_at: "09:00", closes_at: "18:00", break_starts_at: "12:00", break_ends_at: "14:00")
+    with_break = Nokogiri::HTML5.fragment(described_class.new(schedule: schedule).call)
+
+    expect(without_schedule.at_css(%([data-onboarding-target="break"]))["hidden"]).not_to be_nil
+    expect(with_break.at_css(%([data-onboarding-target="break"]))["hidden"]).to be_nil
+  end
+
+  it "pre-renders the hidden anticipation messages the client reveals" do
+    document = Nokogiri::HTML5.fragment(described_class.new.call)
+    weekdays_error = document.at_css(%([data-onboarding-target="weekdaysError"]))
+    break_inverted_error = document.at_css(%([data-onboarding-target="breakInvertedError"]))
+    break_bounds_error = document.at_css(%([data-onboarding-target="breakBoundsError"]))
+
+    expect(weekdays_error.text).to eq(Onboarding::Schedule::NO_WEEKDAY_MESSAGE)
+    expect(weekdays_error["hidden"]).not_to be_nil
+    expect(break_inverted_error.text).to eq(Onboarding::Schedule::BREAK_INVERTED_MESSAGE)
+    expect(break_inverted_error["hidden"]).not_to be_nil
+    expect(break_bounds_error.text).to eq(Onboarding::Schedule::BREAK_OUT_OF_BOUNDS_MESSAGE)
+    expect(break_bounds_error["hidden"]).not_to be_nil
   end
 
   it "keeps the lunch toggle inside the schedule card" do
@@ -74,7 +106,8 @@ RSpec.describe Components::Owner::WorkingHours::Fields, type: :component do
 
     document = Nokogiri::HTML5.fragment(described_class.new(schedule: schedule).call)
 
-    expect(document.at_css("[data-onboarding-target='break']").parent.text).to include(Onboarding::Schedule::BREAK_INVERTED_MESSAGE)
+    expect(document.at_css("[data-schedule-card] [data-onboarding-target='breakInvertedError']")["hidden"]).to be_nil
+    expect(document.at_css("[data-schedule-card] [data-onboarding-target='breakBoundsError']")["hidden"]).not_to be_nil
   end
 
   it "renders no day marked and no values without a schedule" do

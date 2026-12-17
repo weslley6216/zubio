@@ -9,6 +9,13 @@ RSpec.describe Components::Toggle, type: :component do
     expect(html).to include("peer-checked:translate-x-5")
   end
 
+  it "draws the larger 50px pill when asked for it" do
+    html = described_class.new(size: :large).call
+
+    expect(html).to include("w-[50px]")
+    expect(html).not_to include("w-[46px]")
+  end
+
   it "forwards name, value, checked and id to a screen-reader-only checkbox" do
     html = described_class.new(name: "schedule_exception[attends]", value: "1", checked: true, id: "schedule_exception_attends").call
 

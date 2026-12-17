@@ -3,6 +3,7 @@ class Onboarding::Schedule
 
   NO_WEEKDAY_MESSAGE = "marque ao menos um dia".freeze
   BREAK_INVERTED_MESSAGE = "o intervalo precisa terminar depois de começar".freeze
+  BREAK_OUT_OF_BOUNDS_MESSAGE = "o intervalo precisa caber dentro do expediente".freeze
   DEFAULT_OPENS_AT = "09:00".freeze
   DEFAULT_CLOSES_AT = "18:00".freeze
 
@@ -31,7 +32,7 @@ class Onboarding::Schedule
   def hours_follow_working_hour_rules
     return if weekdays.blank?
 
-    WorkingHour.day_segments(opens_at, closes_at, break_starts_at, break_ends_at).each do |from, to|
+    checked_ranges.each do |from, to|
       candidate = WorkingHour.new(professional: professional, weekday: WorkingHour::WEEKDAYS.first, opens_at: from, closes_at: to)
       next if candidate.valid?
 
@@ -40,6 +41,17 @@ class Onboarding::Schedule
   end
 
   def break_fits_the_working_day
-    errors.add(:break_ends_at, BREAK_INVERTED_MESSAGE) if WorkingHour.break_violation(opens_at, closes_at, break_starts_at, break_ends_at) == WorkingHour::BREAK_INVERTED
+    case break_violation
+    when WorkingHour::BREAK_INVERTED then errors.add(:break_ends_at, BREAK_INVERTED_MESSAGE)
+    when WorkingHour::BREAK_OUT_OF_BOUNDS then errors.add(:break_ends_at, BREAK_OUT_OF_BOUNDS_MESSAGE) unless errors.include?(:closes_at)
+    end
   end
+
+  def checked_ranges
+    return [ [ opens_at, closes_at ] ] if break_violation
+
+    WorkingHour.day_segments(opens_at, closes_at, break_starts_at, break_ends_at)
+  end
+
+  def break_violation = WorkingHour.break_violation(opens_at, closes_at, break_starts_at, break_ends_at)
 end

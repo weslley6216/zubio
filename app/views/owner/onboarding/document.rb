@@ -15,7 +15,7 @@ class Views::Owner::Onboarding::Document < Views::Base
 
   CONTINUE_LABEL = "Continuar".freeze
   SKIP_LABEL = "Pular por enquanto".freeze
-  SUBMIT_LABEL = "Ver minha página".freeze
+  SUBMIT_LABEL = "Publicar minha página".freeze
   SUBMIT_LOCK_LABEL = "Criando sua página…".freeze
 
   SERVICES_TITLE = "Cadastre o que você faz".freeze
@@ -29,7 +29,7 @@ class Views::Owner::Onboarding::Document < Views::Base
   REMOVE_LABEL = "Remover".freeze
 
   HOURS_TITLE = "Em quais dias você atende?".freeze
-  HOURS_SUBTITLE = "Depois você ajusta o horário de cada dia separadamente.".freeze
+  HOURS_SUBTITLE = "Depois você ajusta cada dia separadamente.".freeze
 
   MAIN_CLASS = "mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas".freeze
   CONTROLLER_CLASS = "flex min-h-0 flex-grow flex-col".freeze
@@ -59,8 +59,8 @@ class Views::Owner::Onboarding::Document < Views::Base
   ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-lg bg-(--theme-accent) text-[15px] font-bold text-(--theme-on-accent)".freeze
   SERVICES_HELP_CLASS = "text-xs leading-snug text-ink-muted".freeze
 
-  HOURS_TITLE_CLASS = "text-[28px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink".freeze
-  HOURS_SUBTITLE_CLASS = "text-sm leading-[1.55] text-ink-muted".freeze
+  HOURS_TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink".freeze
+  HOURS_SUBTITLE_CLASS = "-mt-1.5 text-[14px] leading-[1.5] text-ink-muted".freeze
 
   def initialize(tenant:, branding:, services:, schedule:, open_section:, page_stylesheet:, direct_upload_url:)
     @tenant = tenant
@@ -93,7 +93,7 @@ class Views::Owner::Onboarding::Document < Views::Base
             render Components::Owner::Onboarding::Screen.new(section: "services", group: CHARGE_GROUP, position: 4, primary: CONTINUE_LABEL, count: true, hidden: @open_section != "services") do
               render_services
             end
-            render Components::Owner::Onboarding::Screen.new(section: "working_hours", group: ATTEND_GROUP, position: 5, primary: SUBMIT_LABEL, submit: true, hidden: @open_section != "working_hours") do
+            render Components::Owner::Onboarding::Screen.new(section: "working_hours", group: ATTEND_GROUP, position: 5, primary: SUBMIT_LABEL, submit: true, gutter: :journey, hidden: @open_section != "working_hours") do
               render_working_hours
             end
           end

@@ -1,19 +1,24 @@
 class Components::Toggle < Components::Base
-  TRACK_CLASS = "relative inline-flex h-[26px] w-[46px] flex-none cursor-pointer items-center rounded-full bg-line p-[3px] has-checked:bg-brand-600".freeze
-  THUMB_CLASS = "h-5 w-5 rounded-full bg-white transition-transform peer-checked:translate-x-5".freeze
+  TRACK_CLASS = "relative inline-flex flex-none cursor-pointer items-center rounded-full p-[3px] has-checked:bg-brand-600 before:absolute before:-inset-[9px] before:content-['']".freeze
+  THUMB_CLASS = "rounded-full bg-white transition-transform peer-checked:translate-x-5".freeze
+  SIZES = {
+    regular: { track: "h-[26px] w-[46px] bg-line", thumb: "h-5 w-5" },
+    large: { track: "h-[30px] w-[50px] bg-line-strong", thumb: "h-6 w-6" }
+  }.freeze
 
-  def initialize(name: nil, value: "1", checked: false, id: nil, data: {})
+  def initialize(name: nil, value: "1", checked: false, id: nil, size: :regular, data: {})
     @name = name
     @value = value
     @checked = checked
     @id = id
+    @size = SIZES.fetch(size)
     @data = data
   end
 
   def view_template
-    label(class: TRACK_CLASS) do
+    label(class: "#{TRACK_CLASS} #{@size.fetch(:track)}") do
       input(type: "checkbox", class: "peer sr-only", name: @name, value: @value, checked: @checked, id: @id, data: @data)
-      span(class: THUMB_CLASS)
+      span(class: "#{THUMB_CLASS} #{@size.fetch(:thumb)}")
     end
   end
 end

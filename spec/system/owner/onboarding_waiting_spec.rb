@@ -33,7 +33,7 @@ RSpec.describe "Owner onboarding submit lock", type: :system, js: true do
     state = submit_lock_state("button[type=submit]", 'document.querySelector("form").requestSubmit();')
 
     expect(state["disabled"]).to be(false)
-    expect(state["label"]).to eq("Ver minha página")
+    expect(state["label"]).to eq("Publicar minha página")
   end
 
   it "still advances after a middle question is submitted" do

@@ -151,7 +151,7 @@ RSpec.describe "Owner onboarding", type: :request do
       hours_title = document.css("h1").find { |node| node.text.include?(Views::Owner::Onboarding::Document::HOURS_TITLE) }
       welcome_stack = document.at_css("section[data-onboarding-section='welcome'] > div")
       expect(services_title["class"]).to include("text-[26px]")
-      expect(hours_title["class"]).to include("text-[28px]")
+      expect(hours_title["class"]).to include("text-[26px]")
       expect(welcome_stack["class"]).to include("gap-3.5")
     end
 
