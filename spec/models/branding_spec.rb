@@ -991,6 +991,15 @@ RSpec.describe Branding, type: :model do
       expect(branding.owner_icon_digest).not_to eq(before_digest)
     end
 
+    it "changes when the logo is replaced" do
+      branding = create(:branding, :with_logo)
+      digest_before = branding.owner_icon_digest
+
+      branding.update!(logo: fixture_file_upload("spec/fixtures/files/logo-wide.png", "image/png"))
+
+      expect(branding.owner_icon_digest).not_to eq(digest_before)
+    end
+
     it "survives the logo analysis, which touches the branding after the icon was warmed" do
       branding = create(:branding, :with_logo)
       digest_before = branding.owner_icon_digest
