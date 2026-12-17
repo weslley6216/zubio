@@ -1,4 +1,8 @@
 class Branding::PreviewSheet
+  def self.accent_rule(hex)
+    %([data-preview-accent="#{hex}"]{#{Branding::Theme.accent_variables(hex)}#{Branding.ramp_variables("brand", Branding::ColorScale.new(hex))}})
+  end
+
   def self.panel_rule(hex)
     scale = Branding::ColorScale.new(hex)
     soft = scale.tokens.fetch(Branding::SOFT_STEP.fetch(:light))
@@ -29,7 +33,7 @@ class Branding::PreviewSheet
   def accent_rule
     return "" if @accent.blank?
 
-    %([data-preview-accent="#{@accent}"]{#{Branding::Theme.accent_variables(@accent)}})
+    self.class.accent_rule(@accent)
   end
 
   def panel_rule

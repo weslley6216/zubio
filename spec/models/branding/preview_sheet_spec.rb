@@ -16,6 +16,12 @@ RSpec.describe Branding::PreviewSheet do
       expect(sheet).to include("--theme-accent:#F0617A;")
     end
 
+    it "serves the accent through the shared rule" do
+      sheet = described_class.new(bg: nil, accent: "#F0617A").stylesheet
+
+      expect(sheet).to eq(described_class.accent_rule("#F0617A"))
+    end
+
     it "serves only the role that was given, never the absent one" do
       bg_only = described_class.new(bg: "#16324A", accent: nil).stylesheet
       accent_only = described_class.new(bg: nil, accent: "#F0617A").stylesheet
@@ -46,6 +52,16 @@ RSpec.describe Branding::PreviewSheet do
       sheet = described_class.new(bg: nil, accent: "#F0617A").stylesheet
 
       expect(sheet).not_to include("data-preview-panel")
+    end
+  end
+
+  describe ".accent_rule" do
+    it "carries the accent and the whole brand ramp under the accent selector" do
+      rule = described_class.accent_rule("#F0617A")
+
+      expect(rule).to start_with(%([data-preview-accent="#F0617A"]{))
+      expect(rule).to include("--theme-accent:#F0617A;", "--brand-600:#F0617A;", "--on-brand:#0e1a24;")
+      expect(rule).to include("--brand-soft-light:#fef1f3;", "--brand-ink-light:#c41332;", "--brand-soft-dark:#660a1a;")
     end
   end
 
