@@ -2,7 +2,6 @@ class Views::Client::Sessions::New < Views::Base
   BACK_LABEL = "Voltar".freeze
   TITLE = "Entre para agendar".freeze
   SUBTITLE = "Entre para marcar e acompanhar seus horários.".freeze
-  GUEST_LABEL = "Continuar sem conta".freeze
   NOTE = "Com a conta, seus horários ficam salvos e você desmarca quando quiser.".freeze
 
   PAGE_CLASS = Views::Client::Frame::PAGE
@@ -16,13 +15,11 @@ class Views::Client::Sessions::New < Views::Base
   HEADING_CLASS = "text-[24px] leading-[normal] font-extrabold tracking-[-0.02em]".freeze
   SUBTITLE_CLASS = "text-[14px] leading-[1.5] text-pretty text-(--theme-on-bg-muted)".freeze
   CARD_CLASS = "flex flex-col gap-3 rounded-2xl bg-(--theme-card) p-5 text-(--theme-on-card)".freeze
-  GUEST_CLASS = "flex min-h-[44px] w-full items-center justify-center rounded-[10px] bg-(--theme-card) text-[14px] font-bold text-(--theme-on-card-muted)".freeze
   NOTE_CLASS = "text-center text-[12px] leading-[1.5] text-(--theme-on-card-muted)".freeze
 
-  def initialize(tenant:, branding:, service: nil)
+  def initialize(tenant:, branding:)
     @tenant = tenant
     @branding = branding
-    @service = service
   end
 
   def view_template
@@ -67,14 +64,9 @@ class Views::Client::Sessions::New < Views::Base
   def render_card
     div(class: CARD_CLASS) do
       render Components::Client::GoogleButton.new(href: google_sign_in_href)
-      a(href: new_client_service_booking_path(@service), class: GUEST_CLASS, data: { guest_button: true }) { GUEST_LABEL } if @service
       p(class: NOTE_CLASS) { NOTE }
     end
   end
 
-  def google_sign_in_href
-    return client_google_sign_in_path(service: @service.id) if @service
-
-    client_google_sign_in_path(appointments: "1")
-  end
+  def google_sign_in_href = client_google_sign_in_path(appointments: "1")
 end

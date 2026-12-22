@@ -7,25 +7,6 @@ RSpec.describe "Client session", type: :request do
 
   before { host! "#{tenant.subdomain}.zubio.com.br" }
 
-  describe "GET /session/new (prancheta 17)" do
-    it "offers Google and no-account for a tapped service without a session" do
-      get new_client_session_path(service_id: service.id)
-
-      expect(response.body).to include("Entre para agendar", "Continuar com o Google", "Continuar sem conta")
-      expect(response.body).to include(%(href="#{new_client_service_booking_path(service)}"))
-      expect(response.body).to include("Entre para marcar e acompanhar seus horários.")
-      expect(response.body).not_to include("seus horários na")
-    end
-
-    it "paints the logo-less initial on the theme card instead of the brand accent" do
-      get new_client_session_path(service_id: service.id)
-
-      initial = Nokogiri::HTML5(response.body).at_css("[data-brand-initial]")
-      expect(initial["class"]).to include("bg-(--theme-card)")
-      expect(initial["class"]).not_to include("bg-brand-accent")
-    end
-  end
-
   describe "GET /session/new no modo lista" do
     it "offers Google to see my appointments, without the guest option, when no service is tapped" do
       get new_client_session_path
@@ -35,6 +16,14 @@ RSpec.describe "Client session", type: :request do
       google_href = Nokogiri::HTML5(response.body).at_css("[data-google-button]")["href"]
       expect(google_href).to include("appointments=1")
       expect(google_href).not_to include("service=")
+    end
+
+    it "paints the logo-less initial on the theme card instead of the brand accent" do
+      get new_client_session_path
+
+      initial = Nokogiri::HTML5(response.body).at_css("[data-brand-initial]")
+      expect(initial["class"]).to include("bg-(--theme-card)")
+      expect(initial["class"]).not_to include("bg-brand-accent")
     end
   end
 
@@ -47,7 +36,7 @@ RSpec.describe "Client session", type: :request do
 
       expect(response).to redirect_to(establishment_path)
       follow_redirect!
-      expect(response.body).to include(%(href="#{new_client_session_path(service_id: service.id)}"))
+      expect(response.body).to include(%(href="#{new_client_service_booking_path(service)}"))
     end
   end
 
