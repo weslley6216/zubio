@@ -75,6 +75,37 @@ RSpec.describe Components::Owner::BrandQuestion::Name, type: :component do
     expect(field["class"].split).to include("focus-visible:outline-none")
   end
 
+  it "marks the name field autocomplete off and drops the HTML required in the deriving variant" do
+    tenant = Tenant.new(name: "Barbearia do Zé")
+    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, brand_600: "#2C6CB0") }
+
+    html = described_class.new(tenant: tenant, branding: branding, deriving: true).call
+
+    field = Nokogiri::HTML5.fragment(html).at_css("#tenant_name")
+    expect(field["autocomplete"]).to eq("off")
+    expect(field["required"]).to be_nil
+  end
+
+  it "keeps the HTML required on the settings form" do
+    tenant = Tenant.new(name: "Barbearia do Zé")
+    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, brand_600: "#2C6CB0") }
+
+    html = described_class.new(tenant: tenant, branding: branding).call
+
+    expect(Nokogiri::HTML5.fragment(html).at_css("#tenant_name")["required"]).not_to be_nil
+  end
+
+  it "renders a hidden brand-name error carrying the required message" do
+    tenant = Tenant.new(name: "Barbearia do Zé")
+    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, brand_600: "#2C6CB0") }
+
+    html = described_class.new(tenant: tenant, branding: branding, deriving: true).call
+
+    error = Nokogiri::HTML5.fragment(html).at_css(%([data-onboarding-target="brandNameError"]))
+    expect(error["hidden"]).not_to be_nil
+    expect(error.text).to eq(Tenant::NAME_REQUIRED_MESSAGE)
+  end
+
   it "gives the address card a white background and the section-label eyebrow" do
     document = Nokogiri::HTML5.fragment(described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant)).call)
 

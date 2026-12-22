@@ -11,8 +11,8 @@ RSpec.describe "Owner onboarding submit lock", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
-    fill_in "Preço (R$, opcional)", with: "90,00"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
     click_on "Adicionar à lista"
     click_on "Continuar com 1 serviço"
     %w[Ter Qua Qui Sex Sáb].each { |weekday| find("label", text: weekday, exact_text: true).click }
@@ -57,8 +57,8 @@ RSpec.describe "Owner onboarding submit lock", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
-    fill_in "Preço (R$, opcional)", with: "90,00"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
     click_on "Adicionar à lista"
     click_on "Continuar com 1 serviço"
     %w[Ter Qua Qui Sex Sáb].each { |weekday| find("label", text: weekday, exact_text: true).click }

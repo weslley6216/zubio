@@ -66,8 +66,8 @@ RSpec.describe Components::Owner::BrandQuestion::Logo, type: :component do
 
   it "carries the size and type limits for client-side validation as data attributes" do
     rendered = Nokogiri::HTML5.fragment(
-      described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant),
-        direct_upload_url: "/rails/active_storage/direct_uploads", onboarding: true).call
+      render_phlex(described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant),
+        direct_upload_url: "/rails/active_storage/direct_uploads", onboarding: true))
     )
 
     root = rendered.at_css("[data-controller='logo']")
@@ -115,6 +115,16 @@ RSpec.describe Components::Owner::BrandQuestion::Logo, type: :component do
     document = Nokogiri::HTML5.fragment(described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant), onboarding: true).call)
 
     expect(document.at_css("h1")["class"]).to include("text-[26px]")
+  end
+
+  it "exposes the blob redirect path for the draft restore in the onboarding variant" do
+    rendered = Nokogiri::HTML5.fragment(
+      render_phlex(described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant),
+        direct_upload_url: "/rails/active_storage/direct_uploads", onboarding: true))
+    )
+
+    root = rendered.at_css("[data-controller='logo']")
+    expect(root["data-logo-blob-path-value"]).to include("/rails/active_storage/blobs/redirect/")
   end
 
   it "gives the onboarding gallery and camera buttons their own centered width" do

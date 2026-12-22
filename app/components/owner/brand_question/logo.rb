@@ -73,6 +73,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
       logo_content_types_value: Branding::LOGO_CONTENT_TYPES.to_json
     }
     data[:logo_url_value] = @direct_upload_url if direct_upload?
+    data[:logo_blob_path_value] = rails_service_blob_path("SIGNEDID", "FILENAME", only_path: true) if @onboarding && direct_upload?
     data
   end
 

@@ -19,12 +19,12 @@ class Views::Owner::Onboarding::Document < Views::Base
   SUBMIT_LOCK_LABEL = "Criando sua página…".freeze
 
   SERVICES_TITLE = "Cadastre o que você faz".freeze
-  SERVICES_SUBTITLE = "Adicione aqui os seus serviços".freeze
+  SERVICES_SUBTITLE = "Digite a duração exata de cada serviço.".freeze
   NEW_SERVICE_LABEL = "Novo serviço".freeze
   ADD_SERVICE_LABEL = "Adicionar à lista".freeze
   EDITING_LABEL = "Editando".freeze
   SAVE_SERVICE_LABEL = "Salvar alterações".freeze
-  SERVICES_HELP = "Sem preço fixo? Deixe em branco: o cliente vê \"sob consulta\".".freeze
+  SERVICES_HELP = "Sem preço fixo? Deixe em branco: o cliente vê “sob consulta”.".freeze
   EDIT_LABEL = "Editar".freeze
   REMOVE_LABEL = "Remover".freeze
 
@@ -45,22 +45,19 @@ class Views::Owner::Onboarding::Document < Views::Base
   WELCOME_BUTTON_CLASS = "min-h-13 w-full rounded-xl bg-zubio text-base font-extrabold text-on-zubio".freeze
   WELCOME_NOTE_CLASS = "text-center text-xs text-ink-subtle".freeze
 
-  SERVICES_TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink".freeze
-  SERVICES_SUBTITLE_CLASS = "text-sm leading-[1.5] text-ink-muted".freeze
-  SERVICES_LIST_CLASS = "flex flex-col gap-2".freeze
+  QUESTION_TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink".freeze
+  QUESTION_SUBTITLE_CLASS = "-mt-1.5 text-[14px] leading-[1.5] text-ink-muted".freeze
+  SERVICES_LIST_CLASS = "flex flex-col gap-3.5".freeze
   SERVICE_ROW_CLASS = "flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3".freeze
   SERVICE_TEXT_CLASS = "min-w-0 flex-grow".freeze
-  SERVICE_NAME_CLASS = "block truncate text-sm font-bold text-ink".freeze
-  SERVICE_META_CLASS = "block text-xs text-ink-muted".freeze
-  SERVICE_ACTION_CLASS = "grid h-9 w-9 flex-none place-items-center rounded-lg border border-line bg-surface".freeze
+  SERVICE_NAME_CLASS = "block truncate text-[14px] leading-[normal] font-bold text-ink".freeze
+  SERVICE_META_CLASS = "mt-0.5 block text-[12px] leading-[normal] text-ink-muted".freeze
+  SERVICE_ACTION_CLASS = "grid h-10 w-10 flex-none place-items-center rounded-[9px] border border-line bg-surface".freeze
   SERVICE_ICON_CLASS = "h-4 w-4".freeze
   NEW_SERVICE_CARD_CLASS = "grid gap-3 rounded-2xl border-2 border-brand-600 bg-surface p-4 shadow-[0_2px_8px_rgba(44,108,176,0.12)]".freeze
-  NEW_SERVICE_LABEL_CLASS = "#{SECTION_LABEL} text-ink-subtle".freeze
-  ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-lg bg-(--theme-accent) text-[15px] font-bold text-(--theme-on-accent)".freeze
-  SERVICES_HELP_CLASS = "text-xs leading-snug text-ink-muted".freeze
-
-  HOURS_TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink".freeze
-  HOURS_SUBTITLE_CLASS = "-mt-1.5 text-[14px] leading-[1.5] text-ink-muted".freeze
+  NEW_SERVICE_LABEL_CLASS = "#{SECTION_LABEL} leading-[normal] text-ink-subtle".freeze
+  ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-xl border-[1.5px] border-line-strong bg-surface text-[15px] leading-[normal] font-extrabold text-ink".freeze
+  SERVICES_HELP_CLASS = "text-[12px] leading-[1.45] text-ink-muted".freeze
 
   def initialize(tenant:, branding:, services:, schedule:, open_section:, page_stylesheet:, direct_upload_url:)
     @tenant = tenant
@@ -78,7 +75,7 @@ class Views::Owner::Onboarding::Document < Views::Base
         div(class: CONTROLLER_CLASS, data: root_data) do
           form_with(url: owner_onboarding_path, method: :post, class: CONTROLLER_CLASS, data: {
             turbo: false, controller: "submit-lock", submit_lock_label_value: SUBMIT_LOCK_LABEL,
-            action: "input->onboarding#save change->onboarding#save submit->onboarding#submit #{SUBMIT_LOCK_ACTIONS}"
+            action: "input->onboarding#save change->onboarding#save logo:settled->onboarding#save submit->onboarding#submit #{SUBMIT_LOCK_ACTIONS}"
           }) do
             render_welcome
             render Components::Owner::Onboarding::Screen.new(section: "colors", group: BRAND_GROUP, position: 1, primary: CONTINUE_LABEL, platform_primary: true, gutter: :t1, hidden: @open_section != "colors") do
@@ -90,7 +87,7 @@ class Views::Owner::Onboarding::Document < Views::Base
             render Components::Owner::Onboarding::Screen.new(section: "logo", group: BRAND_GROUP, position: 3, primary: CONTINUE_LABEL, secondary: SKIP_LABEL, hidden: @open_section != "logo") do
               render Components::Owner::BrandQuestion::Logo.new(tenant: @tenant, branding: @branding, direct_upload_url: @direct_upload_url, onboarding: true)
             end
-            render Components::Owner::Onboarding::Screen.new(section: "services", group: CHARGE_GROUP, position: 4, primary: CONTINUE_LABEL, count: true, hidden: @open_section != "services") do
+            render Components::Owner::Onboarding::Screen.new(section: "services", group: CHARGE_GROUP, position: 4, primary: CONTINUE_LABEL, count: true, gutter: :journey, hidden: @open_section != "services") do
               render_services
             end
             render Components::Owner::Onboarding::Screen.new(section: "working_hours", group: ATTEND_GROUP, position: 5, primary: SUBMIT_LABEL, submit: true, gutter: :journey, hidden: @open_section != "working_hours") do
@@ -113,6 +110,11 @@ class Views::Owner::Onboarding::Document < Views::Base
       onboarding_editing_label_value: EDITING_LABEL,
       onboarding_add_service_label_value: ADD_SERVICE_LABEL,
       onboarding_save_service_label_value: SAVE_SERVICE_LABEL,
+      onboarding_duration_min_value: ::Service::MIN_DURATION_MINUTES,
+      onboarding_duration_max_value: ::Service::MAX_DURATION_MINUTES,
+      onboarding_duration_step_value: ::Service::DURATION_STEP_MINUTES,
+      onboarding_duration_message_value: ::Service::DURATION_GUIDANCE_MESSAGE,
+      onboarding_brand_name_message_value: Tenant::NAME_REQUIRED_MESSAGE,
       preview_bg: @branding.brand_background.presence || "none",
       preview_accent: @branding.brand_600,
       preview_brand: true
@@ -142,8 +144,8 @@ class Views::Owner::Onboarding::Document < Views::Base
   end
 
   def render_services
-    h1(class: SERVICES_TITLE_CLASS) { SERVICES_TITLE }
-    p(class: SERVICES_SUBTITLE_CLASS) { SERVICES_SUBTITLE }
+    h1(class: QUESTION_TITLE_CLASS) { SERVICES_TITLE }
+    p(class: QUESTION_SUBTITLE_CLASS) { SERVICES_SUBTITLE }
     div(class: SERVICES_LIST_CLASS, data: services_list_data) { @services.each { |service| render_service_row(service) } }
     template(data: { onboarding_target: "serviceRowTemplate" }) { render_service_row(::Service.new) }
     render_new_service_card
@@ -181,7 +183,7 @@ class Views::Owner::Onboarding::Document < Views::Base
   end
 
   def render_edit_icon
-    render Components::Icon.new(:pen_line, class: "#{SERVICE_ICON_CLASS} text-ink-muted")
+    render Components::Icon.new(:pen_line, class: "#{SERVICE_ICON_CLASS} text-ink")
   end
 
   def render_remove_icon
@@ -205,8 +207,8 @@ class Views::Owner::Onboarding::Document < Views::Base
   end
 
   def render_working_hours
-    h1(class: HOURS_TITLE_CLASS) { HOURS_TITLE }
-    p(class: HOURS_SUBTITLE_CLASS) { HOURS_SUBTITLE }
+    h1(class: QUESTION_TITLE_CLASS) { HOURS_TITLE }
+    p(class: QUESTION_SUBTITLE_CLASS) { HOURS_SUBTITLE }
     render Components::Owner::WorkingHours::Fields.new(schedule: @schedule)
   end
 end

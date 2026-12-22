@@ -10,12 +10,15 @@ class Components::Owner::Service::Fields < Components::Base
   DURATION_HINT_ID = "service-duration-hint".freeze
   PRICE_HINT_ID = "service-price-hint".freeze
   DESCRIPTION_ROWS = 3
-  ROW_CLASS = "flex gap-2.5".freeze
-  NAME_PLACEHOLDER = "Nome do serviço".freeze
-  DURATION_PLACEHOLDER = "30 min".freeze
-  PRICE_PLACEHOLDER = "R$ —".freeze
+  ROW_CLASS = "flex min-w-0 gap-2.5".freeze
+  ONBOARDING_LABEL = "block mb-1.5 text-[12px] leading-[normal] font-bold text-ink-muted".freeze
+  ONBOARDING_DURATION_LABEL = "Duração".freeze
+  ONBOARDING_PRICE_LABEL = "Preço".freeze
   ONBOARDING_CONTROL = "h-12 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-base font-bold text-ink placeholder:font-normal placeholder:text-ink-subtle".freeze
-  ONBOARDING_ROW_CONTROL = "h-12 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-base font-bold text-ink placeholder:font-normal placeholder:text-ink-subtle".freeze
+  ONBOARDING_FIELD_BOX = "flex min-h-12 items-center rounded-[10px] border border-line-strong bg-surface px-3.5 text-base font-bold text-ink".freeze
+  ONBOARDING_BOX_INPUT = "min-w-0 flex-1 bg-transparent focus:outline-none".freeze
+  ONBOARDING_AFFIX = "text-[16px] leading-[normal] font-semibold text-ink-muted".freeze
+  DURATION_ERROR_ID = "service_duration-error".freeze
   NAME_ERROR_ID = "service_name-error".freeze
   SHOW_PRICE_LABEL = "Exibir o preço na página".freeze
   SHOW_PRICE_ROW_CLASS = "flex items-center gap-2 text-sm font-medium text-ink".freeze
@@ -33,6 +36,7 @@ class Components::Owner::Service::Fields < Components::Base
         render_duration_field
         render_price_field
       end
+      render_onboarding_duration_error
     else
       render_duration_field
       render_price_field
@@ -45,7 +49,8 @@ class Components::Owner::Service::Fields < Components::Base
   def render_name_field
     render_field(:name, NAME_LABEL) do |id, described_by|
       input(type: "text", id: id, name: field_name(:name), value: @service.name, required: !@onboarding,
-        maxlength: ::Service::NAME_MAX_LENGTH, placeholder: name_placeholder, **described_by_attrs(described_by), **target_attrs("serviceName"), class: name_control)
+        maxlength: ::Service::NAME_MAX_LENGTH, autocomplete: name_autocomplete,
+        **described_by_attrs(described_by), **target_attrs("serviceName"), class: name_control)
       render_onboarding_name_error if @onboarding
     end
   end
@@ -53,6 +58,11 @@ class Components::Owner::Service::Fields < Components::Base
   def render_onboarding_name_error
     p(id: NAME_ERROR_ID, class: "mt-1 text-sm text-danger", hidden: true, role: "alert",
       data: { onboarding_target: "serviceNameError" }) { ::Service::NAME_REQUIRED_MESSAGE }
+  end
+
+  def render_onboarding_duration_error
+    p(id: DURATION_ERROR_ID, class: "text-[13px] font-bold leading-[1.4] text-danger", hidden: true, role: "alert",
+      data: { onboarding_target: "serviceDurationError" }) { ::Service::DURATION_GUIDANCE_MESSAGE }
   end
 
   def render_description_field
@@ -63,18 +73,50 @@ class Components::Owner::Service::Fields < Components::Base
   end
 
   def render_duration_field
-    render_field(:duration_minutes, DURATION_LABEL, hint: duration_hint, hint_id: DURATION_HINT_ID, wrapper_class: row_field_class) do |id, described_by|
-      input(type: "number", id: id, name: field_name(:duration_minutes), value: @service.duration_minutes,
-        required: !@onboarding, min: ::Service::MIN_DURATION_MINUTES, max: ::Service::MAX_DURATION_MINUTES, step: ::Service::DURATION_STEP_MINUTES,
-        placeholder: duration_placeholder, **described_by_attrs(described_by), **target_attrs("serviceDuration"), class: row_control)
+    render_field(:duration_minutes, duration_label, hint: duration_hint, hint_id: DURATION_HINT_ID, wrapper_class: row_field_class) do |id, described_by|
+      if @onboarding
+        render_onboarding_duration_input(id, described_by)
+      else
+        render_catalog_duration_input(id, described_by)
+      end
     end
   end
 
-  def render_price_field
-    render_field(:price, PRICE_LABEL, hint: price_hint, hint_id: PRICE_HINT_ID, error_attribute: :price_cents, wrapper_class: row_field_class) do |id, described_by|
-      input(type: "text", id: id, name: field_name(:price), value: @service.price,
-        inputmode: "decimal", placeholder: price_placeholder, **described_by_attrs(described_by), **target_attrs("servicePrice"), class: row_control)
+  def render_onboarding_duration_input(id, described_by)
+    div(class: ONBOARDING_FIELD_BOX, data: { onboarding_target: "serviceDurationBox" }) do
+      input(type: "text", id: id, name: field_name(:duration_minutes), value: @service.duration_minutes,
+        inputmode: "numeric", **described_by_attrs(described_by), **target_attrs("serviceDuration"), class: ONBOARDING_BOX_INPUT)
+      span(class: ONBOARDING_AFFIX) { "min" }
     end
+  end
+
+  def render_catalog_duration_input(id, described_by)
+    input(type: "number", id: id, name: field_name(:duration_minutes), value: @service.duration_minutes,
+      required: true, min: ::Service::MIN_DURATION_MINUTES, max: ::Service::MAX_DURATION_MINUTES, step: ::Service::DURATION_STEP_MINUTES,
+      **described_by_attrs(described_by), class: CONTROL)
+  end
+
+  def render_price_field
+    render_field(:price, price_label, hint: price_hint, hint_id: PRICE_HINT_ID, error_attribute: :price_cents, wrapper_class: row_field_class) do |id, described_by|
+      if @onboarding
+        render_onboarding_price_input(id, described_by)
+      else
+        render_catalog_price_input(id, described_by)
+      end
+    end
+  end
+
+  def render_onboarding_price_input(id, described_by)
+    div(class: ONBOARDING_FIELD_BOX) do
+      span(class: "#{ONBOARDING_AFFIX} mr-2") { "R$" }
+      input(type: "text", id: id, name: field_name(:price), value: @service.price,
+        inputmode: "decimal", **described_by_attrs(described_by), **target_attrs("servicePrice"), class: ONBOARDING_BOX_INPUT)
+    end
+  end
+
+  def render_catalog_price_input(id, described_by)
+    input(type: "text", id: id, name: field_name(:price), value: @service.price,
+      inputmode: "decimal", **described_by_attrs(described_by), class: CONTROL)
   end
 
   def render_show_price_field
@@ -88,16 +130,16 @@ class Components::Owner::Service::Fields < Components::Base
   end
 
   def row_field_class
-    "flex-1" if @onboarding
+    "min-w-0 flex-1" if @onboarding
   end
 
-  def label_class = @onboarding ? "sr-only" : LABEL
+  def label_class = @onboarding ? ONBOARDING_LABEL : LABEL
 
   def name_control = @onboarding ? ONBOARDING_CONTROL : CONTROL
-  def row_control = @onboarding ? ONBOARDING_ROW_CONTROL : CONTROL
-  def name_placeholder = @onboarding ? NAME_PLACEHOLDER : nil
-  def duration_placeholder = @onboarding ? DURATION_PLACEHOLDER : nil
-  def price_placeholder = @onboarding ? PRICE_PLACEHOLDER : nil
+  def name_autocomplete = @onboarding ? "off" : nil
+
+  def duration_label = @onboarding ? ONBOARDING_DURATION_LABEL : DURATION_LABEL
+  def price_label = @onboarding ? ONBOARDING_PRICE_LABEL : PRICE_LABEL
 
   def duration_hint
     DURATION_HINT unless @onboarding
