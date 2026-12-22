@@ -3,9 +3,15 @@ import { DirectUpload } from "@rails/activestorage"
 
 export default class extends Controller {
   static targets = [ "preview", "placeholder", "noLogo", "signedId", "state" ]
-  static values = { url: String, maxBytes: Number, contentTypes: Array }
+  static values = { url: String, maxBytes: Number, contentTypes: Array, blobPath: String }
 
   generation = 0
+
+  connect() {
+    if (this.hasSignedIdTarget && this.signedIdTarget.value && this.element.dataset.logoFilename && this.hasPreviewTarget && this.previewTarget.hidden) {
+      this.#restorePreview()
+    }
+  }
 
   choose(event) {
     const [ file ] = event.target.files
@@ -18,6 +24,7 @@ export default class extends Controller {
       return
     }
 
+    this.element.dataset.logoFilename = file.name
     this.#showPreview(file)
     if (this.hasUrlValue) this.#upload(file)
   }
@@ -83,5 +90,18 @@ export default class extends Controller {
 
   #megabytes() {
     return Math.round(this.maxBytesValue / (1024 * 1024))
+  }
+
+  #restorePreview() {
+    const url = this.blobPathValue
+      .replace("SIGNEDID", this.signedIdTarget.value)
+      .replace("FILENAME", encodeURIComponent(this.element.dataset.logoFilename))
+
+    this.previewTarget.src = url
+    this.previewTarget.hidden = false
+    this.placeholderTarget.hidden = true
+    if (this.hasNoLogoTarget) this.noLogoTarget.hidden = true
+    this.element.dataset.uploadState = "done"
+    this.#state("Logo enviada.")
   }
 }

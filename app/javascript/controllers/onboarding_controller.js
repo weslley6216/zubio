@@ -6,17 +6,23 @@ export default class extends Controller {
     "dayCount", "breakToggle", "break", "shortcut",
     "serviceName", "serviceDuration", "servicePrice",
     "cardLabel", "commitLabel", "serviceNameError",
+    "serviceDurationError", "serviceDurationBox", "brandNameError",
     "weekdaysError", "rangeError", "breakInvertedError", "breakBoundsError"
   ]
   static values = {
     tenant: String, open: String,
     newServiceLabel: String, editingLabel: String,
-    addServiceLabel: String, saveServiceLabel: String
+    addServiceLabel: String, saveServiceLabel: String,
+    durationMin: Number, durationMax: Number, durationStep: Number,
+    durationMessage: String, brandNameMessage: String
   }
 
   connect() {
     this.editingRow = null
+    this.serviceDurationErrorTarget.textContent = this.durationMessageValue
+    this.brandNameErrorTarget.textContent = this.brandNameMessageValue
     this.draft = this.#readDraft()
+    this.#restoreLogo()
     if (!this.#servicesPrefilled()) this.#restoreServices()
     this.#restoreFields()
     this.#syncBreak()
@@ -27,7 +33,14 @@ export default class extends Controller {
     this.#updateServiceCount()
   }
 
-  next() { this.#go(this.index + 1) }
+  next() {
+    const section = this.#currentSectionName()
+    if (section === "services" && !this.#commitServiceDraft()) return
+    if (section === "name" && !this.#brandNameValid()) return
+
+    this.#go(this.index + 1)
+  }
+
   back() { this.#go(this.index - 1) }
 
   applyShortcut(event) {
@@ -71,26 +84,9 @@ export default class extends Controller {
   }
 
   addService() {
-    const name = this.serviceNameTarget.value.trim()
-    if (!name) { this.#showNameError(); return }
-    this.#clearNameError()
+    if (!this.#validateDraft()) return
 
-    const service = {
-      name, duration_minutes: this.serviceDurationTarget.value, price: this.servicePriceTarget.value
-    }
-
-    if (this.editingRow) {
-      this.#fillRow(this.editingRow, service)
-      this.#exitEdit()
-    } else {
-      const fragment = this.serviceRowTemplateTarget.content.cloneNode(true)
-      this.#fillRow(fragment.querySelector("[data-service-row]"), service)
-      this.servicesListTarget.appendChild(fragment)
-      this.#clearDraft()
-    }
-
-    this.#updateServiceCount()
-    this.#save()
+    this.#commitRow()
   }
 
   editService(event) {
@@ -202,9 +198,29 @@ export default class extends Controller {
       localStorage.setItem(this.#key(), JSON.stringify({
         section: this.#currentSectionName(),
         fields: this.#serializeFields(),
-        services: this.#serializeServices()
+        services: this.#serializeServices(),
+        logo: this.#serializeLogo()
       }))
     } catch (error) {}
+  }
+
+  #serializeLogo() {
+    const logoEl = this.element.querySelector('[data-controller~="logo"]')
+    const signedId = logoEl?.querySelector('[data-logo-target="signedId"]')?.value
+    if (!signedId) return null
+
+    return { signedId, filename: logoEl.dataset.logoFilename ?? "" }
+  }
+
+  #restoreLogo() {
+    if (!this.draft?.logo?.signedId) return
+
+    const logoEl = this.element.querySelector('[data-controller~="logo"]')
+    if (!logoEl) return
+
+    const signedIdField = logoEl.querySelector('[data-logo-target="signedId"]')
+    if (signedIdField) signedIdField.value = this.draft.logo.signedId
+    logoEl.dataset.logoFilename = this.draft.logo.filename ?? ""
   }
 
   #currentSectionName() {
@@ -383,6 +399,68 @@ export default class extends Controller {
     this.servicePriceTarget.value = ""
   }
 
+  #draftEmpty() {
+    return !this.serviceNameTarget.value.trim() && !this.serviceDurationTarget.value.trim() && !this.servicePriceTarget.value.trim()
+  }
+
+  #validateDraft() {
+    const name = this.serviceNameTarget.value.trim()
+    if (!name) { this.#showNameError(); return false }
+    this.#clearNameError()
+
+    if (!this.#validDuration(this.serviceDurationTarget.value)) { this.#showDurationError(); return false }
+    this.#clearDurationError()
+
+    return true
+  }
+
+  #validDuration(raw) {
+    const value = parseInt(raw, 10)
+    if (!Number.isFinite(value)) return false
+    if (value < this.durationMinValue || value > this.durationMaxValue) return false
+
+    return value % this.durationStepValue === 0
+  }
+
+  #commitServiceDraft() {
+    if (this.#draftEmpty()) return true
+    if (!this.#validateDraft()) return false
+
+    this.#commitRow()
+    return true
+  }
+
+  #commitRow() {
+    const service = {
+      name: this.serviceNameTarget.value.trim(), duration_minutes: this.serviceDurationTarget.value, price: this.servicePriceTarget.value
+    }
+
+    if (this.editingRow) {
+      this.#fillRow(this.editingRow, service)
+      this.#exitEdit()
+    } else {
+      const fragment = this.serviceRowTemplateTarget.content.cloneNode(true)
+      this.#fillRow(fragment.querySelector("[data-service-row]"), service)
+      this.servicesListTarget.appendChild(fragment)
+      this.#clearDraft()
+    }
+
+    this.#updateServiceCount()
+    this.#save()
+  }
+
+  #brandNameValid() {
+    const field = this.element.querySelector("#tenant_name")
+    if (field.value.trim()) {
+      this.brandNameErrorTarget.hidden = true
+      return true
+    }
+
+    this.brandNameErrorTarget.hidden = false
+    field.focus()
+    return false
+  }
+
   #enterEdit(row) {
     this.#exitEdit()
     this.editingRow = row
@@ -416,6 +494,22 @@ export default class extends Controller {
     this.serviceNameTarget.removeAttribute("aria-invalid")
     this.serviceNameTarget.removeAttribute("aria-describedby")
     this.serviceNameErrorTarget.hidden = true
+  }
+
+  #showDurationError() {
+    this.serviceDurationTarget.setAttribute("aria-invalid", "true")
+    this.serviceDurationTarget.setAttribute("aria-describedby", this.serviceDurationErrorTarget.id)
+    this.serviceDurationErrorTarget.hidden = false
+    this.serviceDurationBoxTarget.classList.remove("border-line-strong")
+    this.serviceDurationBoxTarget.classList.add("border-danger", "border-2")
+  }
+
+  #clearDurationError() {
+    this.serviceDurationTarget.removeAttribute("aria-invalid")
+    this.serviceDurationTarget.removeAttribute("aria-describedby")
+    this.serviceDurationErrorTarget.hidden = true
+    this.serviceDurationBoxTarget.classList.remove("border-danger", "border-2")
+    this.serviceDurationBoxTarget.classList.add("border-line-strong")
   }
 
   #updateServiceCount() {
