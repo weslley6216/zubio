@@ -10,7 +10,7 @@ class Components::Owner::Service::Fields < Components::Base
   DURATION_HINT_ID = "service-duration-hint".freeze
   PRICE_HINT_ID = "service-price-hint".freeze
   DESCRIPTION_ROWS = 3
-  ROW_CLASS = "flex gap-2.5".freeze
+  ROW_CLASS = "flex min-w-0 gap-2.5".freeze
   ONBOARDING_LABEL = "block mb-1.5 text-xs font-bold text-ink-muted".freeze
   ONBOARDING_DURATION_LABEL = "Duração".freeze
   ONBOARDING_PRICE_LABEL = "Preço".freeze
@@ -130,7 +130,7 @@ class Components::Owner::Service::Fields < Components::Base
   end
 
   def row_field_class
-    "flex-1" if @onboarding
+    "min-w-0 flex-1" if @onboarding
   end
 
   def label_class = @onboarding ? ONBOARDING_LABEL : LABEL
