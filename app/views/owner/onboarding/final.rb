@@ -1,8 +1,9 @@
 class Views::Owner::Onboarding::Final < Views::Base
   TITLE = "Sua página está no ar".freeze
-  SUBTITLE = "Agora é só mandar o link. Quem abrir já consegue marcar horário.".freeze
+  SUBTITLE = "Confira como ficou e mande o link aos clientes.".freeze
   CONFIGURED_LABEL = "O que você configurou".freeze
   EDIT_LABEL = "Editar".freeze
+  BRAND_SUBTITLE = "Nome, logo e cores".freeze
   LOGO_NOTICE = "Sem logo ainda? Você pode subir depois, em Configurações.".freeze
   DASHBOARD_LABEL = "Ir para o meu painel".freeze
   NO_SERVICES = "Nenhum serviço cadastrado ainda.".freeze
@@ -22,13 +23,14 @@ class Views::Owner::Onboarding::Final < Views::Base
   ROWS_CLASS = "grid gap-2".freeze
   ROW_CLASS = "flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3.5".freeze
   ROW_TEXT_CLASS = "min-w-0 flex-grow".freeze
+  ROW_COLUMN_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5".freeze
   ROW_PRIMARY_CLASS = "block truncate text-sm font-bold text-ink".freeze
-  ROW_VALUE_CLASS = "flex-none text-[13px] text-ink-muted".freeze
-  ROW_EDIT_CLASS = "text-[13px] font-bold text-brand-ink".freeze
+  ROW_SUBTITLE_CLASS = "block truncate text-xs font-normal text-ink-muted".freeze
+  ROW_EDIT_CLASS = "text-[13px] font-extrabold text-brand-ink".freeze
   LOGO_NOTICE_CLASS = "flex items-center gap-3 rounded-xl border border-dashed border-line-strong bg-surface px-4 py-3.5 text-[13px] leading-relaxed text-ink-muted".freeze
   LOGO_NOTICE_ICON_CLASS = "h-5 w-5 flex-none text-ink-muted".freeze
   FOOTER_CLASS = "mt-auto flex flex-col gap-2.5".freeze
-  DASHBOARD_LINK_CLASS = "grid min-h-13 place-items-center rounded-xl bg-(--theme-accent) text-base font-extrabold text-(--theme-on-accent)".freeze
+  DASHBOARD_LINK_CLASS = "grid min-h-[50px] place-items-center rounded-xl border border-line-strong text-base font-extrabold text-ink".freeze
   ADD_SERVICE_CLASS = "text-[13px] font-bold text-brand-ink".freeze
 
   def initialize(tenant:, branding:, owner_name:, services:, working_hours:, logo_attached:)
@@ -82,7 +84,10 @@ class Views::Owner::Onboarding::Final < Views::Base
   def render_brand_row
     div(class: ROW_CLASS) do
       render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :row)
-      div(class: ROW_TEXT_CLASS) { span(class: ROW_PRIMARY_CLASS) { @tenant.name } }
+      div(class: ROW_COLUMN_CLASS) do
+        span(class: ROW_PRIMARY_CLASS) { @tenant.name }
+        span(class: ROW_SUBTITLE_CLASS) { BRAND_SUBTITLE }
+      end
       a(href: edit_owner_brand_name_path, class: ROW_EDIT_CLASS) { EDIT_LABEL }
     end
   end
@@ -92,8 +97,11 @@ class Views::Owner::Onboarding::Final < Views::Base
       if @services.empty?
         div(class: ROW_TEXT_CLASS) { span(class: ROW_PRIMARY_CLASS) { NO_SERVICES } }
       else
-        div(class: ROW_TEXT_CLASS) { span(class: ROW_PRIMARY_CLASS) { pluralized_services } }
-        span(class: ROW_VALUE_CLASS, data: { summary_value: true }) { services_durations }
+        div(class: ROW_COLUMN_CLASS) do
+          span(class: ROW_PRIMARY_CLASS) { pluralized_services }
+          span(class: ROW_SUBTITLE_CLASS, data: { summary_value: true }) { services_durations }
+        end
+        a(href: owner_services_path, class: ROW_EDIT_CLASS) { EDIT_LABEL }
       end
     end
   end
@@ -104,8 +112,11 @@ class Views::Owner::Onboarding::Final < Views::Base
         div(class: ROW_TEXT_CLASS) { span(class: ROW_PRIMARY_CLASS) { NO_DAYS } }
       else
         summary = WorkingHour::Summary.new(@working_hours)
-        div(class: ROW_TEXT_CLASS) { span(class: ROW_PRIMARY_CLASS) { summary.weekdays_label } }
-        span(class: ROW_VALUE_CLASS, data: { summary_value: true }) { summary.hours_label }
+        div(class: ROW_COLUMN_CLASS) do
+          span(class: ROW_PRIMARY_CLASS) { summary.weekdays_label }
+          span(class: ROW_SUBTITLE_CLASS, data: { summary_value: true }) { summary.day_bands }
+        end
+        a(href: edit_owner_working_hours_path, class: ROW_EDIT_CLASS) { EDIT_LABEL }
       end
     end
   end
@@ -132,5 +143,5 @@ class Views::Owner::Onboarding::Final < Views::Base
 
   def pluralized_services = "#{@services.size} #{@services.size == 1 ? 'serviço' : 'serviços'}"
 
-  def services_durations = @services.map(&:duration_minutes).uniq.sort.map { |minutes| ::Service::Duration.label(minutes) }.join(" · ")
+  def services_durations = ::Service::Duration.band(@services.map(&:duration_minutes))
 end
