@@ -175,6 +175,10 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
     expect(fragment.text).not_to include("por ele que elas")
     expect(group.at_css("summary").text).to include("2 desmarcados")
     expect(group["open"]).to be_nil
+
+    open_link = fragment.at_css("[data-share-open]")
+    expect(open_link["href"]).to eq("https://#{tenant.canonical_host}")
+    expect(open_link["target"]).to eq("_blank")
   end
 
   it "labels a single cancelled appointment in the singular" do

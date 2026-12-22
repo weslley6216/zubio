@@ -47,6 +47,9 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(page).to have_content("Sua página está no ar, Ana")
     expect(page).to have_content("barbearia-do-ze.zubio.com.br")
     expect(page).to have_content("1 serviço")
+    open_link = find("[data-share-open]")
+    expect(open_link[:href]).to eq("https://barbearia-do-ze.zubio.com.br/")
+    expect(open_link[:target]).to eq("_blank")
   end
 
   it "keeps every answer when the schedule is refused" do
@@ -113,6 +116,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Publicar minha página"
 
     expect(page).to have_content("Sua página está no ar, Ana")
+    expect(page).to have_content("09:00–12:30 · 13:30–18:00")
     expect(ActsAsTenant.with_tenant(tenant) { tenant.reload.branding.logo }).to be_attached
     expect(ActsAsTenant.with_tenant(tenant) { owner.professional.working_hours.ordered.map { |working_hour| [ working_hour.weekday, working_hour.opens_at.strftime("%H:%M"), working_hour.closes_at.strftime("%H:%M") ] } })
       .to eq((2..6).flat_map { |weekday| [ [ weekday, "09:00", "12:30" ], [ weekday, "13:30", "18:00" ] ] })
@@ -484,7 +488,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(page).to have_content("Sua página está no ar, Ana")
     expect(welcome_color).to eq("#4F46E5")
     expect([ gallery_color, services_next_color ]).to all(eq("#F2B33D"))
-    expect(computed_hex("main a[href='#{owner_appointments_path}']", "backgroundColor")).to eq("#F2B33D")
+    expect(computed_hex("main [data-share-open]", "backgroundColor")).to eq("#F2B33D")
   end
 
   it "repaints the screen from a code typed behind the plus" do

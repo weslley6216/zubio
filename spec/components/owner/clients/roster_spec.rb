@@ -23,5 +23,9 @@ RSpec.describe Components::Owner::Clients::Roster, type: :component do
     fade = fragment.at_css("[data-busy-fade]")
     expect(fade).not_to be_nil
     expect(fade.text).to include(described_class::EMPTY_TITLE)
+
+    open_link = fragment.at_css("[data-share-open]")
+    expect(open_link["href"]).to eq("https://#{tenant.canonical_host}")
+    expect(open_link["target"]).to eq("_blank")
   end
 end
