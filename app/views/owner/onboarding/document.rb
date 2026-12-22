@@ -19,7 +19,7 @@ class Views::Owner::Onboarding::Document < Views::Base
   SUBMIT_LOCK_LABEL = "Criando sua página…".freeze
 
   SERVICES_TITLE = "Cadastre o que você faz".freeze
-  SERVICES_SUBTITLE = "Adicione aqui os seus serviços".freeze
+  SERVICES_SUBTITLE = "Digite a duração exata de cada serviço.".freeze
   NEW_SERVICE_LABEL = "Novo serviço".freeze
   ADD_SERVICE_LABEL = "Adicionar à lista".freeze
   EDITING_LABEL = "Editando".freeze
@@ -56,7 +56,7 @@ class Views::Owner::Onboarding::Document < Views::Base
   SERVICE_ICON_CLASS = "h-4 w-4".freeze
   NEW_SERVICE_CARD_CLASS = "grid gap-3 rounded-2xl border-2 border-brand-600 bg-surface p-4 shadow-[0_2px_8px_rgba(44,108,176,0.12)]".freeze
   NEW_SERVICE_LABEL_CLASS = "#{SECTION_LABEL} text-ink-subtle".freeze
-  ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-lg bg-(--theme-accent) text-[15px] font-bold text-(--theme-on-accent)".freeze
+  ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface text-[15px] font-bold text-ink".freeze
   SERVICES_HELP_CLASS = "text-xs leading-snug text-ink-muted".freeze
 
   HOURS_TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink".freeze
@@ -113,6 +113,11 @@ class Views::Owner::Onboarding::Document < Views::Base
       onboarding_editing_label_value: EDITING_LABEL,
       onboarding_add_service_label_value: ADD_SERVICE_LABEL,
       onboarding_save_service_label_value: SAVE_SERVICE_LABEL,
+      onboarding_duration_min_value: ::Service::MIN_DURATION_MINUTES,
+      onboarding_duration_max_value: ::Service::MAX_DURATION_MINUTES,
+      onboarding_duration_step_value: ::Service::DURATION_STEP_MINUTES,
+      onboarding_duration_message_value: ::Service::DURATION_GUIDANCE_MESSAGE,
+      onboarding_brand_name_message_value: Tenant::NAME_REQUIRED_MESSAGE,
       preview_bg: @branding.brand_background.presence || "none",
       preview_accent: @branding.brand_600,
       preview_brand: true
