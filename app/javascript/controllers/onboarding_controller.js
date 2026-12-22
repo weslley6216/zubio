@@ -97,13 +97,13 @@ export default class extends Controller {
     this.serviceDurationTarget.value = this.#rowField(row, "duration_minutes")
     this.servicePriceTarget.value = this.#rowField(row, "price")
     this.serviceNameTarget.focus()
+    this.#updateServiceCount()
   }
 
   removeService(event) {
     const row = event.target.closest("[data-service-row]")
     if (row === this.editingRow) this.#exitEdit()
     row.remove()
-    this.#updateServiceCount()
     this.#save()
   }
 
@@ -202,6 +202,8 @@ export default class extends Controller {
         logo: this.#serializeLogo()
       }))
     } catch (error) {}
+
+    this.#updateServiceCount()
   }
 
   #serializeLogo() {
@@ -417,15 +419,15 @@ export default class extends Controller {
   }
 
   #validDuration(raw) {
-    const value = parseInt(raw, 10)
-    if (!Number.isFinite(value)) return false
+    const value = Number(raw)
+    if (!Number.isInteger(value)) return false
     if (value < this.durationMinValue || value > this.durationMaxValue) return false
 
     return value % this.durationStepValue === 0
   }
 
   #commitServiceDraft() {
-    if (this.#draftEmpty()) return true
+    if (!this.editingRow && this.#draftEmpty()) return true
     if (!this.#validateDraft()) return false
 
     this.#commitRow()
@@ -447,17 +449,20 @@ export default class extends Controller {
       this.#clearDraft()
     }
 
-    this.#updateServiceCount()
     this.#save()
   }
 
   #brandNameValid() {
     const field = this.element.querySelector("#tenant_name")
     if (field.value.trim()) {
+      field.removeAttribute("aria-invalid")
+      field.removeAttribute("aria-describedby")
       this.brandNameErrorTarget.hidden = true
       return true
     }
 
+    field.setAttribute("aria-invalid", "true")
+    field.setAttribute("aria-describedby", this.brandNameErrorTarget.id)
     this.brandNameErrorTarget.hidden = false
     field.focus()
     return false
@@ -475,6 +480,7 @@ export default class extends Controller {
 
   #exitEdit() {
     this.#clearNameError()
+    this.#clearDurationError()
     if (!this.editingRow) return
     delete this.editingRow.dataset.editing
     this.editingRow.classList.remove("border-brand-600", "border-2")
@@ -517,7 +523,11 @@ export default class extends Controller {
   #updateServiceCount() {
     if (!this.hasCountTarget) return
 
-    const count = this.servicesListTarget.querySelectorAll("[data-service-row]").length
+    const count = this.servicesListTarget.querySelectorAll("[data-service-row]").length + (this.#draftReady() ? 1 : 0)
     this.countTarget.textContent = count === 0 ? "Continuar" : `Continuar com ${count} ${count === 1 ? "serviço" : "serviços"}`
+  }
+
+  #draftReady() {
+    return !this.editingRow && !!this.serviceNameTarget.value.trim() && this.#validDuration(this.serviceDurationTarget.value)
   }
 }

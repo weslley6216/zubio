@@ -12,6 +12,8 @@ RSpec.describe "Onboarding brand name guard", type: :system, js: true do
 
     expect(page).to have_css("[data-onboarding-section='name']:not([hidden])")
     expect(page).to have_content(Tenant::NAME_REQUIRED_MESSAGE)
+    expect(find_field("Nome da marca")["aria-invalid"]).to eq("true")
+    expect(find_field("Nome da marca")["aria-describedby"]).to eq("tenant_name-error")
   end
 
   it "advances to the logo question once the name is filled" do

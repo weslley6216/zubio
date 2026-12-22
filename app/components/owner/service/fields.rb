@@ -11,13 +11,13 @@ class Components::Owner::Service::Fields < Components::Base
   PRICE_HINT_ID = "service-price-hint".freeze
   DESCRIPTION_ROWS = 3
   ROW_CLASS = "flex min-w-0 gap-2.5".freeze
-  ONBOARDING_LABEL = "block mb-1.5 text-xs font-bold text-ink-muted".freeze
+  ONBOARDING_LABEL = "block mb-1.5 text-[12px] leading-[normal] font-bold text-ink-muted".freeze
   ONBOARDING_DURATION_LABEL = "Duração".freeze
   ONBOARDING_PRICE_LABEL = "Preço".freeze
   ONBOARDING_CONTROL = "h-12 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-base font-bold text-ink placeholder:font-normal placeholder:text-ink-subtle".freeze
   ONBOARDING_FIELD_BOX = "flex min-h-12 items-center rounded-[10px] border border-line-strong bg-surface px-3.5 text-base font-bold text-ink".freeze
   ONBOARDING_BOX_INPUT = "min-w-0 flex-1 bg-transparent focus:outline-none".freeze
-  ONBOARDING_AFFIX = "text-base font-semibold text-ink-subtle".freeze
+  ONBOARDING_AFFIX = "text-[16px] leading-[normal] font-semibold text-ink-muted".freeze
   DURATION_ERROR_ID = "service_duration-error".freeze
   NAME_ERROR_ID = "service_name-error".freeze
   SHOW_PRICE_LABEL = "Exibir o preço na página".freeze
@@ -61,7 +61,7 @@ class Components::Owner::Service::Fields < Components::Base
   end
 
   def render_onboarding_duration_error
-    p(id: DURATION_ERROR_ID, class: "text-[13px] font-bold leading-snug text-danger", hidden: true, role: "alert",
+    p(id: DURATION_ERROR_ID, class: "text-[13px] font-bold leading-[1.4] text-danger", hidden: true, role: "alert",
       data: { onboarding_target: "serviceDurationError" }) { ::Service::DURATION_GUIDANCE_MESSAGE }
   end
 

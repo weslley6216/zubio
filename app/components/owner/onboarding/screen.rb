@@ -18,7 +18,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
     t1: { bar: "pb-6", body: "px-5", footer: "px-5 pb-6" },
     journey: { bar: "pb-[22px]", body: "px-6", footer: "px-6 pt-4 pb-6" }
   }.freeze
-  SUBMIT_CLASS = "min-h-12.5 w-full rounded-xl bg-(--theme-accent) text-[16px] leading-[normal] font-extrabold text-(--theme-on-accent)".freeze
+  JOURNEY_PRIMARY_CLASS = "min-h-12.5 w-full rounded-xl bg-(--theme-accent) text-[16px] leading-[normal] font-extrabold text-(--theme-on-accent)".freeze
   PRIMARY_CLASS = "min-h-13 w-full rounded-xl bg-(--theme-accent) text-base font-extrabold text-(--theme-on-accent)".freeze
   PLATFORM_PRIMARY_CLASS = "min-h-13 w-full rounded-[14px] bg-zubio text-[16px] leading-[normal] font-extrabold text-on-zubio".freeze
   SECONDARY_CLASS = "mt-2 min-h-10 w-full bg-none text-sm font-bold text-ink-muted".freeze
@@ -34,6 +34,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
     @count = count
     @hidden = hidden
     @platform_primary = platform_primary
+    @journey = gutter == :journey
     @gutter = GUTTERS.fetch(gutter)
   end
 
@@ -79,13 +80,17 @@ class Components::Owner::Onboarding::Screen < Components::Base
 
   def render_primary
     if @submit
-      button(type: "submit", class: SUBMIT_CLASS, data: { submit_lock_target: "button" }) { @primary }
+      button(type: "submit", class: JOURNEY_PRIMARY_CLASS, data: { submit_lock_target: "button" }) { @primary }
     else
       button(type: "button", class: primary_class, data: primary_data) { @primary }
     end
   end
 
-  def primary_class = @platform_primary ? PLATFORM_PRIMARY_CLASS : PRIMARY_CLASS
+  def primary_class
+    return PLATFORM_PRIMARY_CLASS if @platform_primary
+
+    @journey ? JOURNEY_PRIMARY_CLASS : PRIMARY_CLASS
+  end
 
   def primary_data
     data = { action: "onboarding#next" }
