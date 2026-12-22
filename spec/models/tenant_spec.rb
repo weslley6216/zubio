@@ -68,6 +68,15 @@ RSpec.describe Tenant, type: :model do
       expect(tenant.errors[:name]).to be_present
     end
 
+    it "uses the brand name message when the name is left blank" do
+      tenant = build(:tenant, :onboarding)
+      tenant.name = ""
+
+      tenant.valid?
+
+      expect(tenant.errors[:name]).to include(Tenant::NAME_REQUIRED_MESSAGE)
+    end
+
     it "rejects a name longer than the maximum length" do
       tenant = build(:tenant, name: "a" * (Tenant::NAME_MAX_LENGTH + 1))
 

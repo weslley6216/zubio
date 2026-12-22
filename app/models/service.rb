@@ -15,6 +15,7 @@ class Service < ApplicationRecord
   DESCRIPTION_TOO_LONG_MESSAGE = "use no máximo #{DESCRIPTION_MAX_LENGTH} caracteres".freeze
   DURATION_NOT_WHOLE_MESSAGE = "informe a duração em minutos inteiros".freeze
   DURATION_OUT_OF_STEP_MESSAGE = "escolha um múltiplo de #{DURATION_STEP_MINUTES} entre #{MIN_DURATION_MINUTES} e #{MAX_DURATION_MINUTES} minutos".freeze
+  DURATION_GUIDANCE_MESSAGE = "Informe a duração, de #{DURATION_STEP_MINUTES} em #{DURATION_STEP_MINUTES} minutos. Ex.: 25, 40, 50.".freeze
   PRICE_OUT_OF_RANGE_MESSAGE = "use um valor entre #{Price.new(0).with_currency} e #{Price.new(MAX_PRICE_CENTS).with_currency}".freeze
   PRICE_UNREADABLE_MESSAGE = "não foi possível ler o valor; escreva como 90,00".freeze
 

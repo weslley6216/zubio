@@ -18,6 +18,7 @@ class Tenant < ApplicationRecord
   SUBDOMAIN_STATUS_PRIORITY = %i[blank too_short too_long invalid exclusion taken].freeze
   DOMAIN_FORMAT = /\A(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}\z/i
   NAME_MAX_LENGTH = 40
+  NAME_REQUIRED_MESSAGE = "informe o nome da marca".freeze
   DEFAULT_SUBDOMAIN_BASE = "estabelecimento".freeze
   PROVISIONAL_SUBDOMAIN_LENGTH = 12
   PROVISIONAL_MANIFEST_NAME = "Zubio".freeze
@@ -40,7 +41,7 @@ class Tenant < ApplicationRecord
     format: { with: /\A[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\z/ },
     length: { in: SUBDOMAIN_LENGTH },
     exclusion: { in: RESERVED }
-  validates :name, presence: true, length: { maximum: NAME_MAX_LENGTH }, if: :will_save_change_to_name?
+  validates :name, presence: { message: NAME_REQUIRED_MESSAGE }, length: { maximum: NAME_MAX_LENGTH }, if: :will_save_change_to_name?
   validates :custom_domain,
     format: { with: DOMAIN_FORMAT, allow_blank: true },
     uniqueness: { case_sensitive: false, allow_blank: true }
