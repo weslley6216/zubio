@@ -58,24 +58,54 @@ RSpec.describe Components::Owner::Service::Fields, type: :component do
     expect(document.at_css("[data-fields-row]")).to be_nil
   end
 
-  it "hides the field labels visually but keeps them as accessible names in the onboarding variant" do
+  it "shows the short visible labels in the onboarding variant" do
     service = ActsAsTenant.with_tenant(Tenant.new) { Service.new }
 
     document = Nokogiri::HTML5.fragment(described_class.new(service: service, onboarding: true).call)
     name_label = document.at_css(%(label[for="service_name"]))
+    duration_label = document.at_css(%(label[for="service_duration_minutes"]))
+    price_label = document.at_css(%(label[for="service_price"]))
 
-    expect(name_label["class"]).to include("sr-only")
-    expect(name_label.text).to eq(described_class::NAME_LABEL)
+    expect(name_label["class"]).not_to include("sr-only")
+    expect(duration_label.text).to eq("Duração")
+    expect(price_label.text).to eq("Preço")
   end
 
-  it "shows the canvas placeholders on the onboarding fields" do
+  it "keeps the min suffix and R$ prefix and drops the onboarding placeholders" do
+    service = ActsAsTenant.with_tenant(Tenant.new) { Service.new }
+
+    document = Nokogiri::HTML5.fragment(described_class.new(service: service, onboarding: true).call)
+    duration_input = document.at_css("#service_duration_minutes")
+    price_input = document.at_css("#service_price")
+
+    expect(document.text).to include("min")
+    expect(document.text).to include("R$")
+    expect(document.at_css("#service_name")["placeholder"]).to be_nil
+    expect(duration_input["placeholder"]).to be_nil
+    expect(price_input["placeholder"]).to be_nil
+    expect(duration_input["type"]).to eq("text")
+    expect(duration_input["inputmode"]).to eq("numeric")
+    expect(duration_input["min"]).to be_nil
+    expect(duration_input["max"]).to be_nil
+    expect(duration_input["step"]).to be_nil
+  end
+
+  it "marks the service name autocomplete off in the onboarding variant" do
     service = ActsAsTenant.with_tenant(Tenant.new) { Service.new }
 
     document = Nokogiri::HTML5.fragment(described_class.new(service: service, onboarding: true).call)
 
-    expect(document.at_css("#service_name")["placeholder"]).to eq(described_class::NAME_PLACEHOLDER)
-    expect(document.at_css("#service_duration_minutes")["placeholder"]).to eq(described_class::DURATION_PLACEHOLDER)
-    expect(document.at_css("#service_price")["placeholder"]).to eq(described_class::PRICE_PLACEHOLDER)
+    expect(document.at_css("#service_name")["autocomplete"]).to eq("off")
+  end
+
+  it "renders a hidden duration error carrying the guidance message" do
+    service = ActsAsTenant.with_tenant(Tenant.new) { Service.new }
+
+    document = Nokogiri::HTML5.fragment(described_class.new(service: service, onboarding: true).call)
+    error = document.at_css(%([data-onboarding-target="serviceDurationError"]))
+
+    expect(error["hidden"]).not_to be_nil
+    expect(error.text).to eq(::Service::DURATION_GUIDANCE_MESSAGE)
   end
 
   it "sizes the onboarding fields to 48px with a 10px radius" do
