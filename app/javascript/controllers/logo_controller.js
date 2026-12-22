@@ -8,6 +8,10 @@ export default class extends Controller {
   generation = 0
 
   connect() {
+    this.restoreFromDraft()
+  }
+
+  restoreFromDraft() {
     if (this.hasSignedIdTarget && this.signedIdTarget.value && this.element.dataset.logoFilename && this.hasPreviewTarget && this.previewTarget.hidden) {
       this.#restorePreview()
     }

@@ -221,6 +221,8 @@ export default class extends Controller {
     const signedIdField = logoEl.querySelector('[data-logo-target="signedId"]')
     if (signedIdField) signedIdField.value = this.draft.logo.signedId
     logoEl.dataset.logoFilename = this.draft.logo.filename ?? ""
+
+    this.application.getControllerForElementAndIdentifier(logoEl, "logo")?.restoreFromDraft()
   }
 
   #currentSectionName() {
