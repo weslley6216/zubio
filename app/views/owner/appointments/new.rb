@@ -194,7 +194,7 @@ class Views::Owner::Appointments::New < Views::Base
   def render_time_section
     div(class: SECTION_CLASS) do
       span(class: SECTION_LABEL_CLASS) { TIME_LABEL }
-      render Components::Client::Bookings::Grid.new(service: @service, slots: @slots, taken_slots: @taken_slots, reason: @reason, selected_slot: nil)
+      render Components::Client::Bookings::Grid.new(slots: @slots, taken_slots: @taken_slots, reason: @reason, selected_slot: nil)
     end
   end
 

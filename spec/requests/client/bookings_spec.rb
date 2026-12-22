@@ -60,7 +60,7 @@ RSpec.describe "Public booking day and time selection", type: :request do
     expect(taken.first["class"]).to include("line-through")
   end
 
-  it "spells the service, the grid step and the chosen day like the canvas" do
+  it "spells the service and the chosen day like the canvas" do
     travel_to Time.zone.local(2026, 9, 8, 7, 0)
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, duration_minutes: 45, price_cents: 6_000)
@@ -72,7 +72,6 @@ RSpec.describe "Public booking day and time selection", type: :request do
     document = Nokogiri::HTML5(response.body)
     expect(document.at_css("[data-price]").text).to eq("R$ 60")
     expect(response.body).to include("45 min")
-    expect(document.at_css("[data-grid-hint]").text).to eq("A grade anda de 45 em 45 porque o serviço dura 45.")
     expect(document.at_css("[data-summary]").text).to eq("Ter, 8 set · R$ 60")
     expect(document.at_css("[data-day='2026-09-08'] span:last-child").text).to eq("08")
   end

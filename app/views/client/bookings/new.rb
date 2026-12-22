@@ -146,7 +146,7 @@ class Views::Client::Bookings::New < Views::Base
       end
       render_step("3", TIME_STEP) do
         render Components::Client::Bookings::Grid.new(
-          service: @service, slots: @slots, taken_slots: @taken_slots, reason: @reason, selected_slot: @selected_slot
+          slots: @slots, taken_slots: @taken_slots, reason: @reason, selected_slot: @selected_slot
         )
         p(class: SLOT_TAKEN_NOTICE_CLASS, hidden: true, role: "status",
           data: { slot_taken_notice: true, slot_selector_target: "takenNotice" }) { SLOT_TAKEN_NOTICE }

@@ -5,10 +5,8 @@ class Components::Client::Bookings::Grid < Components::Base
   TAKEN_LABEL = "ocupado".freeze
   NO_SERVICE_MESSAGE = "Não há atendimento nesse dia.".freeze
   FULLY_BOOKED_MESSAGE = "Não há mais horários livres nesse dia.".freeze
-  GRID_HINT = "A grade anda de %<minutes>d em %<minutes>d porque o serviço dura %<minutes>d.".freeze
   REASON_MESSAGES = { no_working_day: NO_SERVICE_MESSAGE, day_off: NO_SERVICE_MESSAGE, fully_booked: FULLY_BOOKED_MESSAGE }.freeze
 
-  HINT_CLASS = "text-[12px] text-(--theme-on-bg-muted)".freeze
   WRAPPER_CLASS = "relative rounded-2xl bg-(--theme-card) p-3 text-(--theme-on-card)".freeze
   GRID_CLASS = "grid grid-cols-3 gap-2".freeze
   SLOT_BASE_CLASS = "grid min-h-[46px] place-items-center rounded-[10px] text-[15px] font-extrabold tabular-nums".freeze
@@ -19,8 +17,7 @@ class Components::Client::Bookings::Grid < Components::Base
   SKELETON_SLOT_CLASS = "rounded-[10px] bg-line-strong motion-safe:animate-pulse".freeze
   SKELETON_PIECES = 8
 
-  def initialize(service:, slots:, taken_slots:, reason:, selected_slot:)
-    @service = service
+  def initialize(slots:, taken_slots:, reason:, selected_slot:)
     @slots = slots
     @taken_slots = taken_slots
     @reason = reason
@@ -33,7 +30,6 @@ class Components::Client::Bookings::Grid < Components::Base
         div(data: { frame_content: true }) { @reason == :bookable ? render_grid : render_reason }
         render_skeleton
       end
-      render_hint if @reason == :bookable
     end
   end
 
@@ -51,10 +47,6 @@ class Components::Client::Bookings::Grid < Components::Base
     end
   end
 
-  def render_hint
-    p(class: HINT_CLASS, data: { grid_hint: true, frame_content: true }) { grid_hint }
-  end
-
   def render_free_slot(slot)
     button(type: "button", aria_pressed: (slot == @selected_slot).to_s,
       data: { slot: true, starts_at: slot.iso8601, time: slot.strftime("%H:%M"), slot_selector_target: "slot", action: "slot-selector#select" },
@@ -64,10 +56,6 @@ class Components::Client::Bookings::Grid < Components::Base
   def render_taken_slot(slot)
     time = slot.strftime("%H:%M")
     span(class: [ SLOT_BASE_CLASS, SLOT_TAKEN_CLASS ], data: { slot_taken: true }, aria_label: "#{time}, #{TAKEN_LABEL}") { time }
-  end
-
-  def grid_hint
-    Kernel.format(GRID_HINT, minutes: @service.duration_minutes)
   end
 
   def render_reason

@@ -230,16 +230,6 @@ RSpec.describe "Client booking time grid skeleton", type: :system, js: true do
     expect(below_hits_skeleton).to be(false)
   end
 
-  it "keeps the grid hint spaced below the slots" do
-    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: day.iso8601)}"
-
-    gap = page.evaluate_script(<<~JS)
-      document.querySelector("[data-grid-hint]").getBoundingClientRect().top - document.querySelector("[data-slots]").getBoundingClientRect().bottom
-    JS
-
-    expect(gap).to eq(24)
-  end
-
   it "keeps the skeleton still under reduced motion" do
     emulate_reduced_motion("reduce")
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: day.iso8601)}"
@@ -269,14 +259,5 @@ RSpec.describe "Client booking time grid skeleton", type: :system, js: true do
     find("#booking-grid [data-skeleton]", visible: :visible)
 
     expect(Branding::ColorScale.new(computed_hex("#booking-grid [data-skeleton] > *", "backgroundColor")).contrast_against(Branding::ColorScale.new("#FFFFFF"))).to be >= 1.2
-  end
-
-  it "hides the grid hint while busy" do
-    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: day.iso8601)}"
-
-    page.execute_script("document.getElementById('booking-grid').setAttribute('busy', '')")
-    find("#booking-grid [data-skeleton]", visible: :visible)
-
-    expect(computed("#booking-grid [data-grid-hint]", "opacity")).to eq("0")
   end
 end
