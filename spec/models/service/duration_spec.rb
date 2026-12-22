@@ -32,4 +32,22 @@ RSpec.describe Service::Duration do
       end
     end
   end
+
+  describe ".band" do
+    {
+      [ 30 ] => "30 min",
+      [ 25, 50 ] => "25 a 50 min",
+      [ 50, 25 ] => "25 a 50 min",
+      [ 30, 60 ] => "30 min a 1 h",
+      [ 60, 90 ] => "1 h a 1 h 30 min"
+    }.each do |minutes, band|
+      it "bands #{minutes.inspect} as #{band.inspect}" do
+        expect(described_class.band(minutes)).to eq(band)
+      end
+    end
+
+    it "bands an empty list as the empty string" do
+      expect(described_class.band([])).to eq("")
+    end
+  end
 end

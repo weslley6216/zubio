@@ -29,6 +29,48 @@ RSpec.describe "Owner onboarding final", type: :request do
       expect(response.body).to include("1 serviço")
       expect(response.body).to include("30 min")
       expect(response.body).to include("wa.me")
+      expect(response.body).to include("Confira como ficou e mande o link aos clientes.")
+    end
+
+    it "offers an Editar in each configured row, leading to the right screen" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant, name: "Ana Lima")
+      professional = create(:professional, tenant: tenant, user: owner)
+      sign_in_owner(owner)
+      create(:service, tenant: tenant, name: "Corte", duration_minutes: 30)
+      ActsAsTenant.with_tenant(tenant) { professional.replace_weekly_hours!(weekdays: [ 2, 3 ], opens_at: "09:00", closes_at: "18:00") }
+
+      get owner_onboarding_final_path
+
+      document = Nokogiri::HTML5(response.body)
+      edit_links = document.css("a").select { |link| link.text == "Editar" }.map { |link| link["href"] }
+      expect(edit_links).to contain_exactly(edit_owner_brand_name_path, owner_services_path, edit_owner_working_hours_path)
+    end
+
+    it "opens the ready page in another tab" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
+
+      get owner_onboarding_final_path
+
+      open_link = Nokogiri::HTML5(response.body).at_css("[data-share-open]")
+      expect(open_link["href"]).to eq("https://barbearia-do-ze.zubio.com.br")
+      expect(open_link["target"]).to eq("_blank")
+      expect(open_link["rel"]).to include("noopener")
+    end
+
+    it "shows the day band with the break, like the canvas" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant, name: "Ana Lima")
+      professional = create(:professional, tenant: tenant, user: owner)
+      sign_in_owner(owner)
+      ActsAsTenant.with_tenant(tenant) do
+        professional.replace_weekly_hours!(weekdays: [ 2, 3, 4, 5, 6 ], opens_at: "09:00", closes_at: "18:00", break_starts_at: "12:00", break_ends_at: "14:00")
+      end
+
+      get owner_onboarding_final_path
+
+      expect(response.body).to include("09:00–12:00 · 14:00–18:00")
     end
 
     it "bands the weekly schedule in the summary, like the canvas" do
@@ -114,7 +156,7 @@ RSpec.describe "Owner onboarding final", type: :request do
       expect(document.at_css("main > :nth-child(2)")["class"].split).to include("max-w-md")
     end
 
-    it "sums the distinct service durations in ascending order, like the canvas" do
+    it "bands the service durations from the shortest to the longest, like the canvas" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
       owner = create(:user, tenant: tenant, name: "Ana Lima")
       professional = create(:professional, tenant: tenant, user: owner)
@@ -126,7 +168,21 @@ RSpec.describe "Owner onboarding final", type: :request do
       get owner_onboarding_final_path
 
       document = Nokogiri::HTML5(response.body)
-      expect(document.at_xpath("//*[@data-summary-value][contains(text(),'min')]").text).to eq("30 min · 1 h")
+      expect(document.at_xpath("//*[@data-summary-value][contains(text(),'min')]").text).to eq("30 min a 1 h")
+    end
+
+    it "bands two services under an hour by their minutes alone, like the canvas" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant, name: "Ana Lima")
+      professional = create(:professional, tenant: tenant, user: owner)
+      sign_in_owner(owner)
+      create(:service, tenant: tenant, name: "Pezinho", duration_minutes: 25)
+      create(:service, tenant: tenant, name: "Corte", duration_minutes: 50)
+
+      get owner_onboarding_final_path
+
+      document = Nokogiri::HTML5(response.body)
+      expect(document.at_xpath("//*[@data-summary-value][contains(text(),'min')]").text).to eq("25 a 50 min")
     end
 
     it "counts only the current tenant's services in the summary, not another tenant's" do

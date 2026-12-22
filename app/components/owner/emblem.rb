@@ -5,7 +5,7 @@ class Components::Owner::Emblem < Components::Base
     header: "h-9 w-9 rounded-[10px] text-[15px]",
     large: "h-12 w-12 rounded-[14px] text-[21px]",
     address: "h-11 w-11 rounded-[13px] text-[19px]",
-    row: "h-6.5 w-6.5 rounded-lg text-xs",
+    row: "h-7.5 w-7.5 rounded-[7px] text-sm",
     showcase: "h-13 w-13 rounded-[14px] text-[24px] leading-[normal]",
     login: "h-16 w-16 rounded-[18px] text-[28px] leading-[normal]",
     client: "h-10 w-10 rounded-[11px] text-[18px]"

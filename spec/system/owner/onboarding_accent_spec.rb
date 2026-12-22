@@ -163,7 +163,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     visit "http://#{tenant.subdomain}.zubio.com.br#{owner_onboarding_final_path}"
 
     expect(computed_hex("main > div:first-child", "backgroundColor")).to eq("#F0617A")
-    expect(computed_hex("main a[href='#{owner_appointments_path}']", "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex("main [data-share-open]", "backgroundColor")).to eq("#F0617A")
     expect(computed_hex("main", "backgroundColor")).to eq("#F4F6F8")
     expect(page).to fit_the_phone_width
   end

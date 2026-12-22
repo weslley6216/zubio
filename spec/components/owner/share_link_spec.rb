@@ -8,13 +8,39 @@ RSpec.describe Components::Owner::ShareLink, type: :component do
     expect(document.at_css("[data-controller='clipboard']")["data-clipboard-text-value"]).to eq("https://barbearia-do-ze.zubio.com.br")
   end
 
-  it "puts WhatsApp before the copy action, WhatsApp filled and copy outlined" do
+  it "opens the published page in a filled call to action when there is no label" do
     document = Nokogiri::HTML5.fragment(described_class.new(host: "barbearia-do-ze.zubio.com.br", name: "Barbearia do Zé").call)
+
+    open_link = document.at_css("[data-share-open]")
+    expect(open_link["href"]).to eq("https://barbearia-do-ze.zubio.com.br")
+    expect(open_link["target"]).to eq("_blank")
+    expect(open_link["rel"]).to include("noopener")
+    expect(open_link["class"]).to include("bg-brand-600")
+
+    actions = document.css("[data-share-actions] > *")
+    actions.each { |action| expect(action["class"]).not_to include("bg-brand-600") }
+  end
+
+  it "opens the published page in an outlined action beside WhatsApp when there is a label" do
+    document = Nokogiri::HTML5.fragment(
+      described_class.new(host: "barbearia-do-ze.zubio.com.br", name: "Barbearia do Zé", label: "Seu link").call
+    )
 
     actions = document.css("[data-share-actions] > *")
     expect(actions.first["class"]).to include("bg-brand-600")
-    expect(actions.last["class"]).to include("border")
-    expect(actions.last["class"]).not_to include("bg-brand-600")
+
+    open_link = document.at_css("[data-share-open]")
+    expect(open_link["href"]).to eq("https://barbearia-do-ze.zubio.com.br")
+    expect(open_link["target"]).to eq("_blank")
+    expect(open_link["rel"]).to include("noopener")
+    expect(open_link["class"]).to include("border")
+    expect(open_link["class"]).not_to include("bg-brand-600")
+    expect(open_link.text).to eq("Abrir")
+
+    copy_button = actions.last
+    expect(copy_button["class"]).to include("border")
+    expect(copy_button["class"]).not_to include("bg-brand-600")
+    expect(document.css("[data-share-actions] svg")).to be_empty
   end
 
   it "writes an enriched WhatsApp message with the establishment name and address" do
