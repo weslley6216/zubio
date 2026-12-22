@@ -47,7 +47,7 @@ class Components::Owner::BrandQuestion::Name < Components::Base
   def render_field
     div(class: FIELD_CLASS) do
       label(for: "tenant_name", class: "sr-only") { NAME_LABEL }
-      input(type: "text", id: "tenant_name", name: "tenant[name]", value: @tenant.name, autocomplete: "off",
+      input(type: "text", id: "tenant_name", name: "tenant[name]", value: @tenant.name, required: !@deriving, autocomplete: "off",
         maxlength: Tenant::NAME_MAX_LENGTH, class: NAME_FIELD_CLASS, data: field_data)
       p(class: COUNTER_CLASS, data: { "name-counter-target": "readout", max: Tenant::NAME_MAX_LENGTH }) { counter_text }
       render_brand_name_error if @deriving

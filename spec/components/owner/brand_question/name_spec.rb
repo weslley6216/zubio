@@ -86,6 +86,15 @@ RSpec.describe Components::Owner::BrandQuestion::Name, type: :component do
     expect(field["required"]).to be_nil
   end
 
+  it "keeps the HTML required on the settings form" do
+    tenant = Tenant.new(name: "Barbearia do Zé")
+    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, brand_600: "#2C6CB0") }
+
+    html = described_class.new(tenant: tenant, branding: branding).call
+
+    expect(Nokogiri::HTML5.fragment(html).at_css("#tenant_name")["required"]).not_to be_nil
+  end
+
   it "renders a hidden brand-name error carrying the required message" do
     tenant = Tenant.new(name: "Barbearia do Zé")
     branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, brand_600: "#2C6CB0") }
