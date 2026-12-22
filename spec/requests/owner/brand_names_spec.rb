@@ -45,13 +45,13 @@ RSpec.describe "Owner brand name", type: :request do
       expect(tenant.reload.name).to eq("Barbearia do Zé")
     end
 
-    it "states a blank name in Portuguese, without the default English" do
+    it "states the brand name message in Portuguese, without the default English" do
       sign_in_owner(owner)
 
       patch owner_brand_name_path, params: { tenant: { name: "" } }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("não pode ficar em branco")
+      expect(response.body).to include(Tenant::NAME_REQUIRED_MESSAGE)
       expect(response.body).not_to include("can't be blank")
     end
 
