@@ -37,6 +37,16 @@ class WorkingHour::Summary
     end
   end
 
+  def day_bands
+    return "" if @working_hours.empty?
+
+    first_weekday = @working_hours.map(&:weekday).min
+    @working_hours.select { |working_hour| working_hour.weekday == first_weekday }
+      .sort_by(&:opens_at)
+      .map { |working_hour| "#{format_time(working_hour.opens_at)}#{RANGE_SEPARATOR}#{format_time(working_hour.closes_at)}" }
+      .join(SHOWCASE_SEPARATOR)
+  end
+
   def hours_label
     return "" if @working_hours.empty?
 

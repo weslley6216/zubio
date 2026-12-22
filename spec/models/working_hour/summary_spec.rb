@@ -41,6 +41,26 @@ RSpec.describe WorkingHour::Summary do
     end
   end
 
+  describe "#day_bands" do
+    it "joins the two bands around a lunch break with the middle dot" do
+      summary = described_class.new([ build(:working_hour, weekday: 2, opens_at: "09:00", closes_at: "12:00"), build(:working_hour, weekday: 2, opens_at: "14:00", closes_at: "18:00") ])
+
+      expect(summary.day_bands).to eq("09:00–12:00 · 14:00–18:00")
+    end
+
+    it "shows a single band when the day has no break" do
+      summary = described_class.new([ build(:working_hour, weekday: 2, opens_at: "09:00", closes_at: "18:00") ])
+
+      expect(summary.day_bands).to eq("09:00–18:00")
+    end
+
+    it "says nothing for an empty week" do
+      summary = described_class.new([])
+
+      expect(summary.day_bands).to eq("")
+    end
+  end
+
   describe "#showcase_line" do
     it "joins the weekday band and the hours with a middle dot" do
       summary = described_class.new((2..6).map { |weekday| build(:working_hour, weekday: weekday, opens_at: "09:00", closes_at: "18:00") })
