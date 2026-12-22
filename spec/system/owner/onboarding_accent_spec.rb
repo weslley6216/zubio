@@ -13,8 +13,6 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
 
     page.execute_script("document.getElementById('service_name').focus()")
 
-    expect(computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#addService']", "backgroundColor")).to eq("#F0617A")
-    expect(computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#addService']", "color")).to eq("#0E1A24")
     expect(computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#next']", "backgroundColor")).to eq("#F0617A")
     expect(computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#next']", "color")).to eq("#0E1A24")
     expect(computed_hex("div:has(> [data-onboarding-target='cardLabel'])", "borderTopColor")).to eq("#F0617A")
@@ -42,7 +40,6 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
 
-    expect(computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#addService']", "backgroundColor")).to eq("#F2B33D")
     expect(computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#next']", "backgroundColor")).to eq("#F2B33D")
     expect(page.driver.network_traffic.count { |exchange| exchange.request&.type?("document") }).to eq(0)
   end
@@ -65,7 +62,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     page.refresh
 
     expect(page).to have_css("[data-onboarding-section='services']:not([hidden])")
-    expect(computed_hex("button[data-action='onboarding#addService']", "backgroundColor")).to eq("#4A90D9")
+    expect(computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#next']", "backgroundColor")).to eq("#4A90D9")
     expect(computed_hex("div:has(> [data-onboarding-target='cardLabel'])", "borderTopColor")).to eq("#4A90D9")
   end
 
@@ -80,7 +77,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     click_on "Pular por enquanto"
 
     expect(computed_hex("main", "backgroundColor")).to eq("#0B1117")
-    expect(computed_hex("button[data-action='onboarding#addService']", "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#next']", "backgroundColor")).to eq("#F0617A")
   end
 
   it "marks the chosen weekday in the dark tone of the accent on a dark phone" do
@@ -93,8 +90,8 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
-    fill_in "Preço (R$, opcional)", with: "90,00"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
     click_on "Adicionar à lista"
     click_on "Continuar com 1 serviço"
 
@@ -113,8 +110,8 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
-    fill_in "Preço (R$, opcional)", with: "90,00"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
     click_on "Adicionar à lista"
 
     click_on "Editar"
@@ -145,8 +142,8 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     readings[:logo] = page.evaluate_script(script)
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
-    fill_in "Preço (R$, opcional)", with: "90,00"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
     click_on "Adicionar à lista"
     readings[:services] = page.evaluate_script(script)
     click_on "Continuar com 1 serviço"
@@ -216,7 +213,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
+    fill_in "Duração", with: "45"
     click_on "Adicionar à lista"
 
     click_on "Continuar com 1 serviço"

@@ -13,8 +13,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
-    fill_in "Preço (R$, opcional)", with: "90,00"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
     click_on "Adicionar à lista"
     click_on "Continuar com 1 serviço"
     %w[Ter Qua Qui Sex Sáb].each { |weekday| find("label", text: weekday, exact_text: true).click }
@@ -34,8 +34,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
-    fill_in "Preço (R$, opcional)", with: "90,00"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
     click_on "Adicionar à lista"
     click_on "Continuar com 1 serviço"
     %w[Ter Qua Qui Sex Sáb].each { |weekday| find("label", text: weekday, exact_text: true).click }
@@ -61,8 +61,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
     click_on "Continuar"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
-    fill_in "Preço (R$, opcional)", with: "90,00"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
     click_on "Adicionar à lista"
     click_on "Continuar com 1 serviço"
     %w[Ter Qua Qui Sex Sáb].each { |weekday| find("label", text: weekday, exact_text: true).click }
@@ -95,8 +95,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
     click_on "Continuar"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
-    fill_in "Preço (R$, opcional)", with: "90,00"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
     click_on "Adicionar à lista"
     click_on "Continuar com 1 serviço"
     %w[Ter Qua Qui Sex Sáb].each { |weekday| find("label", text: weekday, exact_text: true).click }
@@ -129,8 +129,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Pular por enquanto"
 
     fill_in "Nome", with: "Corte na máquina"
-    fill_in "Duração (minutos)", with: "30"
-    fill_in "Preço (R$, opcional)", with: "45,00"
+    fill_in "Duração", with: "30"
+    fill_in "Preço", with: "45,00"
     click_on "Adicionar à lista"
 
     expect(page).to have_css("[data-service-row]", text: "Corte na máquina")
@@ -200,8 +200,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     find("input[type=file]", visible: :all, match: :first).attach_file(Rails.root.join("spec/fixtures/files/logo.png"))
     click_on "Continuar"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
-    fill_in "Preço (R$, opcional)", with: "90,00"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
     click_on "Adicionar à lista"
     click_on "Continuar com 1 serviço"
     %w[Ter Qua].each { |weekday| find("label", text: weekday, exact_text: true).click }
@@ -330,8 +330,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     find("[data-upload-state='uploading']")
     click_on "Continuar"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
-    fill_in "Preço (R$, opcional)", with: "90,00"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
     click_on "Adicionar à lista"
     click_on "Continuar com 1 serviço"
     %w[Ter Qua].each { |weekday| find("label", text: weekday, exact_text: true).click }
@@ -361,8 +361,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     find("[data-upload-state='uploading']")
     click_on "Continuar"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
-    fill_in "Preço (R$, opcional)", with: "90,00"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
     click_on "Adicionar à lista"
     click_on "Continuar com 1 serviço"
     %w[Ter Qua].each { |weekday| find("label", text: weekday, exact_text: true).click }
@@ -470,9 +470,9 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     gallery_color = computed_hex("[data-onboarding-section='logo'] label:has(input[type=file]:not([capture]))", "backgroundColor")
     click_on "Pular por enquanto"
-    add_service_color = computed_hex("button[data-action='onboarding#addService']", "backgroundColor")
+    services_next_color = computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#next']", "backgroundColor")
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "45"
+    fill_in "Duração", with: "45"
     click_on "Adicionar à lista"
     click_on "Continuar com 1 serviço"
     %w[Ter Qua Qui Sex Sáb].each { |weekday| find("label", text: weekday, exact_text: true).click }
@@ -483,7 +483,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     expect(page).to have_content("Sua página está no ar, Ana")
     expect(welcome_color).to eq("#4F46E5")
-    expect([ gallery_color, add_service_color ]).to all(eq("#F2B33D"))
+    expect([ gallery_color, services_next_color ]).to all(eq("#F2B33D"))
     expect(computed_hex("main a[href='#{owner_appointments_path}']", "backgroundColor")).to eq("#F2B33D")
   end
 
@@ -678,8 +678,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Pular por enquanto"
 
     fill_in "Nome", with: "Corte + barba"
-    fill_in "Duração (minutos)", with: "60"
-    fill_in "Preço (R$, opcional)", with: "80"
+    fill_in "Duração", with: "60"
+    fill_in "Preço", with: "80"
     click_on "Adicionar à lista"
 
     expect(find("[data-service-meta]", visible: :all).text(:all)).to eq("1 h · R$ 80,00")
@@ -695,8 +695,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte + barba"
-    fill_in "Duração (minutos)", with: "60"
-    fill_in "Preço (R$, opcional)", with: "80"
+    fill_in "Duração", with: "60"
+    fill_in "Preço", with: "80"
     click_on "Adicionar à lista"
     click_on "Continuar com 1 serviço"
     find("label", text: "Ter", exact_text: true).click
@@ -721,8 +721,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     [ "80", "80,5", "1.200", "", "abc" ].each_with_index do |price, index|
       fill_in "Nome", with: "Service #{index}"
-      fill_in "Duração (minutos)", with: "30"
-      fill_in "Preço (R$, opcional)", with: price
+      fill_in "Duração", with: "30"
+      fill_in "Preço", with: price
       click_on "Adicionar à lista"
     end
 
@@ -746,8 +746,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Pular por enquanto"
     [ "80", "80,5", "1.200", "", "abc" ].each_with_index do |price, index|
       fill_in "Nome", with: "Service #{index}"
-      fill_in "Duração (minutos)", with: "30"
-      fill_in "Preço (R$, opcional)", with: price
+      fill_in "Duração", with: "30"
+      fill_in "Preço", with: price
       click_on "Adicionar à lista"
     end
     click_on "Continuar com 5 serviços"
@@ -777,12 +777,12 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "30"
-    fill_in "Preço (R$, opcional)", with: "40,00"
+    fill_in "Duração", with: "30"
+    fill_in "Preço", with: "40,00"
     click_on "Adicionar à lista"
     fill_in "Nome", with: "Corte + barba"
-    fill_in "Duração (minutos)", with: "60"
-    fill_in "Preço (R$, opcional)", with: "80,00"
+    fill_in "Duração", with: "60"
+    fill_in "Preço", with: "80,00"
     click_on "Adicionar à lista"
 
     within(all("[data-service-row]").last) { click_on "Editar" }
@@ -790,7 +790,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(page).to have_css("[data-service-row][data-editing='true']", text: "Corte + barba")
     expect(page).to have_css("[data-service-row]", count: 2)
     expect(find_field("Nome").value).to eq("Corte + barba")
-    expect(find_field("Duração (minutos)").value).to eq("60")
+    expect(find_field("Duração").value).to eq("60")
   end
 
   it "keeps the edited service in its place with the new values" do
@@ -803,16 +803,16 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "30"
-    fill_in "Preço (R$, opcional)", with: "40,00"
+    fill_in "Duração", with: "30"
+    fill_in "Preço", with: "40,00"
     click_on "Adicionar à lista"
     fill_in "Nome", with: "Corte + barba"
-    fill_in "Duração (minutos)", with: "60"
-    fill_in "Preço (R$, opcional)", with: "80,00"
+    fill_in "Duração", with: "60"
+    fill_in "Preço", with: "80,00"
     click_on "Adicionar à lista"
 
     within(first("[data-service-row]")) { click_on "Editar" }
-    fill_in "Preço (R$, opcional)", with: "55,00"
+    fill_in "Preço", with: "55,00"
     click_on "Salvar alterações"
 
     expect(all("[data-service-name]").map(&:text)).to eq([ "Corte", "Corte + barba" ])
@@ -829,18 +829,18 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "30"
-    fill_in "Preço (R$, opcional)", with: "40,00"
+    fill_in "Duração", with: "30"
+    fill_in "Preço", with: "40,00"
     click_on "Adicionar à lista"
     fill_in "Nome", with: "Corte + barba"
-    fill_in "Duração (minutos)", with: "60"
-    fill_in "Preço (R$, opcional)", with: "80,00"
+    fill_in "Duração", with: "60"
+    fill_in "Preço", with: "80,00"
     click_on "Adicionar à lista"
 
     within(first("[data-service-row]")) { click_on "Editar" }
-    fill_in "Preço (R$, opcional)", with: "55,00"
+    fill_in "Preço", with: "55,00"
     within(all("[data-service-row]").last) { click_on "Editar" }
-    fill_in "Preço (R$, opcional)", with: "95,00"
+    fill_in "Preço", with: "95,00"
     click_on "Salvar alterações"
 
     expect(all("[data-service-meta]").map(&:text)).to eq([ "30 min · R$ 40,00", "1 h · R$ 95,00" ])
@@ -857,19 +857,19 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "30"
-    fill_in "Preço (R$, opcional)", with: "40,00"
+    fill_in "Duração", with: "30"
+    fill_in "Preço", with: "40,00"
     click_on "Adicionar à lista"
     fill_in "Nome", with: "Corte + barba"
-    fill_in "Duração (minutos)", with: "60"
-    fill_in "Preço (R$, opcional)", with: "80,00"
+    fill_in "Duração", with: "60"
+    fill_in "Preço", with: "80,00"
     click_on "Adicionar à lista"
 
     within(first("[data-service-row]")) { click_on "Editar" }
     within(first("[data-service-row]")) { click_on "Remover" }
     fill_in "Nome", with: "Barba"
-    fill_in "Duração (minutos)", with: "20"
-    fill_in "Preço (R$, opcional)", with: "30,00"
+    fill_in "Duração", with: "20"
+    fill_in "Preço", with: "30,00"
     click_on "Adicionar à lista"
 
     expect(all("[data-service-name]").map(&:text)).to eq([ "Corte + barba", "Barba" ])
@@ -886,8 +886,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "30"
-    fill_in "Preço (R$, opcional)", with: "abc"
+    fill_in "Duração", with: "30"
+    fill_in "Preço", with: "abc"
     click_on "Adicionar à lista"
     click_on "Continuar com 1 serviço"
     find("label", text: "Ter", exact_text: true).click
@@ -897,7 +897,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     find("[data-service-row]", text: Service::PRICE_UNREADABLE_MESSAGE)
 
     within(first("[data-service-row]")) { click_on "Editar" }
-    fill_in "Preço (R$, opcional)", with: "80,00"
+    fill_in "Preço", with: "80,00"
     click_on "Salvar alterações"
 
     expect(first("[data-service-row]")).to have_text("30 min · R$ 80,00")
@@ -914,8 +914,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "30"
-    fill_in "Preço (R$, opcional)", with: "40,00"
+    fill_in "Duração", with: "30"
+    fill_in "Preço", with: "40,00"
     click_on "Adicionar à lista"
     click_on "Adicionar à lista"
     find("body", text: Service::NAME_REQUIRED_MESSAGE)
@@ -955,16 +955,16 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte"
-    fill_in "Duração (minutos)", with: "30"
-    fill_in "Preço (R$, opcional)", with: "40,00"
+    fill_in "Duração", with: "30"
+    fill_in "Preço", with: "40,00"
     click_on "Adicionar à lista"
     fill_in "Nome", with: "Corte + barba"
-    fill_in "Duração (minutos)", with: "60"
-    fill_in "Preço (R$, opcional)", with: "80,00"
+    fill_in "Duração", with: "60"
+    fill_in "Preço", with: "80,00"
     click_on "Adicionar à lista"
 
     within(all("[data-service-row]").last) { click_on "Editar" }
-    fill_in "Preço (R$, opcional)", with: "95,00"
+    fill_in "Preço", with: "95,00"
     find("[data-onboarding-target='back']").click
 
     expect(page).to have_css("[data-onboarding-section='logo']:not([hidden])")

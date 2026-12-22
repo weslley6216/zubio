@@ -34,8 +34,8 @@ RSpec.describe "Onboarding viewport", type: :system, js: true do
       taller_than_screen["services"] = page.evaluate_script("document.documentElement.scrollHeight > window.innerHeight")
       scroll_width["services"] = page.evaluate_script("document.documentElement.scrollWidth")
       fill_in "Nome", with: "Corte"
-      fill_in "Duração (minutos)", with: "45"
-      fill_in "Preço (R$, opcional)", with: "90,00"
+      fill_in "Duração", with: "45"
+      fill_in "Preço", with: "90,00"
       click_on "Adicionar à lista"
       click_on "Continuar com 1 serviço"
       find_button("Publicar minha página")

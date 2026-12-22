@@ -11,8 +11,8 @@ RSpec.describe "Onboarding service duration parity", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     fill_in "Nome", with: "Corte + barba"
-    fill_in "Duração (minutos)", with: "90"
-    fill_in "Preço (R$, opcional)", with: "80"
+    fill_in "Duração", with: "90"
+    fill_in "Preço", with: "80"
     click_on "Adicionar à lista"
 
     expect(find("[data-service-meta]", visible: :all).text(:all)).to eq("1 h 30 min · R$ 80,00")
