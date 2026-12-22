@@ -40,6 +40,7 @@ RSpec.describe Components::Owner::ShareLink, type: :component do
     copy_button = actions.last
     expect(copy_button["class"]).to include("border")
     expect(copy_button["class"]).not_to include("bg-brand-600")
+    expect(document.css("[data-share-actions] svg")).to be_empty
   end
 
   it "writes an enriched WhatsApp message with the establishment name and address" do

@@ -62,6 +62,68 @@ RSpec.describe "Onboarding viewport", type: :system, js: true do
     end
   end
 
+  it "draws the final screen with the spacing of the prototype, without a logo" do
+    tenant = create(:tenant)
+    owner = create(:user, tenant: tenant, name: "Ana Lima")
+    professional = create(:professional, tenant: tenant, user: owner)
+    create(:service, tenant: tenant, duration_minutes: 30)
+    ActsAsTenant.with_tenant(tenant) { professional.replace_weekly_hours!(weekdays: [ 2, 3 ], opens_at: "09:00", closes_at: "18:00") }
+    emulate_phone(width: 390, height: 800)
+    sign_in_owner(owner)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_onboarding_final_path}"
+
+    expect(page).to have_css("[data-logo-notice]")
+    expect(page.evaluate_script(<<~JS)).to eq([ 14, 14 ])
+      [...document.querySelectorAll("[data-summary-row]")].map((row) => row.getBoundingClientRect())
+        .map((box, index, boxes) => index && Math.round(box.top - boxes[index - 1].bottom)).slice(1)
+    JS
+    expect(page.evaluate_script("document.documentElement.scrollHeight")).to eq(800)
+  end
+
+  it "gives every Editar of the final screen a 44px touch target" do
+    tenant = create(:tenant)
+    owner = create(:user, tenant: tenant, name: "Ana Lima")
+    professional = create(:professional, tenant: tenant, user: owner)
+    create(:service, tenant: tenant, duration_minutes: 30)
+    ActsAsTenant.with_tenant(tenant) { professional.replace_weekly_hours!(weekdays: [ 2, 3 ], opens_at: "09:00", closes_at: "18:00") }
+    sign_in_owner(owner)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_onboarding_final_path}"
+
+    expect(page).to have_link("Editar", count: 3)
+    expect(page.evaluate_script(<<~JS)).to eq([ true, true, true ])
+      [...document.querySelectorAll("[data-summary-row] a")].map((link) => {
+        const box = link.getBoundingClientRect();
+        const middle = box.top + box.height / 2;
+        return [-21, 21].every((offset) => document.elementFromPoint(box.left + box.width / 2, middle + offset) === link);
+      })
+    JS
+  end
+
+  [ 360, 390 ].each do |width|
+    it "keeps each share action on one line, on the final screen and on the panel, at #{width}px" do
+      tenant = create(:tenant)
+      sign_in_owner(create(:user, :with_professional, tenant: tenant))
+      emulate_phone(width: width, height: 800)
+
+      lines = [ owner_onboarding_final_path, owner_appointments_path ].flat_map do |path|
+        visit "http://#{tenant.subdomain}.zubio.com.br#{path}"
+        find("[data-share-open]")
+        page.evaluate_script(<<~JS)
+          [...document.querySelectorAll("[data-share-actions] > *")].map((action) => {
+            const range = document.createRange();
+            range.selectNodeContents(action.lastChild.lastChild || action.lastChild);
+            return range.getClientRects().length;
+          })
+        JS
+      end
+
+      expect(lines).to eq([ 1, 1, 1, 1, 1 ])
+      expect(page).to fit_the_phone_width
+    end
+  end
+
   it "keeps every onboarding field at a zoom-safe size on a phone" do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
