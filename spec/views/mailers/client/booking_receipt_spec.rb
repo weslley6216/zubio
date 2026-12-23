@@ -1,7 +1,31 @@
 require "rails_helper"
 
 RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
-  it "paints the band and the button with the brand and its contrasting text" do
+  it "follows the theme band, card and accent (E1·tema)" do
+    tenant = create(:tenant, name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
+    branding = build(:branding, :with_background, tenant: tenant)
+    professional = create(:professional, tenant: tenant, display_name: "Zé Cortes")
+    service = create(:service, tenant: tenant, name: "Corte + barba", duration_minutes: 70, price_cents: 7_000)
+    client = create(:client, tenant: tenant, name: "Rafael Lima")
+    appointment = create(:appointment, tenant: tenant, professional: professional, service: service, client: client,
+      starts_at: Time.zone.local(2026, 11, 17, 10, 0))
+
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, appointment: appointment))
+    band = Nokogiri::HTML5(html).at_css("[data-band]")
+    initial = Nokogiri::HTML5(html).at_css("[data-brand-initial]")
+
+    expect(html).to include("background:#16324A")
+    expect(band["style"]).to include("color:#ffffff")
+    expect(html).to include("background:#e7f0f8")
+    expect(html).to include("color:#3e4953")
+    expect(html).to include("color:#0e1a24")
+    expect(html).to include("background:#cdd6df")
+    expect(html).to include("background:#F0617A")
+    expect(initial["style"]).to include("color:#16324A")
+    expect(html).to include("1h10 · termina 11:10")
+  end
+
+  it "paints the button accent on a themeless brand" do
     tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
     branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
@@ -11,9 +35,12 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
       starts_at: Time.zone.local(2026, 11, 10, 9, 45))
 
     html = render_phlex(described_class.new(tenant: tenant, branding: branding, appointment: appointment))
+    band = Nokogiri::HTML5(html).at_css("[data-band]")
 
     expect(html).to include("background:#B5123E")
     expect(html).to include("color:#ffffff")
+    expect(band["style"]).to include("background:#f8fafb")
+    expect(band["style"]).not_to include("background:#B5123E")
   end
 
   it "switches to dark text on a light brand" do
@@ -86,6 +113,38 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
     expect(link["href"]).to include("barbearia-2k.zubio.com.br/a/#{appointment.cancel_token}")
   end
 
+  it "explains what the button does" do
+    tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
+    branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
+    professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
+    service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
+    client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
+    appointment = create(:appointment, tenant: tenant, professional: professional, service: service, client: client,
+      starts_at: Time.zone.local(2026, 11, 10, 9, 45))
+
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, appointment: appointment))
+
+    expect(html).to include(Views::Mailers::Client::BookingReceipt::BUTTON_NOTE)
+    expect(html.index(Views::Mailers::Client::BookingReceipt::BUTTON_NOTE)).to be > html.index("data-receipt-link")
+  end
+
+  it "previews with the date, time and service" do
+    tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
+    branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
+    professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
+    service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
+    client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
+    appointment = create(:appointment, tenant: tenant, professional: professional, service: service, client: client,
+      starts_at: Time.zone.local(2026, 11, 10, 9, 45))
+
+    html = Nokogiri::HTML5(render_phlex(described_class.new(tenant: tenant, branding: branding, appointment: appointment)))
+    preheader = html.at_css("[data-preheader]")
+
+    expect(preheader["style"]).to include("display:none")
+    expect(preheader.text).to include("Ter, 10 nov · 09:45 · Design de sobrancelhas")
+    expect(html.at_css("body").elements.first).to eq(preheader)
+  end
+
   it "follows the verified custom domain" do
     tenant = create(:tenant, :with_verified_custom_domain, name: "Barbearia 2K", subdomain: "barbearia-2k")
     branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
@@ -101,7 +160,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
     expect(html.at_css("a[data-signature-link]").text).to eq("barbeariadoze.com.br")
   end
 
-  it "shows the logo from the establishment's host" do
+  it "shows the logo once, at the top" do
     tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
     branding = create(:branding, :with_logo, tenant: tenant, brand_600: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
@@ -112,12 +171,12 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
 
     logos = Nokogiri::HTML5(render_phlex(described_class.new(tenant: tenant, branding: branding, appointment: appointment))).css("img[data-brand-logo]")
 
-    expect(logos.size).to eq(2)
-    expect(logos.map { |logo| logo["src"] }).to all(start_with("https://barbearia-2k.zubio.com.br/rails/active_storage/"))
-    expect(logos.map { |logo| logo["alt"] }).to all(eq("Barbearia 2K"))
+    expect(logos.size).to eq(1)
+    expect(logos.first["src"]).to start_with("https://barbearia-2k.zubio.com.br/rails/active_storage/")
+    expect(logos.first["alt"]).to eq("Barbearia 2K")
   end
 
-  it "shows the initial when there is no logo" do
+  it "shows the initial once when there is no logo" do
     tenant = create(:tenant, name: "Titiko Crochê", subdomain: "titiko-croche")
     branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
@@ -129,7 +188,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
     html = Nokogiri::HTML5(render_phlex(described_class.new(tenant: tenant, branding: branding, appointment: appointment)))
 
     expect(html.css("img")).to be_empty
-    expect(html.css("[data-brand-initial]").map(&:text)).to eq([ "T", "T" ])
+    expect(html.css("[data-brand-initial]").map(&:text)).to eq([ "T" ])
   end
 
   it "signs with the name, the page and the Zubio note" do
@@ -146,6 +205,38 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
     expect(Nokogiri::HTML5(html).at_css("a[data-signature-link]").text).to eq("barbearia-2k.zubio.com.br")
     expect(html).to include("Barbearia 2K")
     expect(html).to include("Agendado pelo Zubio")
+  end
+
+  it "rules the signature off across the whole width" do
+    tenant = create(:tenant, name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
+    branding = build(:branding, :with_background, tenant: tenant)
+    appointment = create(:appointment, tenant: tenant, professional: create(:professional, tenant: tenant),
+      service: create(:service, tenant: tenant), client: create(:client, tenant: tenant))
+
+    html = Nokogiri::HTML5(render_phlex(described_class.new(tenant: tenant, branding: branding, appointment: appointment)))
+    signature = html.at_css("[data-signature]")
+
+    expect(signature["style"]).to include("border-top:1px solid #374f63")
+    expect(signature.ancestors("table").first["width"]).to eq("100%")
+    expect(signature.at_css("[data-signature-link]").text).to eq("barbearia-do-ze.zubio.com.br")
+  end
+
+  it "keeps another establishment's background out" do
+    ze = create(:tenant, name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
+    create(:branding, :with_background, tenant: ze)
+
+    mary = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
+    branding = build(:branding, tenant: mary, brand_background: "#F6EEF2", brand_600: "#8E4B6B")
+    professional = create(:professional, tenant: mary, display_name: "Mary Sombracelhas")
+    service = create(:service, tenant: mary, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
+    client = create(:client, tenant: mary, name: "Ana Paula Ribeiro")
+    appointment = create(:appointment, tenant: mary, professional: professional, service: service, client: client,
+      starts_at: Time.zone.local(2026, 11, 10, 9, 45))
+
+    html = render_phlex(described_class.new(tenant: mary, branding: branding, appointment: appointment))
+
+    expect(html).not_to include("#16324A")
+    expect(html).to include("#F6EEF2")
   end
 
   it "escapes what the establishment typed" do

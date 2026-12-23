@@ -60,6 +60,18 @@ RSpec.describe ClientMailer, type: :mailer do
       end
     end
 
+    it "tells a duration past the hour the same way in both parts" do
+      service = create(:service, tenant: tenant, name: "Corte + barba", duration_minutes: 70)
+      client = create(:client, tenant: tenant, email: "rafael@gmail.com")
+      long_appointment = create(:appointment, tenant: tenant, service: service, client: client,
+        professional: create(:professional, tenant: tenant), starts_at: Time.zone.local(2026, 11, 17, 10, 0))
+
+      mail = described_class.booking_receipt(tenant.id, long_appointment.id)
+
+      expect(mail.html_part.decoded).to include("1h10 · termina 11:10")
+      expect(mail.text_part.decoded).to include("1h10 · termina 11:10")
+    end
+
     it "greets by first name in the plain-text part" do
       mail = described_class.booking_receipt(tenant.id, appointment.id)
 

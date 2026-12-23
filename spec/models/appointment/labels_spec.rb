@@ -15,15 +15,13 @@ RSpec.describe Appointment::Labels do
     end
   end
 
-  describe "#duration_label" do
-    it "tells how long it lasts and when it ends" do
+  describe "#compact_duration_label" do
+    it "tells a duration under the hour in minutes and when it ends" do
       appointment = create(:appointment, starts_at: Time.zone.local(2026, 11, 10, 9, 45))
 
-      expect(described_class.new(appointment).duration_label).to eq("45 min · termina 10:30")
+      expect(described_class.new(appointment).compact_duration_label).to eq("45 min · termina 10:30")
     end
-  end
 
-  describe "#compact_duration_label" do
     it "abbreviates a duration past the hour and tells when it ends" do
       tenant = create(:tenant)
       service = create(:service, tenant: tenant, duration_minutes: 70)
