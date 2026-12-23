@@ -355,6 +355,37 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     JS
   end
 
+  it "fades the confirm button behind a dashed outline while no time is chosen" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, :with_background, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    service = create(:service, tenant: tenant, name: "Corte social", duration_minutes: 45)
+    tuesday = Date.current.next_week(:tuesday)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
+
+    expect(page).to have_css("[data-summary-prompt]", text: "Escolha um horário")
+    expect(computed("[data-confirm-bar]", "borderTopStyle")).to eq("dashed")
+    expect(computed("[data-confirm-bar]", "borderTopWidth")).to eq("1px")
+    expect(page).to fit_the_phone_width
+  end
+
+  it "drops the dashed outline once a time is chosen" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, :with_background, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    service = create(:service, tenant: tenant, name: "Corte social", duration_minutes: 45)
+    tuesday = Date.current.next_week(:tuesday)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
+
+    find("[data-slot]", match: :first).click
+
+    expect(computed("[data-confirm-bar]", "borderTopStyle")).not_to eq("dashed")
+    expect(computed_hex("[data-confirm-bar]", "backgroundColor")).to eq("#F0617A")
+  end
+
   it "enables the confirm button and names the time once a slot is picked" do
     travel_to Time.zone.local(2026, 9, 8, 7, 0)
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
