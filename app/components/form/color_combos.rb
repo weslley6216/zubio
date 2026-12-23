@@ -6,7 +6,7 @@ class Components::Form::ColorCombos < Components::Base
   FIELD_NAME = "combo".freeze
   ROW_CLASS = "flex items-center gap-1.5 -mx-[5px]".freeze
   LABEL_CLASS = "flex flex-1".freeze
-  WRAPPER_CLASS = "flex-1 rounded-[14px] p-[3px] border-[2.5px] border-transparent peer-checked:border-ink".freeze
+  WRAPPER_CLASS = "flex-1 rounded-[14px] border-2 border-transparent p-[3px] peer-checked:border-ink".freeze
   CARD_CLASS = "flex h-26 flex-col gap-2 rounded-[10px] border border-[#0e1a2420] p-2.5".freeze
   CHIP_CLASS = "flex-1 rounded-[7px]".freeze
   ACCENT_CLASS = "h-6 rounded-[7px]".freeze
