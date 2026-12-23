@@ -36,7 +36,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   SECONDARY_PICKER_CLASS = "inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] border border-line-strong px-4 text-sm font-bold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-zubio".freeze
   FULL_UPLOAD_CLASS = "mt-4 hidden flex-col items-center gap-[18px] rounded-2xl border border-line bg-surface px-5 py-[34px] " \
     "group-has-[[data-logo-target=preview]:not([hidden])]:flex".freeze
-  CHANGE_PICKER_CLASS = "inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-transparent text-[14px] font-extrabold text-ink".freeze
+  CHANGE_PICKER_CLASS = "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-transparent px-4 text-[14px] font-extrabold text-ink".freeze
   NO_LOGO_CARD_CLASS = "mt-4 grid gap-3 rounded-2xl border border-line bg-surface p-4".freeze
   NO_LOGO_LABEL_CLASS = "#{SECTION_LABEL} text-ink-subtle".freeze
   NO_LOGO_ROW_CLASS = "flex items-center gap-3".freeze
