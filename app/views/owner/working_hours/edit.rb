@@ -17,20 +17,20 @@ class Views::Owner::WorkingHours::Edit < Views::Base
 
   PAGE_CLASS = "#{Components::Owner::FormCard::PAGE_CLASS} lg:flex lg:flex-col lg:gap-6 lg:py-8".freeze
   TITLE_CLASS = "mt-2 text-[22px] leading-[normal] font-extrabold tracking-[-0.02em] text-ink lg:mt-0 lg:text-[28px]".freeze
-  SUBTITLE_CLASS = "text-[13px] leading-[normal] text-ink-muted lg:text-[14px]".freeze
-  DAYS_CLASS = "grid min-w-0 gap-2.5 lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-line lg:bg-surface lg:[reading-flow:grid-order]".freeze
+  SUBTITLE_CLASS = "mt-1 text-[13px] leading-[normal] text-ink-muted lg:mt-0 lg:text-[14px]".freeze
+  DAYS_CLASS = "grid min-w-0 gap-2.5 lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-line lg:bg-surface".freeze
   DAY_CLASS = "group grid min-w-0 gap-2.5 rounded-xl border bg-surface px-4 py-3.5 lg:grid-cols-[130px_64px_minmax(0,1fr)] lg:items-center lg:gap-4 lg:rounded-none lg:border-0 lg:border-line lg:px-5".freeze
   DAY_DIVIDER_CLASS = "lg:border-b".freeze
   DAY_REFUSED_CLASS = "border-danger-line lg:bg-danger-soft".freeze
   DAY_ORDER_CLASSES = %w[lg:order-1 lg:order-2 lg:order-3 lg:order-4 lg:order-5 lg:order-6 lg:order-7].freeze
   NAME_CLASS = "grow text-[14px] font-extrabold leading-[normal] text-ink lg:text-[15px] lg:text-ink-subtle lg:group-has-checked:text-ink".freeze
-  TOGGLE_TRACK_CLASS = "relative inline-flex h-8 w-[52px] flex-none cursor-pointer items-start rounded-full bg-line p-[3px] group-has-checked:bg-brand-600".freeze
+  TOGGLE_TRACK_CLASS = "relative inline-flex h-8 w-[52px] flex-none cursor-pointer items-start rounded-full bg-line p-[3px] outline-offset-2 outline-brand-accent group-has-checked:bg-brand-600 group-has-[[type=checkbox]:focus-visible]:outline-2".freeze
   TOGGLE_THUMB_CLASS = "h-5 w-5 rounded-full bg-white shadow-[0_1px_2px_rgba(14,26,36,0.2)] transition-transform group-has-checked:translate-x-[26px]".freeze
   FIELDS_CLASS = "hidden min-w-0 gap-2.5 max-lg:group-has-checked:grid lg:flex-wrap lg:items-center lg:gap-x-5 lg:gap-y-2.5 lg:group-has-checked:flex".freeze
-  DIVIDER_CLASS = "hidden h-7 w-px flex-none bg-line lg:block".freeze
+  DIVIDER_CLASS = "hidden h-7 w-px flex-none bg-line min-[1080px]:block".freeze
   CLOSED_DAY_CLASS = "hidden text-[14px] font-semibold leading-[normal] text-ink-subtle lg:block lg:group-has-checked:hidden".freeze
   ROW_CLASS = "flex min-w-0 items-center gap-2 lg:gap-2.5".freeze
-  FIELD_CLASS = "min-h-[46px] min-w-0 grow rounded-lg px-3 text-base leading-[normal] font-bold tabular-nums text-ink lg:w-[122px] lg:flex-none lg:grow-0 lg:justify-center lg:text-center lg:[&::-webkit-calendar-picker-indicator]:hidden lg:[&::-webkit-datetime-edit]:flex-none".freeze
+  FIELD_CLASS = "min-h-[46px] min-w-0 grow rounded-lg bg-surface px-3 text-base leading-[normal] font-bold tabular-nums text-ink [&::-webkit-calendar-picker-indicator]:hidden lg:w-[122px] lg:flex-none lg:grow-0 lg:text-center lg:[&::-webkit-datetime-edit]:mx-auto lg:[&::-webkit-datetime-edit]:flex-none".freeze
   FIELD_BORDER = "border border-line-strong".freeze
   FIELD_GUILTY_BORDER = "border border-danger".freeze
   JOINER_CLASS = "text-[13px] leading-[normal] text-ink-muted".freeze
@@ -46,7 +46,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   SUMMARY_NAMES_CLASS = "grow text-[14px] font-bold leading-[normal] text-ink-subtle".freeze
   SUMMARY_SUFFIX_CLASS = "flex-none whitespace-nowrap text-[12px] font-semibold leading-[normal] text-ink-subtle".freeze
   GROUP_BODY_CLASS = "grid min-w-0 gap-2.5 px-4 pb-4 lg:contents".freeze
-  FOOTER_CLASS = "mt-1.5 grid gap-2 lg:mt-0 lg:flex lg:items-center lg:gap-4".freeze
+  FOOTER_CLASS = "mt-1 grid gap-3.5 lg:mt-0 lg:flex lg:items-center lg:gap-4".freeze
   SUBMIT_CLASS = "h-12 w-full cursor-pointer rounded-[10px] bg-brand-600 text-[15px] leading-[normal] font-extrabold text-on-brand lg:h-11 lg:w-auto lg:flex-none lg:px-[18px] lg:text-[14px] lg:font-bold".freeze
   NOTE_CLASS = "text-center text-[12px] leading-[normal] text-ink-muted lg:order-first lg:grow lg:text-left lg:text-[13px]".freeze
   INVITE_CLASS = "mt-3 rounded-lg border border-line bg-surface-2 p-3 text-sm text-ink-muted".freeze
@@ -68,7 +68,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
         render_heading
         render Components::Owner::OutsideHoursNotice.new(conflicts: @conflicts)
         render_invite unless @schedule.any_marked?
-        form_with(url: owner_working_hours_path, method: :patch, class: "mt-4 grid min-w-0 gap-2.5 lg:mt-0 lg:gap-6", data: { controller: "working-week" }) do |form|
+        form_with(url: owner_working_hours_path, method: :patch, class: "mt-3.5 grid min-w-0 gap-2.5 lg:mt-0 lg:gap-6", data: { controller: "working-week" }) do |form|
           div(class: DAYS_CLASS) do
             render_closed_group
             open_weekdays.each_with_index { |weekday, position| render_day(weekday, first_open: position.zero?) }

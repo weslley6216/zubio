@@ -117,7 +117,41 @@ RSpec.describe "Owner working hours", type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it "spaces the heading, the week and the footer like the phone prancheta" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    owner = create(:user, tenant: tenant)
+    professional = create(:professional, tenant: tenant, user: owner)
+    ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "18:00" ] ]) }
+    sign_in_owner(owner)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+
+    gaps = page.evaluate_script(<<~JS)
+      [ [ "h1", "h1 + p" ], [ "h1 + p", "[data-closed-days]" ], [ "[data-day='2']", "input[type=submit]" ], [ "input[type=submit]", "input[type=submit] + p" ] ]
+        .map((pair) => pair.map((selector) => document.querySelector(`main ${selector}`).getBoundingClientRect()))
+        .map(([ above, below ]) => Math.round(below.top - above.bottom))
+    JS
+    expect(gaps).to eq([ 4, 14, 14, 14 ])
+  end
+
   describe "desktop layout" do
+    it "rings only the toggle that holds the keyboard focus" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant)
+      professional = create(:professional, tenant: tenant, user: owner)
+      ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "18:00" ] ]) }
+      sign_in_owner(owner)
+      emulate_desktop_screen(width: 1280)
+      visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+
+      page.execute_script("document.querySelector('[data-schedule-tabs] a:last-child').focus()")
+      page.driver.browser.keyboard.type(:tab)
+
+      expect(page.evaluate_script("document.activeElement.id")).to eq("working_hours_active_0")
+      expect(computed("[data-day='0'] label", "outlineStyle")).to eq("solid")
+      expect(computed("[data-day='2'] label", "outlineStyle")).to eq("none")
+    end
+
     it "lays the expediente and the break side by side on the desktop" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
       owner = create(:user, tenant: tenant)
@@ -205,6 +239,7 @@ RSpec.describe "Owner working hours", type: :system, js: true do
       expect(page).to have_text(Owner::WorkingHoursController::REFUSED)
       expect(computed_hex("[data-day='4']", "backgroundColor")).to eq("#FEF3F2")
       expect(computed_hex("[data-day='2']", "backgroundColor")).not_to eq("#FEF3F2")
+      expect(computed_hex("[data-day='4'] [data-field='opens_at']", "backgroundColor")).to eq("#FFFFFF")
       saved_hours = ActsAsTenant.with_tenant(tenant) { professional.working_hours.for_weekday(4).ordered.to_a }
       expect(saved_hours.map { |working_hour| [ working_hour.opens_at.strftime("%H:%M"), working_hour.closes_at.strftime("%H:%M") ] }).to eq([ [ "09:00", "18:00" ] ])
     end
