@@ -220,6 +220,5 @@ RSpec.describe "Owner working hours", type: :system, js: true do
 
       expect(page).to have_current_path(owner_schedule_exceptions_path)
     end
-
   end
 end
