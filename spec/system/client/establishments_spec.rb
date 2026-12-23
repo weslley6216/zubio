@@ -77,4 +77,28 @@ RSpec.describe "Public establishment showcase appearance", type: :system, js: tr
     expect(hours.evaluate_script("this.scrollWidth <= this.clientWidth")).to be(true)
     expect(page).to fit_the_phone_width
   end
+
+  it "cuts a weekday band too wide for the showcase with an ellipsis on one line" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, :with_background, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    [ 1, 2, 4, 5, 6 ].each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
+    create(:service, tenant: tenant, name: "Corte")
+
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+
+    hours = find("[data-opening-hours]")
+    expect(hours.text).to eq("Seg, Ter, Qui a Sáb · 09:00–18:00")
+    line_count = page.evaluate_script(<<~JS)
+      (() => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector('[data-opening-hours]'));
+        return new Set([ ...range.getClientRects() ].map((rect) => Math.round(rect.top))).size;
+      })()
+    JS
+    expect(line_count).to eq(1)
+    expect(hours.evaluate_script("this.scrollWidth > this.clientWidth")).to be(true)
+    expect(hours.evaluate_script("getComputedStyle(this).textOverflow")).to eq("ellipsis")
+    expect(page).to fit_the_phone_width
+  end
 end
