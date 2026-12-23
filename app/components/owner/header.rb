@@ -8,8 +8,8 @@ class Components::Owner::Header < Components::Base
   PANEL_SUBTITLE = "Painel".freeze
 
   TAB_CLASS = "inline-flex h-16 items-center px-3.5 text-[14px] leading-[normal] focus-visible:outline-(--on-panel-bar)".freeze
-  TAB_CURRENT_CLASS = "-mb-px border-b-[3px] border-(--panel-mark) font-extrabold".freeze
-  TAB_RESTING_CLASS = "font-bold".freeze
+  TAB_CURRENT_CLASS = "-mb-px border-b-[3px] border-(--on-panel-bar) font-extrabold".freeze
+  TAB_RESTING_CLASS = "font-bold text-ink-muted".freeze
 
   PILL_CLASS = "inline-flex min-h-10 items-center gap-2 rounded-[10px] border px-3.5 text-[14px] leading-[normal] font-bold focus-visible:outline-(--on-panel-bar)".freeze
   PILL_CURRENT_CLASS = "border-(--panel-mark) font-extrabold".freeze
@@ -79,7 +79,7 @@ class Components::Owner::Header < Components::Base
       render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :header, tone: :panel)
       span(class: "grid min-w-0 gap-px leading-[normal]") do
         span(class: "truncate text-[14px] tracking-[-0.01em]") { @tenant.name }
-        span(class: "min-w-0 truncate text-[11px] font-normal text-(--on-panel-bar)", data: { panel_subtitle: true }) { @subtitle }
+        span(class: "min-w-0 truncate text-[11px] font-normal text-ink-muted", data: { panel_subtitle: true }) { @subtitle }
       end
     end
   end

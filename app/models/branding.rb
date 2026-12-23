@@ -92,6 +92,13 @@ class Branding < ApplicationRecord
     scale.first_step_reaching(ColorScale::MIN_NON_TEXT_CONTRAST, steps: ON_NEUTRAL_STEPS.fetch(theme), against: NEUTRALS.fetch(theme).values)
   end
 
+  def self.action_scale(scale, theme)
+    surface = NEUTRALS.fetch(theme).fetch("surface")
+    step = scale.first_step_reaching(ColorScale::MIN_NON_TEXT_CONTRAST, steps: [ 600, *ON_NEUTRAL_STEPS.fetch(theme) ].uniq, against: [ surface ])
+
+    ColorScale.new(scale.tokens.fetch(step))
+  end
+
   def self.role_variables(prefix, scale, theme)
     soft_step = SOFT_STEP.fetch(theme)
     steps = {
@@ -105,7 +112,7 @@ class Branding < ApplicationRecord
   end
 
   def self.action_variables(scale)
-    action = ColorScale.new(scale.tokens.fetch(mark_step(scale, :light)))
+    action = action_scale(scale, :light)
 
     "--brand-600:#{action.hex};--on-brand:#{action.foreground};"
   end
@@ -329,12 +336,13 @@ class Branding < ApplicationRecord
       "--panel:#{scale.hex};--on-panel:#{scale.foreground};" \
       "--panel-emblem:var(--brand-accent);--on-panel-emblem:var(--on-brand-accent);" \
       "--panel-bar:var(--surface);--on-panel-bar:var(--ink);" \
-      "--panel-bar-line:3px solid var(--brand-mark);" \
-      "--panel-mark:var(--brand-mark);" \
+      "--panel-mark:#{self.class.action_scale(scale, :light).hex};" \
+      "--panel-bar-line:3px solid var(--panel-mark);" \
       "--panel-control-line:var(--line);" \
       "--panel-divider:var(--line);"
     dark = product_neutrals(:dark) +
-      "--brand-600:#{scale.hex};--on-brand:#{scale.foreground};"
+      "--brand-600:#{scale.hex};--on-brand:#{scale.foreground};" \
+      "--panel-mark:#{self.class.action_scale(scale, :dark).hex};"
 
     %(#{PANEL_ROOT}{#{base}}) +
       %(@media (prefers-color-scheme: dark){#{PANEL_ROOT}:not([data-theme="light"]){#{dark}}}) +

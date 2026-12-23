@@ -588,6 +588,30 @@ RSpec.describe Branding, type: :model do
       expect(stylesheet.scan("--brand-600:#F9C5D9;").size).to eq(3)
     end
 
+    it "keeps the raw panel color on the light actions when it stands out on the surface" do
+      branding = build(:branding, panel_color: "#F0617A")
+
+      light_rule = branding.stylesheet[/#{Regexp.escape(described_class::PANEL_ROOT)}\{(.*?)\}/m, 1]
+
+      expect(light_rule.scan(/--brand-600:(#\h{6});/).last.first).to eq("#F0617A")
+      expect(light_rule.scan(/--on-brand:(#\h{6});/).last.first).to eq("#0e1a24")
+    end
+
+    it "draws the line in the raw panel color in both themes when it stands out on each surface" do
+      branding = build(:branding, panel_color: "#F0617A")
+
+      expect(branding.stylesheet.scan("--panel-mark:#F0617A;").size).to eq(3)
+    end
+
+    it "lightens the dark line of a panel color that sinks into the dark surface" do
+      branding = build(:branding, panel_color: "#1D4ED8")
+
+      stylesheet = branding.stylesheet
+
+      expect(stylesheet.scan("--panel-mark:#1D4ED8;").size).to eq(1)
+      expect(stylesheet.scan("--panel-mark:#6689ea;").size).to eq(2)
+    end
+
     it "keeps css_variables free of panel variables while :root still carries the brand ramp" do
       branding = build(:branding, brand_600: "#4F46E5", panel_color: "#1D4ED8")
 

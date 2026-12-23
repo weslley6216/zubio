@@ -38,7 +38,7 @@ class Components::Owner::AppointmentRow < Components::Base
         span(class: "text-[12px] text-ink-muted") { @appointment.service.name }
         div(class: "mt-0.5 flex flex-wrap items-center gap-1.5") do
           render badge
-          a(href: @appointment.client.tel_href, class: "relative z-10 text-[12px] font-bold text-brand-600") { @appointment.client.phone_display }
+          a(href: @appointment.client.tel_href, class: "relative z-10 text-[12px] font-bold text-brand-ink") { @appointment.client.phone_display }
         end
       end
     end

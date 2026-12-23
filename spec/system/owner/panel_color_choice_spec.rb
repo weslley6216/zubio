@@ -36,7 +36,7 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
 
     expect(page).to have_text("Painel atualizado.")
     expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
-    expect(computed_hex("[data-preview-role='panel-day']", "backgroundColor")).to eq("#C41332")
+    expect(computed_hex("[data-preview-role='panel-day']", "backgroundColor")).to eq("#F0617A")
     ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.panel_color).to be_nil }
   end
 

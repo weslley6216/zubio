@@ -29,8 +29,8 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   BREAK_CLASS = "grid min-w-0 gap-1.5".freeze
   BREAK_LABEL_CLASS = "text-[11px] font-bold uppercase tracking-[0.06em] leading-[normal] text-ink-muted".freeze
   REMOVE_CLASS = "grid h-11 w-11 flex-none place-items-center rounded-lg border border-line bg-surface".freeze
-  ADD_CLASS = "hidden min-h-10 items-center gap-1.5 self-start justify-self-start rounded-lg border border-dashed border-brand-600 bg-surface px-3 text-[13px] leading-[normal] font-bold text-brand-600".freeze
-  COPY_CLASS = "hidden min-h-10 items-center gap-1.5 self-start justify-self-start px-1 text-[13px] leading-[normal] font-bold text-brand-600".freeze
+  ADD_CLASS = "hidden min-h-10 items-center gap-1.5 self-start justify-self-start rounded-lg border border-dashed border-brand-600 bg-surface px-3 text-[13px] leading-[normal] font-bold text-brand-ink".freeze
+  COPY_CLASS = "hidden min-h-10 items-center gap-1.5 self-start justify-self-start px-1 text-[13px] leading-[normal] font-bold text-brand-ink".freeze
   GROUP_CLASS = "w-full min-w-0 rounded-xl border border-line bg-surface".freeze
   SUMMARY_CLASS = "flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden".freeze
   SUMMARY_NAMES_CLASS = "grow text-[14px] font-bold leading-[normal] text-ink-subtle".freeze

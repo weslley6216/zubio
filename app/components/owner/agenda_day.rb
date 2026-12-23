@@ -5,8 +5,8 @@ class Components::Owner::AgendaDay < Components::Base
 
   EMPTY_TITLE = "Nenhum agendamento neste dia.".freeze
   NEW_APPOINTMENT_LABEL = "Novo agendamento".freeze
-  NEW_APPOINTMENT_CLASS = "flex min-h-[40px] flex-none items-center gap-1.5 rounded-[10px] bg-brand-600 px-3.5 text-[13px] font-bold text-on-brand".freeze
-  NEW_APPOINTMENT_ICON_CLASS = "h-4 w-4 flex-none".freeze
+  NEW_APPOINTMENT_CLASS = "flex min-h-[46px] w-full flex-none items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-[15px] font-extrabold text-on-brand lg:w-auto".freeze
+  NEW_APPOINTMENT_ICON_CLASS = "h-[18px] w-[18px] flex-none".freeze
   SKELETON_CLASS = "absolute inset-0 grid grid-rows-[repeat(auto-fill,103px)] auto-rows-[0px] gap-2.5 overflow-hidden".freeze
   SKELETON_ROW_CLASS = "flex gap-3 rounded-xl border border-line bg-surface px-4 py-3.5 motion-safe:animate-pulse".freeze
   SKELETON_ROW_TIME_CLASS = "h-4 w-8 rounded bg-line-strong".freeze
