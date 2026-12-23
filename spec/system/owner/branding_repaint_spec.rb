@@ -12,7 +12,8 @@ RSpec.describe "Owner branding repaint", type: :system, js: true do
     click_on Views::Owner::BrandQuestions::Edit::SUBMIT_LABEL
 
     expect(page).to have_content(Owner::BrandQuestionsController::NOTICE)
-    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#F2B33D")
+    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
+    expect(computed_hex("[data-brand-initial]", "backgroundColor")).to eq("#99670A")
   end
 
   it "keeps the save button in the Zubio color while the owner picks a color" do

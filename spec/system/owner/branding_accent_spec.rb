@@ -22,8 +22,8 @@ RSpec.describe "Owner branding accent", type: :system, js: true do
 
       visit "http://barbearia-do-ze.zubio.com.br#{owner_services_path}"
 
-      expected_mark = scheme == "light" ? branding.panel_scale.foreground.upcase : branding.css_variables[/--brand-mark-dark:(#\h{6});/, 1].upcase
-      expected_text = scheme == "light" ? branding.panel_scale.foreground.upcase : Branding::PanelPalette.new(branding.panel_scale).neutrals(:dark).fetch("ink").upcase
+      expected_mark = branding.css_variables[/--brand-mark-#{scheme}:(#\h{6});/, 1].upcase
+      expected_text = Branding::PanelPalette::PRODUCT_NEUTRALS.fetch(scheme.to_sym).fetch("ink").upcase
 
       expect(computed_hex("nav a[aria-current='page']", "borderBottomColor")).to eq(expected_mark)
       expect(computed_hex("nav a[aria-current='page']", "color")).to eq(expected_text)

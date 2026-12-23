@@ -47,12 +47,12 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
 
   it "draws a disabled service on a dashed, faded card and an active one on a solid white card" do
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
-    branding = create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
     create(:service, tenant: tenant, name: "Design de sobrancelhas")
     create(:service, tenant: tenant, name: "Micropigmentação", active: false)
     emulate_phone
     emulate_color_scheme("light")
-    faded = Branding::PanelPalette.new(branding.panel_scale).neutrals(:light).fetch("surface-2").upcase
+    faded = Branding::PanelPalette::PRODUCT_NEUTRALS.fetch(:light).fetch("surface-2").upcase
     sign_in_owner(create(:user, tenant: tenant))
 
     visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
