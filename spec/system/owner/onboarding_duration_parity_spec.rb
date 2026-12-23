@@ -5,11 +5,10 @@ RSpec.describe "Onboarding service duration parity", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte + barba"
     fill_in "Duração", with: "90"
     fill_in "Preço", with: "80"

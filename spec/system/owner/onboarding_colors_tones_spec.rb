@@ -6,6 +6,10 @@ RSpec.describe "Onboarding colors tones selector", type: :system, js: true do
     expected = Branding::Tones.new(role: :brand_600, background: "#16324A").options(120)
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
     within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::BACKGROUND_LABEL}"])) { choose(option: "#16324A", allow_label_click: true) }
     within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"])) do
       find("[data-more-toggle]", visible: :all).ancestor("label").click
@@ -25,6 +29,10 @@ RSpec.describe "Onboarding colors tones selector", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
     within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"])) do
       find("[data-more-toggle]", visible: :all).ancestor("label").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
