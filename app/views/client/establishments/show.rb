@@ -12,7 +12,7 @@ class Views::Client::Establishments::Show < Views::Base
   IDENTITY_ROW_CLASS = "mx-auto flex w-full max-w-2xl items-center gap-3".freeze
   IDENTITY_TEXT_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5 leading-[normal]".freeze
   NAME_CLASS = "text-[20px] font-extrabold tracking-[-0.02em]".freeze
-  HOURS_CLASS = "text-[13px] text-(--theme-on-bg-muted)".freeze
+  HOURS_CLASS = "text-[13px] text-(--theme-on-bg-muted) whitespace-nowrap truncate".freeze
   MY_APPOINTMENTS_CLASS = "flex flex-none flex-col items-center gap-1 leading-[normal]".freeze
   MY_APPOINTMENTS_ICON_WRAP_CLASS = "relative grid h-11 w-11 place-items-center rounded-xl bg-(--theme-bg-tint)".freeze
   MY_APPOINTMENTS_ICON_CLASS = "h-5 w-5".freeze
