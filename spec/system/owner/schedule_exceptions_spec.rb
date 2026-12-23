@@ -116,4 +116,83 @@ RSpec.describe "Owner schedule exceptions", type: :system, js: true do
     expect(computed("[data-badge]", "fontSize")).to eq("11px")
     expect(computed("[data-badge]", "textTransform")).to eq("none")
   end
+
+  it "draws the form controls with the phone prancheta measures" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    owner = create(:user, tenant: tenant)
+    create(:professional, tenant: tenant, user: owner)
+    sign_in_owner(owner)
+
+    visit "http://estudio-aurora.zubio.com.br#{owner_schedule_exceptions_path}"
+
+    expect(page).to have_field("Data")
+    expect(%w[height borderRadius fontWeight].map { |property| computed("#schedule_exception_occurs_on", property) }).to eq(%w[46px 8px 700])
+    expect(%w[height borderRadius fontSize fontWeight].map { |property| computed("main form [type=submit]", property) }).to eq(%w[48px 10px 15px 800])
+  end
+
+  it "draws the form controls with the desktop prancheta measures" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    owner = create(:user, tenant: tenant)
+    create(:professional, tenant: tenant, user: owner)
+    sign_in_owner(owner)
+    emulate_desktop_screen(width: 1280, height: 900)
+
+    visit "http://estudio-aurora.zubio.com.br#{owner_schedule_exceptions_path}"
+
+    expect(page).to have_field("Data")
+    expect(%w[height borderRadius fontWeight].map { |property| computed("#schedule_exception_occurs_on", property) }).to eq(%w[46px 10px 700])
+    expect(%w[height borderRadius fontSize fontWeight].map { |property| computed("main form [type=submit]", property) }).to eq(%w[44px 10px 14px 700])
+  end
+
+  it "finishes the empty card like the form card beside it on the desktop" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    owner = create(:user, tenant: tenant)
+    create(:professional, tenant: tenant, user: owner)
+    sign_in_owner(owner)
+    emulate_desktop_screen(width: 1280, height: 900)
+
+    visit "http://estudio-aurora.zubio.com.br#{owner_schedule_exceptions_path}"
+
+    expect(page).to have_css("[data-empty]")
+    expect(computed("[data-empty]", "borderRadius")).to eq("16px")
+    expect(computed("[data-empty]", "boxShadow")).to eq(computed("main form", "boxShadow"))
+  end
+
+  it "keeps the phone tab bar against the header, above the saved message" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    owner = create(:user, tenant: tenant)
+    create(:professional, tenant: tenant, user: owner)
+    sign_in_owner(owner)
+    visit "http://estudio-aurora.zubio.com.br#{owner_schedule_exceptions_path}"
+    page.execute_script("document.querySelector('#schedule_exception_occurs_on').value = '#{Date.current.next_week(:monday).iso8601}'")
+
+    click_on "Registrar"
+
+    expect(page).to have_text("Folga registrada.")
+    expect(page.evaluate_script(<<~JS)).to be(true)
+      (() => {
+        const bar = document.querySelector("[data-schedule-tabs='bar']").getBoundingClientRect();
+        const message = [...document.querySelectorAll("[role='status'], [role='alert']")].find((node) => node.textContent.includes("Folga registrada.")).getBoundingClientRect();
+        return bar.bottom <= message.top + 0.5;
+      })()
+    JS
+  end
+
+  it "opens the week from a tap just above the phone pill, inside its 44px target" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    owner = create(:user, tenant: tenant)
+    create(:professional, tenant: tenant, user: owner)
+    sign_in_owner(owner)
+
+    visit "http://estudio-aurora.zubio.com.br#{owner_schedule_exceptions_path}"
+
+    expect(page).to have_css("[data-schedule-tabs='bar']", visible: :visible)
+    expect(page.evaluate_script(<<~JS)).to eq([ "Minha semana", "Minha semana" ])
+      (() => {
+        const pill = document.querySelector("[data-schedule-tabs='bar'] a").getBoundingClientRect();
+        const middle = pill.left + pill.width / 2;
+        return [pill.top - 5, pill.bottom + 5].map((height) => document.elementFromPoint(middle, height).textContent);
+      })()
+    JS
+  end
 end

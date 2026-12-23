@@ -18,7 +18,7 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
   UPCOMING_LABEL = "Próximas".freeze
   WINDOW_JOINER = "às".freeze
   EMPTY_TITLE = "Nenhuma folga por vir".freeze
-  EMPTY_BODY = "Registre acima a primeira data em que você não atende ou atende diferente.".freeze
+  EMPTY_BODY = "Registre a primeira data em que você não atende ou atende diferente.".freeze
   MONTHS = %w[jan fev mar abr mai jun jul ago set out nov dez].freeze
 
   PAGE_CLASS = "#{Components::Owner::Panel::CONTENT} grid gap-4 py-5 lg:gap-6 lg:py-8".freeze
@@ -31,9 +31,11 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
   NOTICE_WRAP_CLASS = "lg:order-first".freeze
   CARD_TITLE_CLASS = "hidden text-[17px] leading-[normal] font-extrabold text-ink lg:block".freeze
   FORM_CLASS = "grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(14,26,36,0.04)] lg:gap-4 lg:rounded-2xl lg:p-6".freeze
-  FIELD_CLASS = "grid gap-0.5".freeze
+  FIELD_CLASS = "grid gap-1.5".freeze
+  CONTROL_CLASS = "h-[46px] w-full min-w-0 rounded-lg border border-line-strong bg-surface px-3 text-base leading-[normal] font-bold tabular-nums text-ink placeholder:font-normal placeholder:text-ink-subtle lg:rounded-[10px] lg:px-3.5".freeze
+  SUBMIT_CLASS = "h-12 w-full cursor-pointer rounded-[10px] bg-brand-600 text-[15px] leading-[normal] font-extrabold text-on-brand lg:h-11 lg:text-[14px] lg:font-bold".freeze
   FIELD_LABEL_CLASS = "text-[11px] leading-[normal] font-bold uppercase tracking-[0.06em] text-ink-muted lg:tracking-[0.08em]".freeze
-  ATTENDS_ROW_CLASS = "flex items-center justify-between gap-3 rounded-lg border border-line bg-surface-2 px-3.5 py-3".freeze
+  ATTENDS_ROW_CLASS = "flex items-center justify-between gap-3 rounded-lg border border-line bg-surface-2 px-3.5 py-3 lg:rounded-[10px]".freeze
   ATTENDS_TEXT_CLASS = "text-[14px] leading-[normal] font-bold text-ink".freeze
   WINDOW_CLASS = "hidden grid-cols-2 gap-2 group-has-checked:grid".freeze
   UPCOMING_CLASS = "grid gap-2.5 lg:gap-4 lg:rounded-2xl lg:border lg:border-line lg:bg-surface lg:p-6 lg:shadow-[0_1px_2px_rgba(14,26,36,0.04)]".freeze
@@ -48,7 +50,7 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
   REASON_CLASS = "text-[13px] leading-[normal] text-ink-muted".freeze
   WINDOW_TEXT_CLASS = "text-[13px] leading-[normal] font-bold tabular-nums text-ink".freeze
   REMOVE_CLASS = "grid h-11 w-11 flex-none cursor-pointer place-items-center rounded-lg border border-line bg-surface text-danger hover:bg-surface-2 lg:h-10 lg:w-10 lg:rounded-[9px]".freeze
-  EMPTY_CLASS = "grid gap-2 rounded-xl border border-line bg-surface p-6".freeze
+  EMPTY_CLASS = "grid gap-2 rounded-xl border border-line bg-surface p-6 lg:rounded-2xl lg:shadow-[0_1px_2px_rgba(14,26,36,0.04)]".freeze
   EMPTY_TITLE_CLASS = "text-lg font-bold text-ink".freeze
   EMPTY_BODY_CLASS = "text-sm text-ink-muted".freeze
 
@@ -65,8 +67,8 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
   def view_template
     render Views::Layouts::Application.new(title: "#{TITLE} · #{@tenant.name}", branding: @branding, flash_in_content: true, panel: true) do
       render Components::Owner::Header.new(tenant: @tenant, branding: @branding, current_section: @current_section, subtitle: @subtitle)
-      render Components::FlashBanner.new(container_class: "#{Components::Owner::Panel::CONTENT} grid gap-2 pt-4")
       render Components::Owner::ScheduleTabs.new(current: :exceptions, variant: :bar)
+      render Components::FlashBanner.new(container_class: "#{Components::Owner::Panel::CONTENT} grid gap-2 pt-4")
       main(class: PAGE_CLASS) do
         render_heading
         div(class: GRID_CLASS) do
@@ -102,7 +104,7 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
       render_date_field
       render_attendance
       render_reason_field
-      form.submit(SUBMIT_LABEL, class: SUBMIT)
+      form.submit(SUBMIT_LABEL, class: SUBMIT_CLASS)
     end
   end
 
@@ -110,7 +112,7 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
     div(class: FIELD_CLASS) do
       label(for: "schedule_exception_occurs_on", class: FIELD_LABEL_CLASS) { DATE_LABEL }
       input(type: "date", id: "schedule_exception_occurs_on", name: "schedule_exception[occurs_on]",
-        value: @exception.occurs_on&.iso8601, min: Date.current.iso8601, class: CONTROL)
+        value: @exception.occurs_on&.iso8601, min: Date.current.iso8601, class: CONTROL_CLASS)
       render Components::Form::Errors.new(messages: @exception.errors[:occurs_on])
     end
   end
@@ -132,14 +134,14 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
 
   def render_time_field(key, label_text, value)
     input(type: "time", name: "schedule_exception[#{key}]", value: value&.strftime("%H:%M"),
-      aria_label: label_text, step: HourWindow::MINUTE_STEP * 60, class: CONTROL)
+      aria_label: label_text, step: HourWindow::MINUTE_STEP * 60, class: CONTROL_CLASS)
   end
 
   def render_reason_field
     div(class: FIELD_CLASS) do
       label(for: "schedule_exception_reason", class: FIELD_LABEL_CLASS) { REASON_LABEL }
       input(type: "text", id: "schedule_exception_reason", name: "schedule_exception[reason]",
-        value: @exception.reason, placeholder: REASON_PLACEHOLDER, class: CONTROL)
+        value: @exception.reason, placeholder: REASON_PLACEHOLDER, class: CONTROL_CLASS)
     end
   end
 
@@ -184,7 +186,7 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
   end
 
   def render_remove(exception)
-    button_to(owner_schedule_exception_path(exception), method: :delete, class: REMOVE_CLASS, aria_label: REMOVE_LABEL) do
+    button_to(owner_schedule_exception_path(exception), method: :delete, class: REMOVE_CLASS, aria: { label: REMOVE_LABEL }) do
       render Components::Icon.new(:trash, class: "h-[17px] w-[17px]")
     end
   end

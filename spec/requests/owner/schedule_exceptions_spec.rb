@@ -135,6 +135,27 @@ RSpec.describe "Owner schedule exceptions", type: :request do
       expect(form.at_css("[data-card-title]").text).to eq("Registrar exceção")
     end
 
+    it "invites to the first date without pointing at where the form sits" do
+      create(:professional, tenant: tenant, user: owner)
+      sign_in_owner(owner)
+
+      get owner_schedule_exceptions_path
+
+      empty_state = Nokogiri::HTML5(response.body).at_css("[data-empty] p")
+      expect(empty_state.text).to eq("Registre a primeira data em que você não atende ou atende diferente.")
+    end
+
+    it "names the icon-only remove button for screen readers" do
+      professional = create(:professional, tenant: tenant, user: owner)
+      create(:schedule_exception, tenant: tenant, professional: professional)
+      sign_in_owner(owner)
+
+      get owner_schedule_exceptions_path
+
+      remove_button = Nokogiri::HTML5(response.body).at_css("[data-exception] button")
+      expect(remove_button["aria-label"]).to eq("Remover")
+    end
+
     it "marks the Folgas e feriados tab as current" do
       create(:professional, tenant: tenant, user: owner)
       sign_in_owner(owner)
