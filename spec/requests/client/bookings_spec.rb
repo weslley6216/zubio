@@ -72,7 +72,8 @@ RSpec.describe "Public booking day and time selection", type: :request do
     document = Nokogiri::HTML5(response.body)
     expect(document.at_css("[data-price]").text).to eq("R$ 60")
     expect(response.body).to include("45 min")
-    expect(document.at_css("[data-summary]").text).to eq("Ter, 8 set · R$ 60")
+    expect(document.at_css("[data-summary-prompt]").text).to eq("Escolha um horário")
+    expect(document.at_css("[data-summary]")).to have_attribute("hidden")
     expect(document.at_css("[data-day='2026-09-08'] span:last-child").text).to eq("08")
   end
 
@@ -456,7 +457,13 @@ RSpec.describe "Public booking day and time selection", type: :request do
 
     get new_client_service_booking_path(service, day: "2026-09-08")
 
+    document = Nokogiri::HTML5(response.body)
     expect(response.body).to include(Views::Client::Bookings::New::DATA_STEP)
+    expect(document.at_css("[data-slot-selector-target='dataStep']")).to have_attribute("hidden")
+    expect(document.at_css("[data-google-button]")).not_to be_nil
+    expect(response.body).to include("ou sem conta")
+    expect(document.at_css("input[name='phone']")["inputmode"]).to eq("tel")
+    expect(response.body).to include("WhatsApp")
   end
 
   it "shows the data step on another establishment even with a session elsewhere" do
