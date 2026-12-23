@@ -34,7 +34,7 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
   PREVIEW_NAME_CLASS = "text-[16px] font-extrabold".freeze
   PREVIEW_PROMPT_CLASS = "text-[12px] text-(--theme-on-bg-muted)".freeze
   CARDS_ROW_CLASS = "flex items-center gap-2.5".freeze
-  SERVICE_CARD_CLASS = "flex min-h-21 flex-1 flex-col justify-between rounded-xl bg-(--theme-card) p-3 text-(--theme-on-card)".freeze
+  SERVICE_CARD_CLASS = "flex min-h-21 in-data-panel:min-h-0 flex-1 flex-col justify-between rounded-xl bg-(--theme-card) p-3 text-(--theme-on-card)".freeze
   SERVICE_NAME_CLASS = "text-[14px] font-extrabold".freeze
   SERVICE_META_ROW_CLASS = "flex items-center justify-between".freeze
   SERVICE_DURATION_CLASS = "text-[12px] text-(--theme-on-card-muted)".freeze
