@@ -8,7 +8,8 @@ export default class extends Controller {
 
   connect() {
     const preselected = this.slotTargets.find((slot) => slot.getAttribute("aria-pressed") === "true")
-    if (preselected) this.#choose(preselected)
+    const noticeAlreadyShown = this.hasTakenNoticeTarget && !this.takenNoticeTarget.hidden
+    if (preselected) this.#choose(preselected, { keepNotice: noticeAlreadyShown })
   }
 
   select(event) { this.#choose(event.currentTarget) }
@@ -40,13 +41,13 @@ export default class extends Controller {
     this.#hideSummary()
   }
 
-  #choose(slot) {
+  #choose(slot, { keepNotice = false } = {}) {
     this.slotTargets.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === slot)))
     this.inputTarget.value = slot.dataset.startsAt
     this.submitTarget.disabled = false
     this.submitTarget.textContent = `${this.#dayPrefix()} ${this.includeDayValue ? "às " : ""}${slot.dataset.time}`
     if (this.hasTimeTarget) this.timeTarget.textContent = `${slot.dataset.time}${SUMMARY_SEPARATOR}`
-    this.#hideNotice()
+    if (!keepNotice) this.#hideNotice()
     this.#revealData()
     this.#showSummary()
     this.#carryTimeToGoogle(slot)

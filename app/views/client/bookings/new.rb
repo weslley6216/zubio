@@ -59,7 +59,7 @@ class Views::Client::Bookings::New < Views::Base
   FIELD_CLASS = "min-h-[48px] w-full rounded-[10px] border border-(--theme-field-line) bg-(--theme-card) px-3.5 text-base font-medium text-(--theme-on-card) placeholder:text-(--theme-on-card-muted) focus:outline-none focus:ring-2 focus:ring-(--theme-focus)".freeze
 
   def initialize(service:, tenant:, branding:, published:, days: [], reasons: {}, selected_day: nil, slots: [], taken_slots: [], reason: nil,
-    selected_slot: nil, client_name: nil, client_phone: nil, name_errors: [], phone_errors: [], signed_in: false)
+    selected_slot: nil, slot_taken: false, client_name: nil, client_phone: nil, name_errors: [], phone_errors: [], signed_in: false)
     @service = service
     @tenant = tenant
     @branding = branding
@@ -71,6 +71,7 @@ class Views::Client::Bookings::New < Views::Base
     @taken_slots = taken_slots
     @reason = reason
     @selected_slot = selected_slot
+    @slot_taken = slot_taken
     @client_name = client_name
     @client_phone = client_phone
     @name_errors = name_errors
@@ -153,7 +154,7 @@ class Views::Client::Bookings::New < Views::Base
         render Components::Client::Bookings::Grid.new(
           slots: @slots, taken_slots: @taken_slots, reason: @reason, selected_slot: @selected_slot
         )
-        p(class: SLOT_TAKEN_NOTICE_CLASS, hidden: true, role: "status",
+        p(class: SLOT_TAKEN_NOTICE_CLASS, hidden: !@slot_taken, role: "status",
           data: { slot_taken_notice: true, slot_selector_target: "takenNotice" }) { SLOT_TAKEN_NOTICE }
       end
     end

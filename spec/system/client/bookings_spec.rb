@@ -397,6 +397,23 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     expect(page).to have_css("[data-confirm-bar]", text: "Confirmar 10:30")
   end
 
+  it "returns from Google to the chosen time, and to the nearest free one when it was taken" do
+    travel_to Time.zone.local(2026, 9, 8, 7, 0)
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    professional = create(:professional, tenant: tenant, display_name: "Mary")
+    service = create(:service, tenant: tenant, duration_minutes: 45)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+    starts_at = Time.zone.local(2026, 9, 8, 11, 15)
+    create(:appointment, tenant: tenant, professional: professional, service: service, starts_at: starts_at)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, starts_at: starts_at.iso8601)}"
+
+    expect(page).to have_css("[data-slot-taken]", text: "11:15")
+    expect(page).to have_css("[data-slot][data-time='10:30'][aria-pressed='true']")
+    expect(page).to have_text("Esse horário acabou de ser ocupado. Escolha outro.")
+    expect(page).to fit_the_phone_width
+  end
+
   it "books with the account without the data step and shows the emailed receipt" do
     travel_to Time.zone.local(2026, 9, 8, 7, 0)
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")

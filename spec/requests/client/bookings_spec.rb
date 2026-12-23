@@ -495,6 +495,73 @@ RSpec.describe "Public booking day and time selection", type: :request do
     expect(notice.text).to eq("Esse horário acabou de ser ocupado. Escolha outro.")
   end
 
+  describe "GET new with a chosen time" do
+    it "preselects a free chosen time and opens the data step" do
+      travel_to Time.zone.local(2026, 9, 8, 7, 0)
+      professional = create(:professional, tenant: tenant)
+      service = create(:service, tenant: tenant, duration_minutes: 45)
+      create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+      host! "#{tenant.subdomain}.zubio.com.br"
+      starts_at = Time.zone.local(2026, 9, 8, 9, 45)
+
+      get new_client_service_booking_path(service, starts_at: starts_at.iso8601)
+
+      document = Nokogiri::HTML5(response.body)
+      expect(document.at_css("[data-slot][data-time='09:45']")["aria-pressed"]).to eq("true")
+      expect(document.at_css("input[name='starts_at']")["value"]).to eq(starts_at.iso8601)
+      expect(document.at_css("[data-slot-selector-target='dataStep']")).not_to have_attribute("hidden")
+      expect(document.at_css("[data-slot-taken-notice]")).to have_attribute("hidden")
+    end
+
+    it "reopens with the nearest free time and the taken notice when the chosen time was taken" do
+      travel_to Time.zone.local(2026, 9, 8, 7, 0)
+      professional = create(:professional, tenant: tenant)
+      service = create(:service, tenant: tenant, duration_minutes: 45)
+      create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+      starts_at = Time.zone.local(2026, 9, 8, 11, 15)
+      create(:appointment, tenant: tenant, professional: professional, service: service, starts_at: starts_at)
+      host! "#{tenant.subdomain}.zubio.com.br"
+
+      get new_client_service_booking_path(service, starts_at: starts_at.iso8601)
+
+      document = Nokogiri::HTML5(response.body)
+      expect(document.css("[data-slot-taken]").map { |slot| slot.text.strip }).to include("11:15")
+      expect(document.at_css("[data-slot][aria-pressed='true']").text.strip).to eq("10:30")
+      notice = document.at_css("[data-slot-taken-notice]")
+      expect(notice).not_to have_attribute("hidden")
+      expect(notice.text).to eq(Views::Client::Bookings::New::SLOT_TAKEN_NOTICE)
+    end
+
+    it "ignores a chosen time outside the grid" do
+      travel_to Time.zone.local(2026, 9, 8, 7, 0)
+      professional = create(:professional, tenant: tenant)
+      service = create(:service, tenant: tenant, duration_minutes: 45)
+      create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+      host! "#{tenant.subdomain}.zubio.com.br"
+
+      get new_client_service_booking_path(service, starts_at: Time.zone.local(2026, 9, 8, 23, 0).iso8601)
+
+      document = Nokogiri::HTML5(response.body)
+      expect(document.at_css("[data-slot][aria-pressed='true']")).to be_nil
+      expect(document.at_css("[data-slot-taken-notice]")).to have_attribute("hidden")
+      expect(document.at_css("[data-slot-selector-target='dataStep']")).to have_attribute("hidden")
+    end
+
+    it "answers not found for another establishment's service even with a chosen time" do
+      other_tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      other_service = create(:service, tenant: other_tenant, name: "Barba do Zé")
+      host! "#{tenant.subdomain}.zubio.com.br"
+      allow(Rails.application).to receive(:env_config).and_wrap_original do |env_config|
+        env_config.call.merge("action_dispatch.show_detailed_exceptions" => false)
+      end
+
+      get new_client_service_booking_path(other_service, starts_at: Time.zone.local(2026, 9, 8, 9, 45).iso8601)
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).not_to include("Barba do Zé")
+    end
+  end
+
   describe "POST create" do
     it "returns to the chosen time with a warning when the form token went stale" do
       travel_to Time.zone.local(2026, 9, 8, 7, 0)
