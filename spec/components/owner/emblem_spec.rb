@@ -49,6 +49,14 @@ RSpec.describe Components::Owner::Emblem, type: :component do
     expect(medium).not_to include("leading-[normal]")
   end
 
+  it "gives the preview size the onboarding colors mockup's square and initial" do
+    preview = described_class.new(tenant: tenant, branding: branding, size: :preview).call
+
+    expect(preview).to include("h-11 w-11")
+    expect(preview).to include("rounded-[10px]")
+    expect(preview).to include("text-[20px]")
+  end
+
   it "gives the login size the entry screen's square, initial, and normal line height" do
     login = described_class.new(tenant: tenant, branding: branding, size: :login).call
 
