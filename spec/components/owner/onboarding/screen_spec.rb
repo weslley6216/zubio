@@ -42,15 +42,6 @@ RSpec.describe Components::Owner::Onboarding::Screen, type: :component do
     expect(primary["class"].split).not_to include("bg-(--theme-accent)")
   end
 
-  it "narrows the body and footer gutter to the T1 20px when asked" do
-    html = described_class.new(section: "colors", group: "Sua marca", position: 1, total: 5, primary: "Continuar", gutter: :t1).call { "corpo" }
-
-    document = Nokogiri::HTML5.fragment(html)
-    expect(document.at_css("section > div:nth-child(3)")["class"].split).to include("px-5")
-    expect(document.at_css("button[data-action='onboarding#next']").parent["class"].split).to include("px-5", "pb-6")
-    expect(document.at_css("button[data-action='onboarding#next']").parent["class"].split).not_to include("pt-3")
-  end
-
   it "keeps the regular 24px gutter by default" do
     html = described_class.new(section: "name", group: "Sua marca", position: 2, total: 5, primary: "Continuar").call { "corpo" }
 

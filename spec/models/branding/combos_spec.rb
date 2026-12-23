@@ -32,15 +32,27 @@ RSpec.describe Branding::Combos do
       expect(luminances).to eq(luminances.sort)
     end
 
-    it "falls back to the default suggestions when there is no brand color" do
+    it "falls back to the suggestions the prototype draws, opening with the starting pair, when there is no brand color" do
       combos = described_class.new(brand: nil).to_a
 
-      expect(combos.size).to eq(3)
-      combos.each do |combo|
-        hue = Branding::ColorScale.new(combo.accent).hue
+      expect(combos.map { |combo| [ combo.background, combo.accent ] }).to eq(
+        [ Branding::Palette::STARTING.values, [ "#2B1620", "#F0617A" ], [ "#F4F6F8", "#16324A" ] ]
+      )
+    end
 
-        expect(hue).to be_within(20).of(Branding::ColorScale.new(Branding::Palette::STARTING.fetch(:brand_600)).hue)
-      end
+    it "keeps every default suggestion valid by the theme rules" do
+      combos = described_class.new(brand: nil).to_a
+
+      expect(combos).to all(satisfy { |combo|
+        Branding::Tones.new(role: :brand_background).valid?(combo.background) &&
+          Branding::Tones.new(role: :brand_600, background: combo.background).valid?(combo.accent)
+      })
+    end
+
+    it "writes every color in the casing the swatch sheet paints" do
+      colors = [ nil, "#1e6fd0" ].flat_map { |brand| described_class.new(brand: brand).to_a.flat_map(&:to_h).flat_map(&:values) }
+
+      expect(colors).to eq(colors.map(&:upcase))
     end
 
     it "falls back to the default suggestions for a greyscale logo" do

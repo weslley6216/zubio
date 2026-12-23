@@ -128,7 +128,7 @@ RSpec.describe "Owner onboarding", type: :request do
       expect(root["data-preview-accent"]).to eq(Branding::Palette::STARTING.fetch(:brand_600))
     end
 
-    it "opens the colors question with the T1 starting pair already selected" do
+    it "opens the colors question with the starting pair already selected" do
       tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
 

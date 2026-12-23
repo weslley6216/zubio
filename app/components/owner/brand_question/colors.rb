@@ -21,8 +21,8 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
   HEADING_BLOCK_CLASS = "flex flex-col gap-2".freeze
   TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink".freeze
   SUBTITLE_CLASS = "text-[14px] leading-[1.5] text-ink-muted".freeze
-  COMBOS_BLOCK_CLASS = "flex flex-col gap-3.5".freeze
-  REVEAL_BUTTON_CLASS = "flex min-h-11 items-center justify-center rounded-xl border border-line-strong text-[14px] font-extrabold text-ink".freeze
+  COMBOS_BLOCK_CLASS = "flex flex-col gap-3.5 pb-1".freeze
+  REVEAL_BUTTON_CLASS = "flex min-h-11 items-center justify-center rounded-xl border-[1.5px] border-line-strong text-[14px] font-extrabold text-ink".freeze
   GROUP_CARD_CLASS = "rounded-2xl border border-line bg-surface p-4 in-data-panel:rounded-none in-data-panel:border-0 in-data-panel:p-0".freeze
   DETAIL_WRAPPER_CLASS = "hidden".freeze
   DETAIL_GROUP_CLASS = "flex flex-col gap-3.5".freeze
@@ -34,7 +34,7 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
   PREVIEW_NAME_CLASS = "text-[16px] font-extrabold".freeze
   PREVIEW_PROMPT_CLASS = "text-[12px] text-(--theme-on-bg-muted)".freeze
   CARDS_ROW_CLASS = "flex items-center gap-2.5".freeze
-  SERVICE_CARD_CLASS = "flex flex-1 flex-col justify-between rounded-xl bg-(--theme-card) p-3 text-(--theme-on-card)".freeze
+  SERVICE_CARD_CLASS = "flex min-h-21 flex-1 flex-col justify-between rounded-xl bg-(--theme-card) p-3 text-(--theme-on-card)".freeze
   SERVICE_NAME_CLASS = "text-[14px] font-extrabold".freeze
   SERVICE_META_ROW_CLASS = "flex items-center justify-between".freeze
   SERVICE_DURATION_CLASS = "text-[12px] text-(--theme-on-card-muted)".freeze
@@ -67,9 +67,12 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
   private
 
   def render_subtitle
-    return p(class: SUBTITLE_CLASS, data: { combos: true }) { SUGGEST_SUBTITLE } if @suggest_combos
+    return p(class: SUBTITLE_CLASS) { SUBTITLE } unless @suggest_combos
 
-    p(class: SUBTITLE_CLASS) { SUBTITLE }
+    div(data: { combos: true }) do
+      p(class: SUBTITLE_CLASS, data: { suggestion_source: "default" }) { SUBTITLE }
+      p(class: SUBTITLE_CLASS, hidden: true, data: { suggestion_source: "logo" }) { SUGGEST_SUBTITLE }
+    end
   end
 
   def render_combos_block
@@ -104,7 +107,7 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
           render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :preview, tone: :card)
           img(alt: "", hidden: true, class: PREVIEW_LOGO_CLASS, data: { brand_logo_slot: true })
           div(class: IDENTITY_TEXT_CLASS) do
-            span(class: PREVIEW_NAME_CLASS) { @tenant.name }
+            span(class: PREVIEW_NAME_CLASS, data: { brand_name: true }) { @tenant.name }
             span(class: PREVIEW_PROMPT_CLASS) { PREVIEW_PROMPT }
           end
         end

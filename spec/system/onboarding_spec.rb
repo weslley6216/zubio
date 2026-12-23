@@ -1072,9 +1072,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
   end
 
   it "shows the owner's own page in the preview" do
-    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding, name: "Barbearia do Zé"))
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
 
@@ -1086,6 +1087,200 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(preview).to have_content(Components::Owner::BrandQuestion::Colors::PREVIEW_BOOK)
     expect(preview).to have_css("[data-brand-initial]", text: "B")
     expect(page).to fit_the_phone_width
+  end
+
+  it "shows the uploaded logo in the preview in place of the initial" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
+
+    click_on "Continuar"
+
+    preview = find("[data-color-swatch-target='preview']")
+    expect(preview).to have_css("img[data-brand-logo-slot][src^='blob:']")
+    expect(preview).to have_no_css("[data-brand-initial]")
+  end
+
+  it "rings the combination the preview is wearing when there is no logo" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+
+    click_on "Pular por enquanto"
+
+    ringed = find("input[name='combo']:checked", visible: :all)
+    preview = find("[data-color-swatch-target='preview']")
+    expect([ ringed["data-background"], ringed["data-accent"] ]).to eq([ preview["data-preview-bg"], preview["data-preview-accent"] ])
+  end
+
+  it "only says the colors match the logo when there is a logo" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+
+    expect(page).to have_content(Components::Owner::BrandQuestion::Colors::SUBTITLE)
+    expect(page).to have_no_content(Components::Owner::BrandQuestion::Colors::SUGGEST_SUBTITLE)
+
+    find("[data-onboarding-target='back']").click
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    click_on "Continuar"
+
+    expect(page).to have_content(Components::Owner::BrandQuestion::Colors::SUGGEST_SUBTITLE)
+    expect(page).to have_no_content(Components::Owner::BrandQuestion::Colors::SUBTITLE)
+  end
+
+  it "keeps the owner's own colors after a reload, even with a logo that suggests others" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
+    click_on "Continuar"
+    click_on "Escolher outras cores"
+    find("[data-swatch-row] [data-swatch='#1F4D3A']").click
+    find("[data-swatch-row] [data-swatch='#F2B33D']").click
+    find("[data-controller='onboarding'][data-preview-bg='#1F4D3A'][data-preview-accent='#F2B33D']")
+
+    page.refresh
+
+    blue_background = Branding::Combos.new(brand: "#1E6FD0").to_a.first.background
+    expect(page).to have_css("input[name='combo'][data-background='#{blue_background}']", visible: :all)
+    expect(page).to have_css("[data-controller='onboarding'][data-preview-bg='#1F4D3A'][data-preview-accent='#F2B33D']")
+    expect(page).to have_css("fieldset[aria-label='Fundo']")
+  end
+
+  it "keeps the owner's own colors when the logo changes afterwards" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
+    find("[data-swatch-row] [data-swatch='#1F4D3A']").click
+    find("[data-controller='onboarding'][data-preview-bg='#1F4D3A']")
+    find("[data-onboarding-target='back']").click
+
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+
+    blue_background = Branding::Combos.new(brand: "#1E6FD0").to_a.first.background
+    expect(page).to have_css("input[name='combo'][data-background='#{blue_background}']", visible: :all)
+    expect(page).to have_css("[data-controller='onboarding'][data-preview-bg='#1F4D3A']")
+  end
+
+  it "reopens on the suggestions, with the chosen one ringed, after a reload" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
+    click_on "Continuar"
+    chosen = Branding::Combos.new(brand: "#1E6FD0").to_a.last
+    find("label:has(input[name='combo'][data-background='#{chosen.background}'])").click
+    find("[data-controller='onboarding'][data-preview-bg='#{chosen.background}'][data-preview-accent='#{chosen.accent}']")
+
+    page.refresh
+
+    expect(page).to have_css("input[name='combo'][data-background='#{chosen.background}']:checked", visible: :all)
+    expect(page).to have_css("[data-controller='onboarding'][data-preview-bg='#{chosen.background}'][data-preview-accent='#{chosen.accent}']")
+    expect(page).to have_button("Escolher outras cores")
+  end
+
+  it "swaps the preview logo when the owner picks another one after a refused submit" do
+    tenant = create(:tenant, :onboarding)
+    create(:branding, :with_logo, tenant: tenant)
+    owner = create(:user, :with_professional, tenant: tenant)
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
+    click_on "Continuar"
+
+    expect(page).to have_css("[data-color-swatch-target='preview'] img[data-brand-logo][src^='blob:']")
+  end
+
+  it "keeps each establishment's draft to itself on the same browser" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    other_owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    find("h1", text: "Tem uma logo?")
+
+    sign_in_owner(other_owner)
+    other_name = find_field("Nome da marca", visible: :all).value
+    other_opens_on_welcome = page.has_button?("Começar")
+    visit "http://#{owner.tenant.subdomain}.zubio.com.br#{owner_onboarding_path}"
+
+    expect(other_name).to eq("")
+    expect(other_opens_on_welcome).to be(true)
+    expect(page).to have_css("[data-onboarding-section='logo']:not([hidden])")
+    expect(find_field("Nome da marca", visible: :all).value).to eq("Barbearia do Zé")
+  end
+
+  it "goes back to the default suggestions when the new logo is refused" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    blue_background = Branding::Combos.new(brand: "#1E6FD0").to_a.first.background
+    find("input[name='combo'][data-background='#{blue_background}']", visible: :all)
+
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/not-an-image.txt"), make_visible: true)
+    click_on "Continuar"
+
+    expect(page).to have_css("input[name='combo'][data-background='#{Branding::Palette::STARTING.fetch(:brand_background)}']:checked", visible: :all)
+  end
+
+  it "paints the generated card inside each combination" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+
+    card = Branding::Combos.new(brand: nil).to_a.first.card
+
+    expect(computed_hex("[data-combos] label:first-of-type [data-swatch] > [data-swatch]", "backgroundColor")).to eq(card)
+  end
+
+  it "keeps the more button in the swatch row when the tone advice shows up" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
+
+    find("[data-swatch-row] [data-swatch='#F6EEF2']").click
+    find("[data-accent-advice]")
+
+    tops = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("fieldset[aria-label='Destaque'] [data-swatch-row] label")].map((label) => Math.round(label.getBoundingClientRect().top))
+    JS
+    expect(tops.size).to eq(6)
+    expect(tops.uniq.size).to eq(1)
   end
 
   it "lets the owner ignore the suggestions and pick or personalize a color" do

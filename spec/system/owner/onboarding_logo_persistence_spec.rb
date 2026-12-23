@@ -6,8 +6,6 @@ RSpec.describe "Onboarding logo persistence", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: tenant)
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo.png"), make_visible: true)
@@ -16,9 +14,10 @@ RSpec.describe "Onboarding logo persistence", type: :system, js: true do
 
     page.refresh
 
-    expect(find(%(img[data-logo-target="preview"]), visible: :all)[:src]).to include("/rails/active_storage/blobs/redirect/")
+    expect(find(%(img[data-logo-target="preview"]), visible: :all)[:src]).to include("/rails/active_storage/blobs/proxy/")
     expect(find("[data-logo-target='signedId']", visible: :all).value).to eq(signed_id)
 
+    click_on "Continuar"
     click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"

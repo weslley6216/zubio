@@ -35,7 +35,7 @@ RSpec.describe Components::Owner::BrandQuestion::Colors, type: :component do
     document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, :with_background, tenant: tenant), suggest_combos: true)))
 
     expect(document.at_css(%([data-reveal-colors]))["data-action"]).to eq("click->color-swatch#reveal")
-    combos_block = document.at_css(%([data-combos]:not(p)))
+    combos_block = document.at_css(%([data-combos]:has(turbo-frame)))
     expect(combos_block["data-action"]).to eq("change->color-swatch#choose")
   end
 

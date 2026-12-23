@@ -22,9 +22,11 @@ const SAMPLE_SIZE = 32
 export default class extends Controller {
   static targets = ["preview"]
 
+  suggestedPath = COMBOS_PATH
+
   connect() {
     this.element.querySelectorAll('input[type="radio"]:checked').forEach((radio) => this.#applyRadio(radio))
-    this.#maybeReveal()
+    this.dispatch("connected")
   }
 
   disconnect() {
@@ -45,14 +47,16 @@ export default class extends Controller {
     this.element.querySelector("[data-color-detail]")?.classList.remove("hidden")
   }
 
-  extractBrand(logoPreview) {
-    const src = logoPreview?.src || null
-    if (src === this.lastLogoSrc) return
-    this.lastLogoSrc = src
+  suggestFrom(logo) {
+    const source = logo?.src ?? null
+    if (source === this.logoSource) return
+    this.logoSource = source
 
-    if (!logoPreview) { this.#requestCombos(null); return }
+    if (!logo) { this.#suggest(null); return }
 
-    this.#sampleBrandColor(logoPreview).then((hex) => this.#requestCombos(hex))
+    this.#sampleBrandColor(logo).then((brand) => {
+      if (source === this.logoSource) this.#suggest(brand)
+    })
   }
 
   dragHue(event) {
@@ -78,13 +82,48 @@ export default class extends Controller {
   arrive(event) {
     const frame = event.target
     if (frame.id.startsWith("tones-")) this.#arriveTones(frame)
-    else if (frame.id === COMBOS_FRAME_ID) this.#arriveCombo(frame)
+    else if (frame.id === COMBOS_FRAME_ID) this.#settleSuggestions()
     else this.#arriveAccent(frame)
   }
 
-  #arriveCombo(frame) {
-    const checked = frame.querySelector(`input[name="${COMBO}"]:checked`)
-    if (checked) this.#applyCombo(checked)
+  #suggest(brand) {
+    const path = brand ? `${COMBOS_PATH}?brand=${encodeURIComponent(brand)}` : COMBOS_PATH
+    this.element.querySelectorAll("[data-suggestion-source]").forEach((subtitle) => {
+      subtitle.hidden = (subtitle.dataset.suggestionSource === "logo") !== !!brand
+    })
+    if (path === this.suggestedPath) { this.#settleSuggestions(); return }
+
+    this.suggestedPath = path
+    this.previousPairs = this.#combos().map((combo) => this.#pairOf(combo))
+    this.element.querySelector(`turbo-frame#${COMBOS_FRAME_ID}`).src = path
+  }
+
+  #settleSuggestions() {
+    const combos = this.#combos()
+    const current = this.#currentPair()
+    const chosen = combos.find((combo) => this.#pairOf(combo) === current)
+    if (chosen) { chosen.checked = true; return }
+
+    if (this.previousPairs?.includes(current)) {
+      combos[0].checked = true
+      this.#applyCombo(combos[0])
+      return
+    }
+
+    combos.forEach((combo) => { combo.checked = false })
+    this.reveal()
+  }
+
+  #combos() {
+    return [ ...this.element.querySelectorAll(`input[name="${COMBO}"]`) ]
+  }
+
+  #pairOf(combo) {
+    return `${combo.dataset.background}/${combo.dataset.accent}`
+  }
+
+  #currentPair() {
+    return `${this.#currentColor(BACKGROUND)}/${this.#currentColor(ACCENT)}`
   }
 
   #applyCombo(radio) {
@@ -98,29 +137,18 @@ export default class extends Controller {
     this.#refreshAccent()
   }
 
-  #maybeReveal() {
-    const customChecked = this.element.querySelector(
-      `input[name="${BACKGROUND}"][value="custom"]:checked, input[name="${ACCENT}"][value="custom"]:checked`
-    )
-    if (customChecked) this.reveal()
-  }
-
-  #requestCombos(hex) {
-    if (!hex) return
-
-    const frame = this.element.querySelector(`turbo-frame#${COMBOS_FRAME_ID}`)
-    if (frame) frame.src = `${COMBOS_PATH}?brand=${encodeURIComponent(hex)}`
-  }
-
   #sampleBrandColor(img) {
     return new Promise((resolve) => {
-      const sample = () => resolve(this.#dominantHue(img))
+      const sample = () => resolve(this.#dominantColor(img))
       if (img.complete && img.naturalWidth > 0) sample()
-      else img.addEventListener("load", sample, { once: true })
+      else {
+        img.addEventListener("load", sample, { once: true })
+        img.addEventListener("error", () => resolve(null), { once: true })
+      }
     })
   }
 
-  #dominantHue(img) {
+  #dominantColor(img) {
     try {
       const canvas = document.createElement("canvas")
       canvas.width = SAMPLE_SIZE
@@ -217,8 +245,10 @@ export default class extends Controller {
     })
   }
 
-  #currentBackground() {
-    const radio = this.element.querySelector(`input[name="${BACKGROUND}"]:checked`)
+  #currentBackground() { return this.#currentColor(BACKGROUND) }
+
+  #currentColor(name) {
+    const radio = this.element.querySelector(`input[name="${name}"]:checked`)
     if (!radio) return null
     if (radio.value !== "custom") return radio.value.toUpperCase()
 

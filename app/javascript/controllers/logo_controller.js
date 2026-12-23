@@ -107,5 +107,6 @@ export default class extends Controller {
     if (this.hasNoLogoTarget) this.noLogoTarget.hidden = true
     this.element.dataset.uploadState = "done"
     this.#state("Logo enviada.")
+    this.dispatch("restored")
   }
 }

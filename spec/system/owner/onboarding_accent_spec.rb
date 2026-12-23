@@ -117,6 +117,32 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     expect(computed_hex("[data-service-row][data-editing]", "borderTopColor")).to eq("#F0617A")
   end
 
+  it "wears no brand color on the name and the logo, asked before any color is chosen" do
+    emulate_color_scheme("light")
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    find("h1", text: "Tem uma logo?")
+    starting = Branding::ColorScale.new(Branding::Palette::STARTING.fetch(:brand_600)).tokens.values
+
+    painted = %w[name logo colors].index_with do |section|
+      page.evaluate_script(<<~JS)
+        (() => {
+          const hex = (color) => "#" + (color.match(/\\d+/g) || []).slice(0, 3).map((channel) => Number(channel).toString(16).padStart(2, "0")).join("")
+          return [...document.querySelectorAll("[data-onboarding-section='#{section}'] *")].filter((element) => {
+            const style = getComputedStyle(element)
+            return [style.backgroundColor, style.borderTopColor, style.color].some((color) => #{starting.map(&:downcase).to_json}.includes(hex(color)))
+          }).length
+        })()
+      JS
+    end
+
+    expect(painted.slice("name", "logo")).to eq("name" => 0, "logo" => 0)
+    expect(painted["colors"]).to be_positive
+  end
+
   it "leaves no platform color from the services to the working hours" do
     emulate_color_scheme("light")
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))

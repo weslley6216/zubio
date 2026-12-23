@@ -12,6 +12,7 @@ class Components::Owner::Emblem < Components::Base
     client: "h-10 w-10 rounded-[11px] text-[18px]"
   }.freeze
   TONES = {
+    platform: "bg-zubio text-on-zubio",
     accent: "bg-brand-accent text-on-brand-accent",
     card: "bg-(--theme-card) text-(--theme-on-card)",
     panel: "bg-(--panel-emblem) text-(--on-panel-emblem)"
