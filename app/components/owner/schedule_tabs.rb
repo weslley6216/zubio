@@ -10,7 +10,7 @@ class Components::Owner::ScheduleTabs < Components::Base
     },
     bar: {
       wrapper: "flex gap-1.5 border-b border-line bg-surface px-5 py-3 lg:hidden",
-      tab: "px-3.5 py-2",
+      tab: "relative px-3.5 py-2 before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']",
       resting: "bg-canvas text-ink-muted"
     }
   }.freeze
