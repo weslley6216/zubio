@@ -49,14 +49,14 @@ class Views::Client::Bookings::New < Views::Base
   CONFIRM_META_CLASS = "text-[12px] tabular-nums text-(--theme-on-bg-muted)".freeze
   CONFIRM_PROMPT_CLASS = CONFIRM_META_CLASS
   CONFIRM_SUMMARY_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5".freeze
-  CONFIRM_BUTTON_CLASS = "min-h-12 flex-none rounded-xl bg-(--theme-accent) px-5 text-[15px] font-extrabold text-(--theme-on-accent) disabled:bg-(--theme-card-chip) disabled:text-(--theme-on-card-muted)".freeze
+  CONFIRM_BUTTON_CLASS = "min-h-[50px] flex-none rounded-xl bg-(--theme-accent) px-4 text-[15px] font-extrabold text-(--theme-on-accent) disabled:bg-(--theme-card-chip) disabled:text-(--theme-on-card-muted)".freeze
   DATA_CARD_CLASS = "rounded-2xl bg-(--theme-card) p-3 text-(--theme-on-card)".freeze
   DATA_COLUMN_CLASS = "flex flex-col gap-3 p-1".freeze
   DATA_DIVIDER_CLASS = "flex items-center gap-2.5 text-[12px] text-(--theme-on-card-muted)".freeze
   DATA_DIVIDER_LINE_CLASS = "h-px flex-1 bg-(--theme-card-line)".freeze
   FIELD_WRAPPER_CLASS = "flex flex-col gap-1.5".freeze
   FIELD_LABEL_CLASS = "text-[12px] font-bold text-(--theme-on-card-muted)".freeze
-  FIELD_CLASS = "min-h-[48px] w-full rounded-[10px] border border-(--theme-field-line) bg-(--theme-card) px-3.5 text-base font-medium text-(--theme-on-card) placeholder:text-(--theme-on-card-muted) focus:outline-none focus:ring-2 focus:ring-(--theme-focus)".freeze
+  FIELD_CLASS = "min-h-[48px] w-full rounded-[10px] border border-(--theme-field-line) bg-white px-3.5 text-base font-medium text-(--theme-on-card) placeholder:text-(--theme-on-card-muted) focus:outline-none focus:ring-2 focus:ring-(--theme-focus)".freeze
 
   def initialize(service:, tenant:, branding:, published:, days: [], reasons: {}, selected_day: nil, slots: [], taken_slots: [], reason: nil,
     selected_slot: nil, slot_taken: false, client_name: nil, client_phone: nil, name_errors: [], phone_errors: [], signed_in: false)
@@ -219,7 +219,7 @@ class Views::Client::Bookings::New < Views::Base
     render_step("4", DATA_STEP, hidden: @selected_slot.nil?, step_data: { slot_selector_target: "dataStep" }) do
       div(class: DATA_CARD_CLASS) do
         div(class: DATA_COLUMN_CLASS) do
-          render Components::Client::GoogleButton.new(href: google_sign_in_href)
+          render Components::Client::GoogleButton.new(href: google_sign_in_href, variant: :booking)
           render_data_divider
           render_field(name: "name", caption: NAME_LABEL, placeholder: NAME_PLACEHOLDER, value: @client_name, errors: @name_errors)
           render_field(name: "phone", caption: PHONE_LABEL, placeholder: PHONE_PLACEHOLDER, value: @client_phone, errors: @phone_errors, inputmode: "tel")

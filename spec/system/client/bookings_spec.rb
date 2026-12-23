@@ -414,6 +414,52 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it "keeps the chosen time through a first Google sign-in and books it" do
+    travel_to Time.zone.local(2026, 9, 8, 7, 0)
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    professional = create(:professional, tenant: tenant, display_name: "Mary")
+    create(:service, tenant: tenant, name: "Corte feminino", duration_minutes: 45)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 3, opens_at: "09:00", closes_at: "12:00")
+    OmniAuth.config.mock_auth[:google_oauth2] = OmniAuth::AuthHash.new(
+      provider: "google_oauth2", uid: "g-1", info: { email: "ana@gmail.com", name: "Ana Paula Ribeiro" }
+    )
+    visit "http://#{tenant.subdomain}.zubio.com.br#{establishment_path}"
+    click_on "Corte feminino"
+    find("[data-day='2026-09-09']").click
+    find("[data-slot][data-starts-at^='2026-09-09'][data-time='10:30']").click
+    click_on "Continuar com o Google"
+    fill_in "phone", with: "11988771234"
+    click_on "Continuar"
+    find("[data-slot][data-starts-at^='2026-09-09'][data-time='10:30'][aria-pressed='true']")
+
+    click_button "Confirmar 10:30"
+
+    expect(page).to have_text("Comprovante enviado")
+    expect(ActsAsTenant.with_tenant(tenant) { Appointment.sole.starts_at }).to eq(Time.zone.local(2026, 9, 9, 10, 30))
+  end
+
+  it "returns a known Google account to the chosen time" do
+    travel_to Time.zone.local(2026, 9, 8, 7, 0)
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    professional = create(:professional, tenant: tenant, display_name: "Mary")
+    service = create(:service, tenant: tenant, duration_minutes: 45)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+    OmniAuth.config.mock_auth[:google_oauth2] = OmniAuth::AuthHash.new(
+      provider: "google_oauth2", uid: "g-1", info: { email: "ana@gmail.com", name: "Ana Paula Ribeiro" }
+    )
+    ActsAsTenant.with_tenant(tenant) { Client.link_google!(uid: "g-1", email: "ana@gmail.com", name: "Ana Paula Ribeiro", phone: "11988771234") }
+    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service)}"
+    find("[data-slot][data-time='10:30']").click
+
+    click_on "Continuar com o Google"
+
+    expect(page).to have_no_text(Views::Client::Bookings::New::DATA_STEP)
+    expect(page).to have_css("[data-slot][data-time='10:30'][aria-pressed='true']")
+    expect(page).to have_button("Confirmar 10:30")
+    expect(page).to fit_the_phone_width
+  end
+
   it "books with the account without the data step and shows the emailed receipt" do
     travel_to Time.zone.local(2026, 9, 8, 7, 0)
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
@@ -624,6 +670,26 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
 
     expect(page).to keep_fields_zoom_safe
+  end
+
+  it "draws the data step and the confirmation like the artboard" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, :with_background, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    service = create(:service, tenant: tenant, duration_minutes: 60)
+    tuesday = Date.current.next_week(:tuesday)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "11:00")
+    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
+
+    find("[data-slot]", match: :first).click
+
+    expect(computed("[data-google-button]", "height")).to eq("48px")
+    expect(computed("[data-google-button]", "borderRadius")).to eq("12px")
+    expect(computed("[data-google-button]", "fontSize")).to eq("15px")
+    expect(computed("[data-google-button]", "fontWeight")).to eq("800")
+    expect(computed_hex("input[name='name']", "backgroundColor")).to eq("#FFFFFF")
+    expect(computed_hex("input[name='phone']", "backgroundColor")).to eq("#FFFFFF")
+    expect(computed("[data-confirm-bar]", "height")).to eq("50px")
   end
 
   it "keeps what the client types readable over a dark establishment background" do
