@@ -566,15 +566,15 @@ RSpec.describe Branding, type: :model do
       expect(branding.stylesheet).to end_with("}")
     end
 
-    it "dresses the panel light rule in the tinted canvas and both dark rules in the tinted surface" do
+    it "declara os neutros do produto no claro e a superfície neutra nos dois blocos escuros" do
       branding = build(:branding, brand_600: "#B58128")
 
       stylesheet = branding.stylesheet
 
-      expect(stylesheet).to include("--canvas:#f7f6f3;")
+      expect(stylesheet).to include("--canvas:#f4f6f8;")
       expect(stylesheet).to include("--panel:#B58128;")
       expect(stylesheet).to include("--on-panel:#0e1a24;")
-      expect(stylesheet.scan("--surface:#201d16;").size).to eq(2)
+      expect(stylesheet.scan("--surface:#141e27;").size).to eq(2)
     end
 
     it "overrides the light brand-600 with the action tone and the dark one with the raw panel color" do
@@ -597,10 +597,10 @@ RSpec.describe Branding, type: :model do
   end
 
   describe "#panel_theme_colors" do
-    it "pairs the raw panel color with its tinted dark surface" do
+    it "usa as superfícies neutras do produto, iguais para qualquer marca" do
       branding = build(:branding, brand_600: "#B58128")
 
-      expect(branding.panel_theme_colors).to eq(light: "#B58128", dark: "#201d16")
+      expect(branding.panel_theme_colors).to eq(light: "#ffffff", dark: "#141e27")
     end
   end
 
