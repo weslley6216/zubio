@@ -192,7 +192,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
   it "opens the agenda on neutrals, not on the chosen background" do
     tenant = create(:tenant)
     create(:branding, tenant: tenant, brand_background: "#16324A", brand_600: "#F0617A")
-    canvas = Branding::PanelPalette.new(Branding::ColorScale.new("#F0617A")).neutrals(:light).fetch("canvas").upcase
+    canvas = Branding::PanelPalette::PRODUCT_NEUTRALS.fetch(:light).fetch("canvas").upcase
     emulate_color_scheme("light")
     sign_in_owner(create(:user, :with_professional, tenant: tenant))
 
@@ -272,7 +272,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
   it "keeps the panel greys outside the onboarding" do
     tenant = create(:tenant)
     create(:branding, tenant: tenant, brand_background: "#16324A", brand_600: "#F0617A")
-    muted = Branding::PanelPalette.new(Branding::ColorScale.new("#F0617A")).neutrals(:light).fetch("ink-muted").upcase
+    muted = Branding::PanelPalette::PRODUCT_NEUTRALS.fetch(:light).fetch("ink-muted").upcase
     emulate_color_scheme("light")
     sign_in_owner(create(:user, :with_professional, tenant: tenant))
 

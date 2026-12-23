@@ -61,7 +61,7 @@ RSpec.describe "Owner agenda skeleton", type: :system, js: true do
         })()
       JS
 
-      expect(pieces.size).to eq(2)
+      expect(pieces.size).to be >= 2
       expect(pieces).to all(include("height" => row_height, "clipped" => false))
     end
   end

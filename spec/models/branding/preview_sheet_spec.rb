@@ -80,5 +80,15 @@ RSpec.describe Branding::PreviewSheet do
       expect(rule).to include("--brand-soft:#fef1f6;")
       expect(rule).to include("--brand-ink:#c21457;")
     end
+
+    it "swaps to the panel's dark tones on a dark device and on the chosen dark theme" do
+      scale = Branding::ColorScale.new("#F9C5D9")
+      dark = "--brand-600:#F9C5D9;--on-brand:#0e1a24;--brand-soft:#{scale.tokens.fetch(900)};"
+
+      rule = described_class.panel_rule("#F9C5D9")
+
+      expect(rule).to include(%(@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) [data-preview-panel="#F9C5D9"]{#{dark}))
+      expect(rule).to include(%(:root[data-theme="dark"] [data-preview-panel="#F9C5D9"]{#{dark}))
+    end
   end
 end

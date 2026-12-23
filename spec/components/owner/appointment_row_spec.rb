@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Components::Owner::AppointmentRow, type: :component do
-  it "shows time, duration, client, service, the confirmed badge and the clickable phone" do
+  it "shows time, duration, client, service, the confirmed badge and the phone to tap on the phone screen" do
     tenant = create(:tenant)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45)
@@ -16,9 +16,11 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
     expect(html).to include("Ana Paula Ribeiro")
     expect(html).to include("Design de sobrancelhas")
     expect(html).to include("Confirmado")
-    expect(html).to include("bg-brand-soft")
-    expect(html).to include(%(href="tel:+5511988771234"))
-    expect(html).to include("(11) 98877-1234")
+    badge = Nokogiri::HTML5.fragment(html).at_xpath(".//span[text()='Confirmado']")
+    expect(badge["class"]).to include("bg-brand-soft", "lg:bg-surface-2", "lg:text-ink-muted")
+    phone = Nokogiri::HTML5.fragment(html).at_css("a[href='tel:+5511988771234']")
+    expect(phone.text).to eq("(11) 98877-1234")
+    expect(phone["class"]).to include("lg:hidden")
   end
 
   it "strikes through the cancelled appointment with its badge and no phone" do
@@ -66,7 +68,7 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
     expect(html).not_to include(%(href="/owner/appointments/))
   end
 
-  it "shows the completed badge on the active row with its phone" do
+  it "shows the completed badge on the active row" do
     tenant = create(:tenant)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45)
@@ -83,7 +85,7 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
     expect(html).not_to include("line-through")
   end
 
-  it "shows the no-show badge on the active row with its phone" do
+  it "shows the no-show badge on the active row" do
     tenant = create(:tenant)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45)
@@ -129,7 +131,7 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
     link = fragment.at_css(%(a[href="/owner/appointments/#{appointment.id}"]))
 
     expect(link["aria-current"]).to eq("true")
-    expect(html).to include("border-2 border-brand-600")
+    expect(html).to include("lg:border-2 lg:border-brand-600")
   end
 
   it "leaves an unselected row without the highlight" do
@@ -145,7 +147,7 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
     link = fragment.at_css(%(a[href="/owner/appointments/#{appointment.id}"]))
 
     expect(link["aria-current"]).to be_nil
-    expect(html).not_to include("border-2 border-brand-600")
+    expect(html).not_to include("lg:border-brand-600")
   end
 
   it "frames the out-of-hours row in danger with the notice badge and the danger time" do
@@ -195,7 +197,7 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
 
     expect(link["aria-current"]).to eq("true")
     expect(html).to include("border-danger")
-    expect(html).not_to include("border-2 border-brand-600")
+    expect(html).not_to include("lg:border-brand-600")
     expect(fragment.at_css(%([data-out-of-hours="true"]))).to be_present
   end
 
@@ -208,7 +210,8 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
     end
 
     html = render_phlex(described_class.new(appointment: appointment, out_of_hours: true))
+    badge = Nokogiri::HTML5.fragment(html).at_xpath(".//span[text()='Fora do expediente']")
 
-    expect(html).to include("flex-wrap")
+    expect(badge.parent["class"]).to include("flex-wrap")
   end
 end

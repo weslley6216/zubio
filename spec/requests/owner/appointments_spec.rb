@@ -39,6 +39,34 @@ RSpec.describe "Owner appointments", type: :request do
       expect(response.body).to include(%(href="tel:+5511988771234"))
     end
 
+    it "offers the public link on a day with an appointment too" do
+      create(:branding, tenant: tenant)
+      service = create(:service, tenant: tenant)
+      client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
+      ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional, service: service, client: client, starts_at: Date.current.in_time_zone.change(hour: 9)) }
+      sign_in_owner(owner)
+
+      get owner_appointments_path
+
+      expect(response.body).to include("Ana Paula Ribeiro")
+      expect(response.body).to include("Seu link", "https://#{tenant.canonical_host}")
+    end
+
+    it "marks only the signed-in tenant's closed days on the strip" do
+      other_tenant = create(:tenant)
+      other_professional = create(:professional, tenant: other_tenant)
+      create(:working_hour, tenant: other_tenant, professional: other_professional, weekday: (Date.current + 1).wday, opens_at: "09:00", closes_at: "18:00")
+      create(:branding, tenant: tenant)
+      create(:working_hour, tenant: tenant, professional: professional, weekday: Date.current.wday, opens_at: "09:00", closes_at: "18:00")
+      sign_in_owner(owner)
+
+      get owner_appointments_path
+
+      strip = Nokogiri::HTML5(response.body)
+      expect(strip.at_css("a[data-day='#{Date.current.iso8601}']")["data-closed"]).to be_nil
+      expect(strip.at_css("a[data-day='#{(Date.current + 1).iso8601}']")["data-closed"]).not_to be_nil
+    end
+
     it "keeps the cancelled appointment struck through with a badge and the confirmed one without a cancelled mark" do
       create(:branding, tenant: tenant)
       service = create(:service, tenant: tenant)

@@ -13,9 +13,11 @@ class Components::Form::ColorSwatches < Components::Base
   LEGEND_CLASS = "mb-2.5 flex w-full flex-col gap-0.5".freeze
   LABEL_CLASS = "text-[14px] font-extrabold text-ink".freeze
   HINT_CLASS = "text-[12px] text-ink-muted".freeze
-  ROW_CLASS = "flex flex-wrap gap-x-[8.8px] gap-y-2.5".freeze
+  ROW_CLASS = "flex flex-wrap gap-x-[8.8px] gap-y-2.5 min-[400px]:gap-x-2.5".freeze
   ROW_OPTION_CLASS = "block".freeze
   CUSTOM_CLASS = "grid h-11 w-11 place-items-center rounded-xl border-[1.5px] border-dashed border-ink-subtle text-[20px] text-ink-muted".freeze
+  PANEL_SWATCH_CLASS = "block h-11 w-11 rounded-xl shadow-[inset_0_0_0_1px_rgba(14,26,36,0.12)] peer-checked:outline-3 peer-checked:outline-offset-3 peer-checked:outline-ink".freeze
+  CUSTOM_ICON_CLASS = "h-[18px] w-[18px]".freeze
   CUSTOMIZE_OPTION_CLASS = "block".freeze
   CUSTOMIZE_CLASS = "flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong bg-surface px-2 text-xs font-bold text-ink-muted peer-checked:border-solid peer-checked:text-ink peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-offset-canvas peer-checked:ring-ink".freeze
   DISCLOSURE_CLASS = "hidden group-has-[[data-more-toggle]:checked]:block group-has-[input[value='custom']:checked]:block".freeze
@@ -65,7 +67,7 @@ class Components::Form::ColorSwatches < Components::Base
   def render_row_option(hex)
     label(class: ROW_OPTION_CLASS, data: { row_option: true }) do
       input(type: "radio", name: field_name, value: hex, checked: !custom? && hex == selected, class: "peer sr-only", aria_label: hex)
-      span(class: SWATCH_CLASS, data: { swatch: hex })
+      span(class: @role == :panel ? PANEL_SWATCH_CLASS : SWATCH_CLASS, data: { swatch: hex })
     end
   end
 
@@ -73,8 +75,14 @@ class Components::Form::ColorSwatches < Components::Base
     label(class: ROW_OPTION_CLASS, data: { row_option: true }) do
       input(type: "checkbox", checked: custom?, class: "peer sr-only", aria_label: "#{MORE_LABEL} (#{CUSTOM_SUMMARY})",
         data: { more_toggle: true })
-      span(class: CUSTOM_CLASS) { CUSTOM_SUMMARY }
+      span(class: CUSTOM_CLASS) { render_custom_mark }
     end
+  end
+
+  def render_custom_mark
+    return plain(CUSTOM_SUMMARY) unless @role == :panel
+
+    render Components::Icon.new(:plus, stroke_width: "2.4", class: CUSTOM_ICON_CLASS)
   end
 
   def render_disclosure

@@ -8,8 +8,7 @@ class Components::Owner::ShareLink < Components::Base
   OPEN_SHORT_LABEL = "Abrir".freeze
 
   CARD_CLASS = "grid gap-3 rounded-2xl border border-line bg-surface p-4".freeze
-  LABEL_ROW_CLASS = "flex items-center gap-1.5 text-[11px] leading-[normal] font-bold uppercase tracking-[0.08em] text-ink-subtle".freeze
-  LABEL_ICON_CLASS = "h-3.5 w-3.5".freeze
+  LABEL_CLASS = "text-[11px] leading-[normal] font-bold uppercase tracking-[0.08em] text-ink-muted".freeze
   ADDRESS_CLASS = "flex min-h-12 items-center break-all rounded-[10px] border border-line-strong bg-surface-2 px-3.5 text-sm leading-[normal] font-bold text-ink".freeze
   HELPER_CLASS = "text-sm leading-relaxed text-ink-muted".freeze
   ACTIONS_CLASS = "flex gap-2.5".freeze
@@ -80,18 +79,11 @@ class Components::Owner::ShareLink < Components::Base
   end
 
   def render_label
-    div(class: LABEL_ROW_CLASS) do
-      render_link_icon
-      span { @label }
-    end
+    span(class: LABEL_CLASS) { @label }
   end
 
   def render_helper
     p(class: HELPER_CLASS) { @helper }
-  end
-
-  def render_link_icon
-    render Components::Icon.new(:link, class: LABEL_ICON_CLASS)
   end
 
   def render_open_icon

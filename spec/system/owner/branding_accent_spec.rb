@@ -13,19 +13,18 @@ RSpec.describe "Owner branding accent", type: :system, js: true do
       expect(contrast_ratio("[data-brand-initial]")).to be >= Branding::ColorScale::MIN_CONTRAST
     end
 
-    it "underlines the current section with the accent mark and never the support color, in #{scheme}" do
+    it "underlines the current section in the bar ink and never the support color, in #{scheme}" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-      branding = create(:branding, tenant: tenant, brand_600: "#2C6CB0", brand_secondary_600: "#E8493C")
+      create(:branding, tenant: tenant, brand_600: "#2C6CB0", brand_secondary_600: "#E8493C")
       emulate_desktop_screen(width: 1200, height: 800)
       emulate_color_scheme(scheme)
       sign_in_owner(create(:user, tenant: tenant))
 
       visit "http://barbearia-do-ze.zubio.com.br#{owner_services_path}"
 
-      expected_mark = scheme == "light" ? branding.panel_scale.foreground.upcase : branding.css_variables[/--brand-mark-dark:(#\h{6});/, 1].upcase
-      expected_text = scheme == "light" ? branding.panel_scale.foreground.upcase : Branding::PanelPalette.new(branding.panel_scale).neutrals(:dark).fetch("ink").upcase
+      expected_text = Branding::PanelPalette::PRODUCT_NEUTRALS.fetch(scheme.to_sym).fetch("ink").upcase
 
-      expect(computed_hex("nav a[aria-current='page']", "borderBottomColor")).to eq(expected_mark)
+      expect(computed_hex("nav a[aria-current='page']", "borderBottomColor")).to eq(expected_text)
       expect(computed_hex("nav a[aria-current='page']", "color")).to eq(expected_text)
       expect(computed_hex("nav a[aria-current='page']", "borderBottomColor")).not_to eq("#E8493C")
       expect(computed("nav a[aria-current='page']", "backgroundColor")).to eq("rgba(0, 0, 0, 0)")

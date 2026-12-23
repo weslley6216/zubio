@@ -11,23 +11,23 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     create(:branding, tenant: tenant, brand_600: "#B58128")
     sign_in_owner(create(:user, tenant: tenant))
 
-    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#B58128")
-    expect(computed_hex("[data-panel-subtitle]", "color")).to eq("#0E1A24")
-    expect(computed_hex("[data-brand-initial]", "backgroundColor")).to eq("#FFFFFF")
-    expect(computed_hex("[data-brand-initial]", "color")).to eq("#865F1E")
-    expect(computed_hex("html", "backgroundColor")).to eq("#F7F6F3")
+    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
+    expect(computed_hex("[data-panel-subtitle]", "color")).to eq("#68798A")
+    expect(computed_hex("[data-brand-initial]", "backgroundColor")).to eq("#B58128")
+    expect(computed_hex("[data-brand-initial]", "color")).to eq("#0E1A24")
+    expect(computed_hex("html", "backgroundColor")).to eq("#F4F6F8")
   end
 
-  it "keeps the bar on the tinted surface in dark" do
+  it "keeps the bar on the neutral surface in dark" do
     tenant = create(:tenant, subdomain: "estudio-aurora")
     create(:branding, tenant: tenant, brand_600: "#B58128")
     emulate_color_scheme("dark")
     sign_in_owner(create(:user, tenant: tenant))
 
-    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#201D16")
+    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#141E27")
     expect(computed("[data-owner-header]", "borderBottomWidth")).to eq("3px")
-    expect(computed_hex("[data-owner-header]", "borderBottomColor")).to eq("#E0B771")
-    expect(computed_hex("html", "backgroundColor")).to eq("#12100D")
+    expect(computed_hex("[data-owner-header]", "borderBottomColor")).to eq("#B58128")
+    expect(computed_hex("html", "backgroundColor")).to eq("#0B1117")
   end
 
   it "dresses the agenda in the chosen color" do
@@ -35,10 +35,35 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     create(:branding, tenant: tenant, brand_600: "#F0617A", brand_background: "#16324A", panel_color: "#1D4ED8")
     sign_in_owner(create(:user, tenant: tenant))
 
-    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#1D4ED8")
+    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
     expect(computed_hex("a[aria-current='date']", "backgroundColor")).to eq("#1D4ED8")
     expect(computed_hex("a[href='#{new_owner_appointment_path}']", "backgroundColor")).to eq("#1D4ED8")
-    expect(computed_hex("html", "backgroundColor")).to eq("#F5F5F8")
+    expect(computed_hex("html", "backgroundColor")).to eq("#F4F6F8")
+  end
+
+  it "acts in the raw coral on the light panel" do
+    tenant = create(:tenant, subdomain: "estudio-aurora")
+    create(:branding, tenant: tenant, panel_color: "#F0617A")
+    sign_in_owner(create(:user, tenant: tenant))
+
+    expect(computed_hex("[data-owner-header]", "borderBottomColor")).to eq("#F0617A")
+    expect(computed_hex("a[aria-current='date']", "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex("a[href='#{new_owner_appointment_path}']", "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex("a[href='#{new_owner_appointment_path}']", "color")).to eq("#0E1A24")
+  end
+
+  it "stretches the new appointment button across the phone and not across the desktop" do
+    tenant = create(:tenant, subdomain: "estudio-aurora")
+    create(:branding, tenant: tenant, brand_600: "#B58128")
+    sign_in_owner(create(:user, tenant: tenant))
+    width = "document.querySelector(\"a[href='#{new_owner_appointment_path}']\").getBoundingClientRect().width"
+
+    phone_width = page.evaluate_script(width)
+    emulate_desktop_screen(width: 1440)
+    visit "http://estudio-aurora.zubio.com.br#{owner_appointments_path}"
+
+    expect(phone_width).to eq(350)
+    expect(page.evaluate_script(width)).to be < 250
   end
 
   it "acts in the tone that stands out" do
@@ -46,7 +71,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     create(:branding, tenant: tenant, panel_color: "#F9C5D9")
     sign_in_owner(create(:user, tenant: tenant))
 
-    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#F9C5D9")
+    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
     expect(computed_hex("[data-owner-header]", "color")).to eq("#0E1A24")
     expect(computed_hex("a[aria-current='date']", "backgroundColor")).to eq("#C21457")
     expect(computed_hex("a[href='#{new_owner_appointment_path}']", "backgroundColor")).to eq("#C21457")
@@ -59,11 +84,12 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     sign_in_owner(create(:user, tenant: tenant))
 
     expect(opaque?("[data-owner-band]")).to be false
-    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#B58128")
-    expect(computed("nav a[aria-current='page']", "fontWeight")).to eq("800")
+    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
+    expect(computed("nav a[aria-current='page']", "fontWeight")).to eq("700")
     expect(computed("nav a[aria-current='page']", "borderBottomWidth")).to eq("3px")
     expect(computed_hex("nav a[aria-current='page']", "borderBottomColor")).to eq("#0E1A24")
     expect(computed("nav a:not([aria-current='page'])", "fontWeight")).to eq("700")
+    expect(computed_hex("nav a:not([aria-current='page'])", "color")).to eq("#68798A")
   end
 
   it "keeps the open phone menu legible" do
@@ -137,8 +163,8 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     sign_in_owner(create(:user, tenant: tenant))
 
     expect(page).to have_css("[data-owner-header]")
-    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#B58128")
-    expect(computed_hex("html", "backgroundColor")).to eq("#F7F6F3")
+    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
+    expect(computed_hex("html", "backgroundColor")).to eq("#F4F6F8")
   end
 
   it "undresses the login page the owner lands on right after signing out" do

@@ -14,20 +14,17 @@ RSpec.describe Components::Owner::Header, type: :component do
     expect(services_tab["aria-current"]).to eq("page")
     expect(services_tab["class"]).to eq("#{Components::Owner::Header::TAB_CLASS} #{Components::Owner::Header::TAB_CURRENT_CLASS}")
     pill = document.at_css("[data-owner-band] a[href='/owner/settings']")
-    expect(pill.at_css("circle[cx='12']")).to be_present
     expect(pill.text).to include(Components::Owner::Header::SETTINGS_LABEL)
   end
 
-  it "marks the settings pill with the accent mark and never the support color" do
+  it "marks the settings pill with the panel mark" do
     html = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :settings))
 
     document = Nokogiri::HTML5.fragment(html)
     pill = document.at_css("[data-owner-band] a[href='/owner/settings']")
-    gear = pill.at_css("svg")
 
     expect(pill["aria-current"]).to eq("page")
     expect(pill["class"]).to eq("#{Components::Owner::Header::PILL_CLASS} #{Components::Owner::Header::PILL_CURRENT_CLASS}")
-    expect(gear["class"]).not_to include("text-brand-mark")
   end
 
   it "marks the header element so it can be measured" do

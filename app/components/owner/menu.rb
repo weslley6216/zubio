@@ -25,7 +25,7 @@ class Components::Owner::Menu < Components::Base
 
   def render_summary
     summary(
-      class: "grid h-11 w-11 cursor-pointer list-none place-items-center rounded-lg border border-(--panel-control-line) bg-transparent text-(--on-panel-bar) group-open:border-brand-600 group-open:bg-brand-soft group-open:text-brand-600 focus-visible:outline-(--on-panel-bar) [&::-webkit-details-marker]:hidden"
+      class: "-my-0.5 grid h-11 w-11 cursor-pointer list-none place-items-center rounded-lg border border-(--panel-control-line) bg-transparent text-(--on-panel-bar) group-open:border-brand-600 group-open:bg-brand-soft group-open:text-brand-ink focus-visible:outline-(--on-panel-bar) [&::-webkit-details-marker]:hidden"
     ) do
       span(class: "sr-only") { LABEL }
       render Components::Icon.new(:menu, class: "h-5 w-5")

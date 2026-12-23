@@ -22,7 +22,7 @@ RSpec.describe "Neutral surfaces mirrored for color derivation" do
     expect(stylesheet).to include("--ink: #{Branding::ColorScale::DARK_NEUTRAL};")
   end
 
-  it "declares every product neutral the panel palette tints" do
+  it "declares every product neutral the panel emits" do
     stylesheet = Rails.root.join("app/assets/tailwind/application.css").read
     light = stylesheet[/^:root \{(.*?)\}/m, 1].to_s.scan(/--([\w-]+):\s*(#\h{6});/).to_h
     dark = stylesheet[/:root:not\(\[data-theme="light"\]\) \{(.*?)\}/m, 1].to_s.scan(/--([\w-]+):\s*(#\h{6});/).to_h

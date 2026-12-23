@@ -7,7 +7,7 @@ const frameNamed = (headers) => headers && headers["Turbo-Frame"] && document.ge
 
 document.addEventListener("turbo:before-fetch-request", (event) => {
   const headers = event.detail.fetchOptions.headers
-  if (headers["X-Sec-Purpose"] === "prefetch") return
+  if (headers["X-Sec-Purpose"] === "prefetch" || event.detail.cached) return
 
   frameNamed(headers)?.setAttribute("data-loading", "")
 })

@@ -130,7 +130,7 @@ RSpec.describe "PWA manifest", type: :request do
       expect(body["name"]).to start_with("Agenda · ")
     end
 
-    it "names the owner app Agenda and themes it with the panel colour" do
+    it "names the owner app Agenda and themes it with the neutral surface" do
       tenant = create(:tenant)
       create(:branding, tenant: tenant, panel_color: "#2F6FEB")
       host! "#{tenant.subdomain}.zubio.com.br"
@@ -139,7 +139,7 @@ RSpec.describe "PWA manifest", type: :request do
 
       body = JSON.parse(response.body)
       expect(body["short_name"]).to eq("Agenda")
-      expect(body["theme_color"]).to eq("#2F6FEB")
+      expect(body["theme_color"]).to eq("#ffffff")
     end
 
     it "lists the badged owner icons from the app when the tenant has a logo" do

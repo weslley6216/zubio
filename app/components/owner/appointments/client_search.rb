@@ -12,7 +12,7 @@ class Components::Owner::Appointments::ClientSearch < Components::Base
   NAME_CLASS = "text-[14px] font-bold text-brand-800".freeze
   SUB_CLASS = "text-[12px] text-brand-800".freeze
   CHECK_ICON_CLASS = "h-5 w-5 flex-none text-brand-600".freeze
-  NEW_ROW_CLASS = "flex w-full items-center gap-2 border-t border-line px-4 py-3 text-[14px] font-bold text-brand-600".freeze
+  NEW_ROW_CLASS = "flex w-full items-center gap-2 border-t border-line px-4 py-3 text-[14px] font-bold text-brand-ink".freeze
   PLUS_ICON_CLASS = "h-5 w-5 flex-none".freeze
 
   def initialize(matches:, query:)

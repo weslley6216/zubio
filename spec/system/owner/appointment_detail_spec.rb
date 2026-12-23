@@ -108,11 +108,15 @@ RSpec.describe "Owner appointment detail", type: :system, js: true do
     click_on "Ana Paula Ribeiro"
 
     expect(page).to have_css("turbo-frame#appointment_detail section", text: "Chamar no WhatsApp")
-    main_right = page.evaluate_script("document.querySelector('main').getBoundingClientRect().right")
+    list_right = page.evaluate_script("Math.max(...[...document.querySelectorAll('main [data-appointment-id]')].map((row) => row.getBoundingClientRect().right))")
+    strip_right = page.evaluate_script("document.querySelector('[data-day-selector]').getBoundingClientRect().right")
+    title_top = page.evaluate_script("document.querySelector('main h1').getBoundingClientRect().top")
+    strip_top = page.evaluate_script("document.querySelector('[data-day-selector]').getBoundingClientRect().top")
     detail_left = page.evaluate_script("document.querySelector('turbo-frame#appointment_detail section').getBoundingClientRect().left")
-    juliana_right = page.evaluate_script("[...document.querySelectorAll('main a')].find((link) => link.textContent.includes('Juliana Prado')).getBoundingClientRect().right")
-    expect(detail_left).to be >= main_right
-    expect(juliana_right).to be <= main_right
+    expect(page).to have_text("Juliana Prado")
+    expect(detail_left).to be >= list_right
+    expect(detail_left).to be >= strip_right
+    expect(title_top).to be < strip_top
   end
 
   it "marks the tapped row active and keeps the list node when a detail opens" do

@@ -14,7 +14,7 @@ RSpec.describe "Owner panel brand emblem", type: :system, js: true do
     expect(emblem.evaluate_script("getComputedStyle(this).borderTopLeftRadius")).to eq("10px")
   end
 
-  it "keeps the same cover crop and radius in the desktop band" do
+  it "keeps the cover crop at 38px in the desktop band" do
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
     create(:branding, :with_wide_logo, tenant: tenant)
     sign_in_owner(create(:user, tenant: tenant))
@@ -24,7 +24,7 @@ RSpec.describe "Owner panel brand emblem", type: :system, js: true do
 
     emblem = find("[data-brand-logo]")
     expect(emblem.evaluate_script("getComputedStyle(this).objectFit")).to eq("cover")
-    expect(emblem.evaluate_script("this.getBoundingClientRect().width")).to be_within(0.5).of(36)
-    expect(emblem.evaluate_script("getComputedStyle(this).borderTopLeftRadius")).to eq("10px")
+    expect(emblem.evaluate_script("this.getBoundingClientRect().width")).to be_within(0.5).of(38)
+    expect(emblem.evaluate_script("getComputedStyle(this).borderTopLeftRadius")).to eq("9px")
   end
 end

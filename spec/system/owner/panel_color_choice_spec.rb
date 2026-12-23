@@ -11,13 +11,17 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
 
     choose(option: "#1D4ED8", allow_label_click: true)
 
-    expect(computed_hex("[data-preview-role='panel-top']", "backgroundColor")).to eq("#1D4ED8")
+    expect(computed_hex("[data-preview-role='panel-top']", "backgroundColor")).to eq("#FFFFFF")
+    expect(computed_hex("[data-preview-role='panel-top']", "borderBottomColor")).to eq("#E4EAEF")
+    expect(computed("[data-preview-role='panel-top']", "borderBottomWidth")).to eq("1px")
     expect(computed_hex("[data-preview-role='panel-day']", "backgroundColor")).to eq("#1D4ED8")
+    expect(page).to fit_the_phone_width
 
     click_on Views::Owner::BrandQuestions::Edit::SUBMIT_LABEL
 
     expect(page).to have_text("Painel atualizado.")
-    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#1D4ED8")
+    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
+    expect(computed_hex("[data-preview-role='panel-day']", "backgroundColor")).to eq("#1D4ED8")
     ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.panel_color).to eq("#1D4ED8") }
   end
 
@@ -29,12 +33,13 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
 
     choose(option: "brand", allow_label_click: true)
 
-    expect(computed_hex("[data-preview-role='panel-top']", "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex("[data-preview-role='panel-top']", "backgroundColor")).to eq("#FFFFFF")
 
     click_on Views::Owner::BrandQuestions::Edit::SUBMIT_LABEL
 
     expect(page).to have_text("Painel atualizado.")
-    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
+    expect(computed_hex("[data-preview-role='panel-day']", "backgroundColor")).to eq("#F0617A")
     ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.panel_color).to be_nil }
   end
 
@@ -63,7 +68,8 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
     visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_panel_colors_path}"
 
     expect(page).to have_css(%(input[name="branding[panel_color]"][value="#1D4ED8"]:checked), visible: :all)
-    expect(computed_hex("[data-preview-role='panel-top']", "backgroundColor")).to eq("#1D4ED8")
+    expect(computed_hex("[data-preview-role='panel-top']", "backgroundColor")).to eq("#FFFFFF")
+    expect(computed_hex("[data-preview-role='panel-day']", "backgroundColor")).to eq("#1D4ED8")
   end
 
   it "keeps the brand preview in the brand color" do
@@ -97,5 +103,19 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
     visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_panel_colors_path}"
 
     expect(page).to fit_the_phone_width
+  end
+
+  it "previews the panel color with the dark tones the panel wears in dark mode" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, tenant: tenant, brand_600: "#F0617A", brand_background: "#16324A", panel_color: "#F9C5D9")
+    emulate_color_scheme("dark")
+    sign_in_owner(create(:user, tenant: tenant))
+
+    visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_panel_colors_path}"
+
+    scale = Branding::ColorScale.new("#F9C5D9")
+    expect(computed_hex("[data-preview-role='panel-day']", "backgroundColor")).to eq("#F9C5D9")
+    expect(computed_hex("[data-preview-role='panel-status']", "backgroundColor")).to eq(scale.tokens.fetch(900).upcase)
+    expect(computed_hex("[data-preview-role='panel-emblem']", "backgroundColor")).to eq(computed_hex("[data-brand-initial]", "backgroundColor"))
   end
 end
