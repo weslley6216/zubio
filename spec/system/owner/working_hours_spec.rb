@@ -134,6 +134,19 @@ RSpec.describe "Owner working hours", type: :system, js: true do
     expect(gaps).to eq([ 4, 14, 14, 14 ])
   end
 
+  it "moves from the expediente to the catalog through the section bar" do
+    tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+    owner = create(:user, :with_professional, tenant: tenant)
+    create(:service, tenant: tenant, name: "Design de sobrancelhas")
+    emulate_phone
+    sign_in_owner(owner)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+    within("[data-section-tabs]") { click_link "Serviços" }
+
+    expect(page).to have_current_path(owner_services_path)
+  end
+
   describe "desktop layout" do
     it "walks the days in week order with the keyboard, even with a closed day midweek" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")

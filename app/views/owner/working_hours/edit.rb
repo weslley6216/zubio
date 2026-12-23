@@ -63,6 +63,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   def view_template
     render Views::Layouts::Application.new(title: "#{TITLE} · #{@tenant.name}", branding: @branding, flash_in_content: true, panel: true) do
       render Components::Owner::Header.new(tenant: @tenant, branding: @branding, current_section: @current_section, subtitle: @subtitle)
+      render Components::Owner::SectionTabs.new(current_section: @current_section)
       render Components::FlashBanner.new(container_class: "#{Components::Owner::Panel::CONTENT} grid gap-2 pt-4")
       main(class: PAGE_CLASS) do
         render_heading
@@ -93,7 +94,6 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   def render_heading
     div(class: "lg:flex lg:items-end lg:gap-4") do
       div(class: "lg:grid lg:grow lg:gap-1") do
-        div(class: "lg:hidden") { render Components::Owner::SettingsBackLink.new }
         h1(class: TITLE_CLASS) { TITLE }
         p(class: SUBTITLE_CLASS) { SUBTITLE }
       end
