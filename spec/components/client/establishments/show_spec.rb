@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Views::Client::Establishments::Show, type: :component do
   let(:tenant) { build(:tenant, name: "Barbearia do Zé") }
   let(:branding) { build(:branding, :with_background, tenant: tenant) }
-  let(:service) { build(:service, tenant: tenant, name: "Corte", duration_minutes: 40) }
+  let(:service) { build(:service, id: 1, tenant: tenant, name: "Corte", duration_minutes: 40) }
 
   it "renders the showcase with the themed background and two-column tiled cards" do
     html = render_phlex(described_class.new(tenant: tenant, branding: branding, services: [ service ]))
