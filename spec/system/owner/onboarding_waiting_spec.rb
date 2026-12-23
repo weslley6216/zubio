@@ -5,11 +5,10 @@ RSpec.describe "Owner onboarding submit lock", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
     fill_in "Preço", with: "90,00"
@@ -40,22 +39,22 @@ RSpec.describe "Owner onboarding submit lock", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
     page.execute_script('document.querySelector("form").requestSubmit()')
 
     click_on "Continuar"
 
-    expect(page).to have_content("Nome da marca")
+    expect(page).to have_content("Tem uma logo?")
   end
 
   it "yields to the logo upload message and then stamps the page label" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
     fill_in "Preço", with: "90,00"
