@@ -26,7 +26,7 @@ RSpec.describe "Owner appointments", type: :request do
       expect(body).to include("Design de sobrancelhas")
     end
 
-    it "leaves the phone to the detail and keeps it out of the list" do
+    it "shows the formatted phone and makes it clickable via tel:" do
       create(:branding, tenant: tenant)
       service = create(:service, tenant: tenant)
       client = create(:client, tenant: tenant, phone: "11988771234")
@@ -35,8 +35,8 @@ RSpec.describe "Owner appointments", type: :request do
 
       get owner_appointments_path
 
-      expect(response.body).to include(client.name)
-      expect(response.body).not_to include("(11) 98877-1234")
+      expect(response.body).to include("(11) 98877-1234")
+      expect(response.body).to include(%(href="tel:+5511988771234"))
     end
 
     it "offers the public link on a day with an appointment too" do

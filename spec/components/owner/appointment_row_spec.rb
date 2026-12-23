@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Components::Owner::AppointmentRow, type: :component do
-  it "shows time, duration, client, service, and the quiet confirmed badge only on the desktop" do
+  it "shows time, duration, client, service, the confirmed badge and the phone to tap on the phone screen" do
     tenant = create(:tenant)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45)
@@ -17,8 +17,10 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
     expect(html).to include("Design de sobrancelhas")
     expect(html).to include("Confirmado")
     badge = Nokogiri::HTML5.fragment(html).at_xpath(".//span[text()='Confirmado']")
-    expect(badge["class"]).to include("bg-surface-2", "text-ink-muted", "hidden lg:block")
-    expect(html).not_to include("tel:")
+    expect(badge["class"]).to include("bg-brand-soft", "lg:bg-surface-2", "lg:text-ink-muted")
+    phone = Nokogiri::HTML5.fragment(html).at_css("a[href='tel:+5511988771234']")
+    expect(phone.text).to eq("(11) 98877-1234")
+    expect(phone["class"]).to include("lg:hidden")
   end
 
   it "strikes through the cancelled appointment with its badge and no phone" do
@@ -79,6 +81,7 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
     expect(html).to include("Concluído")
     expect(html).to include("bg-success-soft")
     expect(html).to include("text-success")
+    expect(html).to include(%(href="tel:+5511988771234"))
     expect(html).not_to include("line-through")
   end
 
@@ -95,6 +98,7 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
     expect(html).to include("Falta")
     expect(html).to include("bg-danger-soft")
     expect(html).to include("text-danger")
+    expect(html).to include(%(href="tel:+5511988771234"))
     expect(html).not_to include("line-through")
   end
 
@@ -208,7 +212,6 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
     html = render_phlex(described_class.new(appointment: appointment, out_of_hours: true))
     badge = Nokogiri::HTML5.fragment(html).at_xpath(".//span[text()='Fora do expediente']")
 
-    expect(badge.parent["class"]).to include("flex-col")
-    expect(badge["class"]).not_to include("hidden")
+    expect(badge.parent["class"]).to include("flex-wrap")
   end
 end

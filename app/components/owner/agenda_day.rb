@@ -13,7 +13,7 @@ class Components::Owner::AgendaDay < Components::Base
   BODY_CLASS = "grid content-start gap-3.5 lg:col-start-1 lg:row-start-4 lg:gap-5 lg:px-10 lg:pt-5 lg:pb-8".freeze
   DESKTOP_COUNT_CLASS = "hidden text-[11px] leading-[normal] font-bold uppercase tracking-[0.08em] tabular-nums text-ink-muted lg:block".freeze
   ASIDE_CLASS = "lg:col-start-2 lg:row-span-full lg:row-start-1 lg:border-l lg:border-line lg:bg-surface".freeze
-  SKELETON_CLASS = "absolute inset-0 grid grid-rows-[repeat(auto-fill,68px)] auto-rows-[0px] gap-3.5 lg:grid-rows-[repeat(auto-fill,69px)] lg:gap-2.5 overflow-hidden".freeze
+  SKELETON_CLASS = "absolute inset-0 grid grid-rows-[repeat(auto-fill,91px)] auto-rows-[0px] gap-2.5 lg:grid-rows-[repeat(auto-fill,69px)] overflow-hidden".freeze
   SKELETON_ROW_CLASS = "flex h-full items-center gap-3 rounded-xl border border-line bg-surface px-4 lg:px-[18px] motion-safe:animate-pulse".freeze
   SKELETON_ROW_TIME_CLASS = "h-4 w-8 rounded bg-line-strong".freeze
   SKELETON_ROW_DURATION_CLASS = "h-2.5 w-6 rounded bg-line-strong".freeze
@@ -127,7 +127,7 @@ class Components::Owner::AgendaDay < Components::Base
   end
 
   def render_list
-    div(class: "grid gap-3.5 lg:gap-2.5") do
+    div(class: "grid gap-2.5") do
       occupying.each { |appointment| render Components::Owner::AppointmentRow.new(appointment: appointment, selected: appointment == @selected, out_of_hours: @out_of_hours.include?(appointment)) }
     end
   end
