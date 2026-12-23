@@ -52,7 +52,7 @@ class Views::Client::Bookings::Race < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: @tenant.name, branding: @branding) do
+    render Views::Layouts::Application.new(title: @tenant.name, branding: @branding, theme_bg: true) do
       div(class: PAGE_CLASS) do
         render_header
         form_with(url: client_service_booking_path(@service), method: :post, class: "contents", data: {

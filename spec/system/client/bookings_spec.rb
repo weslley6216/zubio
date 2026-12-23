@@ -734,4 +734,15 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     expect(page).to have_button("Confirmar", disabled: false)
     expect(page).to fit_the_phone_width
   end
+
+  it "paints the theme background edge to edge on a 440px phone" do
+    tenant = create(:tenant)
+    create(:branding, tenant: tenant, brand_background: "#16324A", brand_600: "#F0617A")
+    service = create(:service, tenant: tenant)
+    emulate_phone(width: 440, height: 956)
+    visit new_client_service_booking_url(service, host: "#{tenant.subdomain}.zubio.com.br")
+
+    expect(computed_hex("body", "backgroundColor")).to eq(computed_hex("[data-page]", "backgroundColor"))
+    expect(page).to fit_the_phone_width
+  end
 end

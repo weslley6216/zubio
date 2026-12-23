@@ -11,7 +11,7 @@ class Views::Client::Appointments::Cancellations::New < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "#{SHOW::ACTIVE_TITLE} · #{@tenant.name}", branding: @branding) do
+    render Views::Layouts::Application.new(title: "#{SHOW::ACTIVE_TITLE} · #{@tenant.name}", branding: @branding, theme_bg: true) do
       div(class: SHOW::PAGE_CLASS, data: { appointment: true }) do
         render_band
         render_confirmation

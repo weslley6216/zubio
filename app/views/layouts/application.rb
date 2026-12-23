@@ -14,8 +14,9 @@ class Views::Layouts::Application < Views::Base
   SURFACE_CLASS = "bg-canvas text-ink [color-scheme:light_dark]".freeze
   FLASH_CLASS = "mx-auto grid w-full max-w-6xl gap-2 px-6 pt-4".freeze
   BODY_CLASS = "min-h-dvh font-sans max-lg:[&:has([data-owner-menu][open])>:not(header)]:pointer-events-none max-lg:[&:has([data-owner-menu][open])>:not(header)]:opacity-45".freeze
+  THEME_BG_CLASS = "bg-(--theme-bg) text-(--theme-on-bg)".freeze
 
-  def initialize(title:, branding:, page_stylesheet: nil, view_transition: false, social: nil, flash_in_content: false, page_refresh: nil, panel: false, owner_app: panel)
+  def initialize(title:, branding:, page_stylesheet: nil, view_transition: false, social: nil, flash_in_content: false, page_refresh: nil, panel: false, owner_app: panel, theme_bg: false)
     @title = title
     @branding = branding
     @page_stylesheet = page_stylesheet
@@ -25,13 +26,14 @@ class Views::Layouts::Application < Views::Base
     @page_refresh = page_refresh
     @panel = panel
     @owner_app = owner_app
+    @theme_bg = theme_bg
   end
 
   def view_template(&block)
     doctype
     html(lang: "pt-BR", class: SURFACE_CLASS) do
       head { render_head }
-      body(class: BODY_CLASS, data: (@panel ? { panel: true } : {})) do
+      body(class: body_class, data: (@panel ? { panel: true } : {})) do
         render Components::FlashBanner.new(container_class: FLASH_CLASS) unless @flash_in_content
         yield if block
       end
@@ -39,6 +41,8 @@ class Views::Layouts::Application < Views::Base
   end
 
   private
+
+  def body_class = @theme_bg ? "#{BODY_CLASS} #{THEME_BG_CLASS}" : BODY_CLASS
 
   def render_head
     meta(charset: "utf-8")
