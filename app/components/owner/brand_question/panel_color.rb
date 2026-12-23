@@ -24,8 +24,8 @@ class Components::Owner::BrandQuestion::PanelColor < Components::Base
   GROUP_LABEL_CLASS = "text-[15px] font-extrabold text-ink".freeze
   PREVIEW_CLASS = "flex flex-col gap-2".freeze
   PREVIEW_FRAME_CLASS = "overflow-hidden rounded-[14px] border border-line bg-canvas".freeze
-  PREVIEW_HEADER_CLASS = "flex items-center gap-2.5 bg-(--panel) px-3.5 py-2.5 text-(--on-panel)".freeze
-  PREVIEW_EMBLEM_CLASS = "grid h-7 w-7 flex-none place-items-center rounded-lg bg-white text-[12px] font-extrabold text-(--brand-ink)".freeze
+  PREVIEW_HEADER_CLASS = "flex items-center gap-2.5 border-b-[3px] border-brand-600 bg-surface px-3.5 py-2.5 text-ink".freeze
+  PREVIEW_EMBLEM_CLASS = "grid h-7 w-7 flex-none place-items-center rounded-lg bg-brand-600 text-[12px] font-extrabold text-on-brand".freeze
   PREVIEW_NAME_CLASS = "flex-grow text-[13px] font-extrabold".freeze
   PREVIEW_AGENDA_CLASS = "flex items-center gap-2.5 px-3.5 py-3".freeze
   PREVIEW_DAY_CLASS = "flex flex-col items-center gap-0 rounded-[10px] bg-brand-600 px-3 py-1.5 text-on-brand".freeze

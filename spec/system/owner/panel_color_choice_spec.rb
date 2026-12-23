@@ -11,13 +11,14 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
 
     choose(option: "#1D4ED8", allow_label_click: true)
 
-    expect(computed_hex("[data-preview-role='panel-top']", "backgroundColor")).to eq("#1D4ED8")
+    expect(computed_hex("[data-preview-role='panel-top']", "backgroundColor")).to eq("#FFFFFF")
     expect(computed_hex("[data-preview-role='panel-day']", "backgroundColor")).to eq("#1D4ED8")
 
     click_on Views::Owner::BrandQuestions::Edit::SUBMIT_LABEL
 
     expect(page).to have_text("Painel atualizado.")
-    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#1D4ED8")
+    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
+    expect(computed_hex("[data-preview-role='panel-day']", "backgroundColor")).to eq("#1D4ED8")
     ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.panel_color).to eq("#1D4ED8") }
   end
 
@@ -29,12 +30,13 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
 
     choose(option: "brand", allow_label_click: true)
 
-    expect(computed_hex("[data-preview-role='panel-top']", "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex("[data-preview-role='panel-top']", "backgroundColor")).to eq("#FFFFFF")
 
     click_on Views::Owner::BrandQuestions::Edit::SUBMIT_LABEL
 
     expect(page).to have_text("Painel atualizado.")
-    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
+    expect(computed_hex("[data-preview-role='panel-day']", "backgroundColor")).to eq("#C41332")
     ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.panel_color).to be_nil }
   end
 
@@ -63,7 +65,8 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
     visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_panel_colors_path}"
 
     expect(page).to have_css(%(input[name="branding[panel_color]"][value="#1D4ED8"]:checked), visible: :all)
-    expect(computed_hex("[data-preview-role='panel-top']", "backgroundColor")).to eq("#1D4ED8")
+    expect(computed_hex("[data-preview-role='panel-top']", "backgroundColor")).to eq("#FFFFFF")
+    expect(computed_hex("[data-preview-role='panel-day']", "backgroundColor")).to eq("#1D4ED8")
   end
 
   it "keeps the brand preview in the brand color" do
