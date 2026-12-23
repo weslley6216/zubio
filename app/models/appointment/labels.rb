@@ -16,10 +16,6 @@ class Appointment::Labels
     "#{self.class.day_label(@appointment.starts_at.to_date)} · #{@appointment.starts_at.strftime("%H:%M")}"
   end
 
-  def duration_label
-    "#{::Service::Duration.minutes_label(@appointment.service.duration_minutes)} · termina #{@appointment.ends_at.strftime("%H:%M")}"
-  end
-
   def compact_duration_label
     "#{::Service::Duration.compact_label(@appointment.service.duration_minutes)} · termina #{@appointment.ends_at.strftime("%H:%M")}"
   end

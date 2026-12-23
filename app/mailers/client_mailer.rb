@@ -26,7 +26,7 @@ class ClientMailer < ApplicationMailer
 
       - Quando: #{labels.when_label}
       - Serviço: #{appointment.service.name}
-      - Duração: #{labels.duration_label}
+      - Duração: #{labels.compact_duration_label}
       - Valor: #{labels.price_label}
 
       Para ver ou desmarcar, é por este link:

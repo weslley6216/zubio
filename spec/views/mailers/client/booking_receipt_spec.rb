@@ -207,6 +207,20 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
     expect(html).to include("Agendado pelo Zubio")
   end
 
+  it "rules the signature off across the whole width" do
+    tenant = create(:tenant, name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
+    branding = build(:branding, :with_background, tenant: tenant)
+    appointment = create(:appointment, tenant: tenant, professional: create(:professional, tenant: tenant),
+      service: create(:service, tenant: tenant), client: create(:client, tenant: tenant))
+
+    html = Nokogiri::HTML5(render_phlex(described_class.new(tenant: tenant, branding: branding, appointment: appointment)))
+    signature = html.at_css("[data-signature]")
+
+    expect(signature["style"]).to include("border-top:1px solid #374f63")
+    expect(signature.ancestors("table").first["width"]).to eq("100%")
+    expect(signature.at_css("[data-signature-link]").text).to eq("barbearia-do-ze.zubio.com.br")
+  end
+
   it "keeps another establishment's background out" do
     ze = create(:tenant, name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
     create(:branding, :with_background, tenant: ze)
