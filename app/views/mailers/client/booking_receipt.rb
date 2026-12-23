@@ -46,7 +46,7 @@ class Views::Mailers::Client::BookingReceipt < Views::Base
 
   def labels = @labels ||= Appointment::Labels.new(@appointment)
 
-  def theme = @branding.theme
+  def theme = @theme ||= @branding.theme
 
   def tok(name) = theme.tokens.fetch(name)
 
