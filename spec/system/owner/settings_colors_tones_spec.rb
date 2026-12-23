@@ -69,7 +69,7 @@ RSpec.describe "Owner brand colors tones selector", type: :system, js: true do
 
     expect(adjusted).not_to eq("#FF0000")
     expect(page).to have_field("branding[brand_600_custom]", with: adjusted)
-    expect(page).to have_css("[data-tone-advice]", text: "Ajustamos o tom para o texto ficar legível e o botão aparecer no fundo.")
+    expect(page).to have_css("[data-tone-advice]", text: "Ajustamos os tons para aparecerem bem neste fundo.")
     expect(page).to have_css(%([data-color-swatch-target="preview"][data-preview-accent="#{adjusted}"]))
     expect(computed_hex("[data-preview-role='book']", "backgroundColor")).to eq(adjusted)
   end

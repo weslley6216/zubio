@@ -2,7 +2,7 @@ class Components::Form::ColorTones < Components::Base
   include Phlex::Rails::Helpers::TurboFrameTag
   include Components::Form::Styles
 
-  ADVICE_MESSAGE = "Ajustamos o tom para o texto ficar legível e o botão aparecer no fundo.".freeze
+  ADVICE_MESSAGE = "Ajustamos os tons para aparecerem bem neste fundo.".freeze
   ROW_CLASS = "flex flex-wrap gap-2.5".freeze
   OPTION_CLASS = "block".freeze
   ADVICE_CLASS = "text-[12px] text-ink-muted".freeze

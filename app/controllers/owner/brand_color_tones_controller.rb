@@ -33,7 +33,7 @@ class Owner::BrandColorTonesController < Owner::BaseController
     selected = slot && suggestions[slot]
 
     expires_in(CACHE_WINDOW, public: true)
-    render Components::Form::AccentSwatches.new(tones: suggestions, selected: selected)
+    render Components::Form::AccentSwatches.new(tones: suggestions, selected: selected, advise: suggestions != Branding::Palette::ACCENTS)
   end
 
   private

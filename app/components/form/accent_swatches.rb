@@ -5,16 +5,20 @@ class Components::Form::AccentSwatches < Components::Base
   FRAME_ID = "accent-swatches".freeze
   OPTION_CLASS = "block".freeze
   FIELD_NAME = "branding[brand_600]".freeze
+  ADVICE_CLASS = "text-[12px] font-semibold text-ink-muted".freeze
+  ADVICE_MESSAGE = "Ajustamos os tons para aparecerem bem neste fundo.".freeze
 
-  def initialize(tones:, selected:)
+  def initialize(tones:, selected:, advise: false)
     @tones = tones
     @selected = selected&.upcase
+    @advise = advise
   end
 
   def view_template
     turbo_frame_tag(FRAME_ID, class: "contents") do
       link(rel: "stylesheet", href: swatch_stylesheet_path(colors: Branding::SwatchSheet.param(@tones)))
       @tones.zip(Branding::Palette::ACCENTS).each { |hex, accent| render_option(hex, accent) }
+      p(class: ADVICE_CLASS, data: { accent_advice: true }) { ADVICE_MESSAGE } if @advise
     end
   end
 
