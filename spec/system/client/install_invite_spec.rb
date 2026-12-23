@@ -56,6 +56,7 @@ RSpec.describe "Client install invite", type: :system, js: true do
 
     appointment = create(:appointment, tenant: tenant)
     visit "http://#{tenant.subdomain}.zubio.com.br#{client_receipt_path(appointment.cancel_token)}"
+    offer_native_install
     visit "http://#{tenant.subdomain}.zubio.com.br#{establishment_path}"
 
     wait_until { fire_before_install_prompt; page.has_css?("[data-pwa-install-target='action']:not([hidden])", wait: 0) }
@@ -68,7 +69,7 @@ RSpec.describe "Client install invite", type: :system, js: true do
     visit "http://#{tenant.subdomain}.zubio.com.br#{establishment_path}"
     expect(page).to have_css("[data-controller='pwa-install'][hidden]", visible: :all)
 
-    fire_before_install_prompt
+    offer_native_install
 
     expect(native_install_banner_suppressed?).to be(true)
     expect(page).to have_css("[data-controller='pwa-install'][hidden]", visible: :all)
@@ -84,7 +85,7 @@ RSpec.describe "Client install invite", type: :system, js: true do
     click_on "Agora não"
     visit "http://#{tenant.subdomain}.zubio.com.br#{establishment_path}"
 
-    fire_before_install_prompt
+    offer_native_install
 
     expect(native_install_banner_suppressed?).to be(true)
     expect(page).to have_css("[data-controller='pwa-install'][hidden]", visible: :all)
@@ -170,7 +171,7 @@ RSpec.describe "Client install invite", type: :system, js: true do
     sign_in_client(appointment.client)
 
     visit "http://#{tenant.subdomain}.zubio.com.br#{client_receipt_path(appointment.cancel_token)}"
-    fire_before_install_prompt
+    offer_native_install
     page.evaluate_async_script("setTimeout(arguments[0], 0)")
 
     expect(page).to have_css("[data-controller='pwa-install'][hidden]", visible: :all)

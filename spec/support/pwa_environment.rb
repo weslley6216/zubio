@@ -33,6 +33,10 @@ module PwaEnvironment
     JS
   end
 
+  def offer_native_install
+    wait_until { fire_before_install_prompt; native_install_banner_suppressed? }
+  end
+
   def native_install_banner_suppressed?
     page.evaluate_script("window.__pwaNativeBannerSuppressed === true")
   end

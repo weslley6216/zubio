@@ -10,7 +10,7 @@ RSpec.describe "Owner install invite timing", type: :system, js: true do
     emulate_android
 
     sign_in_owner(owner)
-    fire_before_install_prompt
+    offer_native_install
     page.evaluate_async_script("setTimeout(arguments[0], 0)")
 
     expect(page).to have_css("[data-controller='pwa-install'][hidden]", visible: :all)
@@ -22,6 +22,7 @@ RSpec.describe "Owner install invite timing", type: :system, js: true do
     emulate_android
     sign_in_owner(owner)
     visit dashboard_url
+    offer_native_install
 
     visit dashboard_url
     wait_until { fire_before_install_prompt; page.has_css?("[data-pwa-install-target='action']:not([hidden])", wait: 0) }
