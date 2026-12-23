@@ -16,7 +16,6 @@ class Views::Owner::Services::Index < Views::Base
   COLUMN_SITUATION = "Situação".freeze
 
   PAGE_CLASS = "#{Components::Owner::Panel::CONTENT} grid gap-6 py-10 lg:py-8".freeze
-  BACK_LINK_CLASS = "lg:hidden".freeze
   HEADING_BLOCK_CLASS = "grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 leading-[normal] lg:items-end lg:gap-x-4".freeze
   HEADING_CLASS = "text-[22px] font-extrabold tracking-[-0.02em] text-ink lg:text-[28px]".freeze
   SUBTITLE_CLASS = "hidden text-[14px] text-ink-muted lg:col-start-1 lg:block".freeze
@@ -65,9 +64,9 @@ class Views::Owner::Services::Index < Views::Base
   def view_template
     render Views::Layouts::Application.new(title: "#{TITLE} · #{@tenant.name}", branding: @branding, flash_in_content: true, panel: true) do
       render Components::Owner::Header.new(tenant: @tenant, branding: @branding, current_section: @current_section, subtitle: @subtitle)
+      render Components::Owner::SectionTabs.new(current_section: @current_section)
       render Components::FlashBanner.new(container_class: "#{Components::Owner::Panel::CONTENT} grid gap-2 pt-4")
       main(class: PAGE_CLASS) do
-        div(class: BACK_LINK_CLASS) { render Components::Owner::SettingsBackLink.new }
         render_heading
         @services.empty? ? render_empty_state : render_catalog
       end

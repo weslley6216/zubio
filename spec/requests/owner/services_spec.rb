@@ -7,14 +7,37 @@ RSpec.describe "Owner services catalog", type: :request do
   let(:service_fields) { { name: "Corte feminino", description: "", duration_minutes: "45", price: "90,00" } }
 
   describe "GET /owner/services" do
-    it "offers the way back to settings above the heading, as the brand screens do" do
+    it "drops the way back to settings from the content, the section bar leads out now" do
       sign_in_owner(owner)
 
       get owner_services_path
 
-      back = Nokogiri::HTML5(response.body).at_css("main a[href='#{owner_settings_path}']")
-      expect(back).to be_present
-      expect(back.text).to include(Components::Owner::SettingsBackLink::LABEL)
+      document = Nokogiri::HTML5(response.body)
+      expect(document.at_css("main a[href='#{owner_settings_path}']")).to be_nil
+      expect(document.at_css("[data-section-tabs] a[href='#{owner_settings_path}']").text).to eq(Components::Owner::SectionTabs::BRAND_LABEL)
+    end
+
+    it "sets the section bar under the header with serviços as the current tab" do
+      sign_in_owner(owner)
+
+      get owner_services_path
+
+      tabs = Nokogiri::HTML5(response.body).at_css("[data-section-tabs]").css("a")
+      expect(tabs.map(&:text)).to eq([ "Painel", "Serviços", "Horários", "Marca" ])
+      expect(tabs.map { |tab| tab["href"] }).to eq([ owner_appointments_path, owner_services_path, edit_owner_working_hours_path, owner_settings_path ])
+      expect(tabs.select { |tab| tab["aria-current"] == "page" }.map(&:text)).to eq([ "Serviços" ])
+    end
+
+    it "keeps the header menu beside the new section bar" do
+      sign_in_owner(owner)
+
+      get owner_services_path
+
+      document = Nokogiri::HTML5(response.body)
+      expect(document.at_css("[data-section-tabs]")).to be_present
+      menu = document.at_css("[data-owner-menu]")
+      expect(menu).to be_present
+      expect(menu.text).to include(Components::Owner::Header::SETTINGS_LABEL, Components::Owner::Header::CLIENTS_LABEL)
     end
 
     it "lists every service with its duration in minutes beside a clock and its price" do
