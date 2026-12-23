@@ -63,6 +63,6 @@ RSpec.describe "Owner login screen", type: :system, js: true do
     visit new_owner_session_url(host: "#{tenant.subdomain}.zubio.com.br")
 
     expect(contrast_against("button[data-action='password-visibility#toggle']", "[data-surface]"))
-      .to be >= Branding::ColorScale::MIN_NON_TEXT_CONTRAST
+      .to be >= Branding::ColorScale::MIN_CONTRAST
   end
 end

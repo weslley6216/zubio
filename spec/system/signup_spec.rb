@@ -48,6 +48,6 @@ RSpec.describe "Signup", type: :system, js: true do
     visit new_signup_url(host: Tenant::PLATFORM_HOST)
 
     expect(contrast_against("button[data-action='password-visibility#toggle']", "[data-panel]"))
-      .to be >= Branding::ColorScale::MIN_NON_TEXT_CONTRAST
+      .to be >= Branding::ColorScale::MIN_CONTRAST
   end
 end
