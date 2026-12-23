@@ -66,14 +66,7 @@ RSpec.describe "Public establishment showcase appearance", type: :system, js: tr
 
     hours = find("[data-opening-hours]")
     expect(hours.text).to eq("Ter a Dom · 09:00–18:00")
-    line_count = page.evaluate_script(<<~JS)
-      (() => {
-        const range = document.createRange();
-        range.selectNodeContents(document.querySelector('[data-opening-hours]'));
-        return new Set([ ...range.getClientRects() ].map((rect) => Math.round(rect.top))).size;
-      })()
-    JS
-    expect(line_count).to eq(1)
+    expect(hours).to fit_on_one_line
     expect(hours.evaluate_script("this.scrollWidth <= this.clientWidth")).to be(true)
     expect(page).to fit_the_phone_width
   end
@@ -82,21 +75,14 @@ RSpec.describe "Public establishment showcase appearance", type: :system, js: tr
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
     create(:branding, :with_background, tenant: tenant)
     professional = create(:professional, tenant: tenant)
-    [ 1, 2, 4, 5, 6 ].each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
+    [ 0, 1, 3, 4, 5 ].each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
     create(:service, tenant: tenant, name: "Corte")
 
     visit "http://#{tenant.subdomain}.zubio.com.br/"
 
     hours = find("[data-opening-hours]")
-    expect(hours.text).to eq("Seg, Ter, Qui a Sáb · 09:00–18:00")
-    line_count = page.evaluate_script(<<~JS)
-      (() => {
-        const range = document.createRange();
-        range.selectNodeContents(document.querySelector('[data-opening-hours]'));
-        return new Set([ ...range.getClientRects() ].map((rect) => Math.round(rect.top))).size;
-      })()
-    JS
-    expect(line_count).to eq(1)
+    expect(hours.text).to eq("Dom, Seg, Qua a Sex · 09:00–18:00")
+    expect(hours).to fit_on_one_line
     expect(hours.evaluate_script("this.scrollWidth > this.clientWidth")).to be(true)
     expect(hours.evaluate_script("getComputedStyle(this).textOverflow")).to eq("ellipsis")
     expect(page).to fit_the_phone_width

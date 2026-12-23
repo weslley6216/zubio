@@ -47,16 +47,7 @@ RSpec.describe "Owner appointment detail", type: :system, js: true do
 
     click_on "Ana Paula Ribeiro"
 
-    find("turbo-frame#appointment_detail section", text: "09:45 – 10:30")
-    line_count = page.evaluate_script(<<~JS)
-      (() => {
-        const time = [ ...document.querySelectorAll('turbo-frame#appointment_detail section span') ].find((span) => span.textContent.trim() === '09:45 – 10:30');
-        const range = document.createRange();
-        range.selectNodeContents(time);
-        return new Set([ ...range.getClientRects() ].map((rect) => Math.round(rect.top))).size;
-      })()
-    JS
-    expect(line_count).to eq(1)
+    expect(find("turbo-frame#appointment_detail section span", text: "09:45 – 10:30", exact_text: true)).to fit_on_one_line
   end
 
   it "opens the detail from the agenda on the phone" do
