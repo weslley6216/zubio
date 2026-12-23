@@ -134,7 +134,7 @@ RSpec.describe "Application layout branding", type: :request do
     expect(document.at_css("body[data-panel]")).to be_present
     theme_colors = document.css('meta[name="theme-color"]')
     expect(theme_colors.map { |meta| meta["media"] }).to contain_exactly("(prefers-color-scheme: light)", "(prefers-color-scheme: dark)")
-    expect(theme_colors.map { |meta| meta["content"] }).to contain_exactly("#B58128", "#201d16")
+    expect(theme_colors.map { |meta| meta["content"] }).to contain_exactly("#ffffff", "#141e27")
   end
 
   it "leaves the document without the panel theme and with a single theme-color when the view does not opt in" do

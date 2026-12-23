@@ -566,7 +566,7 @@ RSpec.describe Branding, type: :model do
       expect(branding.stylesheet).to end_with("}")
     end
 
-    it "declara os neutros do produto no claro e a superfície neutra nos dois blocos escuros" do
+    it "declares the product neutrals in light and the neutral surface in both dark blocks" do
       branding = build(:branding, brand_600: "#B58128")
 
       stylesheet = branding.stylesheet
@@ -606,7 +606,7 @@ RSpec.describe Branding, type: :model do
   end
 
   describe "#panel_theme_colors" do
-    it "usa as superfícies neutras do produto, iguais para qualquer marca" do
+    it "uses the product's neutral surfaces, the same for any brand" do
       branding = build(:branding, brand_600: "#B58128")
 
       expect(branding.panel_theme_colors).to eq(light: "#ffffff", dark: "#141e27")
