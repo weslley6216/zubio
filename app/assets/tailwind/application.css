@@ -179,6 +179,25 @@
     outline: 2px solid var(--brand-accent);
     outline-offset: 2px;
   }
+
+  .autofill-surface:-webkit-autofill,
+  .autofill-surface:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--ink);
+    -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+    caret-color: var(--ink);
+  }
+  .autofill-white:-webkit-autofill,
+  .autofill-white:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--theme-on-card);
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+    caret-color: var(--theme-on-card);
+  }
+  .autofill-card:-webkit-autofill,
+  .autofill-card:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--theme-on-card);
+    -webkit-box-shadow: 0 0 0 1000px var(--theme-card) inset;
+    caret-color: var(--theme-on-card);
+  }
 }
 
 .turbo-progress-bar {

@@ -75,8 +75,9 @@ class Views::Client::AccountPhones::New < Views::Base
         end
         div(class: DIVIDER_CLASS)
         div(class: FIELD_WRAPPER_CLASS) do
-          label(class: FIELD_LABEL_CLASS) { PHONE_LABEL }
-          input(type: "tel", name: "phone", placeholder: PHONE_PLACEHOLDER, class: FIELD_CLASS)
+          label(for: "phone", class: FIELD_LABEL_CLASS) { PHONE_LABEL }
+          input(type: "tel", name: "phone", id: "phone", placeholder: PHONE_PLACEHOLDER, class: [ FIELD_CLASS, "autofill-card" ],
+            data: { controller: "phone-format", action: "input->phone-format#format" })
           render Components::Form::Errors.new(messages: @client ? @client.errors[:phone] : [])
         end
       end
