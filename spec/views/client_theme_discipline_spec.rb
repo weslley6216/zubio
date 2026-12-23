@@ -6,7 +6,7 @@ RSpec.describe "Client theme discipline" do
   end
 
   it "keeps every client view off the neutral palette, except the neutral Google hand-off screen" do
-    sources = Dir[Rails.root.join("app/views/client/**/*.rb")] - [Rails.root.join("app/views/client/auth/redirect.rb").to_s]
+    sources = Dir[Rails.root.join("app/views/client/**/*.rb")] - [ Rails.root.join("app/views/client/auth/redirect.rb").to_s ]
 
     offenders = sources.select { |path| File.read(path).match?(neutral_palette) }
 
