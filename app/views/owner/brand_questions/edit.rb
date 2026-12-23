@@ -17,12 +17,12 @@ class Views::Owner::BrandQuestions::Edit < Views::Base
     render Views::Layouts::Application.new(title: "Marca · #{@tenant.name}", branding: @branding, page_stylesheet: @page_stylesheet, flash_in_content: true, panel: true) do
       render Components::Owner::Header.new(tenant: @tenant, branding: @branding, current_section: @current_section, subtitle: @subtitle)
       render Components::FlashBanner.new(container_class: "#{Components::Owner::Panel::CONTENT} grid gap-2 pt-4")
-      main(class: Components::Owner::FormCard::PAGE_CLASS) do
+      main(class: page_class) do
         render Components::Owner::SettingsBackLink.new
-        section(aria_labelledby: @body::HEADING_ID, data: preview_data, class: Components::Owner::FormCard::CARD_CLASS) do
-          form_with(url: @url, method: :patch, multipart: true, class: Components::Owner::FormCard::FORM_CLASS) do |form|
+        section(aria_labelledby: @body::HEADING_ID, data: preview_data, class: card_class) do
+          form_with(url: @url, method: :patch, multipart: true, class: form_class) do |form|
             render @body.new(tenant: @tenant, branding: @branding)
-            form.submit(SUBMIT_LABEL, class: PLATFORM_SUBMIT, data: { turbo_submits_with: "Enviando…" })
+            form.submit(SUBMIT_LABEL, class: submit_class, data: { turbo_submits_with: "Enviando…" })
           end
         end
       end
@@ -30,6 +30,14 @@ class Views::Owner::BrandQuestions::Edit < Views::Base
   end
 
   private
+
+  def page_class = Components::Owner::FormCard::PAGE_CLASS
+
+  def card_class = Components::Owner::FormCard::CARD_CLASS
+
+  def form_class = Components::Owner::FormCard::FORM_CLASS
+
+  def submit_class = PLATFORM_SUBMIT
 
   def preview_data
     { panel: true, preview_bg: @branding.brand_background.presence || "none", preview_accent: @branding.brand_600 }

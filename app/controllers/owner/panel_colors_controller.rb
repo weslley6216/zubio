@@ -2,6 +2,7 @@ class Owner::PanelColorsController < Owner::BrandQuestionsController
   self.panel_subtitle = "Configurações"
   self.notice_message = "Painel atualizado.".freeze
   self.question_body = Components::Owner::BrandQuestion::PanelColor
+  self.question_view = Views::Owner::PanelColors::Edit
 
   private
 

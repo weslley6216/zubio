@@ -6,6 +6,7 @@ class Owner::BrandQuestionsController < Owner::BaseController
   self.panel_subtitle = "Minha marca"
 
   class_attribute :question_body, instance_writer: false
+  class_attribute :question_view, default: Views::Owner::BrandQuestions::Edit, instance_writer: false
   class_attribute :notice_message, default: NOTICE, instance_writer: false
 
   def edit
@@ -25,7 +26,7 @@ class Owner::BrandQuestionsController < Owner::BaseController
   private
 
   def frame(branding)
-    Views::Owner::BrandQuestions::Edit.new(
+    question_view.new(
       tenant: ActsAsTenant.current_tenant,
       branding: branding,
       current_section: panel_section,
