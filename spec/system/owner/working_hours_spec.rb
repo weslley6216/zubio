@@ -14,7 +14,7 @@ RSpec.describe "Owner working hours", type: :system, js: true do
 
       expect(page).to have_css("[data-day='2'] input[name='working_hours[2][active]'][checked]", visible: :all)
       expect(page).to have_text("Terça")
-      expect(contrast_ratio("[data-day='2'] span")).to be >= Branding::ColorScale::MIN_CONTRAST
+      expect(contrast_against("[data-day='2'] span", "[data-day='2']")).to be >= Branding::ColorScale::MIN_CONTRAST
       expect(page).to fit_the_phone_width
     end
   end
@@ -100,5 +100,126 @@ RSpec.describe "Owner working hours", type: :system, js: true do
     visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
 
     expect(page).to keep_fields_zoom_safe
+  end
+
+  it "keeps the closed days grouped on a phone" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    owner = create(:user, tenant: tenant)
+    professional = create(:professional, tenant: tenant, user: owner)
+    ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "18:00" ] ]) }
+    sign_in_owner(owner)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+
+    expect(page).to have_css("[data-closed-days] summary", visible: :visible)
+    expect(page).to have_css("[data-closed-label]", visible: :hidden)
+    expect(page).to have_css("[data-schedule-tabs]", visible: :hidden)
+    expect(page).to fit_the_phone_width
+  end
+
+  describe "desktop layout" do
+    it "lays the expediente and the break side by side on the desktop" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant)
+      professional = create(:professional, tenant: tenant, user: owner)
+      ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "12:00" ], [ "13:00", "18:00" ] ]) }
+      sign_in_owner(owner)
+      emulate_desktop_screen(width: 1280)
+
+      visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+
+      opens_top = page.evaluate_script("document.querySelector(\"[data-day='2'] [data-field='opens_at']\").getBoundingClientRect().top")
+      break_top = page.evaluate_script("document.querySelector(\"[data-day='2'] [data-field='break_starts_at']\").getBoundingClientRect().top")
+      expect(opens_top).to eq(break_top)
+    end
+
+    it "offers + Intervalo beside the expediente on the desktop" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant)
+      professional = create(:professional, tenant: tenant, user: owner)
+      ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(5 => [ [ "09:00", "18:00" ] ]) }
+      sign_in_owner(owner)
+      emulate_desktop_screen(width: 1280)
+
+      visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+
+      opens_center = page.evaluate_script(<<~JS)
+        (({ top, height }) => top + height / 2)(document.querySelector("[data-day='5'] [data-field='opens_at']").getBoundingClientRect())
+      JS
+      add_break_center = page.evaluate_script(<<~JS)
+        (({ top, height }) => top + height / 2)(document.querySelector("[data-day='5'] [data-add-break]").getBoundingClientRect())
+      JS
+      expect(add_break_center).to be_within(1).of(opens_center)
+    end
+
+    it "gives each closed day its own row in week order on the desktop" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant)
+      professional = create(:professional, tenant: tenant, user: owner)
+      ActsAsTenant.with_tenant(tenant) do
+        professional.replace_working_hours!(1 => [ [ "09:00", "18:00" ] ], 2 => [ [ "09:00", "18:00" ] ], 4 => [ [ "09:00", "18:00" ] ], 5 => [ [ "09:00", "18:00" ] ], 6 => [ [ "09:00", "18:00" ] ])
+      end
+      sign_in_owner(owner)
+      emulate_desktop_screen(width: 1280)
+
+      visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+
+      tops = (0..6).map { |weekday| page.evaluate_script("document.querySelector(\"[data-day='#{weekday}']\").getBoundingClientRect().top") }
+      expect(tops).to eq(tops.sort)
+      expect(page.evaluate_script("getComputedStyle(document.querySelector(\"[data-day='0'] [data-closed-label]\")).display")).not_to eq("none")
+      expect(page.evaluate_script("getComputedStyle(document.querySelector(\"[data-day='3'] [data-closed-label]\")).display")).not_to eq("none")
+      expect(page).to have_css("[data-closed-days] summary", visible: :hidden)
+    end
+
+    it "hides the break on − on the desktop" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant)
+      professional = create(:professional, tenant: tenant, user: owner)
+      ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(3 => [ [ "09:00", "12:00" ], [ "13:00", "18:00" ] ]) }
+      sign_in_owner(owner)
+      emulate_desktop_screen(width: 1280)
+
+      visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+      within("[data-day='3']") { find("button[aria-label='Tirar o intervalo']").click }
+
+      expect(page).to have_css("[data-day='3'] [data-break]", visible: :hidden)
+      expect(page).to have_css("[data-day='3'] [data-add-break]", visible: :visible)
+    end
+
+    it "tints the refused row and saves nothing" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant)
+      professional = create(:professional, tenant: tenant, user: owner)
+      ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "18:00" ] ], 4 => [ [ "09:00", "18:00" ] ]) }
+      sign_in_owner(owner)
+      emulate_desktop_screen(width: 1280)
+
+      visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+      within("[data-day='4']") do
+        find("[data-add-break]").click
+        fill_in "Início do intervalo", with: "17:30"
+        fill_in "Fim do intervalo", with: "18:30"
+      end
+      click_button Views::Owner::WorkingHours::Edit::SUBMIT_LABEL
+
+      expect(page).to have_text(Owner::WorkingHoursController::REFUSED)
+      expect(computed_hex("[data-day='4']", "backgroundColor")).to eq("#FEF3F2")
+      expect(computed_hex("[data-day='2']", "backgroundColor")).not_to eq("#FEF3F2")
+      saved_hours = ActsAsTenant.with_tenant(tenant) { professional.working_hours.for_weekday(4).ordered.to_a }
+      expect(saved_hours.map { |working_hour| [ working_hour.opens_at.strftime("%H:%M"), working_hour.closes_at.strftime("%H:%M") ] }).to eq([ [ "09:00", "18:00" ] ])
+    end
+
+    it "reaches the days off through the tab" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, :with_professional, tenant: tenant)
+      sign_in_owner(owner)
+      emulate_desktop_screen(width: 1280)
+
+      visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+      within("[data-schedule-tabs]") { click_link Components::Owner::ScheduleTabs::EXCEPTIONS_LABEL }
+
+      expect(page).to have_current_path(owner_schedule_exceptions_path)
+    end
+
   end
 end
