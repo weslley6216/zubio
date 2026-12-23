@@ -1,8 +1,8 @@
 class Branding::Palette
   extend StylesheetProducer
 
-  BACKGROUNDS = %w[#16324A #F6EEF2 #1F4D3A #2B2B2B #F4F6F8].freeze
-  ACCENTS = %w[#F0617A #8E4B6B #F2B33D #4FB3A9 #FFFFFF].freeze
+  BACKGROUNDS = %w[#16324A #1F4D3A #14181F #F6EEF2 #F4F6F8].freeze
+  ACCENTS = %w[#F0617A #F2B33D #4FB3A9 #5B9BFF #FFFFFF].freeze
   PANEL = %w[#1D4ED8 #0F766E #6D28D9 #334155 #F9C5D9].freeze
 
   SUGGESTIONS = { brand_background: BACKGROUNDS, brand_600: ACCENTS, panel_color: PANEL }.freeze
