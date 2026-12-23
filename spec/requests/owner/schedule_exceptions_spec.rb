@@ -114,6 +114,59 @@ RSpec.describe "Owner schedule exceptions", type: :request do
       expect(document.at_css("nav a[aria-current='page']").text).to eq(Components::Owner::Header::WORKING_HOURS_LABEL)
     end
 
+    it "heads the screen with the prancheta title and subtitle" do
+      create(:professional, tenant: tenant, user: owner)
+      sign_in_owner(owner)
+
+      get owner_schedule_exceptions_path
+
+      heading = Nokogiri::HTML5(response.body).at_css("main h1")
+      expect(heading.text).to eq("Dias diferentes do normal")
+      expect(heading.next_element.text).to eq("Nesses dias sua agenda não oferece o horário de sempre.")
+    end
+
+    it "titles the registration card" do
+      create(:professional, tenant: tenant, user: owner)
+      sign_in_owner(owner)
+
+      get owner_schedule_exceptions_path
+
+      form = Nokogiri::HTML5(response.body).at_css(%(form[action="#{owner_schedule_exceptions_path}"]))
+      expect(form.at_css("[data-card-title]").text).to eq("Registrar exceção")
+    end
+
+    it "invites to the first date without pointing at where the form sits" do
+      create(:professional, tenant: tenant, user: owner)
+      sign_in_owner(owner)
+
+      get owner_schedule_exceptions_path
+
+      empty_state = Nokogiri::HTML5(response.body).at_css("[data-empty] p")
+      expect(empty_state.text).to eq("Registre a primeira data em que você não atende ou atende diferente.")
+    end
+
+    it "names the icon-only remove button for screen readers" do
+      professional = create(:professional, tenant: tenant, user: owner)
+      create(:schedule_exception, tenant: tenant, professional: professional)
+      sign_in_owner(owner)
+
+      get owner_schedule_exceptions_path
+
+      remove_button = Nokogiri::HTML5(response.body).at_css("[data-exception] button")
+      expect(remove_button["aria-label"]).to eq("Remover")
+    end
+
+    it "marks the Folgas e feriados tab as current" do
+      create(:professional, tenant: tenant, user: owner)
+      sign_in_owner(owner)
+
+      get owner_schedule_exceptions_path
+
+      tab_bars = Nokogiri::HTML5(response.body).css("[data-schedule-tabs]")
+      expect(tab_bars.map { |tab_bar| tab_bar["data-schedule-tabs"] }).to contain_exactly("bar", "inline")
+      expect(tab_bars.map { |tab_bar| tab_bar.css("a[aria-current='page']").map(&:text) }).to all(eq([ "Folgas e feriados" ]))
+    end
+
     it "sends an anonymous visitor to the login with no date in the response" do
       professional = create(:professional, tenant: tenant, user: owner)
       create(:schedule_exception, tenant: tenant, professional: professional, occurs_on: Date.current.next_week(:monday))
