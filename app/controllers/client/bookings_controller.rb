@@ -13,7 +13,7 @@ class Client::BookingsController < Client::BaseController
 
   def new
     service = Service.active.find(params[:service_id])
-    render_schedule(service: service, selected_day: parsed_day)
+    render_schedule(service: service, selected_day: (parsed_starts_at&.to_date || parsed_day), requested_slot: parsed_starts_at)
   end
 
   def create
@@ -80,7 +80,7 @@ class Client::BookingsController < Client::BaseController
     ), status: :unprocessable_content
   end
 
-  def render_schedule(service:, selected_day: nil, selected_slot: nil, client_name: nil, client_phone: nil, client: nil, status: :ok)
+  def render_schedule(service:, selected_day: nil, selected_slot: nil, requested_slot: nil, client_name: nil, client_phone: nil, client: nil, status: :ok)
     tenant = ActsAsTenant.current_tenant
     availability = current_professional && Professional::Availability.new(professional: current_professional, service: service, dates: Appointment.booking_window)
 
@@ -95,16 +95,26 @@ class Client::BookingsController < Client::BaseController
 
     if turbo_frame_request?
       return render Components::Client::Bookings::Grid.new(
-        service: service, slots: slots.fetch(chosen), taken_slots: availability.taken_slots_by_date.fetch(chosen),
+        slots: slots.fetch(chosen), taken_slots: availability.taken_slots_by_date.fetch(chosen),
         reason: reasons.fetch(chosen), selected_slot: resolved_slot
       ), status: status
+    end
+
+    slot_taken = false
+    if requested_slot && requested_slot.to_date == chosen
+      if slots.fetch(chosen).include?(requested_slot)
+        resolved_slot = requested_slot
+      elsif availability.taken_slots_by_date.fetch(chosen).include?(requested_slot)
+        resolved_slot = availability.nearest_free(requested_slot)
+        slot_taken = true
+      end
     end
 
     render Views::Client::Bookings::New.new(
       service: service, tenant: tenant, branding: current_branding, published: true,
       days: Appointment.booking_window.to_a, reasons: reasons, selected_day: chosen,
       slots: slots.fetch(chosen), taken_slots: availability.taken_slots_by_date.fetch(chosen), reason: reasons.fetch(chosen),
-      selected_slot: resolved_slot, client_name: client_name, client_phone: client_phone,
+      selected_slot: resolved_slot, slot_taken: slot_taken, client_name: client_name, client_phone: client_phone,
       name_errors: client ? client.errors[:name] : [], phone_errors: client ? client.errors[:phone] : [],
       signed_in: current_client.present?
     ), status: status

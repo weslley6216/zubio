@@ -11,9 +11,10 @@ class Views::Client::Bookings::New < Views::Base
   DATA_STEP = "Seus dados".freeze
   NAME_LABEL = "Nome".freeze
   NAME_PLACEHOLDER = "Como você se chama".freeze
-  PHONE_LABEL = "Celular".freeze
+  PHONE_LABEL = "WhatsApp".freeze
   PHONE_PLACEHOLDER = "(11) 90000-0000".freeze
-  DATA_HINT = "Sem senha, sem cadastro.".freeze
+  CHOOSE_TIME_PROMPT = "Escolha um horário".freeze
+  DATA_DIVIDER = "ou sem conta".freeze
   SLOT_TAKEN_NOTICE = "Esse horário acabou de ser ocupado. Escolha outro.".freeze
   SLOT_TAKEN_NOTICE_CLASS = "text-[12px] font-bold text-(--theme-danger-on-bg)".freeze
 
@@ -42,19 +43,23 @@ class Views::Client::Bookings::New < Views::Base
   DAY_WEEKDAY_FREE_CLASS = "text-(--theme-on-card)".freeze
   DAY_NUMBER_CLASS = "text-[17px] font-extrabold".freeze
   HINT_CLASS = "text-[12px] text-(--theme-on-bg-muted)".freeze
-  DATA_HINT_CLASS = "text-[12px] text-(--theme-on-bg-muted)".freeze
   UNPUBLISHED_CLASS = "rounded-xl bg-(--theme-card) p-6 text-[14px] text-(--theme-on-card-muted)".freeze
   CONFIRM_BAR_CLASS = "sticky bottom-0 -mt-[100px] flex items-center gap-3 border-t border-(--theme-ghost) bg-(--theme-bg) px-5 pt-3.5 pb-[calc(22px+env(safe-area-inset-bottom,0px))] text-(--theme-on-bg)".freeze
   CONFIRM_NAME_CLASS = "text-[14px] font-extrabold".freeze
   CONFIRM_META_CLASS = "text-[12px] tabular-nums text-(--theme-on-bg-muted)".freeze
+  CONFIRM_PROMPT_CLASS = CONFIRM_META_CLASS
   CONFIRM_SUMMARY_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5".freeze
-  CONFIRM_BUTTON_CLASS = "min-h-12 flex-none rounded-xl bg-(--theme-accent) px-5 text-[15px] font-extrabold text-(--theme-on-accent) disabled:bg-(--theme-card-chip) disabled:text-(--theme-on-card-muted)".freeze
+  CONFIRM_BUTTON_CLASS = "min-h-[50px] flex-none rounded-xl bg-(--theme-accent) px-4 text-[15px] font-extrabold text-(--theme-on-accent) disabled:bg-(--theme-card-chip) disabled:text-(--theme-on-card-muted)".freeze
+  DATA_CARD_CLASS = "rounded-2xl bg-(--theme-card) p-3 text-(--theme-on-card)".freeze
+  DATA_COLUMN_CLASS = "flex flex-col gap-3 p-1".freeze
+  DATA_DIVIDER_CLASS = "flex items-center gap-2.5 text-[12px] text-(--theme-on-card-muted)".freeze
+  DATA_DIVIDER_LINE_CLASS = "h-px flex-1 bg-(--theme-card-line)".freeze
   FIELD_WRAPPER_CLASS = "flex flex-col gap-1.5".freeze
-  FIELD_LABEL_CLASS = "text-[11px] font-bold uppercase tracking-[0.06em] text-(--theme-on-bg-muted)".freeze
-  FIELD_CLASS = "min-h-[46px] w-full rounded-lg border border-(--theme-field-line) bg-(--theme-card-chip) px-3 text-base text-(--theme-on-card) placeholder:text-(--theme-on-card-muted) focus:outline-none focus:ring-2 focus:ring-(--theme-focus)".freeze
+  FIELD_LABEL_CLASS = "text-[12px] font-bold text-(--theme-on-card-muted)".freeze
+  FIELD_CLASS = "min-h-[48px] w-full rounded-[10px] border border-(--theme-field-line) bg-white px-3.5 text-base font-medium text-(--theme-on-card) placeholder:text-(--theme-on-card-muted) focus:outline-none focus:ring-2 focus:ring-(--theme-focus)".freeze
 
   def initialize(service:, tenant:, branding:, published:, days: [], reasons: {}, selected_day: nil, slots: [], taken_slots: [], reason: nil,
-    selected_slot: nil, client_name: nil, client_phone: nil, name_errors: [], phone_errors: [], signed_in: false)
+    selected_slot: nil, slot_taken: false, client_name: nil, client_phone: nil, name_errors: [], phone_errors: [], signed_in: false)
     @service = service
     @tenant = tenant
     @branding = branding
@@ -66,6 +71,7 @@ class Views::Client::Bookings::New < Views::Base
     @taken_slots = taken_slots
     @reason = reason
     @selected_slot = selected_slot
+    @slot_taken = slot_taken
     @client_name = client_name
     @client_phone = client_phone
     @name_errors = name_errors
@@ -107,8 +113,8 @@ class Views::Client::Bookings::New < Views::Base
     end
   end
 
-  def render_step(number, title, &)
-    div(class: STEP_CLASS) do
+  def render_step(number, title, hidden: false, step_data: {}, &)
+    div(class: STEP_CLASS, hidden: hidden, data: step_data) do
       div(class: STEP_LABEL_ROW_CLASS) do
         span(class: STEP_NUMBER_CLASS) { number }
         span(class: STEP_TITLE_CLASS) { title }
@@ -146,9 +152,9 @@ class Views::Client::Bookings::New < Views::Base
       end
       render_step("3", TIME_STEP) do
         render Components::Client::Bookings::Grid.new(
-          service: @service, slots: @slots, taken_slots: @taken_slots, reason: @reason, selected_slot: @selected_slot
+          slots: @slots, taken_slots: @taken_slots, reason: @reason, selected_slot: @selected_slot
         )
-        p(class: SLOT_TAKEN_NOTICE_CLASS, hidden: true, role: "status",
+        p(class: SLOT_TAKEN_NOTICE_CLASS, hidden: !@slot_taken, role: "status",
           data: { slot_taken_notice: true, slot_selector_target: "takenNotice" }) { SLOT_TAKEN_NOTICE }
       end
     end
@@ -210,12 +216,27 @@ class Views::Client::Bookings::New < Views::Base
   end
 
   def render_data_step
-    render_step("4", DATA_STEP) do
-      render_field(name: "name", caption: NAME_LABEL, placeholder: NAME_PLACEHOLDER, value: @client_name, errors: @name_errors)
-      render_field(name: "phone", caption: PHONE_LABEL, placeholder: PHONE_PLACEHOLDER, value: @client_phone, errors: @phone_errors, inputmode: "tel")
-      p(class: DATA_HINT_CLASS) { DATA_HINT }
+    render_step("4", DATA_STEP, hidden: @selected_slot.nil?, step_data: { slot_selector_target: "dataStep" }) do
+      div(class: DATA_CARD_CLASS) do
+        div(class: DATA_COLUMN_CLASS) do
+          render Components::Client::GoogleButton.new(href: google_sign_in_href, variant: :booking)
+          render_data_divider
+          render_field(name: "name", caption: NAME_LABEL, placeholder: NAME_PLACEHOLDER, value: @client_name, errors: @name_errors)
+          render_field(name: "phone", caption: PHONE_LABEL, placeholder: PHONE_PLACEHOLDER, value: @client_phone, errors: @phone_errors, inputmode: "tel")
+        end
+      end
     end
   end
+
+  def render_data_divider
+    div(class: DATA_DIVIDER_CLASS) do
+      span(class: DATA_DIVIDER_LINE_CLASS)
+      plain DATA_DIVIDER
+      span(class: DATA_DIVIDER_LINE_CLASS)
+    end
+  end
+
+  def google_sign_in_href = client_google_sign_in_path(service: @service.id, starts_at: @selected_slot&.iso8601)
 
   def render_field(name:, caption:, placeholder:, value:, errors:, inputmode: nil)
     div(class: FIELD_WRAPPER_CLASS, data: { field: name }) do
@@ -229,7 +250,10 @@ class Views::Client::Bookings::New < Views::Base
     div(class: CONFIRM_BAR_CLASS) do
       div(class: CONFIRM_SUMMARY_CLASS) do
         span(class: CONFIRM_NAME_CLASS) { @service.name }
-        span(class: CONFIRM_META_CLASS, data: { summary: true }) { render_summary }
+        span(class: CONFIRM_PROMPT_CLASS, hidden: @selected_slot ? true : false,
+          data: { summary_prompt: true, slot_selector_target: "prompt" }) { CHOOSE_TIME_PROMPT }
+        span(class: CONFIRM_META_CLASS, hidden: @selected_slot ? false : true,
+          data: { summary: true, slot_selector_target: "summary" }) { render_summary }
       end
       button(type: "submit", disabled: @selected_slot.nil?, class: CONFIRM_BUTTON_CLASS,
         data: { confirm_bar: true, slot_selector_target: "submit", submit_lock_target: "button" }) { confirm_label }

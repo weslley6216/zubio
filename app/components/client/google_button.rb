@@ -1,14 +1,19 @@
 class Components::Client::GoogleButton < Components::Base
   GOOGLE_LABEL = "Continuar com o Google".freeze
-  GOOGLE_CLASS = "flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#747775] bg-white px-4 font-[Roboto,_system-ui,_sans-serif] text-[14px] font-medium text-[#1f1f1f]".freeze
+  GOOGLE_BASE_CLASS = "flex w-full items-center justify-center border bg-white px-4".freeze
+  GOOGLE_VARIANT_CLASSES = {
+    standard: "min-h-[44px] gap-2.5 rounded-[10px] border-[#747775] font-[Roboto,_system-ui,_sans-serif] text-[14px] font-medium text-[#1f1f1f]",
+    booking: "min-h-[48px] gap-2 rounded-xl border-(--theme-field-line) text-[15px] font-extrabold text-(--theme-on-card)"
+  }.freeze
   GOOGLE_ICON_CLASS = "h-[18px] w-[18px] flex-none".freeze
 
-  def initialize(href:)
+  def initialize(href:, variant: :standard)
     @href = href
+    @variant = variant
   end
 
   def view_template
-    a(href: @href, class: GOOGLE_CLASS, data: { turbo: false, google_button: true }) do
+    a(href: @href, class: [ GOOGLE_BASE_CLASS, GOOGLE_VARIANT_CLASSES.fetch(@variant) ], data: { turbo: false, google_button: true }) do
       render_google_icon
       plain GOOGLE_LABEL
     end

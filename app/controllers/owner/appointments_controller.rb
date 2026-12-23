@@ -69,7 +69,7 @@ class Owner::AppointmentsController < Owner::BaseController
 
     if turbo_frame_request?
       return render Components::Client::Bookings::Grid.new(
-        service: service, slots: slots.fetch(chosen), taken_slots: availability.taken_slots_by_date.fetch(chosen),
+        slots: slots.fetch(chosen), taken_slots: availability.taken_slots_by_date.fetch(chosen),
         reason: reasons.fetch(chosen), selected_slot: nil
       ), status: status
     end

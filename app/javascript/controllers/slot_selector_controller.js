@@ -3,12 +3,13 @@ import { Controller } from "@hotwired/stimulus"
 const SUMMARY_SEPARATOR = " · "
 
 export default class extends Controller {
-  static targets = ["slot", "input", "submit", "time", "day", "takenNotice"]
+  static targets = ["slot", "input", "submit", "time", "day", "takenNotice", "dataStep", "prompt", "summary"]
   static values = { label: { type: String, default: "Confirmar" }, includeDay: { type: Boolean, default: false }, day: String }
 
   connect() {
     const preselected = this.slotTargets.find((slot) => slot.getAttribute("aria-pressed") === "true")
-    if (preselected) this.#choose(preselected)
+    const noticeAlreadyShown = this.hasTakenNoticeTarget && !this.takenNoticeTarget.hidden
+    if (preselected) this.#choose(preselected, { keepNotice: noticeAlreadyShown })
   }
 
   select(event) { this.#choose(event.currentTarget) }
@@ -36,19 +37,51 @@ export default class extends Controller {
     this.submitTarget.textContent = this.#dayPrefix()
     if (this.hasTimeTarget) this.timeTarget.textContent = ""
     this.#hideNotice()
+    this.#hideData()
+    this.#hideSummary()
   }
 
-  #choose(slot) {
+  #choose(slot, { keepNotice = false } = {}) {
     this.slotTargets.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === slot)))
     this.inputTarget.value = slot.dataset.startsAt
     this.submitTarget.disabled = false
     this.submitTarget.textContent = `${this.#dayPrefix()} ${this.includeDayValue ? "às " : ""}${slot.dataset.time}`
     if (this.hasTimeTarget) this.timeTarget.textContent = `${slot.dataset.time}${SUMMARY_SEPARATOR}`
-    this.#hideNotice()
+    if (!keepNotice) this.#hideNotice()
+    this.#revealData()
+    this.#showSummary()
+    this.#carryTimeToGoogle(slot)
   }
 
   #hideNotice() {
     if (this.hasTakenNoticeTarget) this.takenNoticeTarget.hidden = true
+  }
+
+  #revealData() {
+    if (this.hasDataStepTarget) this.dataStepTarget.hidden = false
+  }
+
+  #hideData() {
+    if (this.hasDataStepTarget) this.dataStepTarget.hidden = true
+  }
+
+  #showSummary() {
+    if (this.hasPromptTarget) this.promptTarget.hidden = true
+    if (this.hasSummaryTarget) this.summaryTarget.hidden = false
+  }
+
+  #hideSummary() {
+    if (this.hasPromptTarget) this.promptTarget.hidden = false
+    if (this.hasSummaryTarget) this.summaryTarget.hidden = true
+  }
+
+  #carryTimeToGoogle(slot) {
+    const googleLink = this.element.querySelector("[data-google-button]")
+    if (!googleLink) return
+
+    const url = new URL(googleLink.href)
+    url.searchParams.set("starts_at", slot.dataset.startsAt)
+    googleLink.href = url.toString()
   }
 
   #dayPrefix() {

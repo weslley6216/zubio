@@ -31,6 +31,14 @@ RSpec.describe "Client Google sign-in start", type: :request do
     expect(Rack::Utils.parse_query(URI(response.location).query)["nonce"]).not_to eq(first_nonce)
   end
 
+  it "carries the chosen time to the platform Google entry" do
+    starts_at = Time.zone.local(2026, 9, 8, 10, 20).iso8601
+    get client_google_sign_in_path(service: service.id, starts_at: starts_at)
+
+    query = Rack::Utils.parse_query(URI(response.location).query)
+    expect(query).to include("starts_at" => starts_at)
+  end
+
   it "resolves the establishment from the host, never from a param" do
     other_tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
 

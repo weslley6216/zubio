@@ -129,9 +129,7 @@ class Views::Client::Establishments::Show < Views::Base
     end
   end
 
-  def service_href(service)
-    @authenticated ? new_client_service_booking_path(service) : new_client_session_path(service_id: service.id)
-  end
+  def service_href(service) = new_client_service_booking_path(service)
 
   def render_price(service)
     cents = service.public_price_cents

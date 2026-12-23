@@ -13,6 +13,13 @@ RSpec.describe "Client handoff", type: :request do
     expect(response).to redirect_to(new_client_service_booking_path(service.id))
   end
 
+  it "lands on the tapped service booking with the chosen time" do
+    starts_at = Time.zone.local(2026, 9, 8, 10, 20).iso8601
+    get client_handoff_path(token: client.handoff_token, service: service.id, starts_at: starts_at)
+
+    expect(response).to redirect_to(new_client_service_booking_path(service.id, starts_at: starts_at))
+  end
+
   it "sets a permanent, httponly client cookie on sign-in" do
     get client_handoff_path(token: client.handoff_token, service: service.id)
 

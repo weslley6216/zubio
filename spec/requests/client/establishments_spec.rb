@@ -25,7 +25,7 @@ RSpec.describe "Public establishment showcase", type: :request do
     get root_path
 
     links = Nokogiri::HTML5(response.body).css("a").map { |link| link["href"] }
-    expect(links).to include(new_client_session_path(service_id: service.id))
+    expect(links).to include(new_client_service_booking_path(service))
     expect(links).not_to include(new_owner_session_path)
   end
 
@@ -74,13 +74,13 @@ RSpec.describe "Public establishment showcase", type: :request do
     expect(response.body).not_to include("data-catalog")
   end
 
-  it "links a service card to the sign-in gate for a visitor" do
+  it "links a service card straight to booking for a visitor" do
     service = create(:service, tenant: tenant, name: "Corte feminino")
     host! "#{tenant.subdomain}.zubio.com.br"
 
     get root_path
 
-    expect(response.body).to include(%(href="#{new_client_session_path(service_id: service.id)}"))
+    expect(response.body).to include(%(href="#{new_client_service_booking_path(service)}"))
   end
 
   it "links a service card straight to booking for a signed-in client" do
