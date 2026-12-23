@@ -9,6 +9,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   GALLERY_LABEL = "Galeria".freeze
   CAMERA_LABEL = "Câmera".freeze
   CHANGE_LABEL = "Trocar imagem".freeze
+  PAGE_CARD_LABEL = "Na sua página".freeze
   REMOVE_LABEL = "Remover a logo".freeze
   UPLOAD_TITLE = "Escolher da galeria".freeze
   UPLOAD_SUBTITLE = "Ou tire uma foto agora.".freeze
@@ -37,6 +38,13 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   FULL_UPLOAD_CLASS = "mt-3.5 hidden flex-col items-center gap-[18px] rounded-2xl border border-line bg-surface px-5 py-[34px] " \
     "group-has-[[data-logo-target=preview]:not([hidden])]:flex".freeze
   CHANGE_PICKER_CLASS = "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-transparent px-4 text-[14px] font-extrabold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-zubio".freeze
+  PAGE_CARD_CLASS = "mt-3.5 hidden gap-3 rounded-2xl border border-line bg-surface p-4 group-has-[[data-logo-target=preview]:not([hidden])]:grid".freeze
+  PAGE_CARD_LABEL_CLASS = "#{SECTION_LABEL} leading-[normal] text-ink-subtle".freeze
+  PAGE_CARD_ROW_CLASS = "flex items-center gap-3".freeze
+  PAGE_CARD_LOGO_CLASS = "h-11 w-11 flex-none rounded-[10px] object-cover".freeze
+  PAGE_CARD_TEXT_CLASS = "grid min-w-0 gap-0.5".freeze
+  PAGE_CARD_NAME_CLASS = "truncate text-[15px] leading-[normal] font-extrabold text-ink".freeze
+  PAGE_CARD_HOST_CLASS = "truncate text-[12px] leading-[normal] text-ink-muted".freeze
   NO_LOGO_CARD_CLASS = "mt-4 grid gap-3 rounded-2xl border border-line bg-surface p-4".freeze
   NO_LOGO_LABEL_CLASS = "#{SECTION_LABEL} text-ink-subtle".freeze
   NO_LOGO_ROW_CLASS = "flex items-center gap-3".freeze
@@ -127,6 +135,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   def render_upload_area
     render_empty_upload_state
     render_full_upload_state
+    render_page_card
     p(class: ONBOARDING_STATE_CLASS, aria_live: "polite", data: { "logo-target": "state" })
     render Components::Form::Errors.new(messages: @branding.errors[:logo])
   end
@@ -148,6 +157,19 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
     div(class: FULL_UPLOAD_CLASS) do
       img(src: preview_src, alt: PREVIEW_ALT, hidden: !attached?, class: ONBOARDING_PREVIEW_CLASS, data: { "logo-target": "preview" })
       render_picker(CHANGE_LABEL, CHANGE_PICKER_CLASS, {})
+    end
+  end
+
+  def render_page_card
+    div(class: PAGE_CARD_CLASS, data: { logo_card: true }) do
+      span(class: PAGE_CARD_LABEL_CLASS) { PAGE_CARD_LABEL }
+      div(class: PAGE_CARD_ROW_CLASS) do
+        img(src: preview_src, alt: "", class: PAGE_CARD_LOGO_CLASS)
+        div(class: PAGE_CARD_TEXT_CLASS) do
+          span(class: PAGE_CARD_NAME_CLASS, data: { "brand-address-target": "namePreview" }) { @tenant.name }
+          span(class: PAGE_CARD_HOST_CLASS, data: { "brand-address-target": "address" }) { Tenant::PLATFORM_HOST }
+        end
+      end
     end
   end
 

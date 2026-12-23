@@ -249,6 +249,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(page).to have_content("Escolher da galeria")
     expect(page).to have_button("Pular por enquanto")
     expect(page).to have_no_content("Ficou boa?")
+    expect(page).to have_no_css("[data-logo-card]")
   end
 
   it "turns the uploaded logo into the centerpiece with 'Ficou boa?' and 'Trocar imagem'" do
@@ -265,6 +266,40 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(computed("[data-logo-target='preview']", "width")).to eq("132px")
     expect(page).to have_no_button("Pular por enquanto")
     expect(page).to fit_the_phone_width
+  end
+
+  it "shows the uploaded logo beside the typed name and address, as on the public page" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+
+    find("input[type=file]", visible: :all, match: :first).attach_file(Rails.root.join("spec/fixtures/files/logo.png"))
+
+    card = find("[data-logo-card]")
+    expect(card).to have_content(/na sua página/i)
+    expect(card).to have_content("Barbearia do Zé")
+    expect(card).to have_content("barbearia-do-ze.zubio.com.br")
+    expect(card.find("img")[:src]).to eq(find("[data-logo-target='preview']")[:src])
+    expect(page).to fit_the_phone_width
+  end
+
+  it "repaints the page card when the owner changes the logo and after a reload" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    find("input[type=file]", visible: :all, match: :first).attach_file(Rails.root.join("spec/fixtures/files/logo.png"))
+    find("[data-logo-card]")
+    attach_file("Trocar imagem", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    find("[data-upload-state='done']")
+
+    visit current_url
+
+    expect(page).to have_css("[data-logo-card]", text: "barbearia-do-ze.zubio.com.br")
+    expect(find("[data-logo-card] img")[:src]).to include("logo-blue.png")
   end
 
   it "rings 'Trocar imagem' when the keyboard reaches it" do
@@ -461,7 +496,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     find("[data-swatch-row] [data-swatch='#{chosen}']").click
 
-    expect(page).to have_css("[data-controller='onboarding'][data-preview-accent='#{chosen}']", visible: :all)
+    expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#{chosen}']", visible: :all)
     expect(computed_hex("[data-onboarding-section='colors'] [data-progress-bar] > div:first-child", "backgroundColor")).to eq(chosen)
     expect(computed_hex("[data-preview-role='book']", "backgroundColor")).to eq(chosen)
     expect(computed_hex("[data-onboarding-section='colors'] button[data-action='onboarding#next']", "backgroundColor")).to eq("#4F46E5")
@@ -480,7 +515,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     click_on "Continuar"
 
-    expect(page).to have_css("[data-controller='onboarding'][data-preview-accent='#{chosen}']", visible: :all)
+    expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#{chosen}']", visible: :all)
     expect(computed_hex("[data-onboarding-section='services'] [data-progress-bar] > div:first-child", "backgroundColor")).to eq(chosen)
     expect(computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#next']", "backgroundColor")).to eq(chosen)
   end
@@ -528,7 +563,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     fill_in "branding[brand_600_custom]", with: "#4A90D9"
 
-    expect(page).to have_css("[data-controller='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
+    expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
     expect(find("[data-onboarding-section='colors'] [data-progress-bar] > div:first-child").evaluate_script("getComputedStyle(this).backgroundColor"))
       .to eq("rgb(74, 144, 217)")
   end
@@ -564,14 +599,14 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
     end
     fill_in "branding[brand_600_custom]", with: "#4A90D9"
-    find("[data-controller='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
+    find("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
 
     fill_in "branding[brand_600_custom]", with: "#ZZZ123"
 
     expect(find(%(input[name="branding[brand_600_custom]"]))["aria-invalid"]).to eq("true")
     expect(find(%(input[name="branding[brand_600_custom]"]))["aria-describedby"]).to eq("brand_600-color-error")
     expect(find("#brand_600-color-error")).to be_visible
-    expect(page).to have_css("[data-controller='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
+    expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
   end
 
   it "repaints the screen from a restored swatch after a reload" do
@@ -587,7 +622,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     page.refresh
 
-    expect(page).to have_css("[data-controller='onboarding'][data-preview-accent='#4FB3A9']", visible: :all)
+    expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#4FB3A9']", visible: :all)
     find("turbo-frame#accent-swatches[complete]", visible: :all)
     expect(computed("[data-onboarding-section='colors'] [data-progress-bar] > div:first-child", "backgroundColor")).to eq("rgb(79, 179, 169)")
   end
@@ -605,12 +640,12 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
     end
     fill_in "branding[brand_600_custom]", with: "#4A90D9"
-    find("[data-controller='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
+    find("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
     click_on "Continuar"
 
     page.refresh
 
-    expect(page).to have_css("[data-controller='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
+    expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
     find("turbo-frame#accent-swatches[complete]", visible: :all)
     expect(computed("[data-onboarding-section='colors'] [data-progress-bar] > div:first-child", "backgroundColor")).to eq("rgb(74, 144, 217)")
   end
@@ -627,7 +662,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     within(%(fieldset[aria-label="Destaque"])) { find("label:has([data-more-toggle])").click }
 
     expect(page).to have_css(%(fieldset[aria-label="Destaque"] input[value="custom"]))
-    expect(page).to have_css("[data-controller='onboarding'][data-preview-accent='#{Branding::Palette::STARTING.fetch(:brand_600)}']", visible: :all)
+    expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#{Branding::Palette::STARTING.fetch(:brand_600)}']", visible: :all)
   end
 
   it "keeps a swatch chosen while a typed color's sheet was still loading" do
@@ -656,13 +691,13 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     fill_in "branding[brand_600_custom]", with: "#4A90D9"
     wait_until { held.any? { |request| request.url.include?("4A90D9") } }
     find("[data-swatch-row] [data-swatch='#4FB3A9']").click
-    find("[data-controller='onboarding'][data-preview-accent='#4FB3A9']", visible: :all)
+    find("[data-controller~='onboarding'][data-preview-accent='#4FB3A9']", visible: :all)
 
     held.each(&:continue)
     wait_until { page.evaluate_script("window.previewSheets").any? { |entry| entry.start_with?("loaded") && entry.include?("%234A90D9") } }
     page.evaluate_async_script("setTimeout(arguments[0], 0)")
 
-    expect(find("[data-controller='onboarding']", visible: :all)["data-preview-accent"]).to eq("#4FB3A9")
+    expect(find("[data-controller~='onboarding']", visible: :all)["data-preview-accent"]).to eq("#4FB3A9")
   end
 
   it "keeps the accent swatches in place while the new sheet is still loading" do
@@ -713,7 +748,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     wait_until { page.evaluate_script("window.previewSheets").any? { |entry| entry.start_with?("failed") && entry.include?("%234A90D9") } }
     page.evaluate_async_script("setTimeout(arguments[0], 0)")
 
-    expect(find("[data-controller='onboarding']", visible: :all)["data-preview-accent"]).to eq(Branding::Palette::STARTING.fetch(:brand_600))
+    expect(find("[data-controller~='onboarding']", visible: :all)["data-preview-accent"]).to eq(Branding::Palette::STARTING.fetch(:brand_600))
   end
 
   it "fetches a typed color's sheet again after a failed load and repaints" do
@@ -745,7 +780,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     fill_in "branding[brand_600_custom]", with: "#4A90D9"
 
-    expect(page).to have_css("[data-controller='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
+    expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
     expect(find("[data-onboarding-section='colors'] [data-progress-bar] > div:first-child").evaluate_script("getComputedStyle(this).backgroundColor"))
       .to eq("rgb(74, 144, 217)")
   end
@@ -1214,13 +1249,13 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Escolher outras cores"
     find("[data-swatch-row] [data-swatch='#1F4D3A']").click
     find("[data-swatch-row] [data-swatch='#F2B33D']").click
-    find("[data-controller='onboarding'][data-preview-bg='#1F4D3A'][data-preview-accent='#F2B33D']")
+    find("[data-controller~='onboarding'][data-preview-bg='#1F4D3A'][data-preview-accent='#F2B33D']")
 
     page.refresh
 
     blue_background = Branding::Combos.new(brand: "#1E6FD0").to_a.first.background
     expect(page).to have_css("input[name='combo'][data-background='#{blue_background}']", visible: :all)
-    expect(page).to have_css("[data-controller='onboarding'][data-preview-bg='#1F4D3A'][data-preview-accent='#F2B33D']")
+    expect(page).to have_css("[data-controller~='onboarding'][data-preview-bg='#1F4D3A'][data-preview-accent='#F2B33D']")
     expect(page).to have_css("fieldset[aria-label='Fundo']")
   end
 
@@ -1233,14 +1268,14 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
     find("[data-swatch-row] [data-swatch='#1F4D3A']").click
-    find("[data-controller='onboarding'][data-preview-bg='#1F4D3A']")
+    find("[data-controller~='onboarding'][data-preview-bg='#1F4D3A']")
     find("[data-onboarding-target='back']").click
 
     attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
 
     blue_background = Branding::Combos.new(brand: "#1E6FD0").to_a.first.background
     expect(page).to have_css("input[name='combo'][data-background='#{blue_background}']", visible: :all)
-    expect(page).to have_css("[data-controller='onboarding'][data-preview-bg='#1F4D3A']")
+    expect(page).to have_css("[data-controller~='onboarding'][data-preview-bg='#1F4D3A']")
   end
 
   it "reopens on the suggestions, with the chosen one ringed, after a reload" do
@@ -1254,12 +1289,12 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     chosen = Branding::Combos.new(brand: "#1E6FD0").to_a.last
     find("label:has(input[name='combo'][data-background='#{chosen.background}'])").click
-    find("[data-controller='onboarding'][data-preview-bg='#{chosen.background}'][data-preview-accent='#{chosen.accent}']")
+    find("[data-controller~='onboarding'][data-preview-bg='#{chosen.background}'][data-preview-accent='#{chosen.accent}']")
 
     page.refresh
 
     expect(page).to have_css("input[name='combo'][data-background='#{chosen.background}']:checked", visible: :all)
-    expect(page).to have_css("[data-controller='onboarding'][data-preview-bg='#{chosen.background}'][data-preview-accent='#{chosen.accent}']")
+    expect(page).to have_css("[data-controller~='onboarding'][data-preview-bg='#{chosen.background}'][data-preview-accent='#{chosen.accent}']")
     expect(page).to have_button("Escolher outras cores")
   end
 
@@ -1367,7 +1402,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     end
     fill_in "branding[brand_600_custom]", with: "#4A90D9"
 
-    expect(page).to have_css("[data-controller='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
+    expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
   end
 
   it "resumes at the question where the owner stopped, in the new order" do

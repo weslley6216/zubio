@@ -104,7 +104,9 @@ class Views::Owner::Onboarding::Document < Views::Base
 
   def root_data
     {
-      controller: "onboarding",
+      controller: "onboarding brand-address",
+      brand_address_suffix_value: Tenant::PLATFORM_HOST,
+      brand_address_max_length_value: Tenant::SUBDOMAIN_LENGTH.max,
       onboarding_tenant_value: @tenant.id,
       onboarding_open_value: @open_section,
       onboarding_new_service_label_value: NEW_SERVICE_LABEL,
