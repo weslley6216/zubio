@@ -27,4 +27,15 @@ RSpec.describe Components::Owner::ScheduleTabs, type: :component do
     expect(exceptions_tab["aria-current"]).to eq("page")
     expect(week_tab["aria-current"]).to be_nil
   end
+
+  it "draws the bar variant as a full-width mobile strip with canvas resting pills" do
+    document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(current: :exceptions, variant: :bar)))
+
+    wrapper = document.at_css("[data-schedule-tabs='bar']")
+    week_tab, exceptions_tab = wrapper.css("a")
+    expect(wrapper["class"].split).to include("lg:hidden", "bg-surface", "border-b")
+    expect(week_tab["class"].split).to include("bg-canvas")
+    expect(week_tab["class"].split).not_to include("border")
+    expect(exceptions_tab["class"].split).to include("bg-brand-600", "text-on-brand")
+  end
 end
