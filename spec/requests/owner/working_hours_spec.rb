@@ -53,6 +53,31 @@ RSpec.describe "Owner working hours", type: :request do
       expect(document.at_css("nav a[aria-current='page']").text).to eq(Components::Owner::Header::WORKING_HOURS_LABEL)
     end
 
+    it "titles the screen with the prancheta heading" do
+      create(:professional, tenant: tenant, user: owner)
+      sign_in_owner(owner)
+
+      get edit_owner_working_hours_path
+
+      document = Nokogiri::HTML5(response.body)
+      expect(document.at_css("h1").text).to eq("Quando eu atendo")
+    end
+
+    it "links the week and the days off, with the week as the current tab" do
+      create(:professional, tenant: tenant, user: owner)
+      sign_in_owner(owner)
+
+      get edit_owner_working_hours_path
+
+      week_tab, exceptions_tab = Nokogiri::HTML5(response.body).at_css("[data-schedule-tabs]").css("a")
+      expect(week_tab.text).to eq(Components::Owner::ScheduleTabs::WEEK_LABEL)
+      expect(week_tab["href"]).to eq(edit_owner_working_hours_path)
+      expect(week_tab["aria-current"]).to eq("page")
+      expect(exceptions_tab.text).to eq(Components::Owner::ScheduleTabs::EXCEPTIONS_LABEL)
+      expect(exceptions_tab["href"]).to eq(owner_schedule_exceptions_path)
+      expect(exceptions_tab["aria-current"]).to be_nil
+    end
+
     it "names the expediente and the break time fields of an open day" do
       professional = create(:professional, tenant: tenant, user: owner)
       ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "12:00" ], [ "14:00", "18:00" ] ]) }
@@ -116,10 +141,13 @@ RSpec.describe "Owner working hours", type: :request do
 
       get edit_owner_working_hours_path
 
-      group = Nokogiri::HTML5(response.body).at_css("[data-closed-days]")
-      expect(group.text).to include("Domingo e segunda")
-      expect(group.text).to include(Views::Owner::WorkingHours::Edit::CLOSED_SUFFIX)
-      expect(response.body.scan("Não atendo").size).to eq(1)
+      document = Nokogiri::HTML5(response.body)
+      summary = document.at_css("[data-closed-days] summary")
+      expect(summary.text).to include("Domingo e segunda")
+      expect(summary.text).to include(Views::Owner::WorkingHours::Edit::CLOSED_SUFFIX)
+      closed_labels = document.css("[data-closed-label]")
+      expect(closed_labels).not_to be_empty
+      expect(closed_labels.map { |label| label["class"].split }).to all(include("hidden"))
     end
 
     it "paints the days with brand tokens, never the landing demo tokens" do
@@ -298,10 +326,14 @@ RSpec.describe "Owner working hours", type: :request do
 
       patch owner_working_hours_path, params: { working_hours: { "4" => { active: "1", opens_at: "09:00", closes_at: "18:00", break_starts_at: "17:30", break_ends_at: "18:30" } } }
 
-      day = Nokogiri::HTML5(response.body).at_css("[data-day='4']")
-      expect(day.element_children.last.name).to eq("p")
-      expect(day["class"].split).to include("border-danger")
-      expect(day.at_css("input[name='working_hours[4][break_starts_at]']")["class"].split).to include("border-danger")
+      document = Nokogiri::HTML5(response.body)
+      rejected_day = document.at_css("[data-day='4']")
+      valid_day = document.at_css("[data-day='2']")
+      fields = rejected_day.at_css("[data-day-fields]")
+      expect(fields.element_children.last.name).to eq("p")
+      expect(rejected_day["class"].split).to include("border-danger-line", "lg:bg-danger-soft")
+      expect(valid_day["class"].split).not_to include("border-danger-line", "lg:bg-danger-soft")
+      expect(rejected_day.at_css("input[name='working_hours[4][break_starts_at]']")["class"].split).to include("border-danger")
     end
 
     it "keeps a rejected blank closing empty on re-render instead of showing the default" do
