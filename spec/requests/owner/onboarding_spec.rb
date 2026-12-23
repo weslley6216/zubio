@@ -175,7 +175,7 @@ RSpec.describe "Owner onboarding", type: :request do
       expect(label["class"]).to include("text-ink-subtle")
     end
 
-    it "scopes the brand roles to the preview and keeps the welcome in the Zubio color" do
+    it "scopes the brand roles to the preview and paints the platform questions (welcome, name, logo, colors) in the Zubio color" do
       sign_in_owner(create(:user, :with_professional, tenant: create(:tenant, :onboarding)))
 
       get owner_onboarding_path
@@ -183,8 +183,14 @@ RSpec.describe "Owner onboarding", type: :request do
       document = Nokogiri::HTML5(response.body)
       expect(document.at_css("[data-controller='onboarding']").key?("data-preview-brand")).to be(true)
       expect(document.at_css("[data-onboarding-section='welcome'] button")["class"].split).to include("bg-zubio")
-      expect(document.css("[data-onboarding-section='colors'] .bg-zubio").map { |node| node.text.strip }).to eq([ "Continuar" ])
-      expect(document.css("[data-onboarding-section]:not([data-onboarding-section='welcome']):not([data-onboarding-section='colors']) .bg-zubio")).to be_empty
+      %w[name logo colors].each do |section|
+        primary = document.at_css("[data-onboarding-section='#{section}'] button[data-action=\"onboarding#next\"]")
+        expect(primary["class"].split).to include("bg-zubio")
+      end
+      services_primary = document.at_css("[data-onboarding-section='services'] button[data-action=\"onboarding#next\"]")
+      expect(services_primary["class"].split).not_to include("bg-zubio")
+      working_hours_primary = document.at_css("[data-onboarding-section='working_hours'] button[data-submit-lock-target='button']")
+      expect(working_hours_primary["class"].split).not_to include("bg-zubio")
     end
 
     it "opens on its own accent, never on another tenant's" do
@@ -416,6 +422,17 @@ RSpec.describe "Owner onboarding", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(%(data-onboarding-open-value="colors"))
       expect(tenant.reload.onboarding_completed?).to be(false)
+    end
+
+    it "opens the first errored question in the new order on a refused submit" do
+      tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
+      sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
+
+      post owner_onboarding_path, params: answers.merge(tenant: { name: "" }, branding: { brand_600: "not-a-hex" })
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(%(data-onboarding-open-value="name"))
+      expect(response.body).not_to include(%(data-onboarding-open-value="colors"))
     end
 
     it "writes the T1 starting pair when the colors question is submitted untouched" do
