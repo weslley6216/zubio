@@ -54,7 +54,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
     end
     fill_in "branding[brand_600_custom]", with: "#4A90D9"
-    find("[data-controller='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
+    find("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
     click_on "Continuar"
 
     page.refresh

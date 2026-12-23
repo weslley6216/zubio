@@ -44,12 +44,12 @@ class Views::Client::Bookings::New < Views::Base
   DAY_NUMBER_CLASS = "text-[17px] font-extrabold".freeze
   HINT_CLASS = "text-[12px] text-(--theme-on-bg-muted)".freeze
   UNPUBLISHED_CLASS = "rounded-xl bg-(--theme-card) p-6 text-[14px] text-(--theme-on-card-muted)".freeze
-  CONFIRM_BAR_CLASS = "sticky bottom-0 -mt-[100px] flex items-center gap-3 border-t border-(--theme-ghost) bg-(--theme-bg) px-5 pt-3.5 pb-[calc(22px+env(safe-area-inset-bottom,0px))] text-(--theme-on-bg)".freeze
+  CONFIRM_BAR_CLASS = "group/confirm sticky bottom-0 -mt-[100px] flex items-center gap-3 border-t border-(--theme-ghost) bg-(--theme-bg) px-5 pt-3.5 pb-[calc(22px+env(safe-area-inset-bottom,0px))] text-(--theme-on-bg)".freeze
   CONFIRM_NAME_CLASS = "text-[14px] font-extrabold".freeze
   CONFIRM_META_CLASS = "text-[12px] tabular-nums text-(--theme-on-bg-muted)".freeze
   CONFIRM_PROMPT_CLASS = CONFIRM_META_CLASS
   CONFIRM_SUMMARY_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5".freeze
-  CONFIRM_BUTTON_CLASS = "min-h-[50px] flex-none rounded-xl bg-(--theme-accent) px-4 text-[15px] font-extrabold text-(--theme-on-accent) disabled:bg-(--theme-card-chip) disabled:text-(--theme-on-card-muted)".freeze
+  CONFIRM_BUTTON_CLASS = "min-h-[50px] flex-none rounded-xl bg-(--theme-accent) px-4 text-[15px] font-extrabold text-(--theme-on-accent) disabled:bg-(--theme-card-chip) disabled:text-(--theme-on-card-muted) group-has-[[data-summary-prompt]:not([hidden])]/confirm:border group-has-[[data-summary-prompt]:not([hidden])]/confirm:border-dashed group-has-[[data-summary-prompt]:not([hidden])]/confirm:border-(--theme-ghost) group-has-[[data-summary-prompt]:not([hidden])]/confirm:bg-(--theme-bg-tint) group-has-[[data-summary-prompt]:not([hidden])]/confirm:text-(--theme-on-bg-muted)".freeze
   DATA_CARD_CLASS = "rounded-2xl bg-(--theme-card) p-3 text-(--theme-on-card)".freeze
   DATA_COLUMN_CLASS = "flex flex-col gap-3 p-1".freeze
   DATA_DIVIDER_CLASS = "flex items-center gap-2.5 text-[12px] text-(--theme-on-card-muted)".freeze
@@ -80,7 +80,7 @@ class Views::Client::Bookings::New < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: @tenant.name, branding: @branding) do
+    render Views::Layouts::Application.new(title: @tenant.name, branding: @branding, theme_bg: true) do
       div(class: PAGE_CLASS, data: { page: true }) do
         render_header
         @published ? render_published : render_unpublished_main
@@ -222,7 +222,9 @@ class Views::Client::Bookings::New < Views::Base
           render Components::Client::GoogleButton.new(href: google_sign_in_href, variant: :booking)
           render_data_divider
           render_field(name: "name", caption: NAME_LABEL, placeholder: NAME_PLACEHOLDER, value: @client_name, errors: @name_errors)
-          render_field(name: "phone", caption: PHONE_LABEL, placeholder: PHONE_PLACEHOLDER, value: @client_phone, errors: @phone_errors, inputmode: "tel")
+          render_field(name: "phone", caption: PHONE_LABEL, placeholder: PHONE_PLACEHOLDER, value: @client_phone, errors: @phone_errors,
+            inputmode: "tel", field_class: [ FIELD_CLASS, "autofill-white" ],
+            data: { controller: "phone-format", action: "input->phone-format#format" })
         end
       end
     end
@@ -238,10 +240,10 @@ class Views::Client::Bookings::New < Views::Base
 
   def google_sign_in_href = client_google_sign_in_path(service: @service.id, starts_at: @selected_slot&.iso8601)
 
-  def render_field(name:, caption:, placeholder:, value:, errors:, inputmode: nil)
+  def render_field(name:, caption:, placeholder:, value:, errors:, inputmode: nil, field_class: FIELD_CLASS, data: {})
     div(class: FIELD_WRAPPER_CLASS, data: { field: name }) do
       label(class: FIELD_LABEL_CLASS) { caption }
-      input(type: "text", name: name, value: value, placeholder: placeholder, inputmode: inputmode, class: FIELD_CLASS)
+      input(type: "text", name: name, value: value, placeholder: placeholder, inputmode: inputmode, class: field_class, data: data)
       render Components::Form::Errors.new(messages: errors)
     end
   end

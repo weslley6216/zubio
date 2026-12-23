@@ -63,7 +63,7 @@ class Views::Client::Appointments::Show < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "#{page_title} · #{@tenant.name}", branding: @branding) do
+    render Views::Layouts::Application.new(title: "#{page_title} · #{@tenant.name}", branding: @branding, theme_bg: true) do
       div(class: PAGE_CLASS, data: { appointment: true }) do
         render_band
         @appointment.cancelled? ? render_cancelled : render_scheduled

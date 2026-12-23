@@ -1,7 +1,7 @@
 class Views::Signups::New < Views::Base
   include Components::Form::Styles
 
-  TOGGLE_CLASS = "mt-1 text-xs font-medium text-brand-600".freeze
+  TOGGLE_CLASS = "mt-1 text-xs font-medium text-brand-ink".freeze
 
   def initialize(user:, branding:)
     @user = user
@@ -43,7 +43,7 @@ class Views::Signups::New < Views::Base
   def render_email_field(form)
     div do
       form.label :user_email, "E-mail", class: LABEL
-      form.email_field :user_email, name: "user[email]", value: @user.email, required: true, class: CONTROL
+      form.email_field :user_email, name: "user[email]", value: @user.email, required: true, class: [ CONTROL, "autofill-surface" ]
       render Components::Form::Errors.new(messages: @user.errors[:email])
     end
   end

@@ -43,7 +43,7 @@ class Views::Client::Establishments::Show < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: @tenant.name, branding: @branding, social: social_meta, flash_in_content: true) do
+    render Views::Layouts::Application.new(title: @tenant.name, branding: @branding, social: social_meta, flash_in_content: true, theme_bg: true) do
       div(class: PAGE_CLASS, data: { page: true }) do
         render_brand_bar
         main(class: SHEET_CLASS) do

@@ -15,6 +15,7 @@ class Views::Owner::Onboarding::Document < Views::Base
 
   CONTINUE_LABEL = "Continuar".freeze
   SKIP_LABEL = "Pular por enquanto".freeze
+  SKIP_CLASS = "group-has-[[data-logo-target=preview]:not([hidden])]/screen:hidden".freeze
   SUBMIT_LABEL = "Publicar minha página".freeze
   SUBMIT_LOCK_LABEL = "Criando sua página…".freeze
 
@@ -81,7 +82,7 @@ class Views::Owner::Onboarding::Document < Views::Base
             render Components::Owner::Onboarding::Screen.new(section: "name", group: BRAND_GROUP, position: 1, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, hidden: @open_section != "name") do
               render Components::Owner::BrandQuestion::Name.new(tenant: @tenant, branding: @branding, deriving: true)
             end
-            render Components::Owner::Onboarding::Screen.new(section: "logo", group: BRAND_GROUP, position: 2, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, secondary: SKIP_LABEL, hidden: @open_section != "logo") do
+            render Components::Owner::Onboarding::Screen.new(section: "logo", group: BRAND_GROUP, position: 2, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, secondary: SKIP_LABEL, secondary_class: SKIP_CLASS, gutter: :journey, hidden: @open_section != "logo") do
               render Components::Owner::BrandQuestion::Logo.new(tenant: @tenant, branding: @branding, direct_upload_url: @direct_upload_url, onboarding: true)
             end
             render Components::Owner::Onboarding::Screen.new(section: "colors", group: BRAND_GROUP, position: 3, primary: CONTINUE_LABEL, platform_primary: true, gutter: :journey, hidden: @open_section != "colors") do
@@ -103,7 +104,9 @@ class Views::Owner::Onboarding::Document < Views::Base
 
   def root_data
     {
-      controller: "onboarding",
+      controller: "onboarding brand-address",
+      brand_address_suffix_value: Tenant::PLATFORM_HOST,
+      brand_address_max_length_value: Tenant::SUBDOMAIN_LENGTH.max,
       onboarding_tenant_value: @tenant.id,
       onboarding_open_value: @open_section,
       onboarding_new_service_label_value: NEW_SERVICE_LABEL,

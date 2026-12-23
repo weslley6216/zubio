@@ -4,8 +4,12 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   HEADING_ID = "form-heading".freeze
   TITLE = "Tem uma logo?".freeze
   SUBTITLE = "Pode ser a foto que você usa no Instagram.".freeze
+  FULL_TITLE = "Ficou boa?".freeze
+  FULL_SUBTITLE = "É assim que ela aparece na sua página e no app.".freeze
   GALLERY_LABEL = "Galeria".freeze
   CAMERA_LABEL = "Câmera".freeze
+  CHANGE_LABEL = "Trocar imagem".freeze
+  PAGE_CARD_LABEL = "Na sua página".freeze
   REMOVE_LABEL = "Remover a logo".freeze
   UPLOAD_TITLE = "Escolher da galeria".freeze
   UPLOAD_SUBTITLE = "Ou tire uma foto agora.".freeze
@@ -22,7 +26,8 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   PICKER_CLASS = "inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-lg border border-line-strong text-sm font-bold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-accent".freeze
   REMOVE_CLASS = "mt-3 flex items-center gap-2 text-sm text-ink-muted".freeze
 
-  UPLOAD_CLASS = "mt-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-line-strong bg-surface px-5 py-7".freeze
+  EMPTY_UPLOAD_CLASS = "mt-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-line-strong bg-surface px-5 py-7 " \
+    "group-has-[[data-logo-target=preview]:not([hidden])]:hidden".freeze
   UPLOAD_ICON_WRAPPER_CLASS = "grid h-14 w-14 place-items-center rounded-full bg-[#E6E1FD]".freeze
   UPLOAD_ICON_CLASS = "h-6.5 w-6.5 text-[#4830C4]".freeze
   UPLOAD_TITLE_CLASS = "text-base font-extrabold text-ink".freeze
@@ -30,14 +35,28 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   ONBOARDING_ACTIONS_CLASS = "mt-0.5 flex gap-2".freeze
   PRIMARY_PICKER_CLASS = "inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] bg-zubio px-4 text-sm font-bold text-on-zubio focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-zubio".freeze
   SECONDARY_PICKER_CLASS = "inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] border border-line-strong px-4 text-sm font-bold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-zubio".freeze
+  FULL_UPLOAD_CLASS = "mt-3.5 hidden flex-col items-center gap-[18px] rounded-2xl border border-line bg-surface px-5 py-[34px] " \
+    "group-has-[[data-logo-target=preview]:not([hidden])]:flex".freeze
+  CHANGE_PICKER_CLASS = "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-transparent px-4 text-[14px] font-extrabold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-zubio".freeze
+  PAGE_CARD_CLASS = "mt-3.5 hidden gap-3 rounded-2xl border border-line bg-surface p-4 group-has-[[data-logo-target=preview]:not([hidden])]:grid".freeze
+  PAGE_CARD_LABEL_CLASS = "#{SECTION_LABEL} leading-[normal] text-ink-subtle".freeze
+  PAGE_CARD_ROW_CLASS = "flex items-center gap-3".freeze
+  PAGE_CARD_LOGO_CLASS = "h-11 w-11 flex-none rounded-[10px] object-cover".freeze
+  PAGE_CARD_TEXT_CLASS = "grid min-w-0 gap-0.5".freeze
+  PAGE_CARD_NAME_CLASS = "truncate text-[15px] leading-[normal] font-extrabold text-ink".freeze
+  PAGE_CARD_HOST_CLASS = "truncate text-[12px] leading-[normal] text-ink-muted".freeze
   NO_LOGO_CARD_CLASS = "mt-4 grid gap-3 rounded-2xl border border-line bg-surface p-4".freeze
   NO_LOGO_LABEL_CLASS = "#{SECTION_LABEL} text-ink-subtle".freeze
   NO_LOGO_ROW_CLASS = "flex items-center gap-3".freeze
   NO_LOGO_TEXT_CLASS = "text-[13px] leading-normal text-ink-muted".freeze
 
   STATE_CLASS = "mt-2 text-center text-xs leading-snug text-ink-muted".freeze
-  ONBOARDING_PREVIEW_CLASS = "h-14 w-14 rounded-full object-cover".freeze
+  ONBOARDING_STATE_CLASS = "mt-2 text-center text-xs leading-snug text-ink-muted group-data-[upload-state=done]:sr-only".freeze
+  ONBOARDING_SUBTITLE_CLASS = "mt-4 text-sm leading-[1.5] text-ink-muted group-has-[[data-logo-target=preview]:not([hidden])]:mt-2".freeze
+  ONBOARDING_PREVIEW_CLASS = "h-[132px] w-[132px] rounded-[30px] object-cover".freeze
   SETTINGS_PREVIEW_CLASS = "h-12 w-12 rounded-xl object-cover".freeze
+  HEADING_VISIBILITY_CLASS = "group-has-[[data-logo-target=preview]:not([hidden])]:hidden".freeze
+  FULL_HEADING_VISIBILITY_CLASS = "hidden group-has-[[data-logo-target=preview]:not([hidden])]:inline".freeze
 
   def initialize(tenant:, branding:, direct_upload_url: nil, onboarding: false)
     @tenant = tenant
@@ -47,9 +66,8 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   end
 
   def view_template
-    div(data: root_data) do
-      h1(id: HEADING_ID, class: TITLE_CLASS) { TITLE }
-      p(class: SUBTITLE_CLASS) { SUBTITLE }
+    div(data: root_data, class: (@onboarding ? "group" : nil)) do
+      render_heading
       input(type: "hidden", name: "branding[logo]", value: signed_id_value, data: { "logo-target": "signedId" }) if direct_upload?
       if @onboarding
         render_upload_area
@@ -63,6 +81,24 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   end
 
   private
+
+  def render_heading
+    return render_static_heading unless @onboarding
+
+    h1(id: HEADING_ID, class: TITLE_CLASS) do
+      span(class: HEADING_VISIBILITY_CLASS) { TITLE }
+      span(class: FULL_HEADING_VISIBILITY_CLASS) { FULL_TITLE }
+    end
+    p(class: ONBOARDING_SUBTITLE_CLASS) do
+      span(class: HEADING_VISIBILITY_CLASS) { SUBTITLE }
+      span(class: FULL_HEADING_VISIBILITY_CLASS) { FULL_SUBTITLE }
+    end
+  end
+
+  def render_static_heading
+    h1(id: HEADING_ID, class: TITLE_CLASS) { TITLE }
+    p(class: SUBTITLE_CLASS) { SUBTITLE }
+  end
 
   def direct_upload? = @direct_upload_url.present?
 
@@ -97,9 +133,16 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   end
 
   def render_upload_area
-    div(class: UPLOAD_CLASS) do
+    render_empty_upload_state
+    render_full_upload_state
+    render_page_card
+    p(class: ONBOARDING_STATE_CLASS, aria_live: "polite", data: { "logo-target": "state" })
+    render Components::Form::Errors.new(messages: @branding.errors[:logo])
+  end
+
+  def render_empty_upload_state
+    div(class: EMPTY_UPLOAD_CLASS) do
       div(class: UPLOAD_ICON_WRAPPER_CLASS, hidden: attached?, data: { "logo-target": "placeholder" }) { render_upload_icon }
-      img(src: preview_src, alt: PREVIEW_ALT, hidden: !attached?, class: ONBOARDING_PREVIEW_CLASS, data: { "logo-target": "preview" })
       p(class: UPLOAD_TITLE_CLASS) { UPLOAD_TITLE }
       p(class: UPLOAD_SUBTITLE_CLASS) { UPLOAD_SUBTITLE }
       div(class: ONBOARDING_ACTIONS_CLASS) do
@@ -108,8 +151,26 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
       end
       p(class: HINT_CLASS) { hint }
     end
-    p(class: STATE_CLASS, aria_live: "polite", data: { "logo-target": "state" })
-    render Components::Form::Errors.new(messages: @branding.errors[:logo])
+  end
+
+  def render_full_upload_state
+    div(class: FULL_UPLOAD_CLASS) do
+      img(src: preview_src, alt: PREVIEW_ALT, hidden: !attached?, class: ONBOARDING_PREVIEW_CLASS, data: { "logo-target": "preview" })
+      render_picker(CHANGE_LABEL, CHANGE_PICKER_CLASS, {})
+    end
+  end
+
+  def render_page_card
+    div(class: PAGE_CARD_CLASS, data: { logo_card: true }) do
+      span(class: PAGE_CARD_LABEL_CLASS) { PAGE_CARD_LABEL }
+      div(class: PAGE_CARD_ROW_CLASS) do
+        img(src: preview_src, alt: "", class: PAGE_CARD_LOGO_CLASS)
+        div(class: PAGE_CARD_TEXT_CLASS) do
+          span(class: PAGE_CARD_NAME_CLASS, data: { "brand-address-target": "namePreview" }) { @tenant.name }
+          span(class: PAGE_CARD_HOST_CLASS, data: { "brand-address-target": "address" }) { Tenant::PLATFORM_HOST }
+        end
+      end
+    end
   end
 
   def render_upload_icon
