@@ -262,6 +262,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(page).to have_content("Ficou boa?")
     expect(page).to have_content("Trocar imagem")
     expect(computed("[data-logo-target='preview']", "width")).to eq("132px")
+    expect(page).to fit_the_phone_width
   end
 
   it "keeps the newest choice when an older upload settles last" do
