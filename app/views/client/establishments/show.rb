@@ -12,20 +12,22 @@ class Views::Client::Establishments::Show < Views::Base
   IDENTITY_ROW_CLASS = "mx-auto flex w-full max-w-2xl items-center gap-3".freeze
   IDENTITY_TEXT_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5 leading-[normal]".freeze
   NAME_CLASS = "text-[20px] font-extrabold tracking-[-0.02em]".freeze
-  HOURS_CLASS = "text-[13px] text-(--theme-on-bg-muted)".freeze
+  HOURS_CLASS = "text-[13px] text-(--theme-on-bg-muted) whitespace-nowrap truncate".freeze
   MY_APPOINTMENTS_CLASS = "flex flex-none flex-col items-center gap-1 leading-[normal]".freeze
   MY_APPOINTMENTS_ICON_WRAP_CLASS = "relative grid h-11 w-11 place-items-center rounded-xl bg-(--theme-bg-tint)".freeze
   MY_APPOINTMENTS_ICON_CLASS = "h-5 w-5".freeze
   MY_APPOINTMENTS_BADGE_CLASS = "absolute top-[-3px] right-[-3px] min-w-[18px] h-[18px] rounded-full bg-(--theme-accent) px-[5px] text-center text-[11px] leading-[18px] font-extrabold text-(--theme-on-accent) tabular-nums".freeze
   MY_APPOINTMENTS_CAPTION_CLASS = "text-[11px] font-bold".freeze
   LIST_CLASS = "grid grid-cols-2 gap-3".freeze
-  SHEET_CLASS = "mx-auto grid w-full max-w-2xl gap-3.5 px-5 pt-3.5 pb-5".freeze
+  SHEET_CLASS = "mx-auto grid w-full max-w-2xl gap-3.5 px-5 pb-5".freeze
+  CATALOG_SHEET_CLASS = "pt-3.5".freeze
+  EMPTY_SHEET_CLASS = "pt-5".freeze
   TITLE_BLOCK_CLASS = "grid gap-[3px] pt-2.5".freeze
   TITLE_CLASS = "text-xl leading-[normal] font-extrabold tracking-[-0.02em]".freeze
   SUBTITLE_CLASS = "text-[13px] leading-[normal] text-(--theme-on-bg-muted)".freeze
   EMPTY_CLASS = "grid gap-2 rounded-2xl bg-(--theme-card) p-6 text-(--theme-on-card)".freeze
-  EMPTY_TITLE_CLASS = "text-lg font-bold".freeze
-  EMPTY_BODY_CLASS = "text-sm text-(--theme-on-card-muted)".freeze
+  EMPTY_TITLE_CLASS = "text-lg leading-[normal] font-extrabold".freeze
+  EMPTY_BODY_CLASS = "text-sm leading-[1.5] text-(--theme-on-card-muted)".freeze
   PRICE_CLASS = "text-[14px] leading-[normal] font-extrabold".freeze
   UNPRICED_CLASS = "text-xs leading-[normal] font-bold text-(--theme-on-card-muted)".freeze
   NOTICE_CLASS = "flex items-start gap-2.5 rounded-2xl bg-(--theme-card) px-3.5 py-3 text-(--theme-on-card) ring-[1.5px] ring-(--theme-danger-on-card) ring-inset".freeze
@@ -46,7 +48,7 @@ class Views::Client::Establishments::Show < Views::Base
     render Views::Layouts::Application.new(title: @tenant.name, branding: @branding, social: social_meta, flash_in_content: true, theme_bg: true) do
       div(class: PAGE_CLASS, data: { page: true }) do
         render_brand_bar
-        main(class: SHEET_CLASS) do
+        main(class: [ SHEET_CLASS, @services.empty? ? EMPTY_SHEET_CLASS : CATALOG_SHEET_CLASS ]) do
           @services.empty? ? render_empty_state : render_catalog
           render_install_invite unless @authenticated && @app_installed
         end

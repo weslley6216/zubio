@@ -25,6 +25,30 @@ RSpec.describe WorkingHour::Summary do
 
       expect(summary.weekdays_label).to eq("Ter, Qui, Sáb")
     end
+
+    it "bands a run that wraps past Sunday" do
+      summary = described_class.new([ 2, 3, 4, 5, 6, 0 ].map { |weekday| build(:working_hour, weekday: weekday) })
+
+      expect(summary.weekdays_label).to eq("Ter a Dom")
+    end
+
+    it "bands the long run before a gap and enumerates the short tail" do
+      summary = described_class.new([ 1, 2, 3, 5, 6 ].map { |weekday| build(:working_hour, weekday: weekday) })
+
+      expect(summary.weekdays_label).to eq("Seg a Qua, Sex, Sáb")
+    end
+
+    it "bands a three-day run that wraps past Sunday" do
+      summary = described_class.new([ 5, 6, 0 ].map { |weekday| build(:working_hour, weekday: weekday) })
+
+      expect(summary.weekdays_label).to eq("Sex a Dom")
+    end
+
+    it "enumerates a two-day run that wraps past Sunday" do
+      summary = described_class.new([ 6, 0 ].map { |weekday| build(:working_hour, weekday: weekday) })
+
+      expect(summary.weekdays_label).to eq("Sáb, Dom")
+    end
   end
 
   describe "#hours_label" do
@@ -77,6 +101,16 @@ RSpec.describe WorkingHour::Summary do
     it "has no line when nothing is scheduled" do
       expect(described_class.new([]).showcase_line).to be_nil
     end
+
+    it "keeps the longest combination of uniform-hour days within the length limit" do
+      combinations = (1..WorkingHour::WEEKDAYS.length).flat_map { |size| WorkingHour::WEEKDAYS.combination(size).to_a }
+
+      longest = combinations.map do |weekdays|
+        described_class.new(weekdays.map { |weekday| build(:working_hour, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }).showcase_line
+      end.max_by(&:length)
+
+      expect(longest.length).to be <= described_class::MAX_SHOWCASE_LENGTH
+    end
   end
 
   describe "#line" do
@@ -89,7 +123,7 @@ RSpec.describe WorkingHour::Summary do
     it "keeps the shared envelope when a day is split by a lunch break" do
       summary = described_class.new([ build(:working_hour, weekday: 2, opens_at: "09:00", closes_at: "12:00"), build(:working_hour, weekday: 2, opens_at: "14:00", closes_at: "18:00"), build(:working_hour, weekday: 3, opens_at: "09:00", closes_at: "18:00") ])
 
-      expect(summary.line).to eq("Ter a Qua, 09:00–18:00")
+      expect(summary.line).to eq("Ter, Qua, 09:00–18:00")
     end
 
     it "falls back to a count when the days keep different hours" do

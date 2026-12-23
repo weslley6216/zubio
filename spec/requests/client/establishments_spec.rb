@@ -289,6 +289,17 @@ RSpec.describe "Public establishment showcase", type: :request do
     expect(Nokogiri::HTML5(response.body).at_css("[data-opening-hours]").text).to eq("Ter a Sáb · 09:00–18:00")
   end
 
+  it "reads a week that wraps past Sunday as one band beside the name" do
+    professional = create(:professional, tenant: tenant)
+    [ 2, 3, 4, 5, 6, 0 ].each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
+    create(:service, tenant: tenant, name: "Corte feminino")
+    host! "#{tenant.subdomain}.zubio.com.br"
+
+    get root_path
+
+    expect(Nokogiri::HTML5(response.body).at_css("[data-opening-hours]").text).to eq("Ter a Dom · 09:00–18:00")
+  end
+
   it "shows no week line when the establishment has no professional yet" do
     create(:service, tenant: tenant, name: "Corte feminino")
     host! "#{tenant.subdomain}.zubio.com.br"

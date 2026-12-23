@@ -54,4 +54,51 @@ RSpec.describe "Public establishment showcase appearance", type: :system, js: tr
     expect(emblem.evaluate_script("this.getBoundingClientRect().height")).to be_within(0.5).of(52)
     expect(emblem.evaluate_script("getComputedStyle(this).borderTopLeftRadius")).to eq("14px")
   end
+
+  it "keeps a week that wraps past Sunday on one line beside the name without truncating" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, :with_background, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    [ 2, 3, 4, 5, 6, 0 ].each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
+    create(:service, tenant: tenant, name: "Corte")
+
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+
+    hours = find("[data-opening-hours]")
+    expect(hours.text).to eq("Ter a Dom · 09:00–18:00")
+    expect(hours).to fit_on_one_line
+    expect(hours.evaluate_script("this.scrollWidth <= this.clientWidth")).to be(true)
+    expect(page).to fit_the_phone_width
+  end
+
+  it "cuts a weekday band too wide for the showcase with an ellipsis on one line" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, :with_background, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    [ 0, 1, 3, 4, 5 ].each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
+    create(:service, tenant: tenant, name: "Corte")
+
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+
+    hours = find("[data-opening-hours]")
+    expect(hours.text).to eq("Dom, Seg, Qua a Sex · 09:00–18:00")
+    expect(hours).to fit_on_one_line
+    expect(hours.evaluate_script("this.scrollWidth > this.clientWidth")).to be(true)
+    expect(hours.evaluate_script("getComputedStyle(this).textOverflow")).to eq("ellipsis")
+    expect(page).to fit_the_phone_width
+  end
+
+  it "draws the empty showcase card with the measures of its artboard" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, :with_background, tenant: tenant)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+
+    expect(page).to have_css("main h2", text: "Nenhum serviço publicado ainda")
+    expect(computed("main", "paddingTop")).to eq("20px")
+    expect(computed("main h2", "fontWeight")).to eq("800")
+    expect(computed("main h2", "lineHeight")).to eq("normal")
+    expect(computed("main h2 + p", "lineHeight")).to eq("21px")
+    expect(page).to fit_the_phone_width
+  end
 end
