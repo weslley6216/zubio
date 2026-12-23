@@ -239,6 +239,31 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(page.driver.network_traffic.count { |exchange| exchange.url&.include?("/rails/active_storage/direct_uploads") }).to be_positive
   end
 
+  it "shows 'Escolher da galeria' before a logo is chosen" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+
+    expect(page).to have_content("Escolher da galeria")
+    expect(page).to have_no_content("Ficou boa?")
+  end
+
+  it "turns the uploaded logo into the centerpiece with 'Ficou boa?' and 'Trocar imagem'" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+
+    find("input[type=file]", visible: :all, match: :first).attach_file(Rails.root.join("spec/fixtures/files/logo.png"))
+
+    expect(page).to have_content("Ficou boa?")
+    expect(page).to have_content("Trocar imagem")
+    expect(computed("[data-logo-target='preview']", "width")).to eq("132px")
+  end
+
   it "keeps the newest choice when an older upload settles last" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
@@ -1229,7 +1254,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
 
-    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    attach_file("Trocar imagem", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
     find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
     click_on "Continuar"
 
@@ -1266,7 +1291,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     blue_background = Branding::Combos.new(brand: "#1E6FD0").to_a.first.background
     find("input[name='combo'][data-background='#{blue_background}']", visible: :all)
 
-    attach_file("Galeria", Rails.root.join("spec/fixtures/files/not-an-image.txt"), make_visible: true)
+    attach_file("Trocar imagem", Rails.root.join("spec/fixtures/files/not-an-image.txt"), make_visible: true)
     click_on "Continuar"
 
     expect(page).to have_css("input[name='combo'][data-background='#{Branding::Palette::STARTING.fetch(:brand_background)}']:checked", visible: :all)
