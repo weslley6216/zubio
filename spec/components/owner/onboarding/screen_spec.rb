@@ -17,6 +17,15 @@ RSpec.describe Components::Owner::Onboarding::Screen, type: :component do
     expect(segments.last["class"]).to include("bg-line")
   end
 
+  it "fills the answered bar segments in the Zubio color when asked" do
+    html = described_class.new(section: "logo", group: "Sua marca", position: 4, total: 5, primary: "Continuar", platform_bar: true).call { "corpo" }
+
+    segments = Nokogiri::HTML5.fragment(html).css("[data-progress-bar] > div")
+    expect(segments.take(4).map { |segment| segment["class"] }).to all(include("bg-zubio"))
+    expect(segments.take(4).map { |segment| segment["class"] }).to all(satisfy { |classes| !classes.include?("bg-(--theme-accent)") })
+    expect(segments.last["class"]).to include("bg-line")
+  end
+
   it "paints the primary button in the accent color by default" do
     html = described_class.new(section: "name", group: "Sua marca", position: 2, total: 5, primary: "Continuar").call { "corpo" }
 
