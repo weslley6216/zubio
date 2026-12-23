@@ -27,7 +27,7 @@ class Components::Owner::BrandQuestion::Name < Components::Base
   end
 
   def view_template
-    div(data: root_data) do
+    div(data: { controller: "name-counter" }) do
       h1(id: HEADING_ID, class: TITLE_CLASS) { TITLE }
       p(class: SUBTITLE_CLASS) { SUBTITLE }
       render_field
@@ -36,13 +36,6 @@ class Components::Owner::BrandQuestion::Name < Components::Base
   end
 
   private
-
-  def root_data
-    return { controller: "name-counter" } unless @deriving
-
-    { controller: "name-counter brand-address", brand_address_suffix_value: Tenant::PLATFORM_HOST,
-      brand_address_max_length_value: Tenant::SUBDOMAIN_LENGTH.max }
-  end
 
   def render_field
     div(class: FIELD_CLASS) do

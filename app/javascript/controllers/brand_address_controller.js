@@ -10,8 +10,9 @@ export default class extends Controller {
 
   render() {
     const slug = this.#slugify(this.nameTarget.value)
-    this.addressTarget.textContent = slug ? `${slug}.${this.suffixValue}` : this.suffixValue
-    if (this.hasNamePreviewTarget) this.namePreviewTarget.textContent = this.nameTarget.value
+    const address = slug ? `${slug}.${this.suffixValue}` : this.suffixValue
+    this.addressTargets.forEach((target) => { target.textContent = address })
+    this.namePreviewTargets.forEach((target) => { target.textContent = this.nameTarget.value })
   }
 
   #slugify(value) {

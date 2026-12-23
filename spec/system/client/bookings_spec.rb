@@ -263,6 +263,20 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     expect(page).to have_no_text("Continuar com o Google")
   end
 
+  it "masks the typed WhatsApp in the booking data step" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    professional = create(:professional, tenant: tenant)
+    service = create(:service, tenant: tenant, duration_minutes: 60)
+    tuesday = Date.current.next_week(:tuesday)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "11:00")
+    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
+    find("[data-slot]", match: :first).click
+
+    fill_in "phone", with: "1198877123"
+
+    expect(page).to have_field("phone", with: "(11) 9887-7123")
+  end
+
   it "keeps the typed name and phone across a day change" do
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
     professional = create(:professional, tenant: tenant)
@@ -279,7 +293,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     find("[data-day='#{wednesday.iso8601}']").trigger("click")
 
     expect(page).to have_field("name", with: "Ana Paula Ribeiro", visible: :all)
-    expect(page).to have_field("phone", with: "11988771234", visible: :all)
+    expect(page).to have_field("phone", with: "(11) 98877-1234", visible: :all)
   end
 
   it "a day change clears the picked time and the summary" do
@@ -371,7 +385,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
 
     expect(page).to have_css("[data-field='phone'] .text-danger")
     expect(page).to have_field("name", with: "Ana Paula Ribeiro")
-    expect(page).to have_field("phone", with: "1198877")
+    expect(page).to have_field("phone", with: "(11) 9887-7")
     expect(page).to have_css("[data-slot][data-time='09:45'][aria-pressed='true']")
   end
 
@@ -718,6 +732,17 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     fill_in "phone", with: "11988771234"
 
     expect(page).to have_button("Confirmar", disabled: false)
+    expect(page).to fit_the_phone_width
+  end
+
+  it "paints the theme background edge to edge on a 440px phone" do
+    tenant = create(:tenant)
+    create(:branding, tenant: tenant, brand_background: "#16324A", brand_600: "#F0617A")
+    service = create(:service, tenant: tenant)
+    emulate_phone(width: 440, height: 956)
+    visit new_client_service_booking_url(service, host: "#{tenant.subdomain}.zubio.com.br")
+
+    expect(computed_hex("body", "backgroundColor")).to eq(computed_hex("[data-page]", "backgroundColor"))
     expect(page).to fit_the_phone_width
   end
 end

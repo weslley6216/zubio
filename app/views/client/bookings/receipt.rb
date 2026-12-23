@@ -49,7 +49,7 @@ class Views::Client::Bookings::Receipt < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "#{SUCCESS_TITLE} · #{@tenant.name}", branding: @branding) do
+    render Views::Layouts::Application.new(title: "#{SUCCESS_TITLE} · #{@tenant.name}", branding: @branding, theme_bg: true) do
       div(class: PAGE_CLASS, data: { receipt: true }) do
         render_band
         div(class: CONTENT_CLASS) do

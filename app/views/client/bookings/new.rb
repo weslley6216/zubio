@@ -80,7 +80,7 @@ class Views::Client::Bookings::New < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: @tenant.name, branding: @branding) do
+    render Views::Layouts::Application.new(title: @tenant.name, branding: @branding, theme_bg: true) do
       div(class: PAGE_CLASS, data: { page: true }) do
         render_header
         @published ? render_published : render_unpublished_main
@@ -222,7 +222,9 @@ class Views::Client::Bookings::New < Views::Base
           render Components::Client::GoogleButton.new(href: google_sign_in_href, variant: :booking)
           render_data_divider
           render_field(name: "name", caption: NAME_LABEL, placeholder: NAME_PLACEHOLDER, value: @client_name, errors: @name_errors)
-          render_field(name: "phone", caption: PHONE_LABEL, placeholder: PHONE_PLACEHOLDER, value: @client_phone, errors: @phone_errors, inputmode: "tel")
+          render_field(name: "phone", caption: PHONE_LABEL, placeholder: PHONE_PLACEHOLDER, value: @client_phone, errors: @phone_errors,
+            inputmode: "tel", field_class: [ FIELD_CLASS, "autofill-white" ],
+            data: { controller: "phone-format", action: "input->phone-format#format" })
         end
       end
     end
@@ -238,10 +240,10 @@ class Views::Client::Bookings::New < Views::Base
 
   def google_sign_in_href = client_google_sign_in_path(service: @service.id, starts_at: @selected_slot&.iso8601)
 
-  def render_field(name:, caption:, placeholder:, value:, errors:, inputmode: nil)
+  def render_field(name:, caption:, placeholder:, value:, errors:, inputmode: nil, field_class: FIELD_CLASS, data: {})
     div(class: FIELD_WRAPPER_CLASS, data: { field: name }) do
       label(class: FIELD_LABEL_CLASS) { caption }
-      input(type: "text", name: name, value: value, placeholder: placeholder, inputmode: inputmode, class: FIELD_CLASS)
+      input(type: "text", name: name, value: value, placeholder: placeholder, inputmode: inputmode, class: field_class, data: data)
       render Components::Form::Errors.new(messages: errors)
     end
   end

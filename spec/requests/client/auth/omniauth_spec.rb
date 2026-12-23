@@ -43,6 +43,14 @@ RSpec.describe "Client Google OAuth", type: :request do
 
       expect(response).to redirect_to(root_url(host: Tenant::PLATFORM_HOST))
     end
+
+    it "renders a neutral intermediate screen without the platform accent" do
+      get google_entry_path(tenant: "mary", service: service.id)
+
+      expect(response.body).to include("Entrando com o Google")
+      expect(response.body).to include("<noscript>")
+      expect(response.body).not_to include("--theme-accent")
+    end
   end
 
   describe "GET /auth/google_oauth2/callback" do

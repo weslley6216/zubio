@@ -28,4 +28,26 @@ RSpec.describe "Signup", type: :system, js: true do
 
     expect(page).to have_content("Vamos montar a sua página de agendamentos")
   end
+
+  it "fits a 390px phone" do
+    visit new_signup_url(host: Tenant::PLATFORM_HOST)
+
+    expect(page).to fit_the_phone_width
+  end
+
+  it "keeps the show-password toggle legible on a light phone" do
+    emulate_color_scheme("light")
+    visit new_signup_url(host: Tenant::PLATFORM_HOST)
+
+    expect(contrast_against("button[data-action='password-visibility#toggle']", "[data-panel]"))
+      .to be >= Branding::ColorScale::MIN_CONTRAST
+  end
+
+  it "keeps the show-password toggle legible on a dark phone" do
+    emulate_color_scheme("dark")
+    visit new_signup_url(host: Tenant::PLATFORM_HOST)
+
+    expect(contrast_against("button[data-action='password-visibility#toggle']", "[data-panel]"))
+      .to be >= Branding::ColorScale::MIN_CONTRAST
+  end
 end

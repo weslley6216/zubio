@@ -9,6 +9,7 @@ RSpec.describe "Owner agenda live updates", type: :system, js: true, cable: true
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45)
     create(:working_hour, tenant: tenant, professional: professional_user.professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
     sign_in_owner(professional_user)
+    find("turbo-cable-stream-source[connected]", visible: :all)
 
     using_session(:client) do
       visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: "2026-09-08")}"
@@ -32,6 +33,7 @@ RSpec.describe "Owner agenda live updates", type: :system, js: true, cable: true
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
     appointment = ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
     sign_in_owner(professional_user)
+    find("turbo-cable-stream-source[connected]", visible: :all)
 
     ActsAsTenant.with_tenant(tenant) { appointment.cancel! }
 
@@ -49,6 +51,7 @@ RSpec.describe "Owner agenda live updates", type: :system, js: true, cable: true
     cancelled_client = create(:client, tenant: tenant, name: "Bruna Salles")
     ActsAsTenant.with_tenant(tenant) { create(:appointment, :cancelled, tenant: tenant, professional: professional_user.professional, service: service, client: cancelled_client, starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
     sign_in_owner(professional_user)
+    find("turbo-cable-stream-source[connected]", visible: :all)
     find("summary", text: "desmarcado").click
 
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: create(:client, tenant: tenant, name: "Ana Paula Ribeiro"), starts_at: Time.zone.local(2026, 9, 8, 11, 0)) }
@@ -66,6 +69,7 @@ RSpec.describe "Owner agenda live updates", type: :system, js: true, cable: true
     wednesday = Date.current + 1
     create(:working_hour, tenant: tenant, professional: professional_user.professional, weekday: wednesday.wday, opens_at: "09:00", closes_at: "12:00")
     sign_in_owner(professional_user)
+    find("turbo-cable-stream-source[connected]", visible: :all)
     wait_until { page.driver.network_traffic.any? { |exchange| exchange.url&.include?("day=#{wednesday.iso8601}") && exchange.finished? } }
 
     using_session(:client) do
@@ -91,6 +95,7 @@ RSpec.describe "Owner agenda live updates", type: :system, js: true, cable: true
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45)
     wednesday = Date.current + 1
     sign_in_owner(professional_user)
+    find("turbo-cable-stream-source[connected]", visible: :all)
 
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: create(:client, tenant: tenant, name: "Bruna Salles"), starts_at: wednesday.in_time_zone.change(hour: 9, min: 45)) }
     sleep 0.3
@@ -122,6 +127,7 @@ RSpec.describe "Owner agenda live updates", type: :system, js: true, cable: true
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
     appointment = ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
     sign_in_owner(professional_user)
+    find("turbo-cable-stream-source[connected]", visible: :all)
     click_on "Ana Paula Ribeiro"
     find("turbo-frame#appointment_detail section", text: "Ana Paula Ribeiro")
 
@@ -140,7 +146,11 @@ RSpec.describe "Owner agenda live updates", type: :system, js: true, cable: true
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45)
     sign_in_owner(professional_user)
-    using_session(:second_device) { sign_in_owner(professional_user) }
+    find("turbo-cable-stream-source[connected]", visible: :all)
+    using_session(:second_device) do
+      sign_in_owner(professional_user)
+      find("turbo-cable-stream-source[connected]", visible: :all)
+    end
 
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: create(:client, tenant: tenant, name: "Ana Paula Ribeiro"), starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
 
@@ -172,6 +182,7 @@ RSpec.describe "Owner agenda live updates", type: :system, js: true, cable: true
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45)
     sign_in_owner(professional_user)
+    find("turbo-cable-stream-source[connected]", visible: :all)
     page.execute_script("document.querySelector('[data-day-selector]').scrollLeft = 10000")
 
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: create(:client, tenant: tenant, name: "Ana Paula Ribeiro"), starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }

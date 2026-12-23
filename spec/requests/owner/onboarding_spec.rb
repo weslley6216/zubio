@@ -123,7 +123,7 @@ RSpec.describe "Owner onboarding", type: :request do
 
       get owner_onboarding_path
 
-      root = Nokogiri::HTML5(response.body).at_css(%([data-controller="onboarding"]))
+      root = Nokogiri::HTML5(response.body).at_css(%([data-controller~="onboarding"]))
       expect(root["data-preview-bg"]).to eq(Branding::Palette::STARTING.fetch(:brand_background))
       expect(root["data-preview-accent"]).to eq(Branding::Palette::STARTING.fetch(:brand_600))
     end
@@ -181,7 +181,7 @@ RSpec.describe "Owner onboarding", type: :request do
       get owner_onboarding_path
 
       document = Nokogiri::HTML5(response.body)
-      expect(document.at_css("[data-controller='onboarding']").key?("data-preview-brand")).to be(true)
+      expect(document.at_css("[data-controller~='onboarding']").key?("data-preview-brand")).to be(true)
       expect(document.at_css("[data-onboarding-section='welcome'] button")["class"].split).to include("bg-zubio")
       %w[name logo colors].each do |section|
         primary = document.at_css("[data-onboarding-section='#{section}'] button[data-action=\"onboarding#next\"]")

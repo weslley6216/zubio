@@ -58,7 +58,7 @@ class Views::Client::MyAppointments::Index < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "#{TITLE} · #{@tenant.name}", branding: @branding, page_refresh: :morph) do
+    render Views::Layouts::Application.new(title: "#{TITLE} · #{@tenant.name}", branding: @branding, page_refresh: :morph, theme_bg: true) do
       div(class: PAGE_CLASS) do
         div(data: { controller: "refresh-on-visible" }) { turbo_stream_from @client, :appointments }
         render_header
