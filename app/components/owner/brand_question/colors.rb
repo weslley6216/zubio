@@ -40,6 +40,7 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
   SERVICE_DURATION_CLASS = "text-[12px] text-(--theme-on-card-muted)".freeze
   SERVICE_PRICE_CLASS = "text-[13px] font-extrabold".freeze
   PREVIEW_BOOK_CLASS = "flex min-h-11 items-center justify-center rounded-xl bg-(--theme-accent) text-[14px] font-extrabold text-(--theme-on-accent)".freeze
+  PREVIEW_LOGO_CLASS = "#{Components::Owner::Emblem::SIZES.fetch(:preview)} #{Components::Owner::Emblem::IMAGE_CLASS}".freeze
 
   def initialize(tenant:, branding:, suggest_combos: false)
     @tenant = tenant
@@ -72,9 +73,9 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
   end
 
   def render_combos_block
-    div(class: COMBOS_BLOCK_CLASS, data: { combos: true }) do
+    div(class: COMBOS_BLOCK_CLASS, data: { combos: true, action: "change->color-swatch#choose" }) do
       render Components::Form::ColorCombos.new(combos: Branding::Combos.new(brand: nil).to_a)
-      button(type: "button", class: REVEAL_BUTTON_CLASS, data: { reveal_colors: true }) { REVEAL_LABEL }
+      button(type: "button", class: REVEAL_BUTTON_CLASS, data: { reveal_colors: true, action: "click->color-swatch#reveal" }) { REVEAL_LABEL }
     end
   end
 
@@ -101,6 +102,7 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
       div(class: PREVIEW_PANEL_CLASS, data: { "color-swatch-target": "preview", preview_bg: preview_bg, preview_accent: @branding.brand_600 }) do
         div(class: IDENTITY_ROW_CLASS) do
           render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :preview, tone: :card)
+          img(alt: "", hidden: true, class: PREVIEW_LOGO_CLASS, data: { brand_logo_slot: true })
           div(class: IDENTITY_TEXT_CLASS) do
             span(class: PREVIEW_NAME_CLASS) { @tenant.name }
             span(class: PREVIEW_PROMPT_CLASS) { PREVIEW_PROMPT }

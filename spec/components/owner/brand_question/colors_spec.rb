@@ -31,6 +31,14 @@ RSpec.describe Components::Owner::BrandQuestion::Colors, type: :component do
     expect(document.at_css(%([data-color-detail]))).to be_present
   end
 
+  it "wires the reveal button and the combo cards to the color controller" do
+    document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, :with_background, tenant: tenant), suggest_combos: true)))
+
+    expect(document.at_css(%([data-reveal-colors]))["data-action"]).to eq("click->color-swatch#reveal")
+    combos_block = document.at_css(%([data-combos]:not(p)))
+    expect(combos_block["data-action"]).to eq("change->color-swatch#choose")
+  end
+
   it "keeps the background and accent groups directly visible, with no combos, outside onboarding" do
     document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, :with_background, tenant: tenant))))
 
@@ -70,6 +78,15 @@ RSpec.describe Components::Owner::BrandQuestion::Colors, type: :component do
     expect(html.scan(described_class::PREVIEW_SERVICE_NAME).size).to eq(2)
     expect(html).to include(described_class::PREVIEW_BOOK)
     expect(html).not_to include("Corte + barba")
+  end
+
+  it "holds a hidden logo slot beside the preview emblem's initial, for the JS to reveal once a logo lands" do
+    document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, :with_background, tenant: tenant), suggest_combos: true)))
+
+    slot = document.at_css("[data-color-swatch-target='preview'] [data-brand-logo-slot]")
+    expect(slot.name).to eq("img")
+    expect(slot.key?("hidden")).to be(true)
+    expect(document.at_css("[data-color-swatch-target='preview'] [data-brand-initial]")).to be_present
   end
 
   it "labels the preview above the panel" do

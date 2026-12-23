@@ -27,6 +27,7 @@ export default class extends Controller {
     this.#restoreFields()
     this.#syncBreak()
     this.paintInitials()
+    this.#syncPreviewLogo()
     this.index = this.#initialIndex()
     this.#render()
     this.updateDayCount()
@@ -203,7 +204,24 @@ export default class extends Controller {
       }))
     } catch (error) {}
 
+    this.#syncPreviewLogo()
     this.#updateServiceCount()
+  }
+
+  #syncPreviewLogo() {
+    const logoPreview = this.element.querySelector('[data-logo-target="preview"]')
+    const hasLogo = !!logoPreview && !logoPreview.hidden && !!logoPreview.src
+
+    const initial = this.element.querySelector('[data-color-swatch-target="preview"] [data-brand-initial]')
+    const slot = this.element.querySelector('[data-color-swatch-target="preview"] [data-brand-logo-slot]')
+    if (initial && slot) {
+      slot.src = hasLogo ? logoPreview.src : ""
+      slot.hidden = !hasLogo
+      initial.hidden = hasLogo
+    }
+
+    const colorSwatchEl = this.element.querySelector('[data-controller~="color-swatch"]')
+    this.application.getControllerForElementAndIdentifier(colorSwatchEl, "color-swatch")?.extractBrand(hasLogo ? logoPreview : null)
   }
 
   #serializeLogo() {
