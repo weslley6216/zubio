@@ -22,6 +22,6 @@ class Client::HandoffsController < Client::BaseController
   def destination
     return client_my_appointments_path if params[:appointments].present?
 
-    params[:service].present? ? new_client_service_booking_path(params[:service]) : establishment_path
+    params[:service].present? ? new_client_service_booking_path(params[:service], starts_at: params[:starts_at]) : establishment_path
   end
 end

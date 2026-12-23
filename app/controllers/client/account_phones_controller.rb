@@ -25,7 +25,7 @@ class Client::AccountPhonesController < Client::BaseController
   def destination
     return client_my_appointments_path if @identity["appointment_token"].present? || @identity["appointments"].present?
 
-    @identity["service"].present? ? new_client_service_booking_path(@identity["service"]) : establishment_path
+    @identity["service"].present? ? new_client_service_booking_path(@identity["service"], starts_at: @identity["starts_at"]) : establishment_path
   end
 
   def decode_identity

@@ -35,6 +35,18 @@ RSpec.describe "Client account phone", type: :request do
     expect(response).to redirect_to(new_client_service_booking_path(service.id))
   end
 
+  it "lands on the service booking with the chosen time" do
+    starts_at = Time.zone.local(2026, 9, 8, 10, 20).iso8601
+    token = Rails.application.message_verifier(:client_google_identity).generate(
+      { "tenant" => tenant.subdomain, "uid" => "g-1", "email" => "ana@gmail.com", "name" => "Ana Paula Ribeiro",
+        "service" => service.id, "starts_at" => starts_at }, expires_in: 15.minutes
+    )
+
+    post client_account_phone_path, params: { token: token, phone: "(11) 98877-1234" }
+
+    expect(response).to redirect_to(new_client_service_booking_path(service.id, starts_at: starts_at))
+  end
+
   it "lands on the establishment when the identity carries no service" do
     serviceless_token = Rails.application.message_verifier(:client_google_identity).generate(
       { "tenant" => tenant.subdomain, "uid" => "g-1", "email" => "ana@gmail.com", "name" => "Ana Paula Ribeiro", "service" => nil }, expires_in: 15.minutes
