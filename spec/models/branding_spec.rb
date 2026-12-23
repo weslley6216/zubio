@@ -594,6 +594,15 @@ RSpec.describe Branding, type: :model do
       expect(branding.stylesheet).to start_with(":root{#{branding.css_variables}}")
       expect(branding.css_variables).not_to include("--panel")
     end
+
+    it "never recolors the danger token even when the panel colors the action" do
+      branding = build(:branding, panel_color: "#F9C5D9")
+
+      stylesheet = branding.stylesheet
+
+      expect(stylesheet).to include("--brand-600:#c21457;")
+      expect(stylesheet).not_to include("--danger:")
+    end
   end
 
   describe "#panel_theme_colors" do
