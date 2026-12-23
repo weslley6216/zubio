@@ -9,6 +9,7 @@ RSpec.describe "Owner install invite", type: :system, js: true do
     create(:branding, tenant: tenant)
     emulate_android
     sign_in_owner(owner)
+    offer_native_install
     visit dashboard_url
 
     wait_until { fire_before_install_prompt; page.has_css?("[data-pwa-install-target='action']:not([hidden])", wait: 0) }
@@ -22,6 +23,7 @@ RSpec.describe "Owner install invite", type: :system, js: true do
     create(:branding, tenant: tenant)
     emulate_android
     sign_in_owner(owner)
+    offer_native_install
     visit dashboard_url
     wait_until { fire_before_install_prompt; page.has_css?("[data-pwa-install-target='action']:not([hidden])", wait: 0) }
 
@@ -34,6 +36,7 @@ RSpec.describe "Owner install invite", type: :system, js: true do
     create(:branding, tenant: tenant)
     emulate_iphone
     sign_in_owner(owner)
+    offer_native_install
     visit dashboard_url
 
     expect(page).to have_css("[data-pwa-install-target='instructions']:not([hidden])")
@@ -49,6 +52,7 @@ RSpec.describe "Owner install invite", type: :system, js: true do
     create(:branding, tenant: tenant)
     emulate_iphone
     sign_in_owner(owner)
+    offer_native_install
     visit dashboard_url
 
     click_on Components::InstallInvite::OWNER_DISMISS
@@ -64,6 +68,7 @@ RSpec.describe "Owner install invite", type: :system, js: true do
     create(:branding, tenant: tenant)
     emulate_ipad_in_desktop_mode
     sign_in_owner(owner)
+    offer_native_install
     visit dashboard_url
 
     expect(page).to have_css("[data-pwa-install-target='instructions']:not([hidden])")
@@ -74,9 +79,10 @@ RSpec.describe "Owner install invite", type: :system, js: true do
     create(:branding, tenant: tenant)
     emulate_installed_app
     sign_in_owner(owner)
+    offer_native_install
     visit dashboard_url
 
-    fire_before_install_prompt
+    offer_native_install
     page.evaluate_async_script("setTimeout(arguments[0], 0)")
 
     expect(page).to have_css("[data-controller='pwa-install'][hidden]", visible: :all)
@@ -88,6 +94,7 @@ RSpec.describe "Owner install invite", type: :system, js: true do
     create(:branding, tenant: tenant)
     emulate_android
     sign_in_owner(owner)
+    offer_native_install
     visit dashboard_url
     wait_until { fire_before_install_prompt; page.has_css?("[data-pwa-install-target='action']:not([hidden])", wait: 0) }
 
@@ -95,7 +102,7 @@ RSpec.describe "Owner install invite", type: :system, js: true do
     visit "http://#{tenant.subdomain}.zubio.com.br#{owner_settings_path}"
     expect(page).to fit_the_phone_width
     visit dashboard_url
-    fire_before_install_prompt
+    offer_native_install
     page.evaluate_async_script("setTimeout(arguments[0], 0)")
 
     expect(page).to have_css("[data-controller='pwa-install'][hidden]", visible: :all)
@@ -106,6 +113,7 @@ RSpec.describe "Owner install invite", type: :system, js: true do
     create(:branding, tenant: tenant)
     emulate_android
     sign_in_owner(owner)
+    offer_native_install
     visit dashboard_url
     wait_until { fire_before_install_prompt; page.has_css?("[data-pwa-install-target='action']:not([hidden])", wait: 0) }
 
@@ -118,9 +126,10 @@ RSpec.describe "Owner install invite", type: :system, js: true do
     create(:branding, tenant: tenant)
     emulate_desktop
     sign_in_owner(owner)
+    offer_native_install
     visit dashboard_url
 
-    fire_before_install_prompt
+    offer_native_install
     page.evaluate_async_script("setTimeout(arguments[0], 0)")
 
     expect(page).to have_css("[data-controller='pwa-install'][hidden]", visible: :all)
