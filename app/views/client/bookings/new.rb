@@ -44,12 +44,12 @@ class Views::Client::Bookings::New < Views::Base
   DAY_NUMBER_CLASS = "text-[17px] font-extrabold".freeze
   HINT_CLASS = "text-[12px] text-(--theme-on-bg-muted)".freeze
   UNPUBLISHED_CLASS = "rounded-xl bg-(--theme-card) p-6 text-[14px] text-(--theme-on-card-muted)".freeze
-  CONFIRM_BAR_CLASS = "sticky bottom-0 -mt-[100px] flex items-center gap-3 border-t border-(--theme-ghost) bg-(--theme-bg) px-5 pt-3.5 pb-[calc(22px+env(safe-area-inset-bottom,0px))] text-(--theme-on-bg)".freeze
+  CONFIRM_BAR_CLASS = "group/confirm sticky bottom-0 -mt-[100px] flex items-center gap-3 border-t border-(--theme-ghost) bg-(--theme-bg) px-5 pt-3.5 pb-[calc(22px+env(safe-area-inset-bottom,0px))] text-(--theme-on-bg)".freeze
   CONFIRM_NAME_CLASS = "text-[14px] font-extrabold".freeze
   CONFIRM_META_CLASS = "text-[12px] tabular-nums text-(--theme-on-bg-muted)".freeze
   CONFIRM_PROMPT_CLASS = CONFIRM_META_CLASS
   CONFIRM_SUMMARY_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5".freeze
-  CONFIRM_BUTTON_CLASS = "min-h-[50px] flex-none rounded-xl bg-(--theme-accent) px-4 text-[15px] font-extrabold text-(--theme-on-accent) disabled:bg-(--theme-card-chip) disabled:text-(--theme-on-card-muted)".freeze
+  CONFIRM_BUTTON_CLASS = "min-h-[50px] flex-none rounded-xl bg-(--theme-accent) px-4 text-[15px] font-extrabold text-(--theme-on-accent) disabled:bg-(--theme-card-chip) disabled:text-(--theme-on-card-muted) group-has-[[data-summary-prompt]:not([hidden])]/confirm:border group-has-[[data-summary-prompt]:not([hidden])]/confirm:border-dashed group-has-[[data-summary-prompt]:not([hidden])]/confirm:border-(--theme-ghost) group-has-[[data-summary-prompt]:not([hidden])]/confirm:bg-(--theme-bg-tint) group-has-[[data-summary-prompt]:not([hidden])]/confirm:text-(--theme-on-bg-muted)".freeze
   DATA_CARD_CLASS = "rounded-2xl bg-(--theme-card) p-3 text-(--theme-on-card)".freeze
   DATA_COLUMN_CLASS = "flex flex-col gap-3 p-1".freeze
   DATA_DIVIDER_CLASS = "flex items-center gap-2.5 text-[12px] text-(--theme-on-card-muted)".freeze
