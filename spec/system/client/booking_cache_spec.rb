@@ -21,6 +21,26 @@ RSpec.describe "Public booking day cache", type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it "shows the preloaded neighbour's times without the skeleton on a slow phone" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    professional = create(:professional, tenant: tenant)
+    service = create(:service, tenant: tenant, name: "Corte", duration_minutes: 60)
+    tuesday = Date.current.next_week(:tuesday)
+    wednesday = tuesday + 1
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "11:00")
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 3, opens_at: "14:00", closes_at: "16:00")
+    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
+    wait_until { page.driver.network_traffic.any? { |exchange| exchange.url&.include?("day=#{wednesday.iso8601}") && exchange.finished? } }
+    watch_skeleton("booking-grid")
+    page.driver.browser.page.command("Emulation.setCPUThrottlingRate", rate: 20)
+
+    find("a[data-day='#{wednesday.iso8601}']").click
+
+    expect(page).to have_css("[data-slots] [data-slot][data-time='14:00']")
+    expect(page.all("[data-slots] [data-slot]").map(&:text)).to eq([ "14:00", "15:00" ])
+    expect(skeleton_peak).to eq(0)
+  end
+
   it "returns to a seen day without the skeleton" do
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
     professional = create(:professional, tenant: tenant)

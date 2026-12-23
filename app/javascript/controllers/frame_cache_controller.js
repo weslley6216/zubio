@@ -50,6 +50,7 @@ export default class extends Controller {
     const day = this.dayOf(event.detail.url)
     const wasInflight = this.inflight.has(day)
     const hadEntry = this.cache.has(day)
+    event.detail.cached = hadEntry && !wasInflight
     if (!hadEntry) this.applyTappedTitle(day)
     const entry = hadEntry ? this.cache.get(day) : this.fetchDay(day)
     event.detail.fetchRequest = { response: entry.then((response) => response.clone()) }
