@@ -135,6 +135,41 @@ RSpec.describe "Owner working hours", type: :system, js: true do
   end
 
   describe "desktop layout" do
+    it "walks the days in week order with the keyboard, even with a closed day midweek" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant)
+      professional = create(:professional, tenant: tenant, user: owner)
+      ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "18:00" ] ], 4 => [ [ "09:00", "18:00" ] ]) }
+      sign_in_owner(owner)
+      emulate_desktop_screen(width: 1280)
+      visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+
+      page.execute_script("document.querySelector('[data-schedule-tabs] a:last-child').focus()")
+      focused_days = 25.times.map do
+        page.driver.browser.keyboard.type(:tab)
+        page.evaluate_script("document.activeElement.closest('[data-day]')?.dataset.day")
+      end
+
+      expect(focused_days.compact.chunk_while { |previous, current| previous == current }.map(&:first)).to eq(%w[0 1 2 3 4 5 6])
+    end
+
+    it "returns the closed days to their group when the window shrinks to a phone" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant)
+      professional = create(:professional, tenant: tenant, user: owner)
+      ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "18:00" ] ], 4 => [ [ "09:00", "18:00" ] ]) }
+      sign_in_owner(owner)
+      emulate_desktop_screen(width: 1280)
+      visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+      expect(page).to have_no_css("[data-closed-days] [data-day]", visible: :all)
+
+      emulate_phone
+
+      expect(page).to have_css("[data-closed-days] [data-day]", count: 5, visible: :all)
+      expect(page).to have_css("[data-closed-days] summary", visible: :visible)
+      expect(page).to fit_the_phone_width
+    end
+
     it "rings only the toggle that holds the keyboard focus" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
       owner = create(:user, tenant: tenant)

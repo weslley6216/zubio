@@ -69,7 +69,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
         render Components::Owner::OutsideHoursNotice.new(conflicts: @conflicts)
         render_invite unless @schedule.any_marked?
         form_with(url: owner_working_hours_path, method: :patch, class: "mt-3.5 grid min-w-0 gap-2.5 lg:mt-0 lg:gap-6", data: { controller: "working-week" }) do |form|
-          div(class: DAYS_CLASS) do
+          div(class: DAYS_CLASS, data: { working_week_target: "week" }) do
             render_closed_group
             open_weekdays.each_with_index { |weekday, position| render_day(weekday, first_open: position.zero?) }
           end
@@ -113,8 +113,8 @@ class Views::Owner::WorkingHours::Edit < Views::Base
         span(class: SUMMARY_NAMES_CLASS) { closed_days_sentence }
         span(class: SUMMARY_SUFFIX_CLASS) { CLOSED_SUFFIX }
       end
-      div(class: GROUP_BODY_CLASS) do
-        closed_weekdays.each { |weekday| render_day(weekday, first_open: false) }
+      div(class: GROUP_BODY_CLASS, data: { working_week_target: "closedGroup" }) do
+        closed_weekdays.each { |weekday| render_day(weekday, first_open: false, target: "closedDay") }
       end
     end
   end
@@ -124,8 +124,8 @@ class Views::Owner::WorkingHours::Edit < Views::Base
     [ labels.first, *labels.drop(1).map(&:downcase) ].to_sentence(words_connector: ", ", two_words_connector: " e ", last_word_connector: " e ")
   end
 
-  def render_day(weekday, first_open:)
-    section(data: { day: weekday }, class: day_class(weekday)) do
+  def render_day(weekday, first_open:, target: nil)
+    section(data: { day: weekday, working_week_target: target }, class: day_class(weekday)) do
       input(type: "checkbox", id: toggle_id(weekday), name: "working_hours[#{weekday}][active]", value: "1",
         checked: @schedule.marked?(weekday), aria_label: WorkingHour::WEEKDAY_LABELS[weekday], class: "peer sr-only")
       render_header_row(weekday)

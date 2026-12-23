@@ -1,9 +1,18 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
+  static targets = [ "week", "closedGroup", "closedDay" ]
+
   connect() {
+    this.desktop = window.matchMedia("(min-width: 64rem)")
+    this.desktop.addEventListener("change", this.#arrangeClosedDays)
+    this.#arrangeClosedDays()
     this.#days().forEach((day) => this.#syncBreak(day))
     this.element.querySelectorAll("[data-copy]").forEach((button) => button.classList.remove("hidden"))
+  }
+
+  disconnect() {
+    this.desktop.removeEventListener("change", this.#arrangeClosedDays)
   }
 
   addBreak(event) {
@@ -29,6 +38,16 @@ export default class extends Controller {
       this.#apply(day, values)
       this.#syncBreak(day)
     })
+  }
+
+  #arrangeClosedDays = () => {
+    if (!this.hasClosedGroupTarget) return
+
+    if (this.desktop.matches) {
+      this.weekTarget.append(...this.#days().sort((one, other) => one.dataset.day - other.dataset.day))
+    } else {
+      this.closedGroupTarget.append(...this.closedDayTargets)
+    }
   }
 
   #days() {
