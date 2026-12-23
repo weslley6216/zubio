@@ -17,6 +17,12 @@ class Professional::Availability
     @dates.index_with { |date| reason_for(date) }
   end
 
+  def closed_dates
+    return [] unless schedule_published?
+
+    @dates.select { |date| open_windows(date).empty? }
+  end
+
   def schedule_published?
     working_hours.any?
   end

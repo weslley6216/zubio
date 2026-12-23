@@ -9,10 +9,10 @@ class Components::Owner::AppointmentDetailFrame < Components::Base
   end
 
   def view_template
-    turbo_frame_tag(Components::Owner::AppointmentDetail::FRAME_ID,
+    turbo_frame_tag(Components::Owner::AppointmentDetail::FRAME_ID, class: "lg:block lg:h-full",
       data: { active_row_target: "detailFrame", action: "turbo:frame-load->active-row#reconcile" }) do
-      div(class: "relative") do
-        div(data: { frame_content: true }) do
+      div(class: "relative lg:h-full") do
+        div(class: "lg:h-full", data: { frame_content: true }) do
           @selected ? render(Components::Owner::AppointmentDetail.new(appointment: @selected, visit_number: @selected_visit_number)) : render_placeholder
         end
         render_skeleton

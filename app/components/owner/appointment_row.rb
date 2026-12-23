@@ -1,14 +1,19 @@
 class Components::Owner::AppointmentRow < Components::Base
   STATUS_BADGES = {
-    "confirmed" => { label: "Confirmado", tone: :brand },
+    "confirmed" => { label: "Confirmado", tone: :neutral },
     "cancelled" => { label: "Desmarcado", tone: :muted },
     "completed" => { label: "Concluído", tone: :success },
     "no_show" => { label: "Falta", tone: :danger }
   }.freeze
-  ACTIVE_CLASS = "border-2 border-brand-600 shadow-[0_2px_6px_var(--tw-shadow-color)] shadow-brand-600/12 bg-surface".freeze
-  RESTING_CLASS = "border border-line bg-surface shadow-[0_1px_2px_rgba(14,26,36,0.04)]".freeze
+  ACTIVE_CLASS = "border border-line bg-surface lg:border-2 lg:border-brand-600".freeze
+  RESTING_CLASS = "border border-line bg-surface".freeze
   OUT_OF_HOURS_LABEL = "Fora do expediente".freeze
   OUT_OF_HOURS_CLASS = "border border-danger bg-surface".freeze
+
+  ROW_CLASS = "relative flex items-center gap-3 rounded-xl px-4 py-3.5 leading-[normal] lg:px-[18px] lg:py-[15px]".freeze
+  TIME_COLUMN_CLASS = "flex w-12 flex-none flex-col items-center lg:w-14 lg:items-start".freeze
+  TEXT_COLUMN_CLASS = "flex min-w-0 flex-grow flex-col gap-[3px] lg:flex-row lg:items-center lg:justify-between lg:gap-3".freeze
+  BADGE_CLASS = "self-start rounded-full px-[11px] py-[5px] text-[12px] font-bold lg:flex-none lg:self-center".freeze
 
   def initialize(appointment:, selected: false, out_of_hours: false)
     @appointment = appointment
@@ -23,34 +28,33 @@ class Components::Owner::AppointmentRow < Components::Base
   private
 
   def render_active
-    div(class: "relative flex gap-3 rounded-xl px-4 py-3.5 #{active_border_class}",
+    div(class: "#{ROW_CLASS} #{active_border_class}",
       data: { active_row_target: "row", appointment_id: @appointment.id, out_of_hours: (@out_of_hours ? "true" : nil) }) do
-      div(class: "flex w-12 flex-none flex-col items-center") do
-        span(class: "text-[16px] font-extrabold leading-[1.2] tabular-nums #{@out_of_hours ? 'text-danger' : 'text-ink'}") { @appointment.starts_at.strftime("%H:%M") }
-        span(class: "text-[11px] tabular-nums text-ink-muted") { ::Service::Duration.minutes_label(@appointment.service.duration_minutes) }
+      div(class: TIME_COLUMN_CLASS) do
+        span(class: "text-[16px] font-extrabold tabular-nums #{@out_of_hours ? 'text-danger' : 'text-ink'}") { @appointment.starts_at.strftime("%H:%M") }
+        span(class: "text-[11px] tabular-nums text-ink-muted lg:text-[12px]") { ::Service::Duration.minutes_label(@appointment.service.duration_minutes) }
       end
-      div(class: "w-px flex-none #{@out_of_hours ? 'bg-danger' : 'bg-line'}")
-      div(class: "flex min-w-0 flex-grow flex-col gap-1") do
-        a(href: owner_appointment_path(@appointment),
-          data: { turbo_frame: Components::Owner::AppointmentDetail::FRAME_ID, turbo_action: "advance", action: "active-row#select" },
-          aria_current: (@selected ? "true" : nil),
-          class: "text-[14px] font-bold text-ink after:absolute after:inset-0 after:content-['']") { @appointment.client.name }
-        span(class: "text-[12px] text-ink-muted") { @appointment.service.name }
-        div(class: "mt-0.5 flex flex-wrap items-center gap-1.5") do
-          render badge
-          a(href: @appointment.client.tel_href, class: "relative z-10 text-[12px] font-bold text-brand-ink") { @appointment.client.phone_display }
+      div(class: "h-[38px] w-px flex-none lg:h-9 #{@out_of_hours ? 'bg-danger' : 'bg-line'}")
+      div(class: TEXT_COLUMN_CLASS) do
+        div(class: "flex min-w-0 flex-col gap-[3px] lg:gap-0.5") do
+          a(href: owner_appointment_path(@appointment),
+            data: { turbo_frame: Components::Owner::AppointmentDetail::FRAME_ID, turbo_action: "advance", action: "active-row#select" },
+            aria_current: (@selected ? "true" : nil),
+            class: "text-[14px] font-bold text-ink after:absolute after:inset-0 after:content-[''] lg:text-[15px]") { @appointment.client.name }
+          span(class: "text-[12px] text-ink-muted lg:text-[13px]") { @appointment.service.name }
         end
+        render_badge
       end
     end
   end
 
   def active_border_class = @out_of_hours ? OUT_OF_HOURS_CLASS : (@selected ? ACTIVE_CLASS : RESTING_CLASS)
 
-  def badge
-    return Components::Badge.new(text: OUT_OF_HOURS_LABEL, tone: :danger) if @out_of_hours
+  def render_badge
+    badge = @out_of_hours ? { label: OUT_OF_HOURS_LABEL, tone: :danger } : STATUS_BADGES.fetch(@appointment.status)
+    routine = badge.fetch(:tone) == :neutral
 
-    status_badge = STATUS_BADGES.fetch(@appointment.status)
-    Components::Badge.new(text: status_badge.fetch(:label), tone: status_badge.fetch(:tone))
+    span(class: [ BADGE_CLASS, Components::Badge::TONES.fetch(badge.fetch(:tone)), ("hidden lg:block" if routine) ]) { badge.fetch(:label) }
   end
 
   def render_cancelled

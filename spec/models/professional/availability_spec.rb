@@ -817,4 +817,28 @@ RSpec.describe Professional::Availability, type: :model do
       expect(outside).to eq([ aurora_appointment ])
     end
   end
+
+  describe "#closed_dates" do
+    it "lists the days without hours and the days off, and leaves the open ones out" do
+      tenant = create(:tenant)
+      professional = create(:professional, tenant: tenant)
+      tuesday = Date.current.next_week(:tuesday)
+      create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+      create(:working_hour, tenant: tenant, professional: professional, weekday: 3, opens_at: "09:00", closes_at: "12:00")
+      create(:schedule_exception, tenant: tenant, professional: professional, occurs_on: tuesday + 1, opens_at: nil, closes_at: nil)
+
+      closed = ActsAsTenant.with_tenant(tenant) { described_class.new(professional: professional, dates: tuesday..(tuesday + 2)).closed_dates }
+
+      expect(closed).to eq([ tuesday + 1, tuesday + 2 ])
+    end
+
+    it "closes nothing while no hours are published" do
+      tenant = create(:tenant)
+      professional = create(:professional, tenant: tenant)
+
+      closed = ActsAsTenant.with_tenant(tenant) { described_class.new(professional: professional, dates: Date.current..(Date.current + 2)).closed_dates }
+
+      expect(closed).to be_empty
+    end
+  end
 end

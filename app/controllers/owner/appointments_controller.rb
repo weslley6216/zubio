@@ -109,6 +109,7 @@ class Owner::AppointmentsController < Owner::BaseController
         branding: current_branding,
         day: day,
         days: Appointment.booking_window.to_a,
+        closed_days: closed_days,
         appointments: appointments,
         out_of_hours: out_of_hours(day, appointments),
         selected: selected,
@@ -118,6 +119,12 @@ class Owner::AppointmentsController < Owner::BaseController
         tenant_has_appointment: Appointment.exists?
       )
     end
+  end
+
+  def closed_days
+    return [] unless current_owner.professional
+
+    Professional::Availability.new(professional: current_owner.professional, dates: Appointment.booking_window).closed_dates
   end
 
   def out_of_hours(day, appointments)

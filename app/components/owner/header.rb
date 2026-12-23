@@ -8,12 +8,12 @@ class Components::Owner::Header < Components::Base
   PANEL_SUBTITLE = "Painel".freeze
 
   TAB_CLASS = "inline-flex h-16 items-center px-3.5 text-[14px] leading-[normal] focus-visible:outline-(--on-panel-bar)".freeze
-  TAB_CURRENT_CLASS = "-mb-px border-b-[3px] border-(--on-panel-bar) font-extrabold".freeze
+  TAB_CURRENT_CLASS = "-mb-px border-b-[3px] border-(--on-panel-bar) font-bold".freeze
   TAB_RESTING_CLASS = "font-bold text-ink-muted".freeze
 
-  PILL_CLASS = "inline-flex min-h-10 items-center gap-2 rounded-[10px] border px-3.5 text-[14px] leading-[normal] font-bold focus-visible:outline-(--on-panel-bar)".freeze
-  PILL_CURRENT_CLASS = "border-(--panel-mark) font-extrabold".freeze
-  PILL_RESTING_CLASS = "border-(--panel-control-line)".freeze
+  PILL_CLASS = "inline-flex min-h-11 items-center rounded-xl border-[1.5px] px-4 text-[14px] leading-[normal] font-extrabold focus-visible:outline-(--on-panel-bar)".freeze
+  PILL_CURRENT_CLASS = "border-(--panel-mark)".freeze
+  PILL_RESTING_CLASS = "border-line-strong".freeze
 
   def initialize(tenant:, branding:, current_section:, subtitle: PANEL_SUBTITLE)
     @tenant = tenant
@@ -32,10 +32,10 @@ class Components::Owner::Header < Components::Base
   private
 
   def render_desktop_band
-    div(class: "hidden h-16 items-center gap-6 px-10 lg:flex", data: { owner_band: true }) do
+    div(class: "hidden h-16 items-center gap-3 px-10 lg:flex", data: { owner_band: true }) do
       render_band_identity
-      div(class: "h-7 w-px flex-none bg-(--panel-divider)")
-      nav(class: "flex grow") { nav_items.each { |label, href, current| render_tab(label, href, current) } }
+      div(class: "mx-2.5 h-7 w-px flex-none bg-line-strong")
+      nav(class: "flex grow gap-3") { nav_items.each { |label, href, current| render_tab(label, href, current) } }
       render Components::ThemeToggle.new(hidden_on_phone: false, tone: :panel)
       render_settings_pill
     end
@@ -43,8 +43,8 @@ class Components::Owner::Header < Components::Base
 
   def render_band_identity
     a(href: owner_appointments_path, class: "flex min-w-0 items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)") do
-      render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :header, tone: :panel)
-      span(class: "truncate text-[15px] leading-[normal] tracking-[-0.01em]") { @tenant.name }
+      render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :band, tone: :panel)
+      span(class: "truncate text-[16px] leading-[normal]") { @tenant.name }
     end
   end
 
@@ -56,14 +56,7 @@ class Components::Owner::Header < Components::Base
   def render_settings_pill
     current = @current_section == :settings
     a(href: owner_settings_path, aria_current: current ? "page" : nil,
-      class: "#{PILL_CLASS} #{current ? PILL_CURRENT_CLASS : PILL_RESTING_CLASS}") do
-      render_gear
-      plain SETTINGS_LABEL
-    end
-  end
-
-  def render_gear
-    render Components::Icon.new(:settings, class: "h-[17px] w-[17px] flex-none")
+      class: "#{PILL_CLASS} #{current ? PILL_CURRENT_CLASS : PILL_RESTING_CLASS}") { SETTINGS_LABEL }
   end
 
   def render_mobile_bar
@@ -75,7 +68,7 @@ class Components::Owner::Header < Components::Base
 
   def render_mobile_identity
     a(href: owner_appointments_path, aria_current: @current_section == :agenda ? "page" : nil,
-      class: "flex min-h-11 min-w-0 grow items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)") do
+      class: "-my-0.5 flex min-h-11 min-w-0 grow items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)") do
       render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :header, tone: :panel)
       span(class: "grid min-w-0 gap-px leading-[normal]") do
         span(class: "truncate text-[14px] tracking-[-0.01em]") { @tenant.name }

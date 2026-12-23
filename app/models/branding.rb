@@ -338,8 +338,7 @@ class Branding < ApplicationRecord
       "--panel-bar:var(--surface);--on-panel-bar:var(--ink);" \
       "--panel-mark:#{self.class.action_scale(scale, :light).hex};" \
       "--panel-bar-line:3px solid var(--panel-mark);" \
-      "--panel-control-line:var(--line);" \
-      "--panel-divider:var(--line);"
+      "--panel-control-line:var(--line);"
     dark = product_neutrals(:dark) +
       "--brand-600:#{scale.hex};--on-brand:#{scale.foreground};" \
       "--panel-mark:#{self.class.action_scale(scale, :dark).hex};"
