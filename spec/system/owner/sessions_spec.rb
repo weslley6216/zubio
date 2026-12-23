@@ -45,4 +45,24 @@ RSpec.describe "Owner login screen", type: :system, js: true do
 
     expect(page).to keep_fields_zoom_safe
   end
+
+  it "keeps the show-password toggle legible on a light phone" do
+    tenant = create(:tenant)
+    create(:branding, tenant: tenant)
+    emulate_color_scheme("light")
+    visit new_owner_session_url(host: "#{tenant.subdomain}.zubio.com.br")
+
+    expect(contrast_against("button[data-action='password-visibility#toggle']", "[data-surface]"))
+      .to be >= Branding::ColorScale::MIN_CONTRAST
+  end
+
+  it "keeps the show-password toggle legible on a dark phone" do
+    tenant = create(:tenant)
+    create(:branding, tenant: tenant)
+    emulate_color_scheme("dark")
+    visit new_owner_session_url(host: "#{tenant.subdomain}.zubio.com.br")
+
+    expect(contrast_against("button[data-action='password-visibility#toggle']", "[data-surface]"))
+      .to be >= Branding::ColorScale::MIN_NON_TEXT_CONTRAST
+  end
 end
