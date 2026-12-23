@@ -247,6 +247,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
 
     expect(page).to have_content("Escolher da galeria")
+    expect(page).to have_button("Pular por enquanto")
     expect(page).to have_no_content("Ficou boa?")
   end
 
@@ -262,7 +263,23 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(page).to have_content("Ficou boa?")
     expect(page).to have_content("Trocar imagem")
     expect(computed("[data-logo-target='preview']", "width")).to eq("132px")
+    expect(page).to have_no_button("Pular por enquanto")
     expect(page).to fit_the_phone_width
+  end
+
+  it "rings 'Trocar imagem' when the keyboard reaches it" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    find("input[type=file]", visible: :all, match: :first).attach_file(Rails.root.join("spec/fixtures/files/logo.png"))
+    find("label", text: "Trocar imagem")
+
+    page.execute_script("[...document.querySelectorAll('label')].find((label) => label.textContent.trim() === 'Trocar imagem').querySelector('input').focus()")
+
+    ring = page.evaluate_script("getComputedStyle([...document.querySelectorAll('label')].find((label) => label.textContent.trim() === 'Trocar imagem')).outlineStyle")
+    expect(ring).to eq("solid")
   end
 
   it "keeps the newest choice when an older upload settles last" do

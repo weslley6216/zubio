@@ -23,7 +23,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
   PLATFORM_PRIMARY_CLASS = "min-h-12.5 w-full rounded-xl bg-zubio text-[16px] leading-[normal] font-extrabold text-on-zubio".freeze
   SECONDARY_CLASS = "mt-2 min-h-11 w-full bg-none text-sm font-bold text-ink-muted".freeze
 
-  def initialize(section:, group:, position:, primary:, total: 5, submit: false, secondary: nil, count: false, hidden: false, platform_primary: false, platform_bar: false, gutter: :regular)
+  def initialize(section:, group:, position:, primary:, total: 5, submit: false, secondary: nil, secondary_class: nil, count: false, hidden: false, platform_primary: false, platform_bar: false, gutter: :regular)
     @section = section
     @group = group
     @position = position
@@ -31,6 +31,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
     @primary = primary
     @submit = submit
     @secondary = secondary
+    @secondary_class = secondary_class
     @count = count
     @hidden = hidden
     @platform_primary = platform_primary
@@ -40,7 +41,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
   end
 
   def view_template
-    section(class: "flex min-h-0 flex-grow flex-col", hidden: @hidden, data: section_data) do
+    section(class: "group/screen flex min-h-0 flex-grow flex-col", hidden: @hidden, data: section_data) do
       render_header
       render_bar
       div(class: "#{BODY_CLASS} #{@gutter.fetch(:body)}") { yield }
@@ -79,7 +80,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
   def render_footer
     div(class: @gutter.fetch(:footer)) do
       render_primary
-      button(type: "button", class: SECONDARY_CLASS, data: { action: "onboarding#next" }) { @secondary } if @secondary
+      button(type: "button", class: [ SECONDARY_CLASS, @secondary_class ], data: { action: "onboarding#next" }) { @secondary } if @secondary
     end
   end
 

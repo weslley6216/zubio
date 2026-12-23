@@ -34,15 +34,17 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   ONBOARDING_ACTIONS_CLASS = "mt-0.5 flex gap-2".freeze
   PRIMARY_PICKER_CLASS = "inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] bg-zubio px-4 text-sm font-bold text-on-zubio focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-zubio".freeze
   SECONDARY_PICKER_CLASS = "inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] border border-line-strong px-4 text-sm font-bold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-zubio".freeze
-  FULL_UPLOAD_CLASS = "mt-4 hidden flex-col items-center gap-[18px] rounded-2xl border border-line bg-surface px-5 py-[34px] " \
+  FULL_UPLOAD_CLASS = "mt-3.5 hidden flex-col items-center gap-[18px] rounded-2xl border border-line bg-surface px-5 py-[34px] " \
     "group-has-[[data-logo-target=preview]:not([hidden])]:flex".freeze
-  CHANGE_PICKER_CLASS = "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-transparent px-4 text-[14px] font-extrabold text-ink".freeze
+  CHANGE_PICKER_CLASS = "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-transparent px-4 text-[14px] font-extrabold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-zubio".freeze
   NO_LOGO_CARD_CLASS = "mt-4 grid gap-3 rounded-2xl border border-line bg-surface p-4".freeze
   NO_LOGO_LABEL_CLASS = "#{SECTION_LABEL} text-ink-subtle".freeze
   NO_LOGO_ROW_CLASS = "flex items-center gap-3".freeze
   NO_LOGO_TEXT_CLASS = "text-[13px] leading-normal text-ink-muted".freeze
 
   STATE_CLASS = "mt-2 text-center text-xs leading-snug text-ink-muted".freeze
+  ONBOARDING_STATE_CLASS = "mt-2 text-center text-xs leading-snug text-ink-muted group-data-[upload-state=done]:sr-only".freeze
+  ONBOARDING_SUBTITLE_CLASS = "mt-4 text-sm leading-[1.5] text-ink-muted group-has-[[data-logo-target=preview]:not([hidden])]:mt-2".freeze
   ONBOARDING_PREVIEW_CLASS = "h-[132px] w-[132px] rounded-[30px] object-cover".freeze
   SETTINGS_PREVIEW_CLASS = "h-12 w-12 rounded-xl object-cover".freeze
   HEADING_VISIBILITY_CLASS = "group-has-[[data-logo-target=preview]:not([hidden])]:hidden".freeze
@@ -79,7 +81,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
       span(class: HEADING_VISIBILITY_CLASS) { TITLE }
       span(class: FULL_HEADING_VISIBILITY_CLASS) { FULL_TITLE }
     end
-    p(class: SUBTITLE_CLASS) do
+    p(class: ONBOARDING_SUBTITLE_CLASS) do
       span(class: HEADING_VISIBILITY_CLASS) { SUBTITLE }
       span(class: FULL_HEADING_VISIBILITY_CLASS) { FULL_SUBTITLE }
     end
@@ -125,7 +127,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   def render_upload_area
     render_empty_upload_state
     render_full_upload_state
-    p(class: STATE_CLASS, aria_live: "polite", data: { "logo-target": "state" })
+    p(class: ONBOARDING_STATE_CLASS, aria_live: "polite", data: { "logo-target": "state" })
     render Components::Form::Errors.new(messages: @branding.errors[:logo])
   end
 
