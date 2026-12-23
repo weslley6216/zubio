@@ -87,4 +87,18 @@ RSpec.describe "Public establishment showcase appearance", type: :system, js: tr
     expect(hours.evaluate_script("getComputedStyle(this).textOverflow")).to eq("ellipsis")
     expect(page).to fit_the_phone_width
   end
+
+  it "draws the empty showcase card with the measures of its artboard" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, :with_background, tenant: tenant)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+
+    expect(page).to have_css("main h2", text: "Nenhum serviço publicado ainda")
+    expect(computed("main", "paddingTop")).to eq("20px")
+    expect(computed("main h2", "fontWeight")).to eq("800")
+    expect(computed("main h2", "lineHeight")).to eq("normal")
+    expect(computed("main h2 + p", "lineHeight")).to eq("21px")
+    expect(page).to fit_the_phone_width
+  end
 end
