@@ -15,7 +15,7 @@ class Views::Owner::Services::Index < Views::Base
   COLUMN_PRICE = "Preço".freeze
   COLUMN_SITUATION = "Situação".freeze
 
-  PAGE_CLASS = "#{Components::Owner::Panel::CONTENT} grid gap-6 py-10 lg:py-8".freeze
+  PAGE_CLASS = "#{Components::Owner::Panel::CONTENT} grid gap-3.5 pt-5 pb-10 lg:gap-6 lg:py-8".freeze
   HEADING_BLOCK_CLASS = "grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 leading-[normal] lg:items-end lg:gap-x-4".freeze
   HEADING_CLASS = "text-[22px] font-extrabold tracking-[-0.02em] text-ink lg:text-[28px]".freeze
   SUBTITLE_CLASS = "hidden text-[14px] text-ink-muted lg:col-start-1 lg:block".freeze

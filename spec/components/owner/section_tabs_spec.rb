@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Components::Owner::SectionTabs, type: :component do
-  it "lists the four tabs with the prancheta labels and destinations" do
+  it "lists the four tabs with the board labels and destinations" do
     document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(current_section: :services)))
 
     routes = Rails.application.routes.url_helpers
@@ -28,12 +28,19 @@ RSpec.describe Components::Owner::SectionTabs, type: :component do
     expect([ panel_tab, services_tab, brand_tab ].map { |tab| tab["aria-current"] }).to all(be_nil)
   end
 
-  it "leaves every tab resting except Painel when the current section is not on the bar" do
+  it "marks Painel current and leaves the other tabs resting when the agenda is open" do
     document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(current_section: :agenda)))
 
     panel_tab, services_tab, working_hours_tab, brand_tab = document.css("a")
     expect(panel_tab["aria-current"]).to eq("page")
     expect([ services_tab, working_hours_tab, brand_tab ].map { |tab| tab["aria-current"] }).to all(be_nil)
+  end
+
+  it "gives the first, current and resting tabs the side paddings of the board" do
+    document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(current_section: :services)))
+
+    paddings = document.css("a").map { |tab| tab["class"].split.grep(/\Apx-/) }
+    expect(paddings).to eq([ %w[px-1], %w[px-3], %w[px-2], %w[px-2] ])
   end
 
   it "dresses the mobile bar with the surface background, the border and hides on desktop" do

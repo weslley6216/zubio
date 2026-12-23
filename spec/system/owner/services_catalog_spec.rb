@@ -146,6 +146,21 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it "starts the content 20px under the section bar and the list 14px under the heading on the phone" do
+    tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+    create(:service, tenant: tenant, name: "Design de sobrancelhas")
+    emulate_phone
+    sign_in_owner(create(:user, tenant: tenant))
+
+    visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
+
+    bar = page.evaluate_script("document.querySelector('[data-section-tabs]').getBoundingClientRect().toJSON()")
+    action = page.evaluate_script("document.querySelector('main h1 + a').getBoundingClientRect().toJSON()")
+    list = page.evaluate_script("document.querySelector('[data-catalog]').getBoundingClientRect().toJSON()")
+    expect(action["top"] - bar["bottom"]).to be_within(0.5).of(20)
+    expect(list["top"] - action["bottom"]).to be_within(0.5).of(14)
+  end
+
   it "sets the subtitle under the title on the desktop while the catalog is empty" do
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
     emulate_desktop_screen(width: 1280)
