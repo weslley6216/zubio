@@ -1,19 +1,20 @@
 require "rails_helper"
 
 RSpec.describe Components::Toggle, type: :component do
-  it "draws a 46px pill with a sliding thumb off the brand track" do
+  it "draws a 52px pill with a sliding thumb off the brand track" do
     html = described_class.new.call
 
-    expect(html).to include("w-[46px]")
+    expect(html).to include("w-[52px]")
     expect(html).to include("has-checked:bg-brand-600")
-    expect(html).to include("peer-checked:translate-x-5")
+    expect(html).to include("peer-checked:translate-x-[26px]")
   end
 
   it "draws the larger 50px pill when asked for it" do
     html = described_class.new(size: :large).call
 
     expect(html).to include("w-[50px]")
-    expect(html).not_to include("w-[46px]")
+    expect(html).to include("peer-checked:translate-x-5")
+    expect(html).not_to include("w-[52px]")
   end
 
   it "forwards name, value, checked and id to a screen-reader-only checkbox" do
