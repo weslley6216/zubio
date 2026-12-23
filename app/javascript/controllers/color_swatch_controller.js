@@ -86,6 +86,16 @@ export default class extends Controller {
     else this.#arriveAccent(frame)
   }
 
+  preloadSwatches(event) {
+    if (event.target.id !== "accent-swatches") return
+    const link = event.detail.newFrame.querySelector('link[rel="stylesheet"]')
+    if (!link) return
+
+    const href = link.getAttribute("href")
+    event.preventDefault()
+    this.#loadStylesheet("swatch-sheet", href).then(() => event.detail.resume())
+  }
+
   #suggest(brand) {
     const path = brand ? `${COMBOS_PATH}?brand=${encodeURIComponent(brand)}` : COMBOS_PATH
     this.element.querySelectorAll("[data-suggestion-source]").forEach((subtitle) => {
@@ -309,6 +319,10 @@ export default class extends Controller {
     const param = PARAM[role]
     const id = `preview-sheet-${param}`
     const href = `/preview.css?v=${SHEET_VERSION}&${param}=${encodeURIComponent(hex)}`
+    return this.#loadStylesheet(id, href)
+  }
+
+  #loadStylesheet(id, href) {
     return new Promise((resolve) => {
       let link = document.getElementById(id)
       if (link && link.getAttribute("href") === href && link.dataset.state) { resolve(link.dataset.state === "loaded"); return }

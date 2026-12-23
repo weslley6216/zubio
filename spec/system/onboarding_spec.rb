@@ -622,6 +622,27 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(find("[data-controller='onboarding']", visible: :all)["data-preview-accent"]).to eq("#4FB3A9")
   end
 
+  it "keeps the accent swatches in place while the new sheet is still loading" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
+    before = first("fieldset[aria-label='Destaque'] [data-swatch]", visible: :all)["data-swatch"]
+
+    held = []
+    page.driver.browser.network.intercept(pattern: "*swatches.css*")
+    page.driver.browser.on(:request) { |request| held << request }
+    find("fieldset[aria-label='Fundo'] [data-swatch='#F6EEF2']").click
+    wait_until { held.any? }
+
+    expect(opaque?("fieldset[aria-label='Destaque'] [data-swatch='#{before}']")).to be(true)
+
+    held.each(&:continue)
+  end
+
   it "keeps the last painted color when a typed color's sheet fails to load" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
