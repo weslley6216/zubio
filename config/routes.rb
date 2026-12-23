@@ -50,6 +50,7 @@ Rails.application.routes.draw do
     resource :panel_colors, only: %i[edit update]
     get "brand_color_tones", to: "brand_color_tones#show"
     get "brand_accent_swatches", to: "brand_color_tones#accent"
+    get "brand_color_combos", to: "brand_color_combos#show"
     resource :brand_name, only: %i[edit update]
     resource :brand_logo, only: %i[edit update]
     resource :settings, only: :show

@@ -13,9 +13,9 @@ class Components::Form::ColorSwatches < Components::Base
   LEGEND_CLASS = "mb-2.5 flex w-full flex-col gap-0.5".freeze
   LABEL_CLASS = "text-[14px] font-extrabold text-ink".freeze
   HINT_CLASS = "text-[12px] text-ink-muted".freeze
-  ROW_CLASS = "flex flex-wrap gap-2.5".freeze
+  ROW_CLASS = "flex flex-wrap gap-x-[8.8px] gap-y-2.5".freeze
   ROW_OPTION_CLASS = "block".freeze
-  CUSTOM_CLASS = "grid h-11 w-11 place-items-center rounded-xl border-[1.5px] border-dashed border-ink-subtle text-[20px] font-bold text-ink-muted".freeze
+  CUSTOM_CLASS = "grid h-11 w-11 place-items-center rounded-xl border-[1.5px] border-dashed border-ink-subtle text-[20px] text-ink-muted".freeze
   CUSTOMIZE_OPTION_CLASS = "block".freeze
   CUSTOMIZE_CLASS = "flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong bg-surface px-2 text-xs font-bold text-ink-muted peer-checked:border-solid peer-checked:text-ink peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-offset-canvas peer-checked:ring-ink".freeze
   DISCLOSURE_CLASS = "hidden group-has-[[data-more-toggle]:checked]:block group-has-[input[value='custom']:checked]:block".freeze

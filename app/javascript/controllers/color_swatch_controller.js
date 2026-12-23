@@ -10,16 +10,23 @@ const PARAM = { previewBg: "bg", previewAccent: "accent", previewPanel: "panel" 
 const BACKGROUND = "branding[brand_background]"
 const ACCENT = "branding[brand_600]"
 const BACKGROUND_CODE = "branding[brand_background_custom]"
+const COMBO = "combo"
 const TONES_PATH = "/owner/brand_color_tones"
 const ACCENT_PATH = "/owner/brand_accent_swatches"
+const COMBOS_PATH = "/owner/brand_color_combos"
+const COMBOS_FRAME_ID = "color-combos"
 const HUE_DELAY = 150
 const SHEET_VERSION = 2
+const SAMPLE_SIZE = 32
 
 export default class extends Controller {
   static targets = ["preview"]
 
+  suggestedPath = COMBOS_PATH
+
   connect() {
     this.element.querySelectorAll('input[type="radio"]:checked').forEach((radio) => this.#applyRadio(radio))
+    this.dispatch("connected")
   }
 
   disconnect() {
@@ -28,10 +35,28 @@ export default class extends Controller {
 
   choose(event) {
     const radio = event.target
+    if (radio.name === COMBO) { this.#applyCombo(radio); return }
     if (radio.dataset.tone) { this.#takeTone(radio); return }
 
     this.#applyRadio(radio)
     if (radio.name === BACKGROUND && radio.checked && radio.value !== "custom") this.#refreshAccent()
+  }
+
+  reveal() {
+    this.element.querySelectorAll("[data-combos]").forEach((element) => { element.hidden = true })
+    this.element.querySelector("[data-color-detail]")?.classList.remove("hidden")
+  }
+
+  suggestFrom(logo) {
+    const source = logo?.src ?? null
+    if (source === this.logoSource) return
+    this.logoSource = source
+
+    if (!logo) { this.#suggest(null); return }
+
+    this.#sampleBrandColor(logo).then((brand) => {
+      if (source === this.logoSource) this.#suggest(brand)
+    })
   }
 
   dragHue(event) {
@@ -57,7 +82,117 @@ export default class extends Controller {
   arrive(event) {
     const frame = event.target
     if (frame.id.startsWith("tones-")) this.#arriveTones(frame)
+    else if (frame.id === COMBOS_FRAME_ID) this.#settleSuggestions()
     else this.#arriveAccent(frame)
+  }
+
+  #suggest(brand) {
+    const path = brand ? `${COMBOS_PATH}?brand=${encodeURIComponent(brand)}` : COMBOS_PATH
+    this.element.querySelectorAll("[data-suggestion-source]").forEach((subtitle) => {
+      subtitle.hidden = (subtitle.dataset.suggestionSource === "logo") !== !!brand
+    })
+    if (path === this.suggestedPath) { this.#settleSuggestions(); return }
+
+    this.suggestedPath = path
+    this.previousPairs = this.#combos().map((combo) => this.#pairOf(combo))
+    this.element.querySelector(`turbo-frame#${COMBOS_FRAME_ID}`).src = path
+  }
+
+  #settleSuggestions() {
+    const combos = this.#combos()
+    const current = this.#currentPair()
+    const chosen = combos.find((combo) => this.#pairOf(combo) === current)
+    if (chosen) { chosen.checked = true; return }
+
+    if (this.previousPairs?.includes(current)) {
+      combos[0].checked = true
+      this.#applyCombo(combos[0])
+      return
+    }
+
+    combos.forEach((combo) => { combo.checked = false })
+    this.reveal()
+  }
+
+  #combos() {
+    return [ ...this.element.querySelectorAll(`input[name="${COMBO}"]`) ]
+  }
+
+  #pairOf(combo) {
+    return `${combo.dataset.background}/${combo.dataset.accent}`
+  }
+
+  #currentPair() {
+    return `${this.#currentColor(BACKGROUND)}/${this.#currentColor(ACCENT)}`
+  }
+
+  #applyCombo(radio) {
+    [ [ BACKGROUND, radio.dataset.background ], [ ACCENT, radio.dataset.accent ] ].forEach(([ name, hex ]) => {
+      const fieldset = this.element.querySelector(`input[name="${name}"]`).closest("fieldset")
+      const custom = fieldset.querySelector('input[value="custom"]')
+      fieldset.querySelector("[data-code]").value = hex
+      custom.checked = true
+      this.#applyCustom(fieldset)
+    })
+    this.#refreshAccent()
+  }
+
+  #sampleBrandColor(img) {
+    return new Promise((resolve) => {
+      const sample = () => resolve(this.#dominantColor(img))
+      if (img.complete && img.naturalWidth > 0) sample()
+      else {
+        img.addEventListener("load", sample, { once: true })
+        img.addEventListener("error", () => resolve(null), { once: true })
+      }
+    })
+  }
+
+  #dominantColor(img) {
+    try {
+      const canvas = document.createElement("canvas")
+      canvas.width = SAMPLE_SIZE
+      canvas.height = SAMPLE_SIZE
+      const context = canvas.getContext("2d")
+      context.drawImage(img, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE)
+      const { data } = context.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE)
+
+      const buckets = new Map()
+      for (let index = 0; index < data.length; index += 4) {
+        const [ r, g, b, a ] = [ data[index], data[index + 1], data[index + 2], data[index + 3] ]
+        if (a < 200) continue
+
+        const { s, l } = this.#hsl(r, g, b)
+        if (s < 0.15 || l < 0.08 || l > 0.92) continue
+
+        const key = `${r >> 3}-${g >> 3}-${b >> 3}`
+        const bucket = buckets.get(key) || { r, g, b, s, count: 0 }
+        bucket.count++
+        buckets.set(key, bucket)
+      }
+
+      let best = null
+      let bestScore = -1
+      buckets.forEach((bucket) => {
+        const score = bucket.s * bucket.count
+        if (score > bestScore) { bestScore = score; best = bucket }
+      })
+
+      if (!best) return null
+
+      return `#${[ best.r, best.g, best.b ].map((channel) => Math.round(channel).toString(16).padStart(2, "0")).join("").toUpperCase()}`
+    } catch (error) {
+      return null
+    }
+  }
+
+  #hsl(r, g, b) {
+    const [ red, green, blue ] = [ r, g, b ].map((channel) => channel / 255)
+    const max = Math.max(red, green, blue)
+    const min = Math.min(red, green, blue)
+    const l = (max + min) / 2
+    const s = max === min ? 0 : (l > 0.5 ? (max - min) / (2 - max - min) : (max - min) / (max + min))
+    return { s, l }
   }
 
   #arriveTones(frame) {
@@ -110,8 +245,10 @@ export default class extends Controller {
     })
   }
 
-  #currentBackground() {
-    const radio = this.element.querySelector(`input[name="${BACKGROUND}"]:checked`)
+  #currentBackground() { return this.#currentColor(BACKGROUND) }
+
+  #currentColor(name) {
+    const radio = this.element.querySelector(`input[name="${name}"]:checked`)
     if (!radio) return null
     if (radio.value !== "custom") return radio.value.toUpperCase()
 

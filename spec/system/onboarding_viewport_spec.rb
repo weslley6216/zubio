@@ -16,11 +16,6 @@ RSpec.describe "Onboarding viewport", type: :system, js: true do
       scroll_width["welcome"] = page.evaluate_script("document.documentElement.scrollWidth")
       without_floating_card["welcome"] = page.has_no_css?("[data-panel]", visible: :all)
       click_on "Começar"
-      find_button("Continuar")
-      taller_than_screen["colors"] = page.evaluate_script("document.documentElement.scrollHeight > window.innerHeight")
-      scroll_width["colors"] = page.evaluate_script("document.documentElement.scrollWidth")
-      find("[data-swatch-row] [data-swatch]", match: :first).click
-      click_on "Continuar"
       find_field("Nome da marca")
       taller_than_screen["name"] = page.evaluate_script("document.documentElement.scrollHeight > window.innerHeight")
       scroll_width["name"] = page.evaluate_script("document.documentElement.scrollWidth")
@@ -30,6 +25,10 @@ RSpec.describe "Onboarding viewport", type: :system, js: true do
       taller_than_screen["logo"] = page.evaluate_script("document.documentElement.scrollHeight > window.innerHeight")
       scroll_width["logo"] = page.evaluate_script("document.documentElement.scrollWidth")
       click_on "Pular por enquanto"
+      find_button("Continuar")
+      taller_than_screen["colors"] = page.evaluate_script("document.documentElement.scrollHeight > window.innerHeight")
+      scroll_width["colors"] = page.evaluate_script("document.documentElement.scrollWidth")
+      click_on "Continuar"
       find_button("Adicionar à lista")
       taller_than_screen["services"] = page.evaluate_script("document.documentElement.scrollHeight > window.innerHeight")
       scroll_width["services"] = page.evaluate_script("document.documentElement.scrollWidth")

@@ -9,12 +9,12 @@ RSpec.describe Branding::Palette do
   end
 
   describe "SUGGESTIONS" do
-    it "opens the background suggestions with the canvas pairs, in product-decided order" do
-      expect(described_class::SUGGESTIONS.fetch(:brand_background).first(3)).to eq(%w[#16324A #F6EEF2 #1F4D3A])
+    it "offers the five backgrounds of the R5 artboard, in canvas order" do
+      expect(described_class::SUGGESTIONS.fetch(:brand_background)).to eq(%w[#16324A #1F4D3A #14181F #F6EEF2 #F4F6F8])
     end
 
-    it "opens the accent suggestions with the canvas pairs, in product-decided order" do
-      expect(described_class::SUGGESTIONS.fetch(:brand_600).first(3)).to eq(%w[#F0617A #8E4B6B #F2B33D])
+    it "offers the five accents of the R5 artboard, in canvas order" do
+      expect(described_class::SUGGESTIONS.fetch(:brand_600)).to eq(%w[#F0617A #F2B33D #4FB3A9 #5B9BFF #FFFFFF])
     end
 
     it "opens the panel suggestions with the curated five, in canvas order" do

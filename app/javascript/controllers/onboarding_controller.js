@@ -1,5 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
+const COLOR_HELPERS = /^(combo|tone-.*)$/
+
 export default class extends Controller {
   static targets = [
     "section", "back", "servicesList", "serviceRowTemplate", "count",
@@ -26,7 +28,8 @@ export default class extends Controller {
     if (!this.#servicesPrefilled()) this.#restoreServices()
     this.#restoreFields()
     this.#syncBreak()
-    this.paintInitials()
+    this.paintIdentity()
+    this.syncLogo()
     this.index = this.#initialIndex()
     this.#render()
     this.updateDayCount()
@@ -78,9 +81,22 @@ export default class extends Controller {
 
   hideRangeError() { this.rangeErrorTarget.hidden = true }
 
-  paintInitials() {
-    const initial = this.element.querySelector("#tenant_name").value.trim().charAt(0).toUpperCase()
-    this.element.querySelectorAll("[data-brand-initial]").forEach((emblem) => { emblem.textContent = initial })
+  paintIdentity() {
+    const name = this.element.querySelector("#tenant_name").value.trim()
+    this.element.querySelectorAll("[data-brand-name]").forEach((label) => { label.textContent = name })
+    this.element.querySelectorAll("[data-brand-initial]").forEach((emblem) => { emblem.textContent = name.charAt(0).toUpperCase() })
+  }
+
+  syncLogo() {
+    const logo = this.element.querySelector('[data-logo-target="preview"]')
+    const signedId = this.element.querySelector('[data-logo-target="signedId"]')?.value
+    if (logo.hidden && signedId) return
+
+    const source = logo.hidden ? null : logo
+    this.#paintPreviewLogo(source)
+
+    const colors = this.element.querySelector('[data-controller~="color-swatch"]')
+    this.application.getControllerForElementAndIdentifier(colors, "color-swatch")?.suggestFrom(source)
   }
 
   addService() {
@@ -203,7 +219,18 @@ export default class extends Controller {
       }))
     } catch (error) {}
 
+    this.syncLogo()
     this.#updateServiceCount()
+  }
+
+  #paintPreviewLogo(source) {
+    const preview = this.element.querySelector('[data-color-swatch-target="preview"]')
+    const image = preview.querySelector("[data-brand-logo]") || preview.querySelector("[data-brand-logo-slot]")
+    const initial = preview.querySelector("[data-brand-initial]")
+
+    if (source && image.src !== source.src) image.src = source.src
+    image.hidden = !source
+    if (initial) initial.hidden = !!source
   }
 
   #serializeLogo() {
@@ -315,6 +342,8 @@ export default class extends Controller {
   }
 
   #restoreField(name, value) {
+    if (COLOR_HELPERS.test(name)) return
+
     this.element.querySelectorAll(`[name="${CSS.escape(name)}"]`).forEach((field) => {
       if (field.type === "checkbox") {
         field.checked = [].concat(value).includes(field.value)

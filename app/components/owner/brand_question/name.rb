@@ -12,7 +12,7 @@ class Components::Owner::BrandQuestion::Name < Components::Base
   SUBTITLE_CLASS = "mt-4 text-sm leading-[1.55] text-ink-muted".freeze
   FIELD_CLASS = "mt-4".freeze
   COUNTER_CLASS = "mt-4 text-xs text-ink-subtle".freeze
-  NAME_FIELD_CLASS = "h-[58px] w-full rounded-[14px] border-2 border-brand-600 bg-surface px-4 text-[20px] font-bold tracking-[-0.01em] text-ink shadow-[0_2px_8px_rgba(44,108,176,0.12)] focus-visible:outline-none".freeze
+  NAME_FIELD_CLASS = "h-[58px] w-full rounded-[14px] border-2 bg-surface px-4 text-[20px] font-bold tracking-[-0.01em] text-ink shadow-[0_2px_8px_rgba(44,108,176,0.12)] focus-visible:outline-none".freeze
   ADDRESS_CARD_CLASS = "mt-2 grid gap-2 rounded-[14px] border border-line bg-surface p-3".freeze
   ADDRESS_LABEL_CLASS = "#{SECTION_LABEL} text-ink-subtle".freeze
   ADDRESS_ROW_CLASS = "flex items-center gap-3".freeze
@@ -48,7 +48,7 @@ class Components::Owner::BrandQuestion::Name < Components::Base
     div(class: FIELD_CLASS) do
       label(for: "tenant_name", class: "sr-only") { NAME_LABEL }
       input(type: "text", id: "tenant_name", name: "tenant[name]", value: @tenant.name, required: !@deriving, autocomplete: "off",
-        maxlength: Tenant::NAME_MAX_LENGTH, class: NAME_FIELD_CLASS, data: field_data)
+        maxlength: Tenant::NAME_MAX_LENGTH, class: "#{NAME_FIELD_CLASS} #{@deriving ? "border-zubio" : "border-brand-600"}", data: field_data)
       p(class: COUNTER_CLASS, data: { "name-counter-target": "readout", max: Tenant::NAME_MAX_LENGTH }) { counter_text }
       render_brand_name_error if @deriving
       render Components::Form::Errors.new(messages: @tenant.errors[:name])
@@ -64,7 +64,7 @@ class Components::Owner::BrandQuestion::Name < Components::Base
     return { "name-counter-target": "field", action: "input->name-counter#count" } unless @deriving
 
     { "name-counter-target": "field", "brand-address-target": "name",
-      action: "input->name-counter#count input->brand-address#render input->onboarding#paintInitials" }
+      action: "input->name-counter#count input->brand-address#render input->onboarding#paintIdentity" }
   end
 
   def render_address
@@ -84,7 +84,7 @@ class Components::Owner::BrandQuestion::Name < Components::Base
     div(class: ADDRESS_CARD_CLASS) do
       span(class: ADDRESS_LABEL_CLASS) { ADDRESS_LABEL }
       div(class: ADDRESS_ROW_CLASS) do
-        render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :address)
+        render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :address, tone: :platform)
         div(class: ADDRESS_TEXT_CLASS) do
           span(class: ADDRESS_NAME_CLASS, data: { "brand-address-target": "namePreview" }) { @tenant.name }
           span(class: ADDRESS_HOST_CLASS, data: { "brand-address-target": "address" }) { Tenant::PLATFORM_HOST }

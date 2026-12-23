@@ -5,11 +5,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
 
     [ [ "Corte", "25" ], [ "Barba", "40" ], [ "Sobrancelha", "50" ], [ "Spa", "75" ] ].each do |name, duration|
       fill_in "Nome", with: name
@@ -26,11 +25,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
 
     expect(find_field("Duração")[:inputmode]).to eq("numeric")
     expect(page).to have_css("span", text: "min", exact_text: true)
@@ -44,11 +42,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
 
     click_on "Adicionar à lista"
@@ -66,11 +63,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "7"
 
@@ -84,11 +80,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "40"
 
@@ -102,11 +97,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "40"
     click_on "Adicionar à lista"
@@ -123,11 +117,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
 
     click_on "Continuar"
@@ -141,11 +134,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte social"
     fill_in "Duração", with: "40"
     click_on "Adicionar à lista"
@@ -164,11 +156,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "40"
     click_on "Adicionar à lista"
@@ -182,11 +173,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "40"
     click_on "Adicionar à lista"
@@ -203,11 +193,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "40"
     click_on "Adicionar à lista"
@@ -225,11 +214,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "40"
     click_on "Adicionar à lista"
@@ -247,11 +235,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "40 min"
 
@@ -265,11 +252,10 @@ RSpec.describe "Onboarding services", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "40"
     click_on "Adicionar à lista"

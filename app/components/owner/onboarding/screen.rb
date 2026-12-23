@@ -9,21 +9,21 @@ class Components::Owner::Onboarding::Screen < Components::Base
   BAR_CLASS = "flex gap-1.5 px-6".freeze
   SEGMENT_CLASS = "h-[5px] flex-grow rounded-full".freeze
   SEGMENT_FILLED_CLASS = "bg-(--theme-accent)".freeze
+  SEGMENT_PLATFORM_CLASS = "bg-zubio".freeze
   SEGMENT_EMPTY_CLASS = "bg-line".freeze
 
   BODY_CLASS = "flex flex-grow flex-col gap-3.5 overflow-y-auto".freeze
 
   GUTTERS = {
     regular: { bar: "pb-6", body: "px-6", footer: "px-6 pt-3 pb-5" },
-    t1: { bar: "pb-6", body: "px-5", footer: "px-5 pb-6" },
     journey: { bar: "pb-[22px]", body: "px-6", footer: "px-6 pt-4 pb-6" }
   }.freeze
   JOURNEY_PRIMARY_CLASS = "min-h-12.5 w-full rounded-xl bg-(--theme-accent) text-[16px] leading-[normal] font-extrabold text-(--theme-on-accent)".freeze
   PRIMARY_CLASS = "min-h-13 w-full rounded-xl bg-(--theme-accent) text-base font-extrabold text-(--theme-on-accent)".freeze
-  PLATFORM_PRIMARY_CLASS = "min-h-13 w-full rounded-[14px] bg-zubio text-[16px] leading-[normal] font-extrabold text-on-zubio".freeze
-  SECONDARY_CLASS = "mt-2 min-h-10 w-full bg-none text-sm font-bold text-ink-muted".freeze
+  PLATFORM_PRIMARY_CLASS = "min-h-12.5 w-full rounded-xl bg-zubio text-[16px] leading-[normal] font-extrabold text-on-zubio".freeze
+  SECONDARY_CLASS = "mt-2 min-h-11 w-full bg-none text-sm font-bold text-ink-muted".freeze
 
-  def initialize(section:, group:, position:, primary:, total: 5, submit: false, secondary: nil, count: false, hidden: false, platform_primary: false, gutter: :regular)
+  def initialize(section:, group:, position:, primary:, total: 5, submit: false, secondary: nil, count: false, hidden: false, platform_primary: false, platform_bar: false, gutter: :regular)
     @section = section
     @group = group
     @position = position
@@ -34,6 +34,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
     @count = count
     @hidden = hidden
     @platform_primary = platform_primary
+    @platform_bar = platform_bar
     @journey = gutter == :journey
     @gutter = GUTTERS.fetch(gutter)
   end
@@ -67,8 +68,12 @@ class Components::Owner::Onboarding::Screen < Components::Base
 
   def render_bar
     div(class: "#{BAR_CLASS} #{@gutter.fetch(:bar)}", data: { progress_bar: true }) do
-      @total.times { |index| div(class: "#{SEGMENT_CLASS} #{index < @position ? SEGMENT_FILLED_CLASS : SEGMENT_EMPTY_CLASS}") }
+      @total.times { |index| div(class: "#{SEGMENT_CLASS} #{index < @position ? segment_filled_class : SEGMENT_EMPTY_CLASS}") }
     end
+  end
+
+  def segment_filled_class
+    @platform_bar ? SEGMENT_PLATFORM_CLASS : SEGMENT_FILLED_CLASS
   end
 
   def render_footer

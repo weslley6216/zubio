@@ -45,9 +45,9 @@ class Owner::OnboardingController < Owner::BaseController
     return "welcome" if rejection.nil?
 
     branding_errors = rejection.branding.errors
-    return "colors" if branding_errors[:brand_600].present? || branding_errors[:brand_background].present?
     return "name" if rejection.tenant.errors[:name].present?
     return "logo" if branding_errors[:logo].present?
+    return "colors" if branding_errors[:brand_600].present? || branding_errors[:brand_background].present?
     return "services" if rejection.services.any? { |service| service.errors.present? }
 
     "working_hours"

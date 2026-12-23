@@ -256,5 +256,24 @@ RSpec.describe "Owner brand color tones", type: :request do
 
       expect(response.headers["Cache-Control"]).to include("public")
     end
+
+    it "advertises the tone adjustment when the background re-tones the accents" do
+      sign_in_owner(owner)
+
+      get owner_brand_accent_swatches_path(bg: "#F0617A", selected: "#F0617A")
+
+      document = Nokogiri::HTML5.fragment(response.body)
+      expect(document.at_css(%([data-accent-advice]))).to be_present
+    end
+
+    it "does not advertise an adjustment when no accent needs re-toning" do
+      sign_in_owner(owner)
+
+      get owner_brand_accent_swatches_path(bg: "#000000", selected: "#F0617A")
+
+      document = Nokogiri::HTML5.fragment(response.body)
+      expect(Branding::Palette.accent_suggestions(background: "#000000")).to eq(Branding::Palette::ACCENTS)
+      expect(document.at_css(%([data-accent-advice]))).to be_nil
+    end
   end
 end

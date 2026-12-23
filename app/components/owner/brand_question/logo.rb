@@ -23,13 +23,13 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   REMOVE_CLASS = "mt-3 flex items-center gap-2 text-sm text-ink-muted".freeze
 
   UPLOAD_CLASS = "mt-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-line-strong bg-surface px-5 py-7".freeze
-  UPLOAD_ICON_WRAPPER_CLASS = "grid h-14 w-14 place-items-center rounded-full bg-brand-soft".freeze
-  UPLOAD_ICON_CLASS = "h-6.5 w-6.5 text-brand-600".freeze
+  UPLOAD_ICON_WRAPPER_CLASS = "grid h-14 w-14 place-items-center rounded-full bg-[#E6E1FD]".freeze
+  UPLOAD_ICON_CLASS = "h-6.5 w-6.5 text-[#4830C4]".freeze
   UPLOAD_TITLE_CLASS = "text-base font-extrabold text-ink".freeze
   UPLOAD_SUBTITLE_CLASS = "text-center text-[13px] leading-normal text-ink-muted".freeze
   ONBOARDING_ACTIONS_CLASS = "mt-0.5 flex gap-2".freeze
-  PRIMARY_PICKER_CLASS = "inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] bg-(--theme-accent) px-4 text-sm font-bold text-(--theme-on-accent) focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-accent".freeze
-  SECONDARY_PICKER_CLASS = "inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] border border-line-strong px-4 text-sm font-bold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-accent".freeze
+  PRIMARY_PICKER_CLASS = "inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] bg-zubio px-4 text-sm font-bold text-on-zubio focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-zubio".freeze
+  SECONDARY_PICKER_CLASS = "inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] border border-line-strong px-4 text-sm font-bold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-zubio".freeze
   NO_LOGO_CARD_CLASS = "mt-4 grid gap-3 rounded-2xl border border-line bg-surface p-4".freeze
   NO_LOGO_LABEL_CLASS = "#{SECTION_LABEL} text-ink-subtle".freeze
   NO_LOGO_ROW_CLASS = "flex items-center gap-3".freeze
@@ -73,7 +73,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
       logo_content_types_value: Branding::LOGO_CONTENT_TYPES.to_json
     }
     data[:logo_url_value] = @direct_upload_url if direct_upload?
-    data[:logo_blob_path_value] = rails_service_blob_path("SIGNEDID", "FILENAME", only_path: true) if @onboarding && direct_upload?
+    data[:logo_blob_path_value] = rails_service_blob_proxy_path("SIGNEDID", "FILENAME", only_path: true) if @onboarding && direct_upload?
     data
   end
 
@@ -120,7 +120,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
     div(class: NO_LOGO_CARD_CLASS, data: { "logo-target": "noLogo" }) do
       span(class: NO_LOGO_LABEL_CLASS) { NO_LOGO_LABEL }
       div(class: NO_LOGO_ROW_CLASS) do
-        render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :large)
+        render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :large, tone: :platform)
         p(class: NO_LOGO_TEXT_CLASS) { NO_LOGO_TEXT }
       end
     end

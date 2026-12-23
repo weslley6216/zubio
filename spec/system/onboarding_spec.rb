@@ -7,11 +7,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Começar"
     page.driver.clear_network_traffic
 
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
     fill_in "Preço", with: "90,00"
@@ -28,11 +27,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
     fill_in "Preço", with: "90,00"
@@ -56,12 +54,11 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo.png"), make_visible: true)
     find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
+    click_on "Continuar"
     click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
@@ -90,12 +87,11 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: tenant)
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo.png"), make_visible: true)
     find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
+    click_on "Continuar"
     click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
@@ -126,11 +122,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
 
     fill_in "Nome", with: "Corte na máquina"
     fill_in "Duração", with: "30"
@@ -146,18 +141,17 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
-
-    find("[data-onboarding-target='back']").click
-    find("[data-onboarding-target='back']").click
-    all("[data-swatch-row] [data-swatch]")[1].click
-    click_on "Continuar"
+    click_on "Pular por enquanto"
+    all("[data-combos] label[data-row-option]")[0].click
     click_on "Continuar"
 
-    expect(page).to have_content("Tem uma logo?")
+    find("[data-onboarding-target='back']").click
+    all("[data-combos] label[data-row-option]")[1].click
+    click_on "Continuar"
+
+    expect(page).to have_content(Views::Owner::Onboarding::Document::SERVICES_TITLE)
     expect(find_field("Nome da marca", visible: :all).value).to eq("Barbearia do Zé")
   end
 
@@ -165,8 +159,6 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
 
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
@@ -179,8 +171,6 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
 
@@ -197,11 +187,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: tenant)
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     find("input[type=file]", visible: :all, match: :first).attach_file(Rails.root.join("spec/fixtures/files/logo.png"))
+    click_on "Continuar"
     click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
@@ -225,8 +214,6 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
 
@@ -242,8 +229,6 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
 
@@ -258,8 +243,6 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     held = []
@@ -285,8 +268,6 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     picker = find("input[type=file]", visible: :all, match: :first)
@@ -305,8 +286,6 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     find("input[type=file]", visible: :all, match: :first).attach_file(Rails.root.join("spec/fixtures/files/logo.png"))
@@ -324,14 +303,13 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     page.driver.browser.on(:request) { |request| request }
     page.driver.browser.network.intercept(pattern: "*direct_uploads*")
     find("input[type=file]", visible: :all, match: :first).attach_file(Rails.root.join("spec/fixtures/files/logo.png"))
     find("[data-upload-state='uploading']")
+    click_on "Continuar"
     click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
@@ -354,8 +332,6 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: tenant)
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     held = nil
@@ -363,6 +339,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     page.driver.browser.network.intercept(pattern: "*direct_uploads*")
     find("input[type=file]", visible: :all, match: :first).attach_file(Rails.root.join("spec/fixtures/files/logo.png"))
     find("[data-upload-state='uploading']")
+    click_on "Continuar"
     click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
@@ -385,8 +362,6 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     page.driver.browser.on(:request) { |request| request.abort }
@@ -405,8 +380,6 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     oversized = Tempfile.new([ "huge", ".png" ])
@@ -424,8 +397,6 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
 
@@ -439,7 +410,11 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
     chosen = Branding::Palette::SUGGESTIONS.fetch(:brand_600)[2]
+    click_on "Escolher outras cores"
 
     find("[data-swatch-row] [data-swatch='#{chosen}']").click
 
@@ -453,14 +428,18 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
     chosen = Branding::Palette::SUGGESTIONS.fetch(:brand_600)[2]
+    click_on "Escolher outras cores"
     find("[data-swatch-row] [data-swatch='#{chosen}']").click
 
     click_on "Continuar"
 
     expect(page).to have_css("[data-controller='onboarding'][data-preview-accent='#{chosen}']", visible: :all)
-    expect(computed_hex("[data-onboarding-section='name'] [data-progress-bar] > div:first-child", "backgroundColor")).to eq(chosen)
-    expect(computed_hex("[data-onboarding-section='name'] button[data-action='onboarding#next']", "backgroundColor")).to eq(chosen)
+    expect(computed_hex("[data-onboarding-section='services'] [data-progress-bar] > div:first-child", "backgroundColor")).to eq(chosen)
+    expect(computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#next']", "backgroundColor")).to eq(chosen)
   end
 
   it "paints every action after the colors in the chosen accent" do
@@ -468,12 +447,12 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     sign_in_owner(owner)
     welcome_color = computed_hex("button[data-action='onboarding#next']", "backgroundColor")
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch='#F2B33D']").click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
-    gallery_color = computed_hex("[data-onboarding-section='logo'] label:has(input[type=file]:not([capture]))", "backgroundColor")
     click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
+    find("[data-swatch-row] [data-swatch='#F2B33D']").click
+    click_on "Continuar"
     services_next_color = computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#next']", "backgroundColor")
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
@@ -487,7 +466,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     expect(page).to have_content("Sua página está no ar, Ana")
     expect(welcome_color).to eq("#4F46E5")
-    expect([ gallery_color, services_next_color ]).to all(eq("#F2B33D"))
+    expect(services_next_color).to eq("#F2B33D")
     expect(computed_hex("main [data-share-open]", "backgroundColor")).to eq("#F2B33D")
   end
 
@@ -495,6 +474,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
     within(%(fieldset[aria-label="Destaque"])) do
       find("label:has([data-more-toggle])").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
@@ -511,6 +494,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
     within(%(fieldset[aria-label="Fundo"])) do
       find("label:has([data-more-toggle])").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
@@ -525,6 +512,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
     within(%(fieldset[aria-label="Destaque"])) do
       find("label:has([data-more-toggle])").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
@@ -544,6 +535,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
     find("[data-swatch-row] [data-swatch='#4FB3A9']").click
     click_on "Continuar"
 
@@ -558,6 +553,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
     within(%(fieldset[aria-label="Destaque"])) do
       find("label:has([data-more-toggle])").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
@@ -577,6 +576,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
 
     within(%(fieldset[aria-label="Destaque"])) { find("label:has([data-more-toggle])").click }
 
@@ -588,6 +591,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
     within(%(fieldset[aria-label="Destaque"])) do
       find("label:has([data-more-toggle])").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
@@ -619,6 +626,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
     within(%(fieldset[aria-label="Destaque"])) do
       find("label:has([data-more-toggle])").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
@@ -645,6 +656,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
     within(%(fieldset[aria-label="Destaque"])) do
       find("label:has([data-more-toggle])").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
@@ -675,11 +690,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
 
     fill_in "Nome", with: "Corte + barba"
     fill_in "Duração", with: "60"
@@ -693,11 +707,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte + barba"
     fill_in "Duração", with: "60"
     fill_in "Preço", with: "80"
@@ -717,11 +730,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
 
     [ "80", "80,5", "1.200", "", "abc" ].each_with_index do |price, index|
       fill_in "Nome", with: "Service #{index}"
@@ -743,11 +755,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     [ "80", "80,5", "1.200", "", "abc" ].each_with_index do |price, index|
       fill_in "Nome", with: "Service #{index}"
       fill_in "Duração", with: "30"
@@ -775,11 +786,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "30"
     fill_in "Preço", with: "40,00"
@@ -801,11 +811,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "30"
     fill_in "Preço", with: "40,00"
@@ -827,11 +836,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "30"
     fill_in "Preço", with: "40,00"
@@ -855,11 +863,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "30"
     fill_in "Preço", with: "40,00"
@@ -884,11 +891,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "30"
     fill_in "Preço", with: "abc"
@@ -912,11 +918,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "30"
     fill_in "Preço", with: "40,00"
@@ -934,17 +939,16 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     click_on "Adicionar à lista"
     find("body", text: Service::NAME_REQUIRED_MESSAGE)
 
     find("[data-onboarding-target='back']").click
 
-    expect(page).to have_css("[data-onboarding-section='logo']:not([hidden])")
+    expect(page).to have_css("[data-onboarding-section='colors']:not([hidden])")
     expect(find("#service_name", visible: :all)["aria-invalid"]).to be_nil
     expect(page.evaluate_script("document.getElementById('service_name-error').hidden")).to be(true)
   end
@@ -953,11 +957,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "30"
     fill_in "Preço", with: "40,00"
@@ -971,7 +974,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     fill_in "Preço", with: "95,00"
     find("[data-onboarding-target='back']").click
 
-    expect(page).to have_css("[data-onboarding-section='logo']:not([hidden])")
+    expect(page).to have_css("[data-onboarding-section='colors']:not([hidden])")
     expect(page).to have_css("[data-service-row]", count: 2, visible: :all)
     expect(find("[data-service-row]", text: "Corte + barba", visible: :all).text(:all)).to include("1 h · R$ 80,00")
     expect(page).to have_no_css("[data-service-row][data-editing='true']", visible: :all)
@@ -981,16 +984,346 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch]", match: :first).click
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
 
     click_on "Adicionar à lista"
 
     expect(find_field("Nome")["aria-invalid"]).to eq("true")
     expect(page).to have_content(Service::NAME_REQUIRED_MESSAGE)
     expect(page).to have_no_css("[data-service-row]", visible: :all)
+  end
+
+  it "asks name, logo, colors, services then working hours" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+
+    expect(page).to have_field("Nome da marca")
+    expect(computed_hex("[data-onboarding-section='name'] [data-progress-bar] > div:first-child", "backgroundColor")).to eq("#4F46E5")
+
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+
+    expect(page).to have_content("Tem uma logo?")
+    expect(computed_hex("[data-onboarding-section='logo'] [data-progress-bar] > div:first-child", "backgroundColor")).to eq("#4F46E5")
+
+    click_on "Pular por enquanto"
+
+    expect(page).to have_css("turbo-frame#color-combos")
+    expect(computed_hex("[data-onboarding-section='colors'] button[data-action='onboarding#next']", "backgroundColor")).to eq("#4F46E5")
+    expect(computed_hex("[data-onboarding-section='colors'] [data-progress-bar] > div:first-child", "backgroundColor")).not_to eq("#4F46E5")
+
+    click_on "Continuar"
+
+    expect(page).to have_content(Views::Owner::Onboarding::Document::SERVICES_TITLE)
+
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
+    click_on "Adicionar à lista"
+    click_on "Continuar com 1 serviço"
+
+    expect(page).to have_css("[data-schedule-card]")
+  end
+
+  it "suggests colors drawn from a blue logo, and the default suggestions without a logo" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+
+    default_backgrounds = Branding::Combos.new(brand: nil).to_a.map(&:background)
+    expect(all("[data-combos] label[data-row-option] input[name='combo']", visible: :all).map { |radio| radio["data-background"] })
+      .to eq(default_backgrounds)
+
+    find("[data-onboarding-target='back']").click
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    click_on "Continuar"
+
+    blue_backgrounds = Branding::Combos.new(brand: "#1E6FD0").to_a.map(&:background)
+    expect(page).to have_css("[data-combos] input[name='combo'][data-background='#{blue_backgrounds.first}']", visible: :all)
+    expect(all("[data-combos] label[data-row-option] input[name='combo']", visible: :all).map { |radio| radio["data-background"] })
+      .to eq(blue_backgrounds)
+  end
+
+  it "explains that the accent tones were adjusted to the background" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
+
+    expect(page).to have_no_css("[data-accent-advice]")
+
+    within(%(fieldset[aria-label="Fundo"])) do
+      find("label:has([data-more-toggle])").click
+      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
+    end
+    fill_in "branding[brand_background_custom]", with: "#F0617A"
+
+    expect(page).to have_css("[data-accent-advice]")
+  end
+
+  it "shows the owner's own page in the preview" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+
+    preview = find("[data-color-swatch-target='preview']")
+
+    expect(preview).to have_content("Barbearia do Zé")
+    expect(preview).to have_content(Components::Owner::BrandQuestion::Colors::PREVIEW_PROMPT)
+    expect(preview).to have_content(Components::Owner::BrandQuestion::Colors::PREVIEW_SERVICE_NAME, count: 2)
+    expect(preview).to have_content(Components::Owner::BrandQuestion::Colors::PREVIEW_BOOK)
+    expect(preview).to have_css("[data-brand-initial]", text: "B")
+    expect(page).to fit_the_phone_width
+  end
+
+  it "shows the uploaded logo in the preview in place of the initial" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
+
+    click_on "Continuar"
+
+    preview = find("[data-color-swatch-target='preview']")
+    expect(preview).to have_css("img[data-brand-logo-slot][src^='blob:']")
+    expect(preview).to have_no_css("[data-brand-initial]")
+  end
+
+  it "rings the combination the preview is wearing when there is no logo" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+
+    click_on "Pular por enquanto"
+
+    ringed = find("input[name='combo']:checked", visible: :all)
+    preview = find("[data-color-swatch-target='preview']")
+    expect([ ringed["data-background"], ringed["data-accent"] ]).to eq([ preview["data-preview-bg"], preview["data-preview-accent"] ])
+  end
+
+  it "only says the colors match the logo when there is a logo" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+
+    expect(page).to have_content(Components::Owner::BrandQuestion::Colors::SUBTITLE)
+    expect(page).to have_no_content(Components::Owner::BrandQuestion::Colors::SUGGEST_SUBTITLE)
+
+    find("[data-onboarding-target='back']").click
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    click_on "Continuar"
+
+    expect(page).to have_content(Components::Owner::BrandQuestion::Colors::SUGGEST_SUBTITLE)
+    expect(page).to have_no_content(Components::Owner::BrandQuestion::Colors::SUBTITLE)
+  end
+
+  it "keeps the owner's own colors after a reload, even with a logo that suggests others" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
+    click_on "Continuar"
+    click_on "Escolher outras cores"
+    find("[data-swatch-row] [data-swatch='#1F4D3A']").click
+    find("[data-swatch-row] [data-swatch='#F2B33D']").click
+    find("[data-controller='onboarding'][data-preview-bg='#1F4D3A'][data-preview-accent='#F2B33D']")
+
+    page.refresh
+
+    blue_background = Branding::Combos.new(brand: "#1E6FD0").to_a.first.background
+    expect(page).to have_css("input[name='combo'][data-background='#{blue_background}']", visible: :all)
+    expect(page).to have_css("[data-controller='onboarding'][data-preview-bg='#1F4D3A'][data-preview-accent='#F2B33D']")
+    expect(page).to have_css("fieldset[aria-label='Fundo']")
+  end
+
+  it "keeps the owner's own colors when the logo changes afterwards" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
+    find("[data-swatch-row] [data-swatch='#1F4D3A']").click
+    find("[data-controller='onboarding'][data-preview-bg='#1F4D3A']")
+    find("[data-onboarding-target='back']").click
+
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+
+    blue_background = Branding::Combos.new(brand: "#1E6FD0").to_a.first.background
+    expect(page).to have_css("input[name='combo'][data-background='#{blue_background}']", visible: :all)
+    expect(page).to have_css("[data-controller='onboarding'][data-preview-bg='#1F4D3A']")
+  end
+
+  it "reopens on the suggestions, with the chosen one ringed, after a reload" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
+    click_on "Continuar"
+    chosen = Branding::Combos.new(brand: "#1E6FD0").to_a.last
+    find("label:has(input[name='combo'][data-background='#{chosen.background}'])").click
+    find("[data-controller='onboarding'][data-preview-bg='#{chosen.background}'][data-preview-accent='#{chosen.accent}']")
+
+    page.refresh
+
+    expect(page).to have_css("input[name='combo'][data-background='#{chosen.background}']:checked", visible: :all)
+    expect(page).to have_css("[data-controller='onboarding'][data-preview-bg='#{chosen.background}'][data-preview-accent='#{chosen.accent}']")
+    expect(page).to have_button("Escolher outras cores")
+  end
+
+  it "swaps the preview logo when the owner picks another one after a refused submit" do
+    tenant = create(:tenant, :onboarding)
+    create(:branding, :with_logo, tenant: tenant)
+    owner = create(:user, :with_professional, tenant: tenant)
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
+    click_on "Continuar"
+
+    expect(page).to have_css("[data-color-swatch-target='preview'] img[data-brand-logo][src^='blob:']")
+  end
+
+  it "keeps each establishment's draft to itself on the same browser" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    other_owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    find("h1", text: "Tem uma logo?")
+
+    sign_in_owner(other_owner)
+    other_name = find_field("Nome da marca", visible: :all).value
+    other_opens_on_welcome = page.has_button?("Começar")
+    visit "http://#{owner.tenant.subdomain}.zubio.com.br#{owner_onboarding_path}"
+
+    expect(other_name).to eq("")
+    expect(other_opens_on_welcome).to be(true)
+    expect(page).to have_css("[data-onboarding-section='logo']:not([hidden])")
+    expect(find_field("Nome da marca", visible: :all).value).to eq("Barbearia do Zé")
+  end
+
+  it "goes back to the default suggestions when the new logo is refused" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    blue_background = Branding::Combos.new(brand: "#1E6FD0").to_a.first.background
+    find("input[name='combo'][data-background='#{blue_background}']", visible: :all)
+
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/not-an-image.txt"), make_visible: true)
+    click_on "Continuar"
+
+    expect(page).to have_css("input[name='combo'][data-background='#{Branding::Palette::STARTING.fetch(:brand_background)}']:checked", visible: :all)
+  end
+
+  it "paints the generated card inside each combination" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+
+    card = Branding::Combos.new(brand: nil).to_a.first.card
+
+    expect(computed_hex("[data-combos] label:first-of-type [data-swatch] > [data-swatch]", "backgroundColor")).to eq(card)
+  end
+
+  it "keeps the more button in the swatch row when the tone advice shows up" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
+
+    find("[data-swatch-row] [data-swatch='#F6EEF2']").click
+    find("[data-accent-advice]")
+
+    tops = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("fieldset[aria-label='Destaque'] [data-swatch-row] label")].map((label) => Math.round(label.getBoundingClientRect().top))
+    JS
+    expect(tops.size).to eq(6)
+    expect(tops.uniq.size).to eq(1)
+  end
+
+  it "lets the owner ignore the suggestions and pick or personalize a color" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
+
+    chosen = Branding::Palette::SUGGESTIONS.fetch(:brand_background)[1]
+    within(%(fieldset[aria-label="Fundo"])) { choose(option: chosen, allow_label_click: true) }
+
+    expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-bg='#{chosen}']", visible: :all)
+
+    within(%(fieldset[aria-label="Destaque"])) do
+      find("label:has([data-more-toggle])").click
+      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
+    end
+    fill_in "branding[brand_600_custom]", with: "#4A90D9"
+
+    expect(page).to have_css("[data-controller='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
+  end
+
+  it "resumes at the question where the owner stopped, in the new order" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Continuar"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
+    click_on "Adicionar à lista"
+    click_on "Continuar com 1 serviço"
+
+    page.refresh
+
+    expect(page).to have_css("[data-onboarding-section='working_hours']:not([hidden])")
+    expect(find_field("Nome da marca", visible: :all).value).to eq("Barbearia do Zé")
+    expect(find("[data-service-row]", visible: :all).text(:all)).to include("Corte")
   end
 end

@@ -36,21 +36,22 @@ RSpec.describe "Owner brand colors tones selector", type: :system, js: true do
     expect(page.evaluate_script(%(document.querySelector('#{accent} [data-neutral-point]').getBoundingClientRect().width))).to be >= 44
   end
 
-  it "saves the pink background with the plum accent exactly as chosen from the swatches" do
+  it "saves the pink background with the blue accent in the tone the swatch shows for it" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
     create(:branding, :with_background, tenant: tenant)
+    shown_blue = Branding::Tones.new(role: :brand_600, background: "#F6EEF2").nearest_valid("#5B9BFF")
     sign_in_owner(create(:user, tenant: tenant))
     visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_brand_colors_path}"
 
     within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::BACKGROUND_LABEL}"])) { choose(option: "#F6EEF2", allow_label_click: true) }
     find("turbo-frame#accent-swatches[complete]", visible: :all)
-    within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"])) { choose(option: "#8E4B6B", allow_label_click: true) }
+    within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"])) { choose(option: shown_blue, allow_label_click: true) }
     click_on Views::Owner::BrandQuestions::Edit::SUBMIT_LABEL
 
     expect(page).to have_text(Owner::BrandQuestionsController::NOTICE)
     ActsAsTenant.with_tenant(tenant) do
       expect(tenant.reload.branding.brand_background).to eq("#F6EEF2")
-      expect(tenant.branding.brand_600).to eq("#8E4B6B")
+      expect(tenant.branding.brand_600).to eq(shown_blue)
     end
   end
 
@@ -69,7 +70,7 @@ RSpec.describe "Owner brand colors tones selector", type: :system, js: true do
 
     expect(adjusted).not_to eq("#FF0000")
     expect(page).to have_field("branding[brand_600_custom]", with: adjusted)
-    expect(page).to have_css("[data-tone-advice]", text: "Ajustamos o tom para o texto ficar legível e o botão aparecer no fundo.")
+    expect(page).to have_css("[data-tone-advice]", text: "Ajustamos os tons para aparecerem bem neste fundo.")
     expect(page).to have_css(%([data-color-swatch-target="preview"][data-preview-accent="#{adjusted}"]))
     expect(computed_hex("[data-preview-role='book']", "backgroundColor")).to eq(adjusted)
   end

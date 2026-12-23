@@ -6,10 +6,10 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
 
     page.execute_script("document.getElementById('service_name').focus()")
 
@@ -26,19 +26,16 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     page.driver.clear_network_traffic
 
     find("[data-onboarding-target='back']").click
-    find("[data-onboarding-target='back']").click
-    find("[data-onboarding-target='back']").click
+    click_on "Escolher outras cores"
     find("[data-swatch-row] [data-swatch='#F2B33D']").click
     click_on "Continuar"
-    click_on "Continuar"
-    click_on "Pular por enquanto"
 
     expect(computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#next']", "backgroundColor")).to eq("#F2B33D")
     expect(page.driver.network_traffic.count { |exchange| exchange.request&.type?("document") }).to eq(0)
@@ -48,6 +45,10 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
     within(%(fieldset[aria-label="Destaque"])) do
       find("label:has([data-more-toggle])").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
@@ -55,9 +56,6 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     fill_in "branding[brand_600_custom]", with: "#4A90D9"
     find("[data-controller='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
     click_on "Continuar"
-    fill_in "Nome da marca", with: "Barbearia do Zé"
-    click_on "Continuar"
-    click_on "Pular por enquanto"
 
     page.refresh
 
@@ -71,10 +69,10 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
 
     expect(computed_hex("main", "backgroundColor")).to eq("#0B1117")
     expect(computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#next']", "backgroundColor")).to eq("#F0617A")
@@ -85,10 +83,10 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
     fill_in "Preço", with: "90,00"
@@ -105,10 +103,10 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
     fill_in "Preço", with: "90,00"
@@ -119,7 +117,33 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     expect(computed_hex("[data-service-row][data-editing]", "borderTopColor")).to eq("#F0617A")
   end
 
-  it "leaves no platform color from the name to the working hours" do
+  it "wears no brand color on the name and the logo, asked before any color is chosen" do
+    emulate_color_scheme("light")
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    find("h1", text: "Tem uma logo?")
+    starting = Branding::ColorScale.new(Branding::Palette::STARTING.fetch(:brand_600)).tokens.values
+
+    painted = %w[name logo colors].index_with do |section|
+      page.evaluate_script(<<~JS)
+        (() => {
+          const hex = (color) => "#" + (color.match(/\\d+/g) || []).slice(0, 3).map((channel) => Number(channel).toString(16).padStart(2, "0")).join("")
+          return [...document.querySelectorAll("[data-onboarding-section='#{section}'] *")].filter((element) => {
+            const style = getComputedStyle(element)
+            return [style.backgroundColor, style.borderTopColor, style.color].some((color) => #{starting.map(&:downcase).to_json}.includes(hex(color)))
+          }).length
+        })()
+      JS
+    end
+
+    expect(painted.slice("name", "logo")).to eq("name" => 0, "logo" => 0)
+    expect(painted["colors"]).to be_positive
+  end
+
+  it "leaves no platform color from the services to the working hours" do
     emulate_color_scheme("light")
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
@@ -134,18 +158,15 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     JS
     readings = { welcome: page.evaluate_script(script) }
     click_on "Começar"
-    find("[data-swatch-row] [data-swatch='#F2B33D']").click
-    click_on "Continuar"
-    readings[:name] = page.evaluate_script(script)
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
-    readings[:logo] = page.evaluate_script(script)
     click_on "Pular por enquanto"
+    click_on "Continuar"
+    readings[:services] = page.evaluate_script(script)
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
     fill_in "Preço", with: "90,00"
     click_on "Adicionar à lista"
-    readings[:services] = page.evaluate_script(script)
     click_on "Continuar com 1 serviço"
     find("label", text: "Ter", exact_text: true).click
     readings[:working_hours] = page.evaluate_script(script)
@@ -194,10 +215,10 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     sign_in_owner(create(:user, :with_professional, tenant: create(:tenant, :onboarding)))
 
     click_on "Começar"
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
 
     expect(computed_hex("[data-onboarding-section='services'] h1 + p", "color")).to eq("#5D6E7F")
     expect(computed_hex("[data-onboarding-target='cardLabel']", "color")).to eq("#75899A")
@@ -208,10 +229,10 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     emulate_color_scheme("light")
     sign_in_owner(create(:user, :with_professional, tenant: create(:tenant, :onboarding)))
     click_on "Começar"
-    click_on "Continuar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
+    click_on "Continuar"
     fill_in "Nome", with: "Corte"
     fill_in "Duração", with: "45"
     click_on "Adicionar à lista"
