@@ -186,6 +186,17 @@ RSpec.describe "Owner settings", type: :request do
       expect(document.at_css("[data-setting='working_hours'] a")["href"]).to eq(edit_owner_working_hours_path)
     end
 
+    it "bands a week that wraps past Sunday on the working-hours row" do
+      professional = create(:professional, tenant: tenant, user: owner)
+      ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!([ 2, 3, 4, 5, 6, 0 ].index_with { [ [ "09:00", "18:00" ] ] }) }
+      sign_in_owner(owner)
+
+      get owner_settings_path
+
+      document = Nokogiri::HTML5(response.body)
+      expect(document.at_css("[data-setting='working_hours'] [data-summary]").text).to eq("Ter a Dom, 09:00–18:00")
+    end
+
     it "reads nothing defined when the owner has a professional but no hours" do
       create(:professional, tenant: tenant, user: owner)
       sign_in_owner(owner)

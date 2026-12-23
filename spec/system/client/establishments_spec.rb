@@ -54,4 +54,27 @@ RSpec.describe "Public establishment showcase appearance", type: :system, js: tr
     expect(emblem.evaluate_script("this.getBoundingClientRect().height")).to be_within(0.5).of(52)
     expect(emblem.evaluate_script("getComputedStyle(this).borderTopLeftRadius")).to eq("14px")
   end
+
+  it "keeps a week that wraps past Sunday on one line beside the name without truncating" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, :with_background, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    [ 2, 3, 4, 5, 6, 0 ].each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
+    create(:service, tenant: tenant, name: "Corte")
+
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+
+    hours = find("[data-opening-hours]")
+    expect(hours.text).to eq("Ter a Dom · 09:00–18:00")
+    line_count = page.evaluate_script(<<~JS)
+      (() => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector('[data-opening-hours]'));
+        return new Set([ ...range.getClientRects() ].map((rect) => Math.round(rect.top))).size;
+      })()
+    JS
+    expect(line_count).to eq(1)
+    expect(hours.evaluate_script("this.scrollWidth <= this.clientWidth")).to be(true)
+    expect(page).to fit_the_phone_width
+  end
 end
