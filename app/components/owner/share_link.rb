@@ -26,14 +26,35 @@ class Components::Owner::ShareLink < Components::Base
   COPY_FINAL_CLASS = "#{ACTION_CLASS} #{OUTLINE_CLASS} #{FINAL_TEXT_CLASS} px-4 max-[374px]:px-2".freeze
   COPY_PANEL_CLASS = "#{ACTION_CLASS} #{OUTLINE_CLASS} #{PANEL_TEXT_CLASS} px-3 max-[374px]:px-2".freeze
 
-  def initialize(host:, name:, label: nil, helper: nil)
+  PANEL_CARD_CLASS = "flex flex-col gap-3 rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(14,26,36,0.04)] lg:gap-4 lg:rounded-2xl lg:p-6".freeze
+  PANEL_HEADER_CLASS = "flex items-center gap-2".freeze
+  PANEL_ICON_CLASS = "h-4 w-4 flex-none text-brand-ink".freeze
+  PANEL_ADDRESS_CLASS = "break-all rounded-[10px] border border-line bg-surface-2 px-3.5 py-3 text-sm leading-[normal] font-bold text-ink lg:min-w-0 lg:flex-1 lg:break-normal lg:wrap-anywhere lg:text-[15px]".freeze
+  PANEL_HELPER_CLASS = "text-[13px] leading-[1.5] text-ink-muted".freeze
+  PANEL_MOBILE_CLASS = "flex flex-col gap-3 lg:hidden".freeze
+  PANEL_MOBILE_ACTIONS_CLASS = "flex gap-2".freeze
+  PANEL_DESKTOP_CLASS = "hidden lg:flex lg:flex-col lg:gap-4".freeze
+  PANEL_DESKTOP_ROW_CLASS = "flex items-center gap-2.5".freeze
+  PANEL_BUTTON_CLASS = "flex min-h-11 items-center justify-center rounded-[10px] text-sm leading-[normal] font-bold whitespace-nowrap max-[374px]:px-2".freeze
+  PANEL_WHATSAPP_CLASS = "#{PANEL_BUTTON_CLASS} flex-1 gap-2 bg-brand-600 px-3.5 text-on-brand lg:flex-none lg:px-[18px]".freeze
+  PANEL_COPY_CLASS = "#{PANEL_BUTTON_CLASS} flex-none gap-1.5 border border-line-strong px-3.5 text-ink lg:gap-2 lg:px-4".freeze
+  PANEL_BUTTON_ICON_CLASS = ICON_CLASS
+
+  def initialize(host:, name:, label: nil, helper: nil, variant: :standard)
     @host = host
     @name = name
     @label = label
     @helper = helper
+    @variant = variant
   end
 
   def view_template
+    @variant == :panel ? render_panel : render_standard
+  end
+
+  private
+
+  def render_standard
     div(class: CARD_CLASS, data: {
       controller: "clipboard",
       clipboard_text_value: address,
@@ -51,7 +72,68 @@ class Components::Owner::ShareLink < Components::Base
     end
   end
 
-  private
+  def render_panel
+    div(class: PANEL_CARD_CLASS, data: {
+      controller: "clipboard",
+      clipboard_text_value: address,
+      clipboard_copied_value: COPIED_LABEL
+    }) do
+      render_panel_header
+      render_panel_mobile
+      render_panel_desktop
+    end
+  end
+
+  def render_panel_header
+    div(class: PANEL_HEADER_CLASS) do
+      render Components::Icon.new(:link, class: PANEL_ICON_CLASS)
+      render_label
+    end
+  end
+
+  def render_panel_mobile
+    div(class: PANEL_MOBILE_CLASS, data: { share_panel_mobile: true }) do
+      render_panel_address
+      render_panel_helper
+      div(class: PANEL_MOBILE_ACTIONS_CLASS) do
+        render_panel_whatsapp_button
+        render_panel_copy_button
+      end
+    end
+  end
+
+  def render_panel_desktop
+    div(class: PANEL_DESKTOP_CLASS, data: { share_panel_desktop: true }) do
+      div(class: PANEL_DESKTOP_ROW_CLASS) do
+        render_panel_address
+        render_panel_copy_button
+        render_panel_whatsapp_button
+      end
+      render_panel_helper
+    end
+  end
+
+  def render_panel_address
+    span(class: PANEL_ADDRESS_CLASS, data: { share_address: true }) { @host }
+  end
+
+  def render_panel_helper
+    p(class: PANEL_HELPER_CLASS) { @helper }
+  end
+
+  def render_panel_whatsapp_button
+    a(href: whatsapp_url, class: PANEL_WHATSAPP_CLASS, target: "_blank", rel: "noopener") do
+      render Components::Icon.new(:message_circle, class: PANEL_BUTTON_ICON_CLASS)
+      plain WHATSAPP_LABEL
+    end
+  end
+
+  def render_panel_copy_button
+    button(type: "button", class: PANEL_COPY_CLASS, data: { action: "clipboard#copy" }) do
+      render Components::Icon.new(:copy, class: PANEL_BUTTON_ICON_CLASS)
+      span(data: { clipboard_target: "label" }) { COPY_LABEL }
+    end
+  end
 
   def render_open_button
     a(href: address, class: OPEN_CLASS, target: "_blank", rel: "noopener", data: { share_open: true }) do

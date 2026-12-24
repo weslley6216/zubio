@@ -21,15 +21,13 @@ class Components::Owner::AgendaDay < Components::Base
   SKELETON_ROW_SUBTITLE_CLASS = "h-3 w-16 rounded bg-line-strong".freeze
   SKELETON_ROWS = 3
 
-  def initialize(tenant:, branding:, day:, appointments:, out_of_hours: Set.new, selected: nil, selected_visit_number: nil, tenant_has_appointment: false)
+  def initialize(tenant:, day:, appointments:, out_of_hours: Set.new, selected: nil, selected_visit_number: nil)
     @tenant = tenant
-    @branding = branding
     @day = day
     @appointments = appointments
     @out_of_hours = out_of_hours
     @selected = selected
     @selected_visit_number = selected_visit_number
-    @tenant_has_appointment = tenant_has_appointment
   end
 
   def view_template
@@ -56,11 +54,9 @@ class Components::Owner::AgendaDay < Components::Base
           div(class: "grid gap-3.5", data: { frame_content: true }) do
             occupying.any? ? render_list : render_empty_state
             render_cancelled_group if cancelled.any?
-            div(class: "lg:hidden") { render_share_link } if occupying.any?
           end
           render_rows_skeleton
         end
-        render_install_invite
       end
     end
   end
@@ -150,28 +146,12 @@ class Components::Owner::AgendaDay < Components::Base
         render_calendar_icon
         p(class: "text-sm font-bold text-ink") { EMPTY_TITLE }
       end
-      render_share_link(helper: Components::Owner::ShareLink::HELPER)
+      render Components::Owner::ShareLink.new(host: @tenant.canonical_host, name: @tenant.name,
+        label: Components::Owner::ShareLink::LABEL, helper: Components::Owner::ShareLink::HELPER)
     end
-  end
-
-  def render_share_link(helper: nil)
-    render Components::Owner::ShareLink.new(host: @tenant.canonical_host, name: @tenant.name, label: Components::Owner::ShareLink::LABEL, helper: helper)
   end
 
   def render_calendar_icon
     render Components::Icon.new(:calendar, class: "h-7 w-7 text-ink-subtle")
-  end
-
-  def render_install_invite
-    render Components::InstallInvite.for_owner(
-      name: @tenant.name, icon: owner_invite_icon_src, initial: @tenant.initial,
-      require_visit: !@tenant_has_appointment, mark_visit: true
-    )
-  end
-
-  def owner_invite_icon_src
-    return unless @branding.has_owner_badge?
-
-    owner_app_icon_path(size: 192, purpose: "any", v: @branding.owner_icon_digest)
   end
 end

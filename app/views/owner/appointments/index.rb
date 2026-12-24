@@ -15,7 +15,7 @@ class Views::Owner::Appointments::Index < Views::Base
   PILL_WEEKDAY_CLASS = "text-[10px] font-bold lg:text-[11px]".freeze
   PILL_NUMBER_CLASS = "text-[19px] font-extrabold tabular-nums lg:text-[20px]".freeze
 
-  def initialize(tenant:, branding:, day:, days:, appointments:, current_section:, subtitle:, closed_days: [], out_of_hours: Set.new, selected: nil, selected_visit_number: nil, tenant_has_appointment: false)
+  def initialize(tenant:, branding:, day:, days:, appointments:, current_section:, subtitle:, closed_days: [], out_of_hours: Set.new, selected: nil, selected_visit_number: nil)
     @tenant = tenant
     @branding = branding
     @day = day
@@ -27,7 +27,6 @@ class Views::Owner::Appointments::Index < Views::Base
     @subtitle = subtitle
     @selected = selected
     @selected_visit_number = selected_visit_number
-    @tenant_has_appointment = tenant_has_appointment
   end
 
   def view_template
@@ -37,8 +36,8 @@ class Views::Owner::Appointments::Index < Views::Base
       div(class: LAYOUT_CLASS, data: { controller: "frame-cache", frame_cache_frame_value: Components::Owner::AgendaDay::FRAME_ID }) do
         render_day_selector_bar
         render Components::FlashBanner.new(container_class: FLASH_CLASS)
-        render Components::Owner::AgendaDay.new(tenant: @tenant, branding: @branding, day: @day, appointments: @appointments,
-          out_of_hours: @out_of_hours, selected: @selected, selected_visit_number: @selected_visit_number, tenant_has_appointment: @tenant_has_appointment)
+        render Components::Owner::AgendaDay.new(tenant: @tenant, day: @day, appointments: @appointments,
+          out_of_hours: @out_of_hours, selected: @selected, selected_visit_number: @selected_visit_number)
       end
     end
   end

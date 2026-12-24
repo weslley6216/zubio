@@ -10,6 +10,7 @@ RSpec.describe "Owner appointment settlement", type: :system, js: true do
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
     appointment = ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: owner.professional, service: service, client: client, starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
     sign_in_owner(owner)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     click_on "Ana Paula Ribeiro"
     click_button "Atendi"
@@ -31,6 +32,7 @@ RSpec.describe "Owner appointment settlement", type: :system, js: true do
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
     appointment = ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: owner.professional, service: service, client: client, starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
     sign_in_owner(owner)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     click_on "Ana Paula Ribeiro"
     click_button "Não veio"
@@ -50,6 +52,7 @@ RSpec.describe "Owner appointment settlement", type: :system, js: true do
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
     appointment = ActsAsTenant.with_tenant(tenant) { create(:appointment, :no_show, tenant: tenant, professional: owner.professional, service: service, client: client, starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
     sign_in_owner(owner)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     click_on "Ana Paula Ribeiro"
     click_button "Atendi"
@@ -73,6 +76,7 @@ RSpec.describe "Owner appointment settlement", type: :system, js: true do
     emulate_color_scheme("light")
 
     sign_in_owner(owner)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(contrast_ratio("turbo-frame#agenda_day main .bg-success-soft")).to be >= Branding::ColorScale::MIN_CONTRAST
     expect(contrast_ratio("turbo-frame#agenda_day main .bg-danger-soft")).to be >= Branding::ColorScale::MIN_CONTRAST
@@ -95,6 +99,7 @@ RSpec.describe "Owner appointment settlement", type: :system, js: true do
     emulate_color_scheme("dark")
 
     sign_in_owner(owner)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(contrast_ratio("turbo-frame#agenda_day main .bg-success-soft")).to be >= Branding::ColorScale::MIN_CONTRAST
     expect(contrast_ratio("turbo-frame#agenda_day main .bg-danger-soft")).to be >= Branding::ColorScale::MIN_CONTRAST

@@ -43,13 +43,13 @@ RSpec.describe "Owner onboarding", type: :request do
       expect(response.body).not_to include(%(name="tenant[name]" value=))
     end
 
-    it "redirects an owner who already finished to the dashboard" do
+    it "redirects an owner who already finished to the panel" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze")
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
 
       get owner_onboarding_path
 
-      expect(response).to redirect_to(owner_appointments_path)
+      expect(response).to redirect_to(owner_panel_path)
     end
 
     it "redirects an anonymous visitor to login" do

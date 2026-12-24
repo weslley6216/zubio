@@ -66,7 +66,7 @@ class Views::Owner::Settings::Show < Views::Base
 
   def render_top_bar
     header(class: TOP_BAR_CLASS, data: { top_bar: true }) do
-      a(href: owner_appointments_path, class: BACK_CLASS, aria_label: BACK_LABEL) do
+      a(href: owner_panel_path, class: BACK_CLASS, aria_label: BACK_LABEL) do
         render Components::Icon.new(:chevron_left, stroke_width: "2.2", class: "h-5 w-5 text-ink")
       end
       span(class: TITLE_CLASS, data: { top_title: true }) { TITLE }

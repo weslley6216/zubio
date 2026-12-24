@@ -46,7 +46,56 @@ RSpec.describe Components::Owner::Header, type: :component do
 
     document = Nokogiri::HTML5.fragment(html)
     menu_links = document.css("details a")
-    expect(menu_links.map { |link| link["href"] }).to contain_exactly("/owner/clients", "/owner/settings")
+    expect(menu_links.map { |link| link["href"] }).to contain_exactly("/owner/appointments", "/owner/clients", "/owner/settings")
+  end
+
+  it "offers Minha agenda as the first item of the phone menu, with the calendar icon" do
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :clients))
+
+    document = Nokogiri::HTML5.fragment(html)
+    first_item = document.at_css("details a")
+    expect(first_item.text).to eq(Components::Owner::Header::AGENDA_MENU_LABEL)
+    expect(first_item["href"]).to eq("/owner/appointments")
+    expect(first_item.at_css("[data-icon='calendar']")).to be_present
+  end
+
+  it "marks Minha agenda current when the agenda screen is open" do
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :agenda))
+
+    document = Nokogiri::HTML5.fragment(html)
+    agenda_item = document.at_css("details a[href='/owner/appointments']")
+    expect(agenda_item["aria-current"]).to eq("page")
+  end
+
+  it "points the desktop and mobile identity at the panel and marks both current there" do
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :panel))
+
+    document = Nokogiri::HTML5.fragment(html)
+    identity_links = document.css("a[href='/owner/panel']")
+
+    expect(identity_links.size).to eq(2)
+    expect(identity_links.map { |link| link["aria-current"] }).to all(eq("page"))
+  end
+
+  it "leaves the identity resting and marks the agenda tab current when viewing the agenda" do
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :agenda))
+
+    document = Nokogiri::HTML5.fragment(html)
+    identity_links = document.css("a[href='/owner/panel']")
+    agenda_tab = document.at_css("[data-owner-band] nav a[href='/owner/appointments']")
+
+    expect(identity_links.map { |link| link["aria-current"] }).to all(be_nil)
+    expect(agenda_tab["aria-current"]).to eq("page")
+  end
+
+  it "wraps the band identity in the soft brand chip only on the panel" do
+    on_panel = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :panel))
+    on_agenda = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :agenda))
+
+    identities = [ on_panel, on_agenda ].map { |html| Nokogiri::HTML5.fragment(html).at_css("[data-owner-band] > a")["class"] }
+
+    expect(identities.first).to include(Components::Owner::Header::IDENTITY_CURRENT_CLASS)
+    expect(identities.last).not_to include("bg-brand-soft")
   end
 
   it "carries the theme toggle in the band" do

@@ -4,6 +4,7 @@ class Components::Owner::Header < Components::Base
   WORKING_HOURS_LABEL = "Horários".freeze
   CLIENTS_LABEL = "Clientes".freeze
   SETTINGS_LABEL = "Configurações".freeze
+  AGENDA_MENU_LABEL = "Minha agenda".freeze
   SIGN_OUT_LABEL = "Sair".freeze
   PANEL_SUBTITLE = "Painel".freeze
 
@@ -14,6 +15,9 @@ class Components::Owner::Header < Components::Base
   PILL_CLASS = "inline-flex min-h-11 items-center rounded-xl border-[1.5px] px-4 text-[14px] leading-[normal] font-extrabold focus-visible:outline-(--on-panel-bar)".freeze
   PILL_CURRENT_CLASS = "border-(--panel-mark)".freeze
   PILL_RESTING_CLASS = "border-line-strong".freeze
+
+  IDENTITY_CLASS = "flex min-w-0 items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)".freeze
+  IDENTITY_CURRENT_CLASS = "rounded-xl bg-brand-soft py-1.5 pr-3 pl-1.5".freeze
 
   def initialize(tenant:, branding:, current_section:, subtitle: PANEL_SUBTITLE)
     @tenant = tenant
@@ -42,7 +46,9 @@ class Components::Owner::Header < Components::Base
   end
 
   def render_band_identity
-    a(href: owner_appointments_path, class: "flex min-w-0 items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)") do
+    current = @current_section == :panel
+    a(href: owner_panel_path, aria_current: current ? "page" : nil,
+      class: [ IDENTITY_CLASS, (IDENTITY_CURRENT_CLASS if current) ]) do
       render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :band, tone: :panel)
       span(class: "truncate text-[16px] leading-[normal]") { @tenant.name }
     end
@@ -67,7 +73,7 @@ class Components::Owner::Header < Components::Base
   end
 
   def render_mobile_identity
-    a(href: owner_appointments_path, aria_current: @current_section == :agenda ? "page" : nil,
+    a(href: owner_panel_path, aria_current: @current_section == :panel ? "page" : nil,
       class: "-my-0.5 flex min-h-11 min-w-0 grow items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)") do
       render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :header, tone: :panel)
       span(class: "grid min-w-0 gap-px leading-[normal]") do
@@ -77,7 +83,7 @@ class Components::Owner::Header < Components::Base
     end
   end
 
-  def content_width = @current_section == :agenda ? Components::Owner::Panel::CONTENT_WIDE : Components::Owner::Panel::CONTENT
+  def content_width = %i[agenda panel].include?(@current_section) ? Components::Owner::Panel::CONTENT_WIDE : Components::Owner::Panel::CONTENT
 
   def nav_items
     [
@@ -90,6 +96,7 @@ class Components::Owner::Header < Components::Base
 
   def menu_items
     [
+      [ AGENDA_MENU_LABEL, owner_appointments_path, @current_section == :agenda, :calendar ],
       [ CLIENTS_LABEL, owner_clients_path, @current_section == :clients, :users ],
       [ SETTINGS_LABEL, owner_settings_path, @current_section == :settings, :settings ]
     ]

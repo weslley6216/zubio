@@ -14,6 +14,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
       emulate_color_scheme(scheme)
 
       sign_in_owner(professional_user)
+      visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
       expect(page).to fit_the_phone_width
       expect(page).to have_text("Ana Paula Ribeiro")
@@ -30,6 +31,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: last_day.in_time_zone.change(hour: 9)) }
 
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(page.evaluate_script(<<~JS)).to eq(4)
       (() => {
@@ -68,6 +70,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
       create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: wednesday_client, starts_at: wednesday.in_time_zone.change(hour: 9))
     end
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     page.execute_script("window.__kept = { header: document.querySelector('header'), strip: document.querySelector('[data-day-selector]') }")
 
     find("[data-day='#{wednesday.iso8601}']").trigger("click")
@@ -95,6 +98,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
       create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: wednesday_client, starts_at: wednesday.in_time_zone.change(hour: 9))
     end
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     click_on "Ana Terça"
     expect(page).to have_link("Chamar no WhatsApp")
 
@@ -113,6 +117,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     emulate_desktop_screen
 
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(page.evaluate_script(<<~JS)).to eq({ "rows" => 1, "visible" => 7, "total" => 14 })
       (() => {
@@ -138,6 +143,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
 
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(page).to have_css("[data-day-strip-overflow-target='forward']")
     expect(page).to have_css("[data-day-strip-overflow-target='backward']", visible: :hidden)
@@ -149,6 +155,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     create(:branding, tenant: tenant)
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     page.execute_script("const scroller = document.querySelector('[data-day-selector]'); scroller.scrollLeft = scroller.clientWidth")
 
@@ -161,6 +168,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     create(:branding, tenant: tenant)
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     page.execute_script("document.querySelector('[data-day-selector]').scrollLeft = 10000")
 
@@ -175,6 +183,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     emulate_desktop_screen
 
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(page).to have_css("[data-day-strip-overflow-target='forward']", visible: :hidden)
     expect(page).to have_css("[data-day-strip-overflow-target='backward']", visible: :hidden)
@@ -187,6 +196,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     page.driver.resize(800, 900)
 
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(page).to have_css("[data-day-strip-overflow-target='forward']")
     expect(page).to have_css("[data-day-strip-overflow-target='backward']", visible: :hidden)
@@ -199,6 +209,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
     today = Date.new(2026, 9, 8)
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     find("[data-day-strip-overflow-target='forward']").click
 
@@ -218,6 +229,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     fourth_day_client = create(:client, tenant: tenant, name: "Bia Quarta")
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: fourth_day_client, starts_at: fourth_day.in_time_zone.change(hour: 9)) }
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     find("[data-day='#{fourth_day.iso8601}']").click
 
@@ -230,6 +242,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     create(:branding, tenant: tenant)
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     page.execute_script("const scroller = document.querySelector('[data-day-selector]'); scroller.scrollLeft = scroller.clientWidth")
     expect(page).to have_css("[data-day-strip-overflow-target='backward']")
 

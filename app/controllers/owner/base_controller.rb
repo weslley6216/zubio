@@ -16,4 +16,10 @@ class Owner::BaseController < ApplicationController
   def enforce_onboarding_gate
     redirect_to owner_onboarding_path unless ActsAsTenant.current_tenant.onboarding_completed?
   end
+
+  def out_of_hours(day, appointments)
+    return Set.new unless current_owner.professional
+
+    Professional::Availability.new(professional: current_owner.professional, dates: day..day).outside_hours(appointments).to_set
+  end
 end

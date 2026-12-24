@@ -13,7 +13,9 @@ export default class extends Controller {
   #confirm() {
     if (this.resetTimer) clearTimeout(this.resetTimer)
     this.defaultLabel ??= this.labelTarget.textContent
-    this.labelTarget.textContent = this.copiedValue
-    this.resetTimer = setTimeout(() => { this.labelTarget.textContent = this.defaultLabel }, RESET_DELAY)
+    this.labelTargets.forEach((target) => { target.textContent = this.copiedValue })
+    this.resetTimer = setTimeout(() => {
+      this.labelTargets.forEach((target) => { target.textContent = this.defaultLabel })
+    }, RESET_DELAY)
   }
 }

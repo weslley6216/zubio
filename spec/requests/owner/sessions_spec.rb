@@ -126,7 +126,7 @@ RSpec.describe "Owner session", type: :request do
       expect { post owner_session_path, params: { email: owner.email, password: "s3cr3t123" } }
         .to change { ActsAsTenant.with_tenant(tenant) { owner.sessions.count } }.by(1)
 
-      expect(response).to redirect_to(owner_appointments_path)
+      expect(response).to redirect_to(owner_panel_path)
     end
 
     it "sets a permanent, httponly, lax session cookie" do
