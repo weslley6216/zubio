@@ -913,5 +913,4 @@ RSpec.describe "Owner appointments", type: :request do
       expect(ActsAsTenant.with_tenant(tenant) { Appointment.count }).to eq(0)
     end
   end
-
 end
