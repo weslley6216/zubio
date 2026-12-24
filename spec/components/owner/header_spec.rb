@@ -70,6 +70,16 @@ RSpec.describe Components::Owner::Header, type: :component do
     expect(agenda_tab["aria-current"]).to eq("page")
   end
 
+  it "wraps the band identity in the soft brand chip only on the panel" do
+    on_panel = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :panel))
+    on_agenda = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :agenda))
+
+    identities = [ on_panel, on_agenda ].map { |html| Nokogiri::HTML5.fragment(html).at_css("[data-owner-band] > a")["class"] }
+
+    expect(identities.first).to include(Components::Owner::Header::IDENTITY_CURRENT_CLASS)
+    expect(identities.last).not_to include("bg-brand-soft")
+  end
+
   it "carries the theme toggle in the band" do
     html = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :services))
 

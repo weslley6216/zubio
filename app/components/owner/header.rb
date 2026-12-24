@@ -15,6 +15,9 @@ class Components::Owner::Header < Components::Base
   PILL_CURRENT_CLASS = "border-(--panel-mark)".freeze
   PILL_RESTING_CLASS = "border-line-strong".freeze
 
+  IDENTITY_CLASS = "flex min-w-0 items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)".freeze
+  IDENTITY_CURRENT_CLASS = "rounded-xl bg-brand-soft py-1.5 pr-3 pl-1.5".freeze
+
   def initialize(tenant:, branding:, current_section:, subtitle: PANEL_SUBTITLE)
     @tenant = tenant
     @branding = branding
@@ -42,8 +45,9 @@ class Components::Owner::Header < Components::Base
   end
 
   def render_band_identity
-    a(href: owner_panel_path, aria_current: @current_section == :panel ? "page" : nil,
-      class: "flex min-w-0 items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)") do
+    current = @current_section == :panel
+    a(href: owner_panel_path, aria_current: current ? "page" : nil,
+      class: [ IDENTITY_CLASS, (IDENTITY_CURRENT_CLASS if current) ]) do
       render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :band, tone: :panel)
       span(class: "truncate text-[16px] leading-[normal]") { @tenant.name }
     end
