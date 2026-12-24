@@ -16,7 +16,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   JOINER = Components::Owner::WorkingHours::Fields::RANGE_JOINER
 
   PAGE_CLASS = "#{Components::Owner::FormCard::PAGE_CLASS} lg:flex lg:flex-col lg:gap-6 lg:py-8".freeze
-  TITLE_CLASS = "mt-2 text-[22px] leading-[normal] font-extrabold tracking-[-0.02em] text-ink lg:mt-0 lg:text-[28px]".freeze
+  TITLE_CLASS = "mt-1 text-[22px] leading-[normal] font-extrabold tracking-[-0.02em] text-ink lg:mt-0 lg:text-[28px]".freeze
   SUBTITLE_CLASS = "mt-1 text-[13px] leading-[normal] text-ink-muted lg:mt-0 lg:text-[14px]".freeze
   DAYS_CLASS = "grid min-w-0 gap-2.5 lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-line lg:bg-surface".freeze
   DAY_CLASS = "group grid min-w-0 gap-2.5 rounded-xl border bg-surface px-4 py-3.5 lg:grid-cols-[130px_64px_minmax(0,1fr)] lg:items-center lg:gap-4 lg:rounded-none lg:border-0 lg:border-line lg:px-5".freeze
@@ -63,6 +63,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   def view_template
     render Views::Layouts::Application.new(title: "#{TITLE} · #{@tenant.name}", branding: @branding, flash_in_content: true, panel: true) do
       render Components::Owner::Header.new(tenant: @tenant, branding: @branding, current_section: @current_section, subtitle: @subtitle)
+      render Components::Owner::SectionTabs.new(current_section: @current_section)
       render Components::FlashBanner.new(container_class: "#{Components::Owner::Panel::CONTENT} grid gap-2 pt-4")
       main(class: PAGE_CLASS) do
         render_heading
@@ -93,7 +94,6 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   def render_heading
     div(class: "lg:flex lg:items-end lg:gap-4") do
       div(class: "lg:grid lg:grow lg:gap-1") do
-        div(class: "lg:hidden") { render Components::Owner::SettingsBackLink.new }
         h1(class: TITLE_CLASS) { TITLE }
         p(class: SUBTITLE_CLASS) { SUBTITLE }
       end

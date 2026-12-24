@@ -118,7 +118,7 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
     end
   end
 
-  it "leaves the way back to settings to the band on the desktop" do
+  it "keeps the section bar off the desktop, the band leads instead" do
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
     create(:service, tenant: tenant, name: "Design de sobrancelhas")
     emulate_desktop_screen(width: 1280)
@@ -126,10 +126,11 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
 
     visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
 
-    expect(page).to have_css("main a[href='#{owner_settings_path}']", visible: :hidden)
+    expect(page).to have_css("[data-section-tabs]", visible: :hidden)
+    expect(page).to have_no_css("main a[href='#{owner_settings_path}']")
   end
 
-  it "keeps the way back to settings above the title on the phone" do
+  it "fits the section bar on the phone with 44px targets and no sideways scroll" do
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
     create(:service, tenant: tenant, name: "Design de sobrancelhas")
     emulate_phone
@@ -137,7 +138,27 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
 
     visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
 
-    expect(page).to have_css("main a[href='#{owner_settings_path}']", visible: :visible)
+    expect(page).to have_css("[data-section-tabs]", visible: :visible)
+    heights = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll('[data-section-tabs] a')].map((tab) => tab.getBoundingClientRect().height)
+    JS
+    expect(heights).to all(be >= 44)
+    expect(page).to fit_the_phone_width
+  end
+
+  it "starts the content 20px under the section bar and the list 14px under the heading on the phone" do
+    tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+    create(:service, tenant: tenant, name: "Design de sobrancelhas")
+    emulate_phone
+    sign_in_owner(create(:user, tenant: tenant))
+
+    visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
+
+    bar = page.evaluate_script("document.querySelector('[data-section-tabs]').getBoundingClientRect().toJSON()")
+    action = page.evaluate_script("document.querySelector('main h1 + a').getBoundingClientRect().toJSON()")
+    list = page.evaluate_script("document.querySelector('[data-catalog]').getBoundingClientRect().toJSON()")
+    expect(action["top"] - bar["bottom"]).to be_within(0.5).of(20)
+    expect(list["top"] - action["bottom"]).to be_within(0.5).of(14)
   end
 
   it "sets the subtitle under the title on the desktop while the catalog is empty" do

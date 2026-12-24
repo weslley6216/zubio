@@ -134,7 +134,45 @@ RSpec.describe "Owner working hours", type: :system, js: true do
     expect(gaps).to eq([ 4, 14, 14, 14 ])
   end
 
+  it "moves from the expediente to the catalog through the section bar" do
+    tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+    owner = create(:user, :with_professional, tenant: tenant)
+    create(:service, tenant: tenant, name: "Design de sobrancelhas")
+    emulate_phone
+    sign_in_owner(owner)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+    within("[data-section-tabs]") { click_link "Serviços" }
+
+    expect(page).to have_current_path(owner_services_path)
+  end
+
+  it "starts the title 20px under the section bar on the phone" do
+    tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+    owner = create(:user, :with_professional, tenant: tenant)
+    emulate_phone
+    sign_in_owner(owner)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+
+    bar = page.evaluate_script("document.querySelector('[data-section-tabs]').getBoundingClientRect().toJSON()")
+    title = page.evaluate_script("document.querySelector('main h1').getBoundingClientRect().toJSON()")
+    expect(title["top"] - bar["bottom"]).to be_within(0.5).of(20)
+  end
+
   describe "desktop layout" do
+    it "keeps the section bar off the desktop, the band leads instead" do
+      tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+      owner = create(:user, :with_professional, tenant: tenant)
+      emulate_desktop_screen(width: 1280)
+      sign_in_owner(owner)
+
+      visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+
+      expect(page).to have_css("[data-owner-band] [aria-current='page']", text: "Horários", visible: :visible)
+      expect(page).to have_css("[data-section-tabs]", visible: :hidden)
+    end
+
     it "walks the days in week order with the keyboard, even with a closed day midweek" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
       owner = create(:user, tenant: tenant)
