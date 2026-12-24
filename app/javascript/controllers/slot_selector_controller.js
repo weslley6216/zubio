@@ -4,7 +4,7 @@ const SUMMARY_SEPARATOR = " · "
 
 export default class extends Controller {
   static targets = ["slot", "input", "submit", "time", "day", "takenNotice", "dataStep", "prompt", "summary"]
-  static values = { label: { type: String, default: "Confirmar" }, includeDay: { type: Boolean, default: false }, day: String }
+  static values = { label: { type: String, default: "Confirmar" }, includeDay: { type: Boolean, default: false }, day: String, timePrefix: { type: String, default: "às " } }
 
   connect() {
     const preselected = this.slotTargets.find((slot) => slot.getAttribute("aria-pressed") === "true")
@@ -45,7 +45,7 @@ export default class extends Controller {
     this.slotTargets.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === slot)))
     this.inputTarget.value = slot.dataset.startsAt
     this.submitTarget.disabled = false
-    this.submitTarget.textContent = `${this.#dayPrefix()} ${this.includeDayValue ? "às " : ""}${slot.dataset.time}`
+    this.submitTarget.textContent = `${this.#dayPrefix()} ${this.includeDayValue ? this.timePrefixValue : ""}${slot.dataset.time}`
     if (this.hasTimeTarget) this.timeTarget.textContent = `${slot.dataset.time}${SUMMARY_SEPARATOR}`
     if (!keepNotice) this.#hideNotice()
     this.#revealData()

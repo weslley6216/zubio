@@ -6,6 +6,7 @@ class Views::Client::Establishments::Show < Views::Base
   SUBTITLE = "Depois você escolhe o dia e o horário.".freeze
 
   MY_APPOINTMENTS_LABEL = "Meus horários".freeze
+  MY_APPOINTMENTS_DESKTOP_LABEL = "Meus agendamentos".freeze
 
   PAGE_CLASS = "flex min-h-dvh flex-col bg-(--theme-bg) text-(--theme-on-bg)".freeze
   BAR_CLASS = "px-5 pt-6 pb-2 lg:px-16 lg:pb-6".freeze
@@ -13,24 +14,24 @@ class Views::Client::Establishments::Show < Views::Base
   IDENTITY_TEXT_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5 leading-[normal]".freeze
   NAME_CLASS = "text-[20px] font-extrabold tracking-[-0.02em] lg:text-[24px]".freeze
   HOURS_CLASS = "text-[13px] text-(--theme-on-bg-muted) whitespace-nowrap truncate lg:text-[14px]".freeze
-  MY_APPOINTMENTS_CLASS = "flex flex-none flex-col items-center gap-1 leading-[normal]".freeze
-  MY_APPOINTMENTS_ICON_WRAP_CLASS = "relative grid h-11 w-11 place-items-center rounded-xl bg-(--theme-bg-tint)".freeze
-  MY_APPOINTMENTS_ICON_CLASS = "h-5 w-5".freeze
-  MY_APPOINTMENTS_BADGE_CLASS = "absolute top-[-3px] right-[-3px] min-w-[18px] h-[18px] rounded-full bg-(--theme-accent) px-[5px] text-center text-[11px] leading-[18px] font-extrabold text-(--theme-on-accent) tabular-nums".freeze
-  MY_APPOINTMENTS_CAPTION_CLASS = "text-[11px] font-bold".freeze
+  MY_APPOINTMENTS_CLASS = "flex flex-none flex-col items-center gap-1 leading-[normal] lg:min-h-11 lg:flex-row lg:gap-2 lg:rounded-xl lg:bg-(--theme-bg-tint) lg:px-4".freeze
+  MY_APPOINTMENTS_ICON_WRAP_CLASS = "relative grid h-11 w-11 place-items-center rounded-xl bg-(--theme-bg-tint) lg:contents".freeze
+  MY_APPOINTMENTS_ICON_CLASS = "h-5 w-5 lg:h-[18px] lg:w-[18px]".freeze
+  MY_APPOINTMENTS_BADGE_CLASS = "absolute top-[-3px] right-[-3px] min-w-[18px] h-[18px] rounded-full bg-(--theme-accent) px-[5px] text-center text-[11px] leading-[18px] font-extrabold text-(--theme-on-accent) tabular-nums lg:static lg:order-last".freeze
+  MY_APPOINTMENTS_CAPTION_CLASS = "text-[11px] font-bold lg:text-[14px]".freeze
   LIST_CLASS = "grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-3.5".freeze
   SHEET_CLASS = "mx-auto grid w-full max-w-2xl gap-3.5 px-5 pb-5".freeze
-  CATALOG_SHEET_CLASS = "pt-3.5 lg:max-w-none lg:mx-0 lg:px-0 lg:gap-4".freeze
+  CATALOG_SHEET_CLASS = "pt-3.5 lg:mx-0 lg:max-w-none lg:content-start lg:gap-4 lg:px-0 lg:pt-0".freeze
   EMPTY_SHEET_CLASS = "pt-5".freeze
   CATALOG_GRID_CLASS = "lg:grid lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-8 lg:px-16 lg:pt-2 lg:pb-10 lg:items-stretch".freeze
   BOOKING_COLUMN_CLASS = "hidden lg:flex lg:flex-col".freeze
-  TITLE_BLOCK_CLASS = "grid gap-[3px] pt-2.5".freeze
+  TITLE_BLOCK_CLASS = "grid gap-[3px] pt-2.5 lg:pt-0".freeze
   TITLE_CLASS = "text-xl leading-[normal] font-extrabold tracking-[-0.02em]".freeze
   SUBTITLE_CLASS = "text-[13px] leading-[normal] text-(--theme-on-bg-muted)".freeze
   EMPTY_CLASS = "grid gap-2 rounded-2xl bg-(--theme-card) p-6 text-(--theme-on-card)".freeze
   EMPTY_TITLE_CLASS = "text-lg leading-[normal] font-extrabold".freeze
   EMPTY_BODY_CLASS = "text-sm leading-[1.5] text-(--theme-on-card-muted)".freeze
-  PRICE_CLASS = "text-[14px] leading-[normal] font-extrabold".freeze
+  PRICE_CLASS = "text-[14px] leading-[normal] font-extrabold lg:text-[15px]".freeze
   UNPRICED_CLASS = "text-xs leading-[normal] font-bold text-(--theme-on-card-muted)".freeze
   NOTICE_CLASS = "flex items-start gap-2.5 rounded-2xl bg-(--theme-card) px-3.5 py-3 text-(--theme-on-card) ring-[1.5px] ring-(--theme-danger-on-card) ring-inset".freeze
   NOTICE_ICON_CLASS = "h-[18px] w-[18px] flex-none text-(--theme-danger-on-card)".freeze
@@ -76,7 +77,10 @@ class Views::Client::Establishments::Show < Views::Base
         render_my_appointments_icon
         span(class: MY_APPOINTMENTS_BADGE_CLASS, data: { my_appointments_badge: true }) { @my_appointments_count.to_s } if badge?
       end
-      span(class: MY_APPOINTMENTS_CAPTION_CLASS) { MY_APPOINTMENTS_LABEL }
+      span(class: MY_APPOINTMENTS_CAPTION_CLASS) do
+        span(class: "lg:hidden") { MY_APPOINTMENTS_LABEL }
+        span(class: "hidden lg:inline") { MY_APPOINTMENTS_DESKTOP_LABEL }
+      end
     end
   end
 
@@ -89,9 +93,9 @@ class Views::Client::Establishments::Show < Views::Base
   def my_appointments_href = @authenticated ? client_my_appointments_path : new_client_session_path
 
   def button_aria
-    return "Meus agendamentos" unless badge?
+    return MY_APPOINTMENTS_DESKTOP_LABEL unless badge?
 
-    "Meus agendamentos, #{@my_appointments_count} #{@my_appointments_count == 1 ? "próximo" : "próximos"}"
+    "#{MY_APPOINTMENTS_DESKTOP_LABEL}, #{@my_appointments_count} #{@my_appointments_count == 1 ? "próximo" : "próximos"}"
   end
 
   def social_meta
@@ -132,7 +136,7 @@ class Views::Client::Establishments::Show < Views::Base
       h1(class: TITLE_CLASS) { TITLE }
       p(class: SUBTITLE_CLASS) { SUBTITLE }
     end
-    ul(class: LIST_CLASS, data: { catalog: true }) do
+    ul(class: LIST_CLASS, data: { catalog: true, action: "click->booking-desktop#select" }) do
       @services.each do |service|
         render Components::Service::Card.new(service: service, href: service_href(service), variant: :tile, description: service.description) do
           render_price(service)

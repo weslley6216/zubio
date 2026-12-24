@@ -93,10 +93,123 @@ RSpec.describe "Public booking on a desktop screen", type: :system, js: true do
       find("[data-slot][data-time='10:00']").click
       fill_in "name", with: "Ana Paula Ribeiro"
       fill_in "phone", with: "11988771234"
-      click_button "Confirmar 10:00"
+      click_button "Confirmar Ter, 8 set · 10:00"
     end
 
     expect(page).to have_css("[data-receipt]")
+  end
+
+  it "leaves no skeleton animating over the loaded panel" do
+    travel_to Time.zone.local(2026, 9, 8, 7, 0)
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    create(:branding, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "18:00")
+    create(:service, tenant: tenant, name: "Corte")
+    emulate_desktop_screen(width: 1280)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+    within("turbo-frame#booking") { expect(page).to have_css("[data-slots]") }
+
+    skeleton = "document.querySelector('turbo-frame#booking > div > [data-skeleton]')"
+    expect(page.evaluate_script("#{skeleton}.children.length")).to be_positive
+    expect(page.evaluate_script("getComputedStyle(#{skeleton}).animationName")).to eq("none")
+  end
+
+  it "stays on the showcase when another day is picked in the panel" do
+    travel_to Time.zone.local(2026, 9, 8, 7, 0)
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    create(:branding, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    [ 2, 3, 4, 5, 6 ].each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
+    create(:service, tenant: tenant, name: "Corte")
+    emulate_desktop_screen(width: 1280)
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+
+    find("turbo-frame#booking a[data-day='2026-09-10']").click
+
+    expect(page).to have_css("turbo-frame#booking [data-slot][data-starts-at^='2026-09-10']")
+    expect(page).to have_current_path(establishment_path)
+  end
+
+  it "keeps the ring on the loaded service when the window shrinks and grows back" do
+    travel_to Time.zone.local(2026, 9, 8, 7, 0)
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    create(:branding, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    [ 2, 3, 4, 5, 6 ].each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
+    create(:service, tenant: tenant, name: "Barba")
+    create(:service, tenant: tenant, name: "Corte")
+    emulate_desktop_screen(width: 1280)
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+    click_on "Corte"
+    within("turbo-frame#booking") { expect(page).to have_text("Corte") }
+
+    emulate_desktop_screen(width: 800)
+    expect(page).to have_no_css("[data-catalog] li[class*='ring-inset']")
+    emulate_desktop_screen(width: 1280)
+
+    expect(page).to have_css("[data-catalog] li[class*='ring-inset']", text: "Corte")
+    expect(page).to have_no_css("[data-catalog] li[class*='ring-inset']", text: "Barba")
+  end
+
+  it "keeps the catalog tiles at their artboard height beside a taller panel" do
+    travel_to Time.zone.local(2026, 9, 8, 7, 0)
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    create(:branding, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    [ 2, 3, 4, 5, 6 ].each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
+    create(:service, tenant: tenant, name: "Corte", duration_minutes: 30)
+    emulate_desktop_screen(width: 1440)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+    within("turbo-frame#booking") { expect(page).to have_css("[data-slots]") }
+
+    expect(page.evaluate_script("document.querySelector('[data-catalog] li').getBoundingClientRect().height")).to eq(168)
+    expect(page.evaluate_script("document.querySelector('[data-catalog]').getBoundingClientRect().top - document.querySelector('main h1').getBoundingClientRect().bottom")).to be < 40
+  end
+
+  it "lines the confirm button up with the panel cards and leaves room above it" do
+    travel_to Time.zone.local(2026, 9, 8, 7, 0)
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    create(:branding, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    [ 2, 3, 4, 5, 6 ].each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
+    create(:service, tenant: tenant, name: "Corte", duration_minutes: 30)
+    emulate_desktop_screen(width: 1440)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+    within("turbo-frame#booking") { expect(page).to have_css("[data-slots]") }
+
+    grid, button = page.evaluate_script(<<~JS)
+      ["turbo-frame#booking-grid > div", "turbo-frame#booking [data-confirm-bar]"].map((selector) => {
+        const box = document.querySelector(selector).getBoundingClientRect()
+        return { left: box.left, width: box.width, top: box.top, bottom: box.bottom }
+      })
+    JS
+    expect(button.slice("left", "width")).to eq(grid.slice("left", "width"))
+    expect(button["width"]).to eq(460)
+    expect(button["top"] - grid["bottom"]).to be >= 14
+  end
+
+  it "keeps the summary bar inside the frame of the standalone booking page" do
+    travel_to Time.zone.local(2026, 9, 8, 7, 0)
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    create(:branding, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    [ 2, 3, 4, 5, 6 ].each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
+    service = create(:service, tenant: tenant, name: "Corte")
+    emulate_desktop_screen(width: 1280)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service)}"
+
+    expect(page).to have_css("[data-summary-prompt]", text: "Escolha um horário")
+    expect(page.evaluate_script(<<~JS)).to be(true)
+      (() => {
+        const grid = document.querySelector("turbo-frame#booking-grid > div").getBoundingClientRect()
+        return document.querySelector("[data-confirm-bar]").getBoundingClientRect().right <= grid.right
+      })()
+    JS
   end
 
   it "keeps the catalog and the booking as two separate full-page screens on the phone" do

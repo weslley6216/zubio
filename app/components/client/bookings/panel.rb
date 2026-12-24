@@ -19,8 +19,10 @@ class Components::Client::Bookings::Panel < Components::Base
   SLOT_TAKEN_NOTICE = "Esse horário acabou de ser ocupado. Escolha outro.".freeze
   SLOT_TAKEN_NOTICE_CLASS = "text-[12px] font-bold text-(--theme-danger-on-bg)".freeze
 
-  FORM_CLASS = "contents lg:flex lg:flex-col lg:h-full".freeze
-  MAIN_CLASS = "flex min-w-0 flex-grow flex-col gap-3 px-5 pt-2 pb-[120px] lg:gap-3.5 lg:pb-0".freeze
+  FORM_CLASS = "contents".freeze
+  EMBEDDED_FORM_CLASS = "flex h-full flex-col gap-3.5".freeze
+  MAIN_CLASS = "flex min-w-0 flex-grow flex-col gap-3 px-5 pt-2 pb-[120px]".freeze
+  EMBEDDED_MAIN_CLASS = "flex min-w-0 flex-col gap-3.5".freeze
   STEP_CLASS = "flex min-w-0 flex-col gap-3".freeze
   STEP_LABEL_ROW_CLASS = "flex items-center gap-2.5".freeze
   STEP_NUMBER_CLASS = "grid h-6 w-6 place-items-center rounded-full bg-(--theme-bg-tint) text-[12px] font-extrabold".freeze
@@ -41,12 +43,16 @@ class Components::Client::Bookings::Panel < Components::Base
   DAY_NUMBER_CLASS = "text-[17px] font-extrabold".freeze
   HINT_CLASS = "text-[12px] text-(--theme-on-bg-muted)".freeze
   UNPUBLISHED_CLASS = "rounded-xl bg-(--theme-card) p-6 text-[14px] text-(--theme-on-card-muted)".freeze
-  CONFIRM_BAR_CLASS = "group/confirm sticky bottom-0 -mt-[100px] flex items-center gap-3 border-t border-(--theme-ghost) bg-(--theme-bg) px-5 pt-3.5 pb-[calc(22px+env(safe-area-inset-bottom,0px))] text-(--theme-on-bg) lg:static lg:mt-auto lg:border-0 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-0".freeze
+  CONFIRM_BAR_CLASS = "group/confirm sticky bottom-0 -mt-[100px] flex items-center gap-3 border-t border-(--theme-ghost) bg-(--theme-bg) px-5 pt-3.5 pb-[calc(22px+env(safe-area-inset-bottom,0px))] text-(--theme-on-bg)".freeze
+  EMBEDDED_CONFIRM_BAR_CLASS = "group/confirm mt-auto flex".freeze
   CONFIRM_NAME_CLASS = "text-[14px] font-extrabold".freeze
   CONFIRM_META_CLASS = "text-[12px] tabular-nums text-(--theme-on-bg-muted)".freeze
   CONFIRM_PROMPT_CLASS = CONFIRM_META_CLASS
-  CONFIRM_SUMMARY_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5 lg:hidden".freeze
-  CONFIRM_BUTTON_CLASS = "min-h-[50px] flex-none rounded-xl bg-(--theme-accent) px-4 text-[15px] font-extrabold text-(--theme-on-accent) disabled:bg-(--theme-card-chip) disabled:text-(--theme-on-card-muted) group-has-[[data-summary-prompt]:not([hidden])]/confirm:border group-has-[[data-summary-prompt]:not([hidden])]/confirm:border-dashed group-has-[[data-summary-prompt]:not([hidden])]/confirm:border-(--theme-ghost) group-has-[[data-summary-prompt]:not([hidden])]/confirm:bg-(--theme-bg-tint) group-has-[[data-summary-prompt]:not([hidden])]/confirm:text-(--theme-on-bg-muted) lg:w-full lg:min-h-[52px] lg:rounded-[14px]".freeze
+  CONFIRM_SUMMARY_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5".freeze
+  EMBEDDED_CONFIRM_SUMMARY_CLASS = "hidden".freeze
+  CONFIRM_BUTTON_BASE_CLASS = "bg-(--theme-accent) px-4 font-extrabold text-(--theme-on-accent) disabled:bg-(--theme-card-chip) disabled:text-(--theme-on-card-muted) group-has-[[data-summary-prompt]:not([hidden])]/confirm:border group-has-[[data-summary-prompt]:not([hidden])]/confirm:border-dashed group-has-[[data-summary-prompt]:not([hidden])]/confirm:border-(--theme-ghost) group-has-[[data-summary-prompt]:not([hidden])]/confirm:bg-(--theme-bg-tint) group-has-[[data-summary-prompt]:not([hidden])]/confirm:text-(--theme-on-bg-muted)".freeze
+  CONFIRM_BUTTON_CLASS = "min-h-[50px] flex-none rounded-xl text-[15px]".freeze
+  EMBEDDED_CONFIRM_BUTTON_CLASS = "min-h-[52px] w-full rounded-[14px] text-[16px]".freeze
   DATA_CARD_CLASS = "rounded-2xl bg-(--theme-card) p-3 text-(--theme-on-card)".freeze
   DATA_COLUMN_CLASS = "flex flex-col gap-3 p-1".freeze
   DATA_DIVIDER_CLASS = "flex items-center gap-2.5 text-[12px] text-(--theme-on-card-muted)".freeze
@@ -56,7 +62,7 @@ class Components::Client::Bookings::Panel < Components::Base
   FIELD_CLASS = "min-h-[48px] w-full rounded-[10px] border border-(--theme-field-line) bg-white px-3.5 text-base font-medium text-(--theme-on-card) placeholder:text-(--theme-on-card-muted) focus:outline-none focus:ring-2 focus:ring-(--theme-focus)".freeze
 
   def initialize(service:, published:, days: [], reasons: {}, selected_day: nil, slots: [], taken_slots: [], reason: nil,
-    selected_slot: nil, slot_taken: false, client_name: nil, client_phone: nil, name_errors: [], phone_errors: [], signed_in: false)
+    selected_slot: nil, slot_taken: false, client_name: nil, client_phone: nil, name_errors: [], phone_errors: [], signed_in: false, embedded: false)
     @service = service
     @published = published
     @days = days
@@ -72,6 +78,7 @@ class Components::Client::Bookings::Panel < Components::Base
     @name_errors = name_errors
     @phone_errors = phone_errors
     @signed_in = signed_in
+    @embedded = embedded
   end
 
   def view_template
@@ -103,11 +110,11 @@ class Components::Client::Bookings::Panel < Components::Base
   end
 
   def render_published
-    form_with(url: client_service_booking_path(@service), method: :post, class: FORM_CLASS, data: {
+    form_with(url: client_service_booking_path(@service), method: :post, class: embedded_class(FORM_CLASS, EMBEDDED_FORM_CLASS), data: {
       turbo: false, controller: "slot-selector submit-lock", submit_lock_label_value: "Confirmando…",
-      action: Views::Base::SUBMIT_LOCK_ACTIONS
+      action: Views::Base::SUBMIT_LOCK_ACTIONS, **day_label_data
     }) do
-      main(class: MAIN_CLASS) do
+      render_main do
         render_service_step
         render_schedule_steps
       end
@@ -117,10 +124,22 @@ class Components::Client::Bookings::Panel < Components::Base
   end
 
   def render_unpublished_main
-    main(class: MAIN_CLASS) do
+    render_main do
       render_service_step
       render_unpublished
     end
+  end
+
+  def render_main(&)
+    @embedded ? div(class: EMBEDDED_MAIN_CLASS, &) : main(class: MAIN_CLASS, &)
+  end
+
+  def embedded_class(standalone, embedded) = @embedded ? embedded : standalone
+
+  def day_label_data
+    return {} unless @embedded
+
+    { slot_selector_include_day_value: true, slot_selector_day_value: day_label, slot_selector_time_prefix_value: "· " }
   end
 
   def render_schedule_steps
@@ -166,7 +185,7 @@ class Components::Client::Bookings::Panel < Components::Base
     a(href: new_client_service_booking_path(@service, day: date.iso8601),
       class: [ DAY_BASE_CLASS, selected ? DAY_SELECTED_CLASS : DAY_FREE_CLASS ],
       data: { day: date.iso8601, day_selector_target: selected ? "selected" : nil, turbo: true, turbo_prefetch: "false",
-              turbo_frame: Components::Client::Bookings::Grid::FRAME_ID, turbo_action: "advance",
+              turbo_frame: Components::Client::Bookings::Grid::FRAME_ID, turbo_action: @embedded ? nil : "advance",
               day_label: day_label_for(date), action: "day-selector#mark slot-selector#resetDay" },
       aria_current: selected ? "date" : nil) do
       span(class: [ DAY_WEEKDAY_CLASS, (DAY_WEEKDAY_FREE_CLASS unless selected) ]) { Appointment::Labels::WEEKDAY_ABBR[date.wday].capitalize }
@@ -228,15 +247,16 @@ class Components::Client::Bookings::Panel < Components::Base
   end
 
   def render_confirmation_bar
-    div(class: CONFIRM_BAR_CLASS) do
-      div(class: CONFIRM_SUMMARY_CLASS) do
+    div(class: embedded_class(CONFIRM_BAR_CLASS, EMBEDDED_CONFIRM_BAR_CLASS)) do
+      div(class: embedded_class(CONFIRM_SUMMARY_CLASS, EMBEDDED_CONFIRM_SUMMARY_CLASS)) do
         span(class: CONFIRM_NAME_CLASS) { @service.name }
         span(class: CONFIRM_PROMPT_CLASS, hidden: @selected_slot ? true : false,
           data: { summary_prompt: true, slot_selector_target: "prompt" }) { CHOOSE_TIME_PROMPT }
         span(class: CONFIRM_META_CLASS, hidden: @selected_slot ? false : true,
           data: { summary: true, slot_selector_target: "summary" }) { render_summary }
       end
-      button(type: "submit", disabled: @selected_slot.nil?, class: CONFIRM_BUTTON_CLASS,
+      button(type: "submit", disabled: @selected_slot.nil?,
+        class: [ CONFIRM_BUTTON_BASE_CLASS, embedded_class(CONFIRM_BUTTON_CLASS, EMBEDDED_CONFIRM_BUTTON_CLASS) ],
         data: { confirm_bar: true, slot_selector_target: "submit", submit_lock_target: "button" }) { confirm_label }
     end
   end
@@ -256,6 +276,8 @@ class Components::Client::Bookings::Panel < Components::Base
   end
 
   def confirm_label
+    return "#{CONFIRM_LABEL} #{day_label}" if @embedded
+
     @selected_slot ? "#{CONFIRM_LABEL} #{@selected_slot.strftime("%H:%M")}" : CONFIRM_LABEL
   end
 

@@ -4,8 +4,8 @@ class Components::Client::Bookings::PanelFrame < Components::Base
   FRAME_ID = "booking".freeze
   FRAME_CLASS = "lg:flex lg:flex-col lg:h-full".freeze
   CONTENT_CLASS = "relative lg:flex lg:flex-col lg:h-full".freeze
-  SKELETON_CLASS = "absolute inset-0 grid grid-rows-[repeat(auto-fill,46px)] auto-rows-[0px] gap-2 overflow-hidden motion-safe:animate-pulse".freeze
-  SKELETON_ROW_CLASS = "rounded-[10px] bg-line-strong".freeze
+  SKELETON_CLASS = "absolute inset-0 grid grid-rows-[repeat(auto-fill,46px)] auto-rows-[0px] gap-2 overflow-hidden".freeze
+  SKELETON_ROW_CLASS = "rounded-[10px] bg-line-strong motion-safe:animate-pulse".freeze
   SKELETON_ROWS = 6
 
   def initialize(panel: nil)
