@@ -41,6 +41,19 @@ RSpec.describe Views::Mailers::Owner::LoginLinks, type: :component do
     expect(buttons.last["href"]).to include("mary-sombrancelhas.zubio.com.br/owner/session/new?email=ze%40gmail.com")
   end
 
+  it "gives the entrance link a real 44px touch target" do
+    tenant = create(:tenant, name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
+    create(:branding, :with_background, tenant: tenant)
+    owner = build(:user, tenant: tenant, email: "ze@gmail.com")
+
+    button = Nokogiri::HTML5(render_phlex(described_class.new(targets: [ owner ], email: "ze@gmail.com")))
+      .at_css("a[data-row-button]")
+
+    expect(button["style"]).to include("display:inline-block")
+    expect(button["style"]).to include("min-height:44px")
+    expect(button["style"]).to include("line-height:44px")
+  end
+
   it "shows an establishment's logo instead of its initial when there is one" do
     tenant = create(:tenant, name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
     create(:branding, :with_logo, tenant: tenant, brand_600: "#B5123E")

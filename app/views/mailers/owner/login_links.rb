@@ -107,7 +107,7 @@ class Views::Mailers::Owner::LoginLinks < Views::Mailers::Owner::Layout
   def row_button_style(tenant)
     theme = row_theme(tenant)
 
-    "min-height:44px;padding:0 14px;background:#{theme.tokens.fetch('accent')};color:#{theme.tokens.fetch('on-accent')};" \
-      "border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;"
+    "display:inline-block;min-height:44px;line-height:44px;padding:0 14px;background:#{theme.tokens.fetch('accent')};" \
+      "color:#{theme.tokens.fetch('on-accent')};border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;"
   end
 end
