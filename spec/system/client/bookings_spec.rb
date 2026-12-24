@@ -499,7 +499,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
 
     click_on "Continuar com o Google"
 
-    expect(page).to have_no_text(Views::Client::Bookings::New::DATA_STEP)
+    expect(page).to have_no_text(Components::Client::Bookings::Panel::DATA_STEP)
     expect(page).to have_css("[data-slot][data-time='10:30'][aria-pressed='true']")
     expect(page).to have_button("Confirmar 10:30")
     expect(page).to fit_the_phone_width
@@ -516,7 +516,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: "2026-09-08")}"
     find("[data-slot][data-time='09:45']").click
 
-    expect(page).not_to have_content(Views::Client::Bookings::New::DATA_STEP)
+    expect(page).not_to have_content(Components::Client::Bookings::Panel::DATA_STEP)
 
     click_button "Confirmar 09:45"
 

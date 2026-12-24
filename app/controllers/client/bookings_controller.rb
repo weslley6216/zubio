@@ -85,6 +85,12 @@ class Client::BookingsController < Client::BaseController
     availability = current_professional && Professional::Availability.new(professional: current_professional, service: service, dates: Appointment.booking_window)
 
     unless availability&.schedule_published?
+      if turbo_frame_request_id == Components::Client::Bookings::PanelFrame::FRAME_ID
+        return render Components::Client::Bookings::PanelFrame.new(panel: Components::Client::Bookings::Panel.new(
+          service: service, tenant: tenant, branding: current_branding, published: false
+        )), status: status
+      end
+
       return render Views::Client::Bookings::New.new(service: service, tenant: tenant, branding: current_branding, published: false), status: status
     end
 
@@ -93,11 +99,21 @@ class Client::BookingsController < Client::BaseController
     chosen = resolve_day(reasons, selected_day)
     resolved_slot = (selected_slot if selected_slot && selected_slot.to_date == chosen)
 
-    if turbo_frame_request?
+    case turbo_frame_request_id
+    when Components::Client::Bookings::Grid::FRAME_ID
       return render Components::Client::Bookings::Grid.new(
         slots: slots.fetch(chosen), taken_slots: availability.taken_slots_by_date.fetch(chosen),
         reason: reasons.fetch(chosen), selected_slot: resolved_slot
       ), status: status
+    when Components::Client::Bookings::PanelFrame::FRAME_ID
+      return render Components::Client::Bookings::PanelFrame.new(panel: Components::Client::Bookings::Panel.new(
+        service: service, tenant: tenant, branding: current_branding, published: true,
+        days: Appointment.booking_window.to_a, reasons: reasons, selected_day: chosen,
+        slots: slots.fetch(chosen), taken_slots: availability.taken_slots_by_date.fetch(chosen), reason: reasons.fetch(chosen),
+        selected_slot: resolved_slot, slot_taken: false, client_name: client_name, client_phone: client_phone,
+        name_errors: client ? client.errors[:name] : [], phone_errors: client ? client.errors[:phone] : [],
+        signed_in: current_client.present?
+      )), status: status
     end
 
     slot_taken = false
