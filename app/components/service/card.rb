@@ -10,10 +10,10 @@ class Components::Service::Card < Components::Base
   DURATION_CLASS = "text-xs leading-[normal] font-semibold tabular-nums text-ink-muted".freeze
   DISABLED_DURATION_CLASS = "text-xs leading-[normal] font-semibold tabular-nums text-ink-subtle".freeze
 
-  TILE_CARD_CLASS = "relative flex min-h-[142px] flex-col justify-between gap-2.5 rounded-2xl bg-(--theme-card) p-4 leading-[normal] text-(--theme-on-card)".freeze
-  TILE_NAME_CLASS = "text-[15px] leading-[1.3] font-extrabold text-pretty after:absolute after:inset-0 after:rounded-2xl".freeze
-  TILE_ROW_CLASS = "flex items-baseline justify-between gap-1.5 whitespace-nowrap".freeze
-  TILE_DURATION_CLASS = "text-[12px] text-(--theme-on-card-muted)".freeze
+  TILE_CARD_CLASS = "relative flex min-h-[142px] flex-col justify-between gap-2.5 rounded-2xl bg-(--theme-card) p-4 leading-[normal] text-(--theme-on-card) lg:min-h-[150px] lg:p-[18px]".freeze
+  TILE_NAME_CLASS = "text-[15px] leading-[1.3] font-extrabold text-pretty after:absolute after:inset-0 after:rounded-2xl lg:text-[17px] lg:leading-[normal]".freeze
+  TILE_ROW_CLASS = "flex items-baseline justify-between gap-1.5 whitespace-nowrap lg:items-center".freeze
+  TILE_DURATION_CLASS = "text-[12px] text-(--theme-on-card-muted) lg:text-[14px]".freeze
   TILE_DESCRIPTION_CLASS = "text-xs leading-[normal] text-(--theme-on-card-muted)".freeze
   CLOCK_ICON_CLASS = "h-[13px] w-[13px] flex-none text-ink-subtle".freeze
 

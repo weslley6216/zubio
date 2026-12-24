@@ -8,7 +8,7 @@ class Components::Owner::Emblem < Components::Base
     address: "h-11 w-11 rounded-[13px] text-[19px]",
     preview: "h-11 w-11 rounded-[10px] text-[20px]",
     row: "h-7.5 w-7.5 rounded-[7px] text-sm",
-    showcase: "h-13 w-13 rounded-[14px] text-[24px] leading-[normal]",
+    showcase: "h-13 w-13 rounded-[14px] text-[24px] leading-[normal] lg:h-14 lg:w-14 lg:rounded-[13px] lg:text-[26px]",
     login: "h-16 w-16 rounded-[18px] text-[28px] leading-[normal]",
     client: "h-10 w-10 rounded-[11px] text-[18px]"
   }.freeze

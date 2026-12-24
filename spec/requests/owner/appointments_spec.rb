@@ -713,7 +713,7 @@ RSpec.describe "Owner appointments", type: :request do
 
       get new_owner_appointment_path(service_id: service.id)
 
-      expect(response.body).to include(Views::Client::Bookings::New::UNPUBLISHED_MESSAGE)
+      expect(response.body).to include(Components::Client::Bookings::Panel::UNPUBLISHED_MESSAGE)
       expect(response.body).not_to include("data-slots")
     end
 
@@ -722,7 +722,7 @@ RSpec.describe "Owner appointments", type: :request do
 
       get new_owner_appointment_path
 
-      expect(response.body).to include(Views::Client::Bookings::New::UNPUBLISHED_MESSAGE)
+      expect(response.body).to include(Components::Client::Bookings::Panel::UNPUBLISHED_MESSAGE)
     end
 
     it "answers a day switch with only the booking grid frame" do

@@ -98,7 +98,7 @@ RSpec.describe "Public booking day and time selection", type: :request do
 
     get new_client_service_booking_path(service)
 
-    expect(Nokogiri::HTML5(response.body).at_css("[data-days-off-hint]").text).to eq(Views::Client::Bookings::New::DAYS_OFF_HINT)
+    expect(Nokogiri::HTML5(response.body).at_css("[data-days-off-hint]").text).to eq(Components::Client::Bookings::Panel::DAYS_OFF_HINT)
   end
 
   it "leaves the hint out when every day has a free slot" do
@@ -220,7 +220,7 @@ RSpec.describe "Public booking day and time selection", type: :request do
     get new_client_service_booking_path(service)
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include(Views::Client::Bookings::New::UNPUBLISHED_MESSAGE)
+    expect(response.body).to include(Components::Client::Bookings::Panel::UNPUBLISHED_MESSAGE)
     expect(response.body).not_to include("data-day-selector")
   end
 
@@ -233,8 +233,20 @@ RSpec.describe "Public booking day and time selection", type: :request do
     get new_client_service_booking_path(service)
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include(Views::Client::Bookings::New::UNPUBLISHED_MESSAGE)
+    expect(response.body).to include(Components::Client::Bookings::Panel::UNPUBLISHED_MESSAGE)
     expect(response.body).not_to include("data-day-selector")
+  end
+
+  it "answers the embedded panel frame with the unpublished notice for an establishment with no professional" do
+    service = create(:service, tenant: tenant, duration_minutes: 45)
+    host! "#{tenant.subdomain}.zubio.com.br"
+
+    get new_client_service_booking_path(service), headers: { "Turbo-Frame" => Components::Client::Bookings::PanelFrame::FRAME_ID }
+
+    document = Nokogiri::HTML5(response.body)
+    expect(document.at_css("turbo-frame#booking")).to be_present
+    expect(response.body).to include(Components::Client::Bookings::Panel::UNPUBLISHED_MESSAGE)
+    expect(document.at_css("[data-day-selector]")).to be_nil
   end
 
   it "keeps the confirm button inert while no time can be chosen" do
@@ -246,7 +258,7 @@ RSpec.describe "Public booking day and time selection", type: :request do
 
     get new_client_service_booking_path(service, day: tuesday.iso8601)
 
-    button = Nokogiri::HTML5(response.body).css("button").find { |candidate| candidate.text.strip == Views::Client::Bookings::New::CONFIRM_LABEL }
+    button = Nokogiri::HTML5(response.body).css("button").find { |candidate| candidate.text.strip == Components::Client::Bookings::Panel::CONFIRM_LABEL }
     expect(button).to be_present
     expect(button.key?("disabled")).to be(true)
   end
@@ -405,6 +417,27 @@ RSpec.describe "Public booking day and time selection", type: :request do
     expect(document.css("[data-slot-taken]").map { |slot| slot.text.strip }).to eq([ "10:30" ])
   end
 
+  it "answers the embedded panel to a booking frame request, without another tenant's service" do
+    ze = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    ze_professional = create(:professional, tenant: ze)
+    ze_service = create(:service, tenant: ze, name: "Barba do Zé", duration_minutes: 45)
+    create(:working_hour, tenant: ze, professional: ze_professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+    professional = create(:professional, tenant: tenant)
+    service = create(:service, tenant: tenant, name: "Corte", duration_minutes: 45)
+    tuesday = Date.current.next_week(:tuesday)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+    host! "#{tenant.subdomain}.zubio.com.br"
+
+    get new_client_service_booking_path(service, day: tuesday.iso8601), headers: { "Turbo-Frame" => Components::Client::Bookings::PanelFrame::FRAME_ID }
+
+    document = Nokogiri::HTML5(response.body)
+    expect(document.at_css("turbo-frame#booking")).to be_present
+    expect(document.at_css("[data-slots]")).to be_present
+    expect(document.at_css("header")).to be_nil
+    expect(response.body).to include("Corte")
+    expect(response.body).not_to include("Barba do Zé")
+  end
+
   it "paints the grid with theme tokens and never a demo token" do
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, duration_minutes: 45)
@@ -444,7 +477,7 @@ RSpec.describe "Public booking day and time selection", type: :request do
 
     get new_client_service_booking_path(service, day: "2026-09-08")
 
-    expect(response.body).not_to include(Views::Client::Bookings::New::DATA_STEP)
+    expect(response.body).not_to include(Components::Client::Bookings::Panel::DATA_STEP)
     expect(Nokogiri::HTML5(response.body).at_css("input[name='name']")).to be_nil
   end
 
@@ -458,7 +491,7 @@ RSpec.describe "Public booking day and time selection", type: :request do
     get new_client_service_booking_path(service, day: "2026-09-08")
 
     document = Nokogiri::HTML5(response.body)
-    expect(response.body).to include(Views::Client::Bookings::New::DATA_STEP)
+    expect(response.body).to include(Components::Client::Bookings::Panel::DATA_STEP)
     expect(document.at_css("[data-slot-selector-target='dataStep']")).to have_attribute("hidden")
     expect(document.at_css("[data-google-button]")).not_to be_nil
     expect(response.body).to include("ou sem conta")
@@ -478,7 +511,7 @@ RSpec.describe "Public booking day and time selection", type: :request do
 
     get new_client_service_booking_path(ze_service, day: "2026-09-08")
 
-    expect(response.body).to include(Views::Client::Bookings::New::DATA_STEP)
+    expect(response.body).to include(Components::Client::Bookings::Panel::DATA_STEP)
   end
 
   it "renders the taken-time notice hidden below the grid" do
@@ -529,7 +562,7 @@ RSpec.describe "Public booking day and time selection", type: :request do
       expect(document.at_css("[data-slot][aria-pressed='true']").text.strip).to eq("10:30")
       notice = document.at_css("[data-slot-taken-notice]")
       expect(notice).not_to have_attribute("hidden")
-      expect(notice.text).to eq(Views::Client::Bookings::New::SLOT_TAKEN_NOTICE)
+      expect(notice.text).to eq(Components::Client::Bookings::Panel::SLOT_TAKEN_NOTICE)
     end
 
     it "ignores a chosen time outside the grid" do

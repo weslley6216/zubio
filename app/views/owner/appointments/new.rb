@@ -1,6 +1,6 @@
 class Views::Owner::Appointments::New < Views::Base
-  UNPUBLISHED_MESSAGE = Views::Client::Bookings::New::UNPUBLISHED_MESSAGE
-  UNPUBLISHED_CLASS = Views::Client::Bookings::New::UNPUBLISHED_CLASS
+  UNPUBLISHED_MESSAGE = Components::Client::Bookings::Panel::UNPUBLISHED_MESSAGE
+  UNPUBLISHED_CLASS = Components::Client::Bookings::Panel::UNPUBLISHED_CLASS
   WEEKDAY_NAMES = Appointment::Labels::WEEKDAY_NAMES
   WEEKDAY_ABBR = Appointment::Labels::WEEKDAY_ABBR
   DAY_PILL_TODAY_LABEL = Views::Owner::Appointments::Index::TODAY_LABEL

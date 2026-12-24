@@ -1,18 +1,22 @@
 require "rails_helper"
 
 RSpec.describe "Public establishment showcase appearance", type: :system, js: true do
-  it "spans the header the full width and centers the sheet on a desktop screen" do
+  it "spans the header the full width and lays the catalog and the schedule side by side on a desktop screen" do
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    professional = create(:professional, tenant: tenant)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: Date.current.wday, opens_at: "09:00", closes_at: "18:00")
     create(:service, tenant: tenant, name: "Corte feminino")
     emulate_desktop_screen(width: 1280)
 
     visit "http://#{tenant.subdomain}.zubio.com.br/"
+    within("turbo-frame#booking") { expect(page).to have_css("[data-slots]") }
 
     expect(page.evaluate_script("document.querySelector('header').getBoundingClientRect().width === window.innerWidth")).to be(true)
     expect(page.evaluate_script(<<~JS)).to be(true)
       (() => {
         const main = document.querySelector('main').getBoundingClientRect();
-        return main.left >= 0 && main.right <= window.innerWidth && main.width <= 672;
+        const booking = document.querySelector('turbo-frame#booking').getBoundingClientRect();
+        return main.left >= 0 && main.right <= booking.left && booking.right <= window.innerWidth;
       })()
     JS
   end
