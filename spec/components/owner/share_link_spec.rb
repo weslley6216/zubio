@@ -89,4 +89,29 @@ RSpec.describe Components::Owner::ShareLink, type: :component do
     expect(document.at_css("[data-controller='clipboard']")["class"]).to include("bg-surface", "border-line")
     expect(document.at_css("[data-share-address]")["class"]).to include("bg-surface-2", "text-ink")
   end
+
+  describe "the panel variant" do
+    it "shows the link icon, the label, Copiar and Enviar no WhatsApp, with no Abrir" do
+      document = Nokogiri::HTML5.fragment(
+        described_class.new(
+          host: "mary-sombrancelhas.zubio.com.br", name: "Mary Sombracelhas",
+          label: described_class::LABEL, helper: described_class::HELPER, variant: :panel
+        ).call
+      )
+
+      expect(document.css("svg[data-icon='link']")).not_to be_empty
+      expect(document.text).to include("Seu link")
+      expect(document.text).to include("Copiar")
+      expect(document.text).to include("Enviar no WhatsApp")
+      expect(document.text).not_to include("Abrir")
+    end
+
+    it "still opens the published page for the standard variant used by Clientes" do
+      document = Nokogiri::HTML5.fragment(
+        described_class.new(host: "barbearia-do-ze.zubio.com.br", name: "Barbearia do Zé", label: "Seu link").call
+      )
+
+      expect(document.text).to include("Abrir")
+    end
+  end
 end

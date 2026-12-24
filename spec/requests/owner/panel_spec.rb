@@ -25,6 +25,16 @@ RSpec.describe "Owner panel", type: :request do
       expect(response.body).to include(Components::Owner::ShareLink::LABEL)
     end
 
+    it "offers Copiar and Enviar no WhatsApp on the share link, with no Abrir" do
+      sign_in_owner(owner)
+
+      get owner_panel_path
+
+      expect(response.body).to include(Components::Owner::ShareLink::COPY_LABEL)
+      expect(response.body).to include(Components::Owner::ShareLink::WHATSAPP_LABEL)
+      expect(Nokogiri::HTML5(response.body).css("[data-share-open]")).to be_empty
+    end
+
     describe "tenant isolation" do
       it "names the host establishment and never another tenant's" do
         other = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")

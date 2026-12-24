@@ -45,7 +45,8 @@ class Views::Owner::Panel::Show < Views::Base
   def render_share_link
     render Components::Owner::ShareLink.new(
       host: @host, name: @tenant.name,
-      label: Components::Owner::ShareLink::LABEL, helper: Components::Owner::ShareLink::HELPER
+      label: Components::Owner::ShareLink::LABEL, helper: Components::Owner::ShareLink::HELPER,
+      variant: :panel
     )
   end
 
