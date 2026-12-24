@@ -16,6 +16,7 @@ RSpec.describe "Owner appointment detail", type: :system, js: true do
       end
       emulate_color_scheme(scheme)
       sign_in_owner(professional_user)
+      visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
       click_on "Ana Paula Ribeiro"
 
@@ -44,6 +45,7 @@ RSpec.describe "Owner appointment detail", type: :system, js: true do
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     click_on "Ana Paula Ribeiro"
 
@@ -63,6 +65,7 @@ RSpec.describe "Owner appointment detail", type: :system, js: true do
       create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: juliana, starts_at: Time.zone.local(2026, 9, 8, 14, 0))
     end
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     click_on "Ana Paula Ribeiro"
 
@@ -82,6 +85,7 @@ RSpec.describe "Owner appointment detail", type: :system, js: true do
       create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: juliana, starts_at: Time.zone.local(2026, 9, 8, 14, 0))
     end
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     click_on "Ana Paula Ribeiro"
 
     click_on "Voltar para a agenda"
@@ -104,6 +108,7 @@ RSpec.describe "Owner appointment detail", type: :system, js: true do
     end
     emulate_desktop_screen
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     click_on "Ana Paula Ribeiro"
 
@@ -132,6 +137,7 @@ RSpec.describe "Owner appointment detail", type: :system, js: true do
       create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: juliana, starts_at: Time.zone.local(2026, 9, 8, 14, 0))
     end
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     page.execute_script("window.__list = document.querySelector('main')")
 
     click_on "Juliana Prado"
@@ -151,6 +157,7 @@ RSpec.describe "Owner appointment detail", type: :system, js: true do
     ana = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: ana, starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     click_on "Ana Paula Ribeiro"
     page.execute_script("window.__list = document.querySelector('main')")
     expect(page).to have_css("a[aria-current='true']", text: "Ana Paula Ribeiro")
@@ -200,6 +207,7 @@ RSpec.describe "Owner appointment detail", type: :system, js: true do
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
     emulate_desktop_screen
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     click_on "Ana Paula Ribeiro"
 
@@ -220,6 +228,7 @@ RSpec.describe "Owner appointment detail", type: :system, js: true do
     emulate_desktop_screen
 
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(page).to have_text("Selecione um agendamento para ver os detalhes.")
     expect(page).to have_no_css("turbo-frame#appointment_detail section")

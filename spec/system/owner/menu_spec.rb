@@ -17,6 +17,7 @@ RSpec.describe "Owner phone menu", type: :system, js: true do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
     create(:branding, tenant: tenant, brand_600: "#2C6CB0")
     sign_in_owner(create(:user, tenant: tenant, name: "José Souza"))
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     find("summary", text: Components::Owner::Menu::LABEL, visible: :all).click
 
@@ -28,6 +29,7 @@ RSpec.describe "Owner phone menu", type: :system, js: true do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
     create(:branding, tenant: tenant, brand_600: "#2C6CB0")
     sign_in_owner(create(:user, tenant: tenant, name: "José Souza"))
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     find("summary", text: Components::Owner::Menu::LABEL, visible: :all).click
     find("details[open]")
     whatsapp = page.evaluate_script("(() => { const box = document.querySelector('main a[href*=\"wa.me\"]').getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2] })()")

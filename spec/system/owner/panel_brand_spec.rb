@@ -34,6 +34,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     tenant = create(:tenant, subdomain: "estudio-aurora")
     create(:branding, tenant: tenant, brand_600: "#F0617A", brand_background: "#16324A", panel_color: "#1D4ED8")
     sign_in_owner(create(:user, tenant: tenant))
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
     expect(computed_hex("a[aria-current='date']", "backgroundColor")).to eq("#1D4ED8")
@@ -45,6 +46,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     tenant = create(:tenant, subdomain: "estudio-aurora")
     create(:branding, tenant: tenant, panel_color: "#F0617A")
     sign_in_owner(create(:user, tenant: tenant))
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(computed_hex("[data-owner-header]", "borderBottomColor")).to eq("#F0617A")
     expect(computed_hex("a[aria-current='date']", "backgroundColor")).to eq("#F0617A")
@@ -56,6 +58,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     tenant = create(:tenant, subdomain: "estudio-aurora")
     create(:branding, tenant: tenant, brand_600: "#B58128")
     sign_in_owner(create(:user, tenant: tenant))
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     width = "document.querySelector(\"a[href='#{new_owner_appointment_path}']\").getBoundingClientRect().width"
 
     phone_width = page.evaluate_script(width)
@@ -70,6 +73,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     tenant = create(:tenant, subdomain: "estudio-aurora")
     create(:branding, tenant: tenant, panel_color: "#F9C5D9")
     sign_in_owner(create(:user, tenant: tenant))
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
     expect(computed_hex("[data-owner-header]", "color")).to eq("#0E1A24")
@@ -82,6 +86,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     create(:branding, tenant: tenant, brand_600: "#B58128")
     emulate_desktop_screen(width: 1440)
     sign_in_owner(create(:user, tenant: tenant))
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(opaque?("[data-owner-band]")).to be false
     expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")

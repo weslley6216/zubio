@@ -10,6 +10,7 @@ RSpec.describe "Owner agenda skeleton", type: :system, js: true do
       create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: Date.current.in_time_zone.change(hour: 9, min: 45))
     end
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     page.execute_script("document.getElementById('agenda_day').setAttribute('busy', '')")
 
@@ -28,6 +29,7 @@ RSpec.describe "Owner agenda skeleton", type: :system, js: true do
     end
     emulate_desktop_screen
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     page.execute_script("document.getElementById('appointment_detail').setAttribute('busy', '')")
 
@@ -48,6 +50,7 @@ RSpec.describe "Owner agenda skeleton", type: :system, js: true do
       end
       emulate_desktop_screen if screen == "desktop"
       sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
       row_height = first("#agenda_day [data-appointment-id]").evaluate_script("this.getBoundingClientRect().height")
       page.execute_script("document.getElementById('agenda_day').setAttribute('busy', '')")
       find("#agenda_day > * [data-skeleton]", match: :first, visible: :visible)
@@ -70,6 +73,7 @@ RSpec.describe "Owner agenda skeleton", type: :system, js: true do
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     page.execute_script("document.getElementById('agenda_day').setAttribute('busy', '')")
     find("#agenda_day main [data-skeleton]", visible: :visible)
@@ -87,6 +91,7 @@ RSpec.describe "Owner agenda skeleton", type: :system, js: true do
       create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: Date.current.in_time_zone.change(hour: 9, min: 45))
     end
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     click_on "Ana Paula Ribeiro"
     find_link("Chamar no WhatsApp")
 
