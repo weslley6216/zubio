@@ -157,7 +157,7 @@ RSpec.describe "Owner agenda live updates", type: :system, js: true, cable: true
     find("turbo-cable-stream-source[connected]", visible: :all)
     using_session(:second_device) do
       sign_in_owner(professional_user)
-    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
+      visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
       find("turbo-cable-stream-source[connected]", visible: :all)
     end
 

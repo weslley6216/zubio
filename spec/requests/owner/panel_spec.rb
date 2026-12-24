@@ -35,6 +35,16 @@ RSpec.describe "Owner panel", type: :request do
       expect(Nokogiri::HTML5(response.body).css("[data-share-open]")).to be_empty
     end
 
+    it "shows the badged owner icon in the install invite when there is a logo" do
+      create(:branding, :with_logo, tenant: tenant)
+      sign_in_owner(owner)
+
+      get owner_panel_path
+
+      image = Nokogiri::HTML5(response.body).at_css("[data-controller='pwa-install'] img")
+      expect(image["src"]).to start_with("/owner/app-icon")
+    end
+
     describe "tenant isolation" do
       it "names the host establishment and never another tenant's" do
         other = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")

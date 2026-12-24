@@ -14,7 +14,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
       emulate_color_scheme(scheme)
 
       sign_in_owner(professional_user)
-    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
+      visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
       expect(page).to fit_the_phone_width
       expect(page).to have_text("Ana Paula Ribeiro")

@@ -50,7 +50,7 @@ RSpec.describe "Owner agenda skeleton", type: :system, js: true do
       end
       emulate_desktop_screen if screen == "desktop"
       sign_in_owner(professional_user)
-    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
+      visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
       row_height = first("#agenda_day [data-appointment-id]").evaluate_script("this.getBoundingClientRect().height")
       page.execute_script("document.getElementById('agenda_day').setAttribute('busy', '')")
       find("#agenda_day > * [data-skeleton]", match: :first, visible: :visible)
