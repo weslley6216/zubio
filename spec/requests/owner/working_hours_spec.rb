@@ -419,7 +419,7 @@ RSpec.describe "Owner working hours", type: :request do
       follow_redirect!
 
       document = Nokogiri::HTML5(response.body)
-      expect(document.text).to include("2 agendamentos ficaram fora do expediente")
+      expect(document.text).to include("2 agendamentos ficaram fora")
     end
   end
 

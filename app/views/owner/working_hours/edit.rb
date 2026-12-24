@@ -49,6 +49,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   FOOTER_CLASS = "mt-1 grid gap-3.5 lg:mt-0 lg:flex lg:items-center lg:gap-4".freeze
   SUBMIT_CLASS = "h-12 w-full cursor-pointer rounded-[10px] bg-brand-600 text-[15px] leading-[normal] font-extrabold text-on-brand lg:h-11 lg:w-auto lg:flex-none lg:px-[18px] lg:text-[14px] lg:font-bold".freeze
   NOTE_CLASS = "text-center text-[12px] leading-[normal] text-ink-muted lg:order-first lg:grow lg:text-left lg:text-[13px]".freeze
+  NOTICE_WRAP_CLASS = "mt-3.5 lg:mt-0".freeze
   INVITE_CLASS = "mt-3 rounded-lg border border-line bg-surface-2 p-3 text-sm text-ink-muted".freeze
 
   def initialize(tenant:, branding:, schedule:, conflicts:, current_section:, subtitle:)
@@ -67,7 +68,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
       render Components::FlashBanner.new(container_class: "#{Components::Owner::Panel::CONTENT} grid gap-2 pt-4")
       main(class: PAGE_CLASS) do
         render_heading
-        render Components::Owner::OutsideHoursNotice.new(conflicts: @conflicts)
+        render_notice if @conflicts.any?
         render_invite unless @schedule.any_marked?
         form_with(url: owner_working_hours_path, method: :patch, class: "mt-3.5 grid min-w-0 gap-2.5 lg:mt-0 lg:gap-6", data: { controller: "working-week" }) do |form|
           div(class: DAYS_CLASS, data: { working_week_target: "week" }) do
@@ -99,6 +100,10 @@ class Views::Owner::WorkingHours::Edit < Views::Base
       end
       render Components::Owner::ScheduleTabs.new(current: :week)
     end
+  end
+
+  def render_notice
+    div(class: NOTICE_WRAP_CLASS) { render Components::Owner::OutsideHoursNotice.new(conflicts: @conflicts) }
   end
 
   def render_invite

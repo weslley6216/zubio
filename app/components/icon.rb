@@ -24,7 +24,6 @@ class Components::Icon < Components::Base
     message_circle: [ [ :path, { d: "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" } ] ],
     circle_alert: [ [ :circle, { cx: "12", cy: "12", r: "10" } ], [ :line, { x1: "12", x2: "12", y1: "8", y2: "12" } ], [ :line, { x1: "12", x2: "12.01", y1: "16", y2: "16" } ] ],
     circle_check: [ [ :circle, { cx: "12", cy: "12", r: "10" } ], [ :path, { d: "m16 9-5.5 5.5L8 12" } ] ],
-    info: [ [ :circle, { cx: "12", cy: "12", r: "10" } ], [ :path, { d: "M12 16v-4" } ], [ :path, { d: "M12 8h.01" } ] ],
     square_plus: [ [ :rect, { width: "18", height: "18", x: "3", y: "3", rx: "2" } ], [ :path, { d: "M8 12h8" } ], [ :path, { d: "M12 8v8" } ] ],
     square_arrow_out_up_right: [ [ :path, { d: "M15 3h6v6" } ], [ :path, { d: "M10 14 21 3" } ], [ :path, { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" } ] ]
   }.freeze
