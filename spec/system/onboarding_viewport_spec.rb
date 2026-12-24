@@ -106,19 +106,27 @@ RSpec.describe "Onboarding viewport", type: :system, js: true do
       sign_in_owner(create(:user, :with_professional, tenant: tenant))
       emulate_phone(width: width, height: 800)
 
-      lines = [ owner_onboarding_final_path, owner_appointments_path ].flat_map do |path|
-        visit "http://#{tenant.subdomain}.zubio.com.br#{path}"
-        find("[data-share-open]")
-        page.evaluate_script(<<~JS)
-          [...document.querySelectorAll("[data-share-actions] > *")].map((action) => {
-            const range = document.createRange();
-            range.selectNodeContents(action.lastChild.lastChild || action.lastChild);
-            return range.getClientRects().length;
-          })
-        JS
-      end
+      visit "http://#{tenant.subdomain}.zubio.com.br#{owner_onboarding_final_path}"
+      find("[data-share-open]")
+      final_lines = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll("[data-share-actions] > *")].map((action) => {
+          const range = document.createRange();
+          range.selectNodeContents(action.lastChild.lastChild || action.lastChild);
+          return range.getClientRects().length;
+        })
+      JS
 
-      expect(lines).to eq([ 1, 1, 1, 1, 1 ])
+      visit "http://#{tenant.subdomain}.zubio.com.br#{owner_panel_path}"
+      find("[data-share-panel-mobile]")
+      panel_lines = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll("[data-share-panel-mobile] a, [data-share-panel-mobile] button")].map((action) => {
+          const range = document.createRange();
+          range.selectNodeContents(action.lastChild.lastChild || action.lastChild);
+          return range.getClientRects().length;
+        })
+      JS
+
+      expect(final_lines + panel_lines).to eq([ 1, 1, 1, 1 ])
       expect(page).to fit_the_phone_width
     end
   end
