@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Owner install invite timing", type: :system, js: true do
   let(:tenant) { create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora") }
-  let(:dashboard_url) { "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}" }
+  let(:dashboard_url) { "http://#{tenant.subdomain}.zubio.com.br#{owner_panel_path}" }
 
   it "holds the invite on the first visit with an empty agenda" do
     owner = create(:user, tenant: tenant, name: "Ana Lima")

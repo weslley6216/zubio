@@ -247,7 +247,7 @@ RSpec.describe "Owner working hours", type: :request do
       document = Nokogiri::HTML5(response.body)
       tabs = document.at_css("[data-section-tabs]").css("a")
       expect(tabs.map(&:text)).to eq([ "Painel", "Serviços", "Horários", "Marca" ])
-      expect(tabs.map { |tab| tab["href"] }).to eq([ owner_appointments_path, owner_services_path, edit_owner_working_hours_path, owner_settings_path ])
+      expect(tabs.map { |tab| tab["href"] }).to eq([ owner_panel_path, owner_services_path, edit_owner_working_hours_path, owner_settings_path ])
       expect(tabs.select { |tab| tab["aria-current"] == "page" }.map(&:text)).to eq([ "Horários" ])
       expect(document.at_css("main a[href='#{owner_settings_path}']")).to be_nil
     end

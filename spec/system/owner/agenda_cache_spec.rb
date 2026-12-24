@@ -11,6 +11,7 @@ RSpec.describe "Owner agenda day cache", type: :system, js: true do
     tomorrow = Date.current + 1
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: tomorrow.in_time_zone.change(hour: 10, min: 40)) }
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     wait_until { page.driver.network_traffic.any? { |exchange| exchange.url&.include?("day=#{tomorrow.iso8601}") && exchange.finished? } }
     watch_skeleton("agenda_day")
 
@@ -31,6 +32,7 @@ RSpec.describe "Owner agenda day cache", type: :system, js: true do
     today = Date.current
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: today.in_time_zone.change(hour: 9)) }
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     tomorrow = today + 1
     find("[data-day='#{tomorrow.iso8601}']").click
     expect(page).to have_no_text("Ana Paula Ribeiro")
@@ -52,6 +54,7 @@ RSpec.describe "Owner agenda day cache", type: :system, js: true do
     page.driver.browser.on(:request) { |request| request.url.include?("day=#{tomorrow.iso8601}") ? held << request : request.continue }
     page.driver.browser.network.intercept(pattern: "*/owner/appointments*")
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     wait_until { held.any? }
 
     find("[data-day='#{tomorrow.iso8601}']").click
@@ -69,6 +72,7 @@ RSpec.describe "Owner agenda day cache", type: :system, js: true do
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45)
     tomorrow = Date.current + 1
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     wait_until { page.driver.network_traffic.any? { |exchange| exchange.url&.include?("day=#{tomorrow.iso8601}") && exchange.finished? } }
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: create(:client, tenant: tenant, name: "Bruna Salles"), starts_at: tomorrow.in_time_zone.change(hour: 11)) }
 
@@ -88,6 +92,7 @@ RSpec.describe "Owner agenda day cache", type: :system, js: true do
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: today.in_time_zone.change(hour: 9)) }
     tomorrow = today + 1
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     find("[data-day='#{tomorrow.iso8601}']").click
     expect(page).to have_no_text("Ana Paula Ribeiro")
     held = []
@@ -113,6 +118,7 @@ RSpec.describe "Owner agenda day cache", type: :system, js: true do
     tomorrow = Date.current + 1
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: tomorrow.in_time_zone.change(hour: 10)) }
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     find("[data-day='#{tomorrow.iso8601}']").click
     click_on "Ana Paula Ribeiro"
     click_button "Desmarcar este horário"
@@ -133,6 +139,7 @@ RSpec.describe "Owner agenda day cache", type: :system, js: true do
     create(:branding, tenant: tenant)
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     target = Date.current + 9
     held = []
     page.driver.browser.on(:request) { |request| request.url.include?("day=#{target.iso8601}") ? held << request : request.continue }
@@ -165,6 +172,7 @@ RSpec.describe "Owner agenda day cache", type: :system, js: true do
     end
     page.driver.browser.network.intercept(pattern: "*/owner/appointments*")
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     wait_until { aborted.any? }
 
     find("[data-day='#{tomorrow.iso8601}']").click
@@ -178,6 +186,7 @@ RSpec.describe "Owner agenda day cache", type: :system, js: true do
     create(:branding, tenant: tenant)
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     target = Date.current + 9
     page.driver.browser.on(:request) { |request| request.url.include?("day=#{target.iso8601}") ? request.respond(status: 500, body: "") : request.continue }
     page.driver.browser.network.intercept(pattern: "*/owner/appointments*")

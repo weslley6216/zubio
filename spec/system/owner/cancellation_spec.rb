@@ -10,6 +10,7 @@ RSpec.describe "Owner appointment cancellation", type: :system, js: true do
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     click_on "Ana Paula Ribeiro"
     click_button "Desmarcar este horário"
@@ -27,6 +28,7 @@ RSpec.describe "Owner appointment cancellation", type: :system, js: true do
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
     appointment = ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     click_on "Ana Paula Ribeiro"
     click_button "Desmarcar este horário"
@@ -47,6 +49,7 @@ RSpec.describe "Owner appointment cancellation", type: :system, js: true do
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
     appointment = ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: client, starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     click_on "Ana Paula Ribeiro"
     click_button "Desmarcar este horário"

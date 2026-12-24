@@ -124,7 +124,7 @@ RSpec.describe "PWA manifest", type: :request do
       get "/owner/manifest.webmanifest"
 
       body = JSON.parse(response.body)
-      expect(body["start_url"]).to eq("/owner/appointments")
+      expect(body["start_url"]).to eq("/owner/panel")
       expect(body["scope"]).to eq("/owner")
       expect(body["id"]).to eq("/owner?tenant=joes-barbershop")
       expect(body["name"]).to start_with("Agenda · ")

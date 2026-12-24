@@ -20,6 +20,6 @@ class Owner::HandoffsController < ApplicationController
   private
 
   def post_handoff_path
-    ActsAsTenant.current_tenant&.onboarding_completed? ? owner_onboarding_final_path : owner_appointments_path
+    ActsAsTenant.current_tenant&.onboarding_completed? ? owner_onboarding_final_path : owner_panel_path
   end
 end

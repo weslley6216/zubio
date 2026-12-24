@@ -12,6 +12,7 @@ class Components::Icon < Components::Base
     search: [ [ :path, { d: "m21 21-4.34-4.34" } ], [ :circle, { cx: "11", cy: "11", r: "8" } ] ],
     mail: [ [ :path, { d: "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" } ], [ :rect, { x: "2", y: "4", width: "20", height: "16", rx: "2" } ] ],
     copy: [ [ :rect, { width: "11", height: "11", x: "9", y: "9", rx: "2" } ], [ :path, { d: "M15 5H6a2 2 0 0 0-2 2v9" } ] ],
+    link: [ [ :path, { d: "M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1" } ], [ :path, { d: "M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" } ] ],
     share: [ [ :path, { d: "M12 2v13" } ], [ :path, { d: "m16 6-4-4-4 4" } ], [ :path, { d: "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" } ] ],
     arrow_down_to_line: [ [ :path, { d: "M12 17V3" } ], [ :path, { d: "m6 11 6 6 6-6" } ], [ :path, { d: "M19 21H5" } ] ],
     pen_line: [ [ :path, { d: "M13 21h8" } ], [ :path, { d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" } ] ],

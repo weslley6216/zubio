@@ -17,6 +17,7 @@ RSpec.describe "Owner agenda cancellations", type: :system, js: true do
     end
 
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(page).to have_text("3 desmarcados")
     expect(page).to have_no_css(".line-through")
@@ -38,6 +39,7 @@ RSpec.describe "Owner agenda cancellations", type: :system, js: true do
       create(:appointment, :cancelled, tenant: tenant, professional: professional_user.professional, service: service, client: third_client, starts_at: Time.zone.local(2026, 9, 8, 11, 0))
     end
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     find("summary", text: "desmarcado").click
 
@@ -65,6 +67,7 @@ RSpec.describe "Owner agenda cancellations", type: :system, js: true do
     end
     emulate_desktop_screen
     sign_in_owner(professional_user)
+    visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
     expect(page.evaluate_script(<<~JS)).to be(true)
       (() => {
