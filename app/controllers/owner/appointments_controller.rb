@@ -97,7 +97,7 @@ class Owner::AppointmentsController < Owner::BaseController
     case turbo_frame_request_id
     when Components::Owner::AgendaDay::FRAME_ID
       appointments = Appointment.for_day(day)
-      render Components::Owner::AgendaDay.new(day: day,
+      render Components::Owner::AgendaDay.new(tenant: ActsAsTenant.current_tenant, day: day,
         appointments: appointments, out_of_hours: out_of_hours(day, appointments),
         selected: selected, selected_visit_number: selected_visit_number)
     when Components::Owner::AppointmentDetail::FRAME_ID

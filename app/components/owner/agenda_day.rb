@@ -21,7 +21,8 @@ class Components::Owner::AgendaDay < Components::Base
   SKELETON_ROW_SUBTITLE_CLASS = "h-3 w-16 rounded bg-line-strong".freeze
   SKELETON_ROWS = 3
 
-  def initialize(day:, appointments:, out_of_hours: Set.new, selected: nil, selected_visit_number: nil)
+  def initialize(tenant:, day:, appointments:, out_of_hours: Set.new, selected: nil, selected_visit_number: nil)
+    @tenant = tenant
     @day = day
     @appointments = appointments
     @out_of_hours = out_of_hours
@@ -140,9 +141,13 @@ class Components::Owner::AgendaDay < Components::Base
   end
 
   def render_empty_state
-    div(class: "grid justify-items-center gap-2 rounded-xl border border-dashed border-line-strong bg-surface px-4 py-5 text-center") do
-      render_calendar_icon
-      p(class: "text-sm font-bold text-ink") { EMPTY_TITLE }
+    div(class: "grid gap-3.5") do
+      div(class: "grid justify-items-center gap-2 rounded-xl border border-dashed border-line-strong bg-surface px-4 py-5 text-center") do
+        render_calendar_icon
+        p(class: "text-sm font-bold text-ink") { EMPTY_TITLE }
+      end
+      render Components::Owner::ShareLink.new(host: @tenant.canonical_host, name: @tenant.name,
+        label: Components::Owner::ShareLink::LABEL, helper: Components::Owner::ShareLink::HELPER)
     end
   end
 

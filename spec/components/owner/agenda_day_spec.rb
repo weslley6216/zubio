@@ -3,7 +3,6 @@ require "rails_helper"
 RSpec.describe Components::Owner::AgendaDay, type: :component do
   it "flags only the appointments in the out-of-hours set" do
     tenant = create(:tenant)
-    branding = create(:branding, tenant: tenant)
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45)
     in_hours_client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -16,7 +15,7 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
       create(:appointment, tenant: tenant, professional: professional, service: service, client: out_of_hours_client, starts_at: day.in_time_zone.change(hour: 18, min: 30))
     end
 
-    html = render_phlex(described_class.new(day: day,
+    html = render_phlex(described_class.new(tenant: tenant, day: day,
       appointments: [ in_hours_appointment, out_of_hours_appointment ], out_of_hours: Set[out_of_hours_appointment]))
     fragment = Nokogiri::HTML5.fragment(html)
     in_hours_row = fragment.at_css(%(div[data-appointment-id="#{in_hours_appointment.id}"]))
@@ -30,7 +29,6 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
 
   it "wraps the list region in frame-content and renders a row skeleton" do
     tenant = create(:tenant)
-    branding = create(:branding, tenant: tenant)
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, duration_minutes: 45)
     client = create(:client, tenant: tenant)
@@ -39,7 +37,7 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
       create(:appointment, tenant: tenant, professional: professional, service: service, client: client, starts_at: day.in_time_zone.change(hour: 9, min: 45))
     end
 
-    html = render_phlex(described_class.new(day: day, appointments: [ appointment ]))
+    html = render_phlex(described_class.new(tenant: tenant, day: day, appointments: [ appointment ]))
     fragment = Nokogiri::HTML5.fragment(html)
 
     list_region = fragment.css("[data-frame-content]").find { |node| node.at_css("[data-appointment-id]") }
@@ -57,10 +55,9 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
 
   it "draws each skeleton piece in the shape of an appointment row" do
     tenant = create(:tenant)
-    branding = create(:branding, tenant: tenant)
     day = Date.current
 
-    html = render_phlex(described_class.new(day: day, appointments: []))
+    html = render_phlex(described_class.new(tenant: tenant, day: day, appointments: []))
     fragment = Nokogiri::HTML5.fragment(html)
 
     pieces = fragment.at_css("[data-skeleton]").css("> *")
@@ -73,7 +70,6 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
 
   it "lists only the occupying appointments in time order and tucks the cancelled one into the group" do
     tenant = create(:tenant)
-    branding = create(:branding, tenant: tenant)
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant)
     confirmed_client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -84,7 +80,7 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
     cancelled = ActsAsTenant.with_tenant(tenant) { create(:appointment, :cancelled, tenant: tenant, professional: professional, service: service, client: cancelled_client, starts_at: day.in_time_zone.change(hour: 9, min: 50)) }
     completed = ActsAsTenant.with_tenant(tenant) { create(:appointment, :completed, tenant: tenant, professional: professional, service: service, client: completed_client, starts_at: day.in_time_zone.change(hour: 10)) }
 
-    html = render_phlex(described_class.new(day: day, appointments: [ confirmed, cancelled, completed ]))
+    html = render_phlex(described_class.new(tenant: tenant, day: day, appointments: [ confirmed, cancelled, completed ]))
     fragment = Nokogiri::HTML5.fragment(html)
     list_ids = fragment.css("[data-frame-content] [data-appointment-id]").map { |row| row["data-appointment-id"].to_i }
     group = fragment.at_css("details")
@@ -98,7 +94,6 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
 
   it "keeps a no-show in the day's list at its time" do
     tenant = create(:tenant)
-    branding = create(:branding, tenant: tenant)
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant)
     confirmed_client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -107,7 +102,7 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
     confirmed = ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional, service: service, client: confirmed_client, starts_at: day.in_time_zone.change(hour: 9)) }
     no_show = ActsAsTenant.with_tenant(tenant) { create(:appointment, :no_show, tenant: tenant, professional: professional, service: service, client: no_show_client, starts_at: day.in_time_zone.change(hour: 11)) }
 
-    html = render_phlex(described_class.new(day: day, appointments: [ confirmed, no_show ]))
+    html = render_phlex(described_class.new(tenant: tenant, day: day, appointments: [ confirmed, no_show ]))
     fragment = Nokogiri::HTML5.fragment(html)
     no_show_row = fragment.at_css(%(div[data-appointment-id="#{no_show.id}"]))
 
@@ -117,7 +112,6 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
 
   it "collects the cancelled appointments into a closed group labelled in the plural" do
     tenant = create(:tenant)
-    branding = create(:branding, tenant: tenant)
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant)
     day = Date.current
@@ -126,7 +120,7 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
       ActsAsTenant.with_tenant(tenant) { create(:appointment, :cancelled, tenant: tenant, professional: professional, service: service, client: client, starts_at: day.in_time_zone.change(hour: hour)) }
     end
 
-    html = render_phlex(described_class.new(day: day, appointments: cancelled_appointments))
+    html = render_phlex(described_class.new(tenant: tenant, day: day, appointments: cancelled_appointments))
     fragment = Nokogiri::HTML5.fragment(html)
     group = fragment.at_css("details[data-preserve-open]")
     without_group = fragment.dup.tap { |copy| copy.at_css("details")&.remove }
@@ -139,14 +133,13 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
 
   it "renders no group when nothing is cancelled" do
     tenant = create(:tenant)
-    branding = create(:branding, tenant: tenant)
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant)
     client = create(:client, tenant: tenant)
     day = Date.current
     confirmed = ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional, service: service, client: client, starts_at: day.in_time_zone.change(hour: 9)) }
 
-    html = render_phlex(described_class.new(day: day, appointments: [ confirmed ]))
+    html = render_phlex(described_class.new(tenant: tenant, day: day, appointments: [ confirmed ]))
     fragment = Nokogiri::HTML5.fragment(html)
 
     expect(fragment.at_css("details")).to be_nil
@@ -154,7 +147,6 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
 
   it "shows the empty state and the collapsed group on a day with only cancellations" do
     tenant = create(:tenant)
-    branding = create(:branding, tenant: tenant)
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant)
     day = Date.current
@@ -163,26 +155,27 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
       ActsAsTenant.with_tenant(tenant) { create(:appointment, :cancelled, tenant: tenant, professional: professional, service: service, client: client, starts_at: day.in_time_zone.change(hour: hour)) }
     end
 
-    html = render_phlex(described_class.new(day: day, appointments: cancelled_appointments))
+    html = render_phlex(described_class.new(tenant: tenant, day: day, appointments: cancelled_appointments))
     fragment = Nokogiri::HTML5.fragment(html)
     group = fragment.at_css("details[data-preserve-open]")
 
     expect(fragment.text).to include("0 atendimentos")
     expect(fragment.text).to include(Components::Owner::AgendaDay::EMPTY_TITLE)
+    expect(fragment.at_css("[data-share-address]").text).to eq(tenant.canonical_host)
+    expect(fragment.text).to include(Components::Owner::ShareLink::HELPER)
     expect(group.at_css("summary").text).to include("2 desmarcados")
     expect(group["open"]).to be_nil
   end
 
   it "labels a single cancelled appointment in the singular" do
     tenant = create(:tenant)
-    branding = create(:branding, tenant: tenant)
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant)
     client = create(:client, tenant: tenant)
     day = Date.current
     cancelled = ActsAsTenant.with_tenant(tenant) { create(:appointment, :cancelled, tenant: tenant, professional: professional, service: service, client: client, starts_at: day.in_time_zone.change(hour: 9)) }
 
-    html = render_phlex(described_class.new(day: day, appointments: [ cancelled ]))
+    html = render_phlex(described_class.new(tenant: tenant, day: day, appointments: [ cancelled ]))
     fragment = Nokogiri::HTML5.fragment(html)
     summary = fragment.at_css("summary")
 

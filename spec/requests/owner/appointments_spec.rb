@@ -39,7 +39,7 @@ RSpec.describe "Owner appointments", type: :request do
       expect(response.body).to include(%(href="tel:+5511988771234"))
     end
 
-    it "does not offer the public link on a day with an appointment, which now lives on the panel" do
+    it "does not offer the public link on a day with an appointment" do
       create(:branding, tenant: tenant)
       service = create(:service, tenant: tenant)
       client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -108,14 +108,14 @@ RSpec.describe "Owner appointments", type: :request do
       expect(pill["aria-current"]).to eq("date")
     end
 
-    it "shows the empty-day message without a list or the public link" do
+    it "shows the empty-day message and offers the public link, without a list" do
       create(:branding, tenant: tenant)
       sign_in_owner(owner)
 
       get owner_appointments_path
 
       expect(response.body).to include("Nenhum agendamento neste dia.")
-      expect(response.body).not_to include(Components::Owner::ShareLink::LABEL)
+      expect(response.body).to include(Components::Owner::ShareLink::LABEL, "https://estudio-aurora.zubio.com.br")
     end
 
     it "does not show the empty-day message on a day with an appointment" do
