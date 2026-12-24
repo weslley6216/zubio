@@ -12,7 +12,7 @@ RSpec.describe "Owner panel navigation", type: :request do
 
     document = Nokogiri::HTML5(response.body)
     expect(document.at_css("[data-owner-band] nav a[href='#{owner_appointments_path}']")["aria-current"]).to eq("page")
-    expect(document.at_css("[data-owner-band] > a[href='#{owner_appointments_path}']")["aria-current"]).to be_nil
+    expect(document.at_css("[data-owner-band] > a[href='#{owner_panel_path}']")["aria-current"]).to be_nil
     expect(document.at_css("[data-owner-band] a[href='#{owner_settings_path}']")["aria-current"]).to be_nil
   end
 

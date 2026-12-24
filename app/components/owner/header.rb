@@ -42,7 +42,8 @@ class Components::Owner::Header < Components::Base
   end
 
   def render_band_identity
-    a(href: owner_appointments_path, class: "flex min-w-0 items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)") do
+    a(href: owner_panel_path, aria_current: @current_section == :panel ? "page" : nil,
+      class: "flex min-w-0 items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)") do
       render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :band, tone: :panel)
       span(class: "truncate text-[16px] leading-[normal]") { @tenant.name }
     end
@@ -67,7 +68,7 @@ class Components::Owner::Header < Components::Base
   end
 
   def render_mobile_identity
-    a(href: owner_appointments_path, aria_current: @current_section == :agenda ? "page" : nil,
+    a(href: owner_panel_path, aria_current: @current_section == :panel ? "page" : nil,
       class: "-my-0.5 flex min-h-11 min-w-0 grow items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)") do
       render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :header, tone: :panel)
       span(class: "grid min-w-0 gap-px leading-[normal]") do
@@ -77,7 +78,7 @@ class Components::Owner::Header < Components::Base
     end
   end
 
-  def content_width = @current_section == :agenda ? Components::Owner::Panel::CONTENT_WIDE : Components::Owner::Panel::CONTENT
+  def content_width = %i[agenda panel].include?(@current_section) ? Components::Owner::Panel::CONTENT_WIDE : Components::Owner::Panel::CONTENT
 
   def nav_items
     [

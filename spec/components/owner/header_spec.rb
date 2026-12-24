@@ -49,6 +49,27 @@ RSpec.describe Components::Owner::Header, type: :component do
     expect(menu_links.map { |link| link["href"] }).to contain_exactly("/owner/clients", "/owner/settings")
   end
 
+  it "points the desktop and mobile identity at the panel and marks both current there" do
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :panel))
+
+    document = Nokogiri::HTML5.fragment(html)
+    identity_links = document.css("a[href='/owner/panel']")
+
+    expect(identity_links.size).to eq(2)
+    expect(identity_links.map { |link| link["aria-current"] }).to all(eq("page"))
+  end
+
+  it "leaves the identity resting and marks the agenda tab current when viewing the agenda" do
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :agenda))
+
+    document = Nokogiri::HTML5.fragment(html)
+    identity_links = document.css("a[href='/owner/panel']")
+    agenda_tab = document.at_css("[data-owner-band] nav a[href='/owner/appointments']")
+
+    expect(identity_links.map { |link| link["aria-current"] }).to all(be_nil)
+    expect(agenda_tab["aria-current"]).to eq("page")
+  end
+
   it "carries the theme toggle in the band" do
     html = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :services))
 
