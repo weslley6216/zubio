@@ -8,8 +8,8 @@ class Views::Client::Establishments::Show < Views::Base
   MY_APPOINTMENTS_LABEL = "Meus horários".freeze
 
   PAGE_CLASS = "flex min-h-dvh flex-col bg-(--theme-bg) text-(--theme-on-bg)".freeze
-  BAR_CLASS = "px-5 pt-6 pb-2".freeze
-  IDENTITY_ROW_CLASS = "mx-auto flex w-full max-w-2xl items-center gap-3".freeze
+  BAR_CLASS = "px-5 pt-6 pb-2 lg:px-16".freeze
+  IDENTITY_ROW_CLASS = "mx-auto flex w-full max-w-2xl items-center gap-3 lg:max-w-none".freeze
   IDENTITY_TEXT_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5 leading-[normal]".freeze
   NAME_CLASS = "text-[20px] font-extrabold tracking-[-0.02em]".freeze
   HOURS_CLASS = "text-[13px] text-(--theme-on-bg-muted) whitespace-nowrap truncate".freeze
@@ -18,10 +18,12 @@ class Views::Client::Establishments::Show < Views::Base
   MY_APPOINTMENTS_ICON_CLASS = "h-5 w-5".freeze
   MY_APPOINTMENTS_BADGE_CLASS = "absolute top-[-3px] right-[-3px] min-w-[18px] h-[18px] rounded-full bg-(--theme-accent) px-[5px] text-center text-[11px] leading-[18px] font-extrabold text-(--theme-on-accent) tabular-nums".freeze
   MY_APPOINTMENTS_CAPTION_CLASS = "text-[11px] font-bold".freeze
-  LIST_CLASS = "grid grid-cols-2 gap-3".freeze
+  LIST_CLASS = "grid grid-cols-2 gap-3 lg:grid-cols-3".freeze
   SHEET_CLASS = "mx-auto grid w-full max-w-2xl gap-3.5 px-5 pb-5".freeze
-  CATALOG_SHEET_CLASS = "pt-3.5".freeze
+  CATALOG_SHEET_CLASS = "pt-3.5 lg:max-w-none lg:mx-0 lg:px-0".freeze
   EMPTY_SHEET_CLASS = "pt-5".freeze
+  CATALOG_GRID_CLASS = "lg:grid lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-8 lg:px-16 lg:pb-10 lg:items-stretch".freeze
+  BOOKING_COLUMN_CLASS = "hidden lg:flex lg:flex-col".freeze
   TITLE_BLOCK_CLASS = "grid gap-[3px] pt-2.5".freeze
   TITLE_CLASS = "text-xl leading-[normal] font-extrabold tracking-[-0.02em]".freeze
   SUBTITLE_CLASS = "text-[13px] leading-[normal] text-(--theme-on-bg-muted)".freeze
@@ -48,10 +50,7 @@ class Views::Client::Establishments::Show < Views::Base
     render Views::Layouts::Application.new(title: @tenant.name, branding: @branding, social: social_meta, flash_in_content: true, theme_bg: true) do
       div(class: PAGE_CLASS, data: { page: true }) do
         render_brand_bar
-        main(class: [ SHEET_CLASS, @services.empty? ? EMPTY_SHEET_CLASS : CATALOG_SHEET_CLASS ]) do
-          @services.empty? ? render_empty_state : render_catalog
-          render_install_invite unless @authenticated && @app_installed
-        end
+        @services.empty? ? render_empty_main : render_catalog_grid
       end
     end
   end
@@ -107,6 +106,24 @@ class Views::Client::Establishments::Show < Views::Base
   def share_image_url
     variant = @branding.social_image_variant
     rails_storage_proxy_url(variant, host: @tenant.canonical_host) if variant
+  end
+
+  def render_empty_main
+    render_main(EMPTY_SHEET_CLASS) { render_empty_state }
+  end
+
+  def render_catalog_grid
+    div(class: CATALOG_GRID_CLASS, data: { controller: "booking-desktop" }) do
+      render_main(CATALOG_SHEET_CLASS) { render_catalog }
+      div(class: BOOKING_COLUMN_CLASS) { render Components::Client::Bookings::PanelFrame.new }
+    end
+  end
+
+  def render_main(sheet_class)
+    main(class: [ SHEET_CLASS, sheet_class ]) do
+      yield
+      render_install_invite unless @authenticated && @app_installed
+    end
   end
 
   def render_catalog
