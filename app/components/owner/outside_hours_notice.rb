@@ -6,7 +6,7 @@ class Components::Owner::OutsideHoursNotice < Components::Base
   FRAME_CLASS = "flex items-start gap-2.5 rounded-[10px] border border-danger-line bg-danger-soft px-3.5 py-3 lg:gap-3 lg:rounded-[12px] lg:px-4 lg:py-3.5".freeze
   ICON_CLASS = "mt-px h-[18px] w-[18px] flex-none text-danger lg:mt-0".freeze
   BODY_CLASS = "flex flex-col gap-0.5".freeze
-  HEADING_CLASS = "text-[13px] font-bold text-danger lg:text-[14px]".freeze
+  HEADING_CLASS = "text-[13px] leading-[normal] font-bold text-danger lg:text-[14px]".freeze
   LINE_CLASS = "text-[12px] leading-[1.5] text-danger-soft-ink lg:text-[13px]".freeze
 
   def initialize(conflicts:)

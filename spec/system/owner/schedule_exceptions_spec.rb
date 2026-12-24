@@ -90,6 +90,60 @@ RSpec.describe "Owner schedule exceptions", type: :system, js: true do
     JS
   end
 
+  it "fills the outside-hours warning with the danger-soft box from the prancheta" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    owner = create(:user, tenant: tenant)
+    professional = create(:professional, tenant: tenant, user: owner)
+    tuesday = Date.current.next_week(:tuesday)
+    ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "18:00" ] ]) }
+    create(:appointment, tenant: tenant, professional: professional, service: create(:service, tenant: tenant), starts_at: tuesday.in_time_zone.change(hour: 10))
+    create(:schedule_exception, tenant: tenant, professional: professional, occurs_on: tuesday)
+    sign_in_owner(owner)
+
+    visit "http://estudio-aurora.zubio.com.br#{owner_schedule_exceptions_path}"
+
+    expect(opaque?("[data-outside-hours]")).to be(true)
+    expect(computed_hex("[data-outside-hours]", "backgroundColor")).to eq("#FEF3F2")
+    expect(computed_hex("[data-outside-hours]", "borderTopColor")).to eq("#F4BFB8")
+    expect(computed("[data-outside-hours-heading]", "lineHeight")).to eq("normal")
+  end
+
+  %w[light dark].each do |scheme|
+    it "keeps the warning heading and body legible on the #{scheme} theme" do
+      tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+      owner = create(:user, tenant: tenant)
+      professional = create(:professional, tenant: tenant, user: owner)
+      tuesday = Date.current.next_week(:tuesday)
+      ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "18:00" ] ]) }
+      create(:appointment, tenant: tenant, professional: professional, service: create(:service, tenant: tenant), starts_at: tuesday.in_time_zone.change(hour: 10))
+      create(:schedule_exception, tenant: tenant, professional: professional, occurs_on: tuesday)
+      sign_in_owner(owner)
+      emulate_color_scheme(scheme)
+
+      visit "http://estudio-aurora.zubio.com.br#{owner_schedule_exceptions_path}"
+
+      expect(contrast_against("[data-outside-hours-heading]", "[data-outside-hours]")).to be >= Branding::ColorScale::MIN_CONTRAST
+      expect(contrast_against("[data-outside-hours-body]", "[data-outside-hours]")).to be >= Branding::ColorScale::MIN_CONTRAST
+    end
+  end
+
+  it "wraps a long client name in the warning without a sideways scroll on the phone" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    owner = create(:user, tenant: tenant)
+    professional = create(:professional, tenant: tenant, user: owner)
+    tuesday = Date.current.next_week(:tuesday)
+    ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "18:00" ] ]) }
+    create(:appointment, tenant: tenant, professional: professional, service: create(:service, tenant: tenant),
+      client: create(:client, tenant: tenant, name: "Maria Aparecida de Souza Albuquerque Nascimento"), starts_at: tuesday.in_time_zone.change(hour: 10))
+    create(:schedule_exception, tenant: tenant, professional: professional, occurs_on: tuesday)
+    sign_in_owner(owner)
+
+    visit "http://estudio-aurora.zubio.com.br#{owner_schedule_exceptions_path}"
+
+    expect(page).to have_css("[data-outside-hours]")
+    expect(page).to fit_the_phone_width
+  end
+
   it "draws the badge small and uppercase on the phone" do
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
     owner = create(:user, tenant: tenant)
