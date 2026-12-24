@@ -237,6 +237,18 @@ RSpec.describe "Public booking day and time selection", type: :request do
     expect(response.body).not_to include("data-day-selector")
   end
 
+  it "answers the embedded panel frame with the unpublished notice for an establishment with no hours" do
+    service = create(:service, tenant: tenant, duration_minutes: 45)
+    host! "#{tenant.subdomain}.zubio.com.br"
+
+    get new_client_service_booking_path(service), headers: { "Turbo-Frame" => Components::Client::Bookings::PanelFrame::FRAME_ID }
+
+    document = Nokogiri::HTML5(response.body)
+    expect(document.at_css("turbo-frame#booking")).to be_present
+    expect(response.body).to include(Components::Client::Bookings::Panel::UNPUBLISHED_MESSAGE)
+    expect(document.at_css("[data-day-selector]")).to be_nil
+  end
+
   it "keeps the confirm button inert while no time can be chosen" do
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, duration_minutes: 45)
