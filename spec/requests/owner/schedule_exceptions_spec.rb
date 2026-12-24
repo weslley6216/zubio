@@ -345,5 +345,34 @@ RSpec.describe "Owner schedule exceptions", type: :request do
       expect(document.text).not_to include("Cliente da Aurora")
       expect(document.text).to include("Cliente do Zé")
     end
+
+    it "shows only the host tenant's appointment in the outside-hours warning" do
+      other = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      other_professional = create(:professional, tenant: other)
+      other_day = Date.current.next_week(:wednesday)
+      ActsAsTenant.with_tenant(other) do
+        other_professional.replace_working_hours!(3 => [ [ "09:00", "18:00" ] ])
+        create(:appointment, tenant: other, professional: other_professional, service: create(:service, tenant: other),
+          client: create(:client, tenant: other, name: "Zé Cliente"), starts_at: other_day.in_time_zone.change(hour: 10))
+        create(:schedule_exception, tenant: other, professional: other_professional, occurs_on: other_day)
+      end
+
+      tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+      owner = create(:user, tenant: tenant)
+      professional = create(:professional, tenant: tenant, user: owner)
+      day = Date.current.next_week(:tuesday)
+      ActsAsTenant.with_tenant(tenant) do
+        professional.replace_working_hours!(2 => [ [ "09:00", "18:00" ] ])
+        create(:appointment, tenant: tenant, professional: professional, service: create(:service, tenant: tenant),
+          client: create(:client, tenant: tenant, name: "Marina Alves"), starts_at: day.in_time_zone.change(hour: 10))
+        create(:schedule_exception, tenant: tenant, professional: professional, occurs_on: day)
+      end
+      sign_in_owner(owner)
+
+      get owner_schedule_exceptions_path
+
+      expect(response.body).to include("Marina Alves")
+      expect(response.body).not_to include("Zé Cliente")
+    end
   end
 end
