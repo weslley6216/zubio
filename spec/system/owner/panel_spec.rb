@@ -39,4 +39,18 @@ RSpec.describe "Owner panel", type: :system, js: true do
     expect(page).to have_no_css("[data-today-card]")
     expect(page).to fit_the_phone_width
   end
+
+  %w[light dark].each do |scheme|
+    it "keeps the link icon and the agenda link legible over the cards in #{scheme}" do
+      tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+      create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+      emulate_desktop_screen(width: 1280, height: 900)
+      emulate_color_scheme(scheme)
+
+      sign_in_owner(create(:user, :with_professional, tenant: tenant))
+
+      expect(contrast_against("main svg[data-icon='link']", "main [data-controller='clipboard']")).to be >= Branding::ColorScale::MIN_NON_TEXT_CONTRAST
+      expect(contrast_against("[data-today-card] a", "[data-today-card]")).to be >= Branding::ColorScale::MIN_CONTRAST
+    end
+  end
 end

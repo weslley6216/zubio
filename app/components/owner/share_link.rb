@@ -28,16 +28,16 @@ class Components::Owner::ShareLink < Components::Base
 
   PANEL_CARD_CLASS = "flex flex-col gap-3 rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(14,26,36,0.04)] lg:gap-4 lg:rounded-2xl lg:p-6".freeze
   PANEL_HEADER_CLASS = "flex items-center gap-2".freeze
-  PANEL_ICON_CLASS = "h-4 w-4 flex-none text-brand-600".freeze
-  PANEL_ADDRESS_CLASS = "break-all rounded-[10px] border border-line bg-surface-2 px-3.5 py-3 text-sm leading-[normal] font-bold text-ink lg:text-[15px]".freeze
+  PANEL_ICON_CLASS = "h-4 w-4 flex-none text-brand-ink".freeze
+  PANEL_ADDRESS_CLASS = "break-all rounded-[10px] border border-line bg-surface-2 px-3.5 py-3 text-sm leading-[normal] font-bold text-ink lg:min-w-0 lg:flex-1 lg:break-normal lg:wrap-anywhere lg:text-[15px]".freeze
   PANEL_HELPER_CLASS = "text-[13px] leading-[1.5] text-ink-muted".freeze
   PANEL_MOBILE_CLASS = "flex flex-col gap-3 lg:hidden".freeze
   PANEL_MOBILE_ACTIONS_CLASS = "flex gap-2".freeze
   PANEL_DESKTOP_CLASS = "hidden lg:flex lg:flex-col lg:gap-4".freeze
   PANEL_DESKTOP_ROW_CLASS = "flex items-center gap-2.5".freeze
-  PANEL_BUTTON_CLASS = "flex min-h-11 items-center justify-center gap-2 rounded-[10px] text-sm leading-[normal] font-bold whitespace-nowrap".freeze
-  PANEL_WHATSAPP_CLASS = "#{PANEL_BUTTON_CLASS} flex-1 bg-brand-600 px-3.5 text-on-brand lg:flex-none lg:px-[18px]".freeze
-  PANEL_COPY_CLASS = "#{PANEL_BUTTON_CLASS} flex-none border border-line-strong px-3.5 text-ink lg:px-4".freeze
+  PANEL_BUTTON_CLASS = "flex min-h-11 items-center justify-center rounded-[10px] text-sm leading-[normal] font-bold whitespace-nowrap max-[374px]:px-2".freeze
+  PANEL_WHATSAPP_CLASS = "#{PANEL_BUTTON_CLASS} flex-1 gap-2 bg-brand-600 px-3.5 text-on-brand lg:flex-none lg:px-[18px]".freeze
+  PANEL_COPY_CLASS = "#{PANEL_BUTTON_CLASS} flex-none gap-1.5 border border-line-strong px-3.5 text-ink lg:gap-2 lg:px-4".freeze
   PANEL_BUTTON_ICON_CLASS = ICON_CLASS
 
   def initialize(host:, name:, label: nil, helper: nil, variant: :standard)
