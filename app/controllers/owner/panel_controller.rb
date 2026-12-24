@@ -15,12 +15,4 @@ class Owner::PanelController < Owner::BaseController
       tenant_has_appointment: Appointment.exists?
     )
   end
-
-  private
-
-  def out_of_hours(day, appointments)
-    return Set.new unless current_owner.professional
-
-    Professional::Availability.new(professional: current_owner.professional, dates: day..day).outside_hours(appointments).to_set
-  end
 end

@@ -303,6 +303,21 @@ RSpec.describe "Owner appointments", type: :request do
       expect(response.body).not_to include("Fora do expediente")
     end
 
+    it "does not crash when the owner has no professional of their own" do
+      create(:branding, tenant: tenant)
+      service = create(:service, tenant: tenant)
+      client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
+      friday = Date.current.next_week(:friday)
+      ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional, service: service, client: client, starts_at: friday.in_time_zone.change(hour: 9, min: 45)) }
+      owner_without_professional = create(:user, tenant: tenant, name: "Bruna Lima", email: "bruna-sem-profissional@example.com", password: "s3cr3t123")
+      sign_in_owner(owner_without_professional)
+
+      get owner_appointments_path(day: friday.iso8601)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Ana Paula Ribeiro")
+    end
+
     it "frames by the signed-in tenant's hours only" do
       ze = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
       ze_professional = create(:professional, tenant: ze)

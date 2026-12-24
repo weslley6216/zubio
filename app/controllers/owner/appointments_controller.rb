@@ -126,10 +126,6 @@ class Owner::AppointmentsController < Owner::BaseController
     Professional::Availability.new(professional: current_owner.professional, dates: Appointment.booking_window).closed_dates
   end
 
-  def out_of_hours(day, appointments)
-    Professional::Availability.new(professional: current_owner.professional, dates: day..day).outside_hours(appointments).to_set
-  end
-
   def selected_day
     Date.iso8601(params[:day].to_s)
   rescue ArgumentError
