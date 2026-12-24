@@ -32,6 +32,19 @@ RSpec.describe "Owner onboarding final", type: :request do
       expect(response.body).to include("Confira como ficou e mande o link aos clientes.")
     end
 
+    it "sends the dashboard footer link to the owner panel" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant, name: "Ana Lima")
+      create(:professional, tenant: tenant, user: owner)
+      sign_in_owner(owner)
+
+      get owner_onboarding_final_path
+
+      document = Nokogiri::HTML5(response.body)
+      dashboard_link = document.css("a").find { |link| link.text == Views::Owner::Onboarding::Final::DASHBOARD_LABEL }
+      expect(dashboard_link["href"]).to eq(owner_panel_path)
+    end
+
     it "offers an Editar in each configured row, leading to the right screen" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
       owner = create(:user, tenant: tenant, name: "Ana Lima")

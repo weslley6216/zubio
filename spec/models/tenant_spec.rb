@@ -778,12 +778,12 @@ RSpec.describe Tenant, type: :model do
     end
 
     context "owner audience" do
-      it "serves the owner app on the agenda with its own scope" do
+      it "serves the owner app on the panel with its own scope" do
         tenant = create(:tenant)
 
         identity = tenant.manifest_identity(audience: :owner)
 
-        expect(identity[:start_url]).to eq("/owner/appointments")
+        expect(identity[:start_url]).to eq("/owner/panel")
         expect(identity[:scope]).to eq("/owner")
       end
 

@@ -53,6 +53,18 @@ RSpec.describe "Owner phone menu", type: :system, js: true do
     expect(page.evaluate_script("getComputedStyle(document.querySelector('main').closest('body > *')).opacity")).to eq("1")
   end
 
+  it "opens the agenda from Minha agenda on the phone menu" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, tenant: tenant, brand_600: "#2C6CB0")
+    owner = create(:user, :with_professional, tenant: tenant, name: "José Souza")
+    sign_in_owner(owner)
+    find("summary", text: Components::Owner::Menu::LABEL, visible: :all).click
+
+    click_link Components::Owner::Header::AGENDA_MENU_LABEL
+
+    expect(page).to have_current_path(owner_appointments_path)
+  end
+
   it "keeps the page at full strength while the menu is closed" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
     create(:branding, tenant: tenant, brand_600: "#2C6CB0")

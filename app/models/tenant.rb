@@ -22,7 +22,7 @@ class Tenant < ApplicationRecord
   DEFAULT_SUBDOMAIN_BASE = "estabelecimento".freeze
   PROVISIONAL_SUBDOMAIN_LENGTH = 12
   PROVISIONAL_MANIFEST_NAME = "Zubio".freeze
-  OWNER_START_URL = "/owner/appointments".freeze
+  OWNER_START_URL = "/owner/panel".freeze
   OWNER_SCOPE = "/owner".freeze
   OWNER_MANIFEST_SHORT_NAME = "Agenda".freeze
   OWNER_MANIFEST_NAME_PREFIX = "Agenda · ".freeze

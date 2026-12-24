@@ -18,7 +18,7 @@ class Components::Owner::SectionTabs < Components::Base
 
   def view_template
     div(class: WRAPPER_CLASS, data: { section_tabs: true }) do
-      render_tab(PANEL_LABEL, owner_appointments_path, :agenda, FIRST_PADDING)
+      render_tab(PANEL_LABEL, owner_panel_path, :panel, FIRST_PADDING)
       render_tab(SERVICES_LABEL, owner_services_path, :services, RESTING_PADDING)
       render_tab(WORKING_HOURS_LABEL, edit_owner_working_hours_path, :working_hours, RESTING_PADDING)
       render_tab(BRAND_LABEL, owner_settings_path, :settings, RESTING_PADDING)

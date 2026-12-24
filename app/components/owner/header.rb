@@ -4,6 +4,7 @@ class Components::Owner::Header < Components::Base
   WORKING_HOURS_LABEL = "Horários".freeze
   CLIENTS_LABEL = "Clientes".freeze
   SETTINGS_LABEL = "Configurações".freeze
+  AGENDA_MENU_LABEL = "Minha agenda".freeze
   SIGN_OUT_LABEL = "Sair".freeze
   PANEL_SUBTITLE = "Painel".freeze
 
@@ -95,6 +96,7 @@ class Components::Owner::Header < Components::Base
 
   def menu_items
     [
+      [ AGENDA_MENU_LABEL, owner_appointments_path, @current_section == :agenda, :calendar ],
       [ CLIENTS_LABEL, owner_clients_path, @current_section == :clients, :users ],
       [ SETTINGS_LABEL, owner_settings_path, @current_section == :settings, :settings ]
     ]

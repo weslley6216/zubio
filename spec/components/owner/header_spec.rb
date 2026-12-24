@@ -46,7 +46,25 @@ RSpec.describe Components::Owner::Header, type: :component do
 
     document = Nokogiri::HTML5.fragment(html)
     menu_links = document.css("details a")
-    expect(menu_links.map { |link| link["href"] }).to contain_exactly("/owner/clients", "/owner/settings")
+    expect(menu_links.map { |link| link["href"] }).to contain_exactly("/owner/appointments", "/owner/clients", "/owner/settings")
+  end
+
+  it "offers Minha agenda as the first item of the phone menu, with the calendar icon" do
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :clients))
+
+    document = Nokogiri::HTML5.fragment(html)
+    first_item = document.at_css("details a")
+    expect(first_item.text).to eq(Components::Owner::Header::AGENDA_MENU_LABEL)
+    expect(first_item["href"]).to eq("/owner/appointments")
+    expect(first_item.at_css("[data-icon='calendar']")).to be_present
+  end
+
+  it "marks Minha agenda current when the agenda screen is open" do
+    html = render_phlex(described_class.new(tenant: tenant, branding: branding, current_section: :agenda))
+
+    document = Nokogiri::HTML5.fragment(html)
+    agenda_item = document.at_css("details a[href='/owner/appointments']")
+    expect(agenda_item["aria-current"]).to eq("page")
   end
 
   it "points the desktop and mobile identity at the panel and marks both current there" do
