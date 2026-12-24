@@ -39,7 +39,7 @@ RSpec.describe "Owner appointments", type: :request do
       expect(response.body).to include(%(href="tel:+5511988771234"))
     end
 
-    it "offers the public link on a day with an appointment too" do
+    it "does not offer the public link on a day with an appointment, which now lives on the panel" do
       create(:branding, tenant: tenant)
       service = create(:service, tenant: tenant)
       client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -49,7 +49,7 @@ RSpec.describe "Owner appointments", type: :request do
       get owner_appointments_path
 
       expect(response.body).to include("Ana Paula Ribeiro")
-      expect(response.body).to include("Seu link", "https://#{tenant.canonical_host}")
+      expect(response.body).not_to include(Components::Owner::ShareLink::LABEL)
     end
 
     it "marks only the signed-in tenant's closed days on the strip" do
@@ -108,14 +108,14 @@ RSpec.describe "Owner appointments", type: :request do
       expect(pill["aria-current"]).to eq("date")
     end
 
-    it "shows the empty-day message and offers the public link, without a list" do
+    it "shows the empty-day message without a list or the public link" do
       create(:branding, tenant: tenant)
       sign_in_owner(owner)
 
       get owner_appointments_path
 
       expect(response.body).to include("Nenhum agendamento neste dia.")
-      expect(response.body).to include("estudio-aurora.zubio.com.br")
+      expect(response.body).not_to include(Components::Owner::ShareLink::LABEL)
     end
 
     it "does not show the empty-day message on a day with an appointment" do
@@ -533,46 +533,6 @@ RSpec.describe "Owner appointments", type: :request do
       expect(response.body).not_to include("Desmarcar este horário")
     end
 
-    it "holds the invite until the second visit when the agenda is empty" do
-      create(:branding, tenant: tenant)
-      sign_in_owner(owner)
-
-      get owner_appointments_path
-
-      invite = Nokogiri::HTML5(response.body).at_css("[data-controller='pwa-install']")
-      expect(invite["data-pwa-install-require-visit-value"]).not_to be_nil
-    end
-
-    it "drops the wait once an appointment exists" do
-      create(:branding, tenant: tenant)
-      service = create(:service, tenant: tenant)
-      client = create(:client, tenant: tenant)
-      ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional, service: service, client: client, starts_at: Time.current.change(hour: 9)) }
-      sign_in_owner(owner)
-
-      get owner_appointments_path
-
-      invite = Nokogiri::HTML5(response.body).at_css("[data-controller='pwa-install']")
-      expect(invite["data-pwa-install-require-visit-value"]).to be_nil
-    end
-
-    it "counts only the current tenant's appointments for the invite timing" do
-      other_tenant = create(:tenant, subdomain: "other-salon")
-      other_professional = create(:user, :with_professional, tenant: other_tenant).professional
-      other_service = create(:service, tenant: other_tenant)
-      other_client = create(:client, tenant: other_tenant)
-      ActsAsTenant.with_tenant(other_tenant) do
-        create(:appointment, tenant: other_tenant, professional: other_professional, service: other_service, client: other_client, starts_at: Time.current.change(hour: 9))
-      end
-      create(:branding, tenant: tenant)
-      sign_in_owner(owner)
-
-      get owner_appointments_path
-
-      invite = Nokogiri::HTML5(response.body).at_css("[data-controller='pwa-install']")
-      expect(invite["data-pwa-install-require-visit-value"]).not_to be_nil
-    end
-
     it "sends the owner app's start_url to the panel login when the session expired" do
       host! "#{tenant.subdomain}.zubio.com.br"
 
@@ -623,31 +583,6 @@ RSpec.describe "Owner appointments", type: :request do
       expect(document.at_css("turbo-frame#agenda_day")).to be_present
       expect(document.at_css("header")).to be_nil
       expect(document.at_css("[data-day-selector]")).to be_nil
-    end
-
-    it "keeps the invite free of the second-visit wait when the day changes and an appointment exists" do
-      create(:branding, tenant: tenant)
-      service = create(:service, tenant: tenant)
-      client = create(:client, tenant: tenant)
-      ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional, service: service, client: client, starts_at: Time.current.change(hour: 9)) }
-      sign_in_owner(owner)
-
-      get owner_appointments_path(day: Date.tomorrow.iso8601), headers: { "Turbo-Frame" => "agenda_day" }
-
-      invite = Nokogiri::HTML5(response.body).at_css("[data-controller='pwa-install']")
-      expect(invite["data-pwa-install-require-visit-value"]).to be_nil
-    end
-
-    it "keeps the second-visit wait when the day changes and only another tenant has an appointment" do
-      other_tenant = create(:tenant, subdomain: "other-salon")
-      create(:appointment, tenant: other_tenant)
-      create(:branding, tenant: tenant)
-      sign_in_owner(owner)
-
-      get owner_appointments_path(day: Date.tomorrow.iso8601), headers: { "Turbo-Frame" => "agenda_day" }
-
-      invite = Nokogiri::HTML5(response.body).at_css("[data-controller='pwa-install']")
-      expect(invite["data-pwa-install-require-visit-value"]).not_to be_nil
     end
 
     it "responds to the detail frame with only the detail, without the list" do

@@ -16,7 +16,7 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
       create(:appointment, tenant: tenant, professional: professional, service: service, client: out_of_hours_client, starts_at: day.in_time_zone.change(hour: 18, min: 30))
     end
 
-    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: day,
+    html = render_phlex(described_class.new(day: day,
       appointments: [ in_hours_appointment, out_of_hours_appointment ], out_of_hours: Set[out_of_hours_appointment]))
     fragment = Nokogiri::HTML5.fragment(html)
     in_hours_row = fragment.at_css(%(div[data-appointment-id="#{in_hours_appointment.id}"]))
@@ -39,7 +39,7 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
       create(:appointment, tenant: tenant, professional: professional, service: service, client: client, starts_at: day.in_time_zone.change(hour: 9, min: 45))
     end
 
-    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: day, appointments: [ appointment ]))
+    html = render_phlex(described_class.new(day: day, appointments: [ appointment ]))
     fragment = Nokogiri::HTML5.fragment(html)
 
     list_region = fragment.css("[data-frame-content]").find { |node| node.at_css("[data-appointment-id]") }
@@ -60,7 +60,7 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
     branding = create(:branding, tenant: tenant)
     day = Date.current
 
-    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: day, appointments: []))
+    html = render_phlex(described_class.new(day: day, appointments: []))
     fragment = Nokogiri::HTML5.fragment(html)
 
     pieces = fragment.at_css("[data-skeleton]").css("> *")
@@ -84,7 +84,7 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
     cancelled = ActsAsTenant.with_tenant(tenant) { create(:appointment, :cancelled, tenant: tenant, professional: professional, service: service, client: cancelled_client, starts_at: day.in_time_zone.change(hour: 9, min: 50)) }
     completed = ActsAsTenant.with_tenant(tenant) { create(:appointment, :completed, tenant: tenant, professional: professional, service: service, client: completed_client, starts_at: day.in_time_zone.change(hour: 10)) }
 
-    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: day, appointments: [ confirmed, cancelled, completed ]))
+    html = render_phlex(described_class.new(day: day, appointments: [ confirmed, cancelled, completed ]))
     fragment = Nokogiri::HTML5.fragment(html)
     list_ids = fragment.css("[data-frame-content] [data-appointment-id]").map { |row| row["data-appointment-id"].to_i }
     group = fragment.at_css("details")
@@ -107,7 +107,7 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
     confirmed = ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional, service: service, client: confirmed_client, starts_at: day.in_time_zone.change(hour: 9)) }
     no_show = ActsAsTenant.with_tenant(tenant) { create(:appointment, :no_show, tenant: tenant, professional: professional, service: service, client: no_show_client, starts_at: day.in_time_zone.change(hour: 11)) }
 
-    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: day, appointments: [ confirmed, no_show ]))
+    html = render_phlex(described_class.new(day: day, appointments: [ confirmed, no_show ]))
     fragment = Nokogiri::HTML5.fragment(html)
     no_show_row = fragment.at_css(%(div[data-appointment-id="#{no_show.id}"]))
 
@@ -126,7 +126,7 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
       ActsAsTenant.with_tenant(tenant) { create(:appointment, :cancelled, tenant: tenant, professional: professional, service: service, client: client, starts_at: day.in_time_zone.change(hour: hour)) }
     end
 
-    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: day, appointments: cancelled_appointments))
+    html = render_phlex(described_class.new(day: day, appointments: cancelled_appointments))
     fragment = Nokogiri::HTML5.fragment(html)
     group = fragment.at_css("details[data-preserve-open]")
     without_group = fragment.dup.tap { |copy| copy.at_css("details")&.remove }
@@ -146,7 +146,7 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
     day = Date.current
     confirmed = ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional, service: service, client: client, starts_at: day.in_time_zone.change(hour: 9)) }
 
-    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: day, appointments: [ confirmed ]))
+    html = render_phlex(described_class.new(day: day, appointments: [ confirmed ]))
     fragment = Nokogiri::HTML5.fragment(html)
 
     expect(fragment.at_css("details")).to be_nil
@@ -163,22 +163,14 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
       ActsAsTenant.with_tenant(tenant) { create(:appointment, :cancelled, tenant: tenant, professional: professional, service: service, client: client, starts_at: day.in_time_zone.change(hour: hour)) }
     end
 
-    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: day, appointments: cancelled_appointments))
+    html = render_phlex(described_class.new(day: day, appointments: cancelled_appointments))
     fragment = Nokogiri::HTML5.fragment(html)
     group = fragment.at_css("details[data-preserve-open]")
 
     expect(fragment.text).to include("0 atendimentos")
     expect(fragment.text).to include(Components::Owner::AgendaDay::EMPTY_TITLE)
-    expect(fragment.text).to include(tenant.canonical_host)
-    expect(fragment.text).to include("Mande esse endereço para os seus clientes.")
-    expect(fragment.text).not_to include("suas clientes")
-    expect(fragment.text).not_to include("por ele que elas")
     expect(group.at_css("summary").text).to include("2 desmarcados")
     expect(group["open"]).to be_nil
-
-    open_link = fragment.at_css("[data-share-open]")
-    expect(open_link["href"]).to eq("https://#{tenant.canonical_host}")
-    expect(open_link["target"]).to eq("_blank")
   end
 
   it "labels a single cancelled appointment in the singular" do
@@ -190,42 +182,11 @@ RSpec.describe Components::Owner::AgendaDay, type: :component do
     day = Date.current
     cancelled = ActsAsTenant.with_tenant(tenant) { create(:appointment, :cancelled, tenant: tenant, professional: professional, service: service, client: client, starts_at: day.in_time_zone.change(hour: 9)) }
 
-    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: day, appointments: [ cancelled ]))
+    html = render_phlex(described_class.new(day: day, appointments: [ cancelled ]))
     fragment = Nokogiri::HTML5.fragment(html)
     summary = fragment.at_css("summary")
 
     expect(summary.text).to include("1 desmarcado")
     expect(summary.text).not_to include("1 desmarcados")
-  end
-
-  it "asks the owner to come back before inviting when there are no appointments yet" do
-    tenant = create(:tenant)
-    branding = create(:branding, tenant: tenant)
-
-    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: Date.current, appointments: [], tenant_has_appointment: false))
-
-    install = Nokogiri::HTML5.fragment(html).at_css("[data-controller='pwa-install']")
-    expect(install["data-pwa-install-require-visit-value"]).not_to be_nil
-    expect(install["data-pwa-install-mark-visit-value"]).not_to be_nil
-  end
-
-  it "invites right away once the establishment has an appointment" do
-    tenant = create(:tenant)
-    branding = create(:branding, tenant: tenant)
-
-    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: Date.current, appointments: [], tenant_has_appointment: true))
-
-    install = Nokogiri::HTML5.fragment(html).at_css("[data-controller='pwa-install']")
-    expect(install["data-pwa-install-require-visit-value"]).to be_nil
-  end
-
-  it "shows the badged owner icon in the invite when there is a logo" do
-    tenant = create(:tenant)
-    branding = create(:branding, :with_logo, tenant: tenant)
-
-    html = render_phlex(described_class.new(tenant: tenant, branding: branding, day: Date.current, appointments: []))
-
-    image = Nokogiri::HTML5.fragment(html).at_css("[data-controller='pwa-install'] img")
-    expect(image["src"]).to start_with("/owner/app-icon")
   end
 end
