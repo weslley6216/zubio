@@ -26,6 +26,7 @@
   --on-danger: #ffffff;
   --danger-soft: #fef3f2;
   --danger-line: #f4bfb8;
+  --danger-soft-ink: #5d6e7f;
   --success: #067647;
   --success-soft: #ecfdf3;
   --zubio: #4f46e5;
@@ -85,6 +86,7 @@
     --on-danger: #08121a;
     --danger-soft: #3a1d1c;
     --danger-line: color-mix(in srgb, var(--danger) 40%, var(--surface));
+    --danger-soft-ink: #9baebc;
     --success: #75e0a7;
     --success-soft: #0c2a1e;
 
@@ -136,6 +138,7 @@
   --on-danger: #08121a;
   --danger-soft: #3a1d1c;
   --danger-line: color-mix(in srgb, var(--danger) 40%, var(--surface));
+  --danger-soft-ink: #9baebc;
   --success: #75e0a7;
   --success-soft: #0c2a1e;
 
@@ -302,6 +305,7 @@ turbo-frame:is([busy], [data-loading]) :not(turbo-frame:is([busy], [data-loading
   --color-on-danger: var(--on-danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-line: var(--danger-line);
+  --color-danger-soft-ink: var(--danger-soft-ink);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
 }
