@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-const SELECTED = [ "ring-[3px]", "ring-inset", "ring-(--theme-accent)" ]
+const SELECTED = [ "ring-[3px]", "ring-(--theme-accent)" ]
 
 export default class extends Controller {
   static targets = [ "frame" ]

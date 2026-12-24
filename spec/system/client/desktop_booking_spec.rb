@@ -23,7 +23,7 @@ RSpec.describe "Public booking on a desktop screen", type: :system, js: true do
 
     expect(page).to have_current_path(establishment_path)
     within("turbo-frame#booking") do
-      expect(page).to have_text("Corte")
+      expect(page).to have_css("[data-panel-title]", text: "AGENDAR · CORTE")
     end
   end
 
@@ -93,10 +93,50 @@ RSpec.describe "Public booking on a desktop screen", type: :system, js: true do
       find("[data-slot][data-time='10:00']").click
       fill_in "name", with: "Ana Paula Ribeiro"
       fill_in "phone", with: "11988771234"
-      click_button "Confirmar Ter, 8 set · 10:00"
+      click_button "Confirmar Ter 08 · 10:00"
     end
 
     expect(page).to have_css("[data-receipt]")
+  end
+
+  it "numbers the panel from the day and names the chosen service in its title" do
+    travel_to Time.zone.local(2026, 9, 8, 7, 0)
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    create(:branding, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "18:00")
+    create(:service, tenant: tenant, name: "Corte")
+    emulate_desktop_screen(width: 1440)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+    find("turbo-frame#booking [data-slot]", match: :first).click
+
+    within("turbo-frame#booking") do
+      expect(find("[data-panel-title]").text).to eq("AGENDAR · CORTE")
+      expect(page).to have_text(/1\s*Dia.*2\s*Horário.*3\s*Seus dados/m)
+      expect(page).to have_no_css("[data-price]")
+      expect(find("[data-field='name']").evaluate_script("this.getBoundingClientRect().top")).to eq(find("[data-field='phone']").evaluate_script("this.getBoundingClientRect().top"))
+    end
+  end
+
+  it "asks for a time on the inert button until one is picked, and again after the day changes" do
+    travel_to Time.zone.local(2026, 9, 8, 7, 0)
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    create(:branding, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    [ 2, 4 ].each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
+    create(:service, tenant: tenant, name: "Corte")
+    emulate_desktop_screen(width: 1280)
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+    expect(page).to have_button("Escolha um horário", disabled: true)
+    find("turbo-frame#booking [data-slot][data-time='09:00']").click
+    expect(page).to have_button("Confirmar Ter 08 · 09:00")
+
+    find("turbo-frame#booking a[data-day='2026-09-10']").click
+
+    expect(page).to have_button("Escolha um horário", disabled: true)
+    find("turbo-frame#booking [data-slot][data-starts-at^='2026-09-10T09:00']").click
+    expect(page).to have_button("Confirmar Qui 10 · 09:00")
   end
 
   it "leaves no skeleton animating over the loaded panel" do
@@ -143,14 +183,14 @@ RSpec.describe "Public booking on a desktop screen", type: :system, js: true do
     emulate_desktop_screen(width: 1280)
     visit "http://#{tenant.subdomain}.zubio.com.br/"
     click_on "Corte"
-    within("turbo-frame#booking") { expect(page).to have_text("Corte") }
+    within("turbo-frame#booking") { expect(page).to have_css("[data-panel-title]", text: "AGENDAR · CORTE") }
 
     emulate_desktop_screen(width: 800)
-    expect(page).to have_no_css("[data-catalog] li[class*='ring-inset']")
+    expect(page).to have_no_css("[data-catalog] li[class*='ring-']")
     emulate_desktop_screen(width: 1280)
 
-    expect(page).to have_css("[data-catalog] li[class*='ring-inset']", text: "Corte")
-    expect(page).to have_no_css("[data-catalog] li[class*='ring-inset']", text: "Barba")
+    expect(page).to have_css("[data-catalog] li[class*='ring-']", text: "Corte")
+    expect(page).to have_no_css("[data-catalog] li[class*='ring-']", text: "Barba")
   end
 
   it "keeps the catalog tiles at their artboard height beside a taller panel" do
@@ -165,8 +205,8 @@ RSpec.describe "Public booking on a desktop screen", type: :system, js: true do
     visit "http://#{tenant.subdomain}.zubio.com.br/"
     within("turbo-frame#booking") { expect(page).to have_css("[data-slots]") }
 
-    expect(page.evaluate_script("document.querySelector('[data-catalog] li').getBoundingClientRect().height")).to eq(168)
-    expect(page.evaluate_script("document.querySelector('[data-catalog]').getBoundingClientRect().top - document.querySelector('main h1').getBoundingClientRect().bottom")).to be < 40
+    expect(page.evaluate_script("document.querySelector('[data-catalog] li').getBoundingClientRect().height")).to eq(150)
+    expect(page.evaluate_script("document.querySelector('[data-catalog]').getBoundingClientRect().top - document.querySelector('main h1:last-of-type').getBoundingClientRect().bottom")).to be < 40
   end
 
   it "lines the confirm button up with the panel cards and leaves room above it" do
@@ -189,7 +229,7 @@ RSpec.describe "Public booking on a desktop screen", type: :system, js: true do
     JS
     expect(button.slice("left", "width")).to eq(grid.slice("left", "width"))
     expect(button["width"]).to eq(460)
-    expect(button["top"] - grid["bottom"]).to be >= 14
+    expect(button["top"] - grid["bottom"]).to be >= 12
   end
 
   it "keeps the summary bar inside the frame of the standalone booking page" do

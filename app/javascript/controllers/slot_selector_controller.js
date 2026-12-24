@@ -4,7 +4,7 @@ const SUMMARY_SEPARATOR = " · "
 
 export default class extends Controller {
   static targets = ["slot", "input", "submit", "time", "day", "takenNotice", "dataStep", "prompt", "summary"]
-  static values = { label: { type: String, default: "Confirmar" }, includeDay: { type: Boolean, default: false }, day: String, timePrefix: { type: String, default: "às " } }
+  static values = { label: { type: String, default: "Confirmar" }, includeDay: { type: Boolean, default: false }, day: String, emptyLabel: String, timePrefix: { type: String, default: "às " } }
 
   connect() {
     const preselected = this.slotTargets.find((slot) => slot.getAttribute("aria-pressed") === "true")
@@ -17,7 +17,7 @@ export default class extends Controller {
   resetDay(event) {
     this.#clear()
     if (this.includeDayValue) this.dayValue = event.currentTarget.dataset.dayLabel
-    this.submitTarget.textContent = this.#dayPrefix()
+    this.submitTarget.textContent = this.#emptyLabel()
     if (this.hasDayTarget) this.dayTarget.textContent = `${event.currentTarget.dataset.dayLabel}${SUMMARY_SEPARATOR}`
   }
 
@@ -34,7 +34,7 @@ export default class extends Controller {
     this.slotTargets.forEach((slot) => slot.setAttribute("aria-pressed", "false"))
     this.inputTarget.value = ""
     this.submitTarget.disabled = true
-    this.submitTarget.textContent = this.#dayPrefix()
+    this.submitTarget.textContent = this.#emptyLabel()
     if (this.hasTimeTarget) this.timeTarget.textContent = ""
     this.#hideNotice()
     this.#hideData()
@@ -83,6 +83,8 @@ export default class extends Controller {
     url.searchParams.set("starts_at", slot.dataset.startsAt)
     googleLink.href = url.toString()
   }
+
+  #emptyLabel() { return this.emptyLabelValue || this.#dayPrefix() }
 
   #dayPrefix() {
     return this.includeDayValue && this.dayValue ? `${this.labelValue} ${this.dayValue}` : this.labelValue
