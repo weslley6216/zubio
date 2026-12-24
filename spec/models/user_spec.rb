@@ -331,6 +331,20 @@ RSpec.describe User, type: :model do
       expect(targets.map { |owner| owner.tenant.subdomain }).to contain_exactly("barbearia-do-ze", "estudio-aurora")
     end
 
+    it "preloads each tenant's brand and logo, to avoid a query per row later" do
+      first_tenant = create(:tenant, subdomain: "barbearia-do-ze")
+      second_tenant = create(:tenant, subdomain: "estudio-aurora")
+      create(:branding, :with_logo, tenant: first_tenant)
+      create(:user, tenant: first_tenant, email: "ze@example.com", role: "owner")
+      create(:user, tenant: second_tenant, email: "ze@example.com", role: "owner")
+
+      targets = User.login_targets_for("ze@example.com")
+
+      expect(targets).to all(satisfy { |owner| owner.tenant.association(:branding).loaded? })
+      branded = targets.find { |owner| owner.tenant.subdomain == "barbearia-do-ze" }
+      expect(branded.tenant.branding.logo_attachment.association(:blob)).to be_loaded
+    end
+
     it "returns only the queried address, not an owner of a different email" do
       create(:user, email: "ze@example.com", role: "owner")
       other = create(:user, email: "ana@example.com", role: "owner")

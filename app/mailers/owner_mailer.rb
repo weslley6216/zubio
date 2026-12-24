@@ -5,12 +5,10 @@ class OwnerMailer < ApplicationMailer
     ActsAsTenant.with_tenant(tenant) do
       owner = User.find(user_id)
 
-      mail(
-        to: owner.email,
-        subject: "Sua conta no Zubio está pronta",
-        body: welcome_body(owner),
-        content_type: "text/plain"
-      )
+      mail(from: owner_from, to: owner.email, subject: "Sua conta no Zubio está pronta") do |format|
+        format.text { render plain: welcome_body(owner) }
+        format.html { render Views::Mailers::Owner::Welcome.new(owner: owner) }
+      end
     end
   end
 
@@ -20,12 +18,10 @@ class OwnerMailer < ApplicationMailer
     ActsAsTenant.with_tenant(tenant) do
       owner = User.find(user_id)
 
-      mail(
-        to: owner.email,
-        subject: "Sua página está no ar no Zubio",
-        body: completed_body(tenant, owner),
-        content_type: "text/plain"
-      )
+      mail(from: owner_from, to: owner.email, subject: "Sua página está no ar no Zubio") do |format|
+        format.text { render plain: completed_body(tenant, owner) }
+        format.html { render Views::Mailers::Owner::Completed.new(tenant: tenant, branding: tenant.branding_or_default, owner: owner) }
+      end
     end
   end
 
@@ -35,12 +31,12 @@ class OwnerMailer < ApplicationMailer
     ActsAsTenant.with_tenant(tenant) do
       owner = User.find(user_id)
 
-      mail(
-        to: owner.email,
-        subject: "Recuperação de senha no Zubio",
-        body: password_reset_body(tenant, owner, token),
-        content_type: "text/plain"
-      )
+      mail(from: owner_from, to: owner.email, subject: "Recuperação de senha no Zubio") do |format|
+        format.text { render plain: password_reset_body(tenant, owner, token) }
+        format.html do
+          render Views::Mailers::Owner::PasswordReset.new(tenant: tenant, branding: tenant.branding_or_default, owner: owner, token: token)
+        end
+      end
     end
   end
 
@@ -64,15 +60,15 @@ class OwnerMailer < ApplicationMailer
     targets = User.login_targets_for(email)
     return if targets.empty?
 
-    mail(
-      to: email,
-      subject: "Seus acessos no Zubio",
-      body: login_links_body(targets),
-      content_type: "text/plain"
-    )
+    mail(from: owner_from, to: email, subject: "Seus acessos no Zubio") do |format|
+      format.text { render plain: login_links_body(targets) }
+      format.html { render Views::Mailers::Owner::LoginLinks.new(targets: targets, email: email) }
+    end
   end
 
   private
+
+  def owner_from = email_address_with_name(self.class.default_params[:from], "Zubio")
 
   def login_links_body(targets)
     links = targets.map { |target| login_link_line(target) }.join("\n")
