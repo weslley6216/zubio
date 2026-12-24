@@ -87,7 +87,7 @@ class Client::BookingsController < Client::BaseController
     unless availability&.schedule_published?
       if turbo_frame_request_id == Components::Client::Bookings::PanelFrame::FRAME_ID
         return render Components::Client::Bookings::PanelFrame.new(panel: Components::Client::Bookings::Panel.new(
-          service: service, tenant: tenant, branding: current_branding, published: false
+          service: service, published: false
         )), status: status
       end
 
@@ -107,7 +107,7 @@ class Client::BookingsController < Client::BaseController
       ), status: status
     when Components::Client::Bookings::PanelFrame::FRAME_ID
       return render Components::Client::Bookings::PanelFrame.new(panel: Components::Client::Bookings::Panel.new(
-        service: service, tenant: tenant, branding: current_branding, published: true,
+        service: service, published: true,
         days: Appointment.booking_window.to_a, reasons: reasons, selected_day: chosen,
         slots: slots.fetch(chosen), taken_slots: availability.taken_slots_by_date.fetch(chosen), reason: reasons.fetch(chosen),
         selected_slot: resolved_slot, slot_taken: false, client_name: client_name, client_phone: client_phone,

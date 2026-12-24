@@ -33,7 +33,7 @@ class Views::Client::Bookings::New < Views::Base
       div(class: PAGE_CLASS, data: { page: true }) do
         render_header
         render Components::Client::Bookings::Panel.new(
-          service: @service, tenant: @tenant, branding: @branding, published: @published,
+          service: @service, published: @published,
           days: @days, reasons: @reasons, selected_day: @selected_day, slots: @slots, taken_slots: @taken_slots,
           reason: @reason, selected_slot: @selected_slot, slot_taken: @slot_taken, client_name: @client_name,
           client_phone: @client_phone, name_errors: @name_errors, phone_errors: @phone_errors, signed_in: @signed_in
