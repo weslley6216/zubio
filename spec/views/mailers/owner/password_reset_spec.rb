@@ -62,6 +62,17 @@ RSpec.describe Views::Mailers::Owner::PasswordReset, type: :component do
     expect(preheader.text).to eq("Para escolher uma senha nova, abra este link em até 2 horas")
   end
 
+  it "shows the establishment's logo instead of its initial when there is one" do
+    tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
+    branding = create(:branding, :with_logo, tenant: tenant, brand_600: "#8E4B6B")
+    owner = build(:user, tenant: tenant, name: "Mary Sombracelhas")
+
+    logo = Nokogiri::HTML5(render_phlex(described_class.new(tenant: tenant, branding: branding, owner: owner, token: "reset-token")))
+      .at_css("img[data-brand-logo]")
+
+    expect(logo["src"]).to start_with("https://mary-sombrancelhas.zubio.com.br/rails/active_storage/")
+  end
+
   it "bands the Zubio brand and subtitles with the host when the establishment still has no name" do
     tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
     branding = Branding.platform_default
