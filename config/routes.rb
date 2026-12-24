@@ -28,6 +28,7 @@ Rails.application.routes.draw do
   get "/auth/failure", to: "client/auth/omniauth#failure"
 
   namespace :owner do
+    resource :panel, only: :show, controller: "panel"
     resource :onboarding, only: %i[show create], controller: "onboarding"
     namespace :onboarding do
       resource :final, only: :show, controller: "final"

@@ -3,7 +3,7 @@ module Owner::SessionStart
 
   private
 
-  def start_owner_session(user, destination: owner_appointments_path)
+  def start_owner_session(user, destination: owner_panel_path)
     reset_session
     new_session = user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip)
     cookies.signed.permanent[:session_id] = {

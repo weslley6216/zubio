@@ -914,14 +914,4 @@ RSpec.describe "Owner appointments", type: :request do
     end
   end
 
-  describe "POST /owner/session" do
-    it "leads into the day's agenda after entering the panel" do
-      create(:branding, tenant: tenant)
-      host! "#{tenant.subdomain}.zubio.com.br"
-
-      post owner_session_path, params: { email: owner.email, password: owner.password }
-
-      expect(response).to redirect_to(owner_appointments_path)
-    end
-  end
 end

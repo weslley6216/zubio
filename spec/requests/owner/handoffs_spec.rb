@@ -97,14 +97,14 @@ RSpec.describe "Owner handoff", type: :request do
       expect(response).to redirect_to(owner_onboarding_final_path)
     end
 
-    it "sends the owner of a tenant still onboarding to the dashboard, where the gate reroutes to setup" do
+    it "sends the owner of a tenant still onboarding to the panel, where the gate reroutes to setup" do
       onboarding_tenant = create(:tenant, :onboarding, subdomain: "salon-c")
       onboarding_owner = create(:user, tenant: onboarding_tenant, role: "owner")
       host! "#{onboarding_tenant.subdomain}.zubio.com.br"
 
       get owner_handoff_path(token: onboarding_owner.handoff_token)
 
-      expect(response).to redirect_to(owner_appointments_path)
+      expect(response).to redirect_to(owner_panel_path)
     end
   end
 end

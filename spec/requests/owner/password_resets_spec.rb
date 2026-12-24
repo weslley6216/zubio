@@ -201,15 +201,15 @@ RSpec.describe "Owner password reset", type: :request do
   end
 
   describe "PATCH /owner/password_reset" do
-    it "opens the owner session and lands on the dashboard" do
+    it "opens the owner session and lands on the panel" do
       token = ActsAsTenant.with_tenant(tenant) { owner.issue_password_reset_token! }
 
       patch owner_password_reset_path, params: { token: token, password: "an0th3rpass" }
 
-      expect(response).to redirect_to(owner_appointments_path)
+      expect(response).to redirect_to(owner_panel_path)
     end
 
-    it "reaches the dashboard without asking for the password again" do
+    it "reaches the panel without asking for the password again" do
       token = ActsAsTenant.with_tenant(tenant) { owner.issue_password_reset_token! }
       patch owner_password_reset_path, params: { token: token, password: "an0th3rpass" }
 
@@ -236,7 +236,7 @@ RSpec.describe "Owner password reset", type: :request do
 
       post owner_session_path, params: { email: "ze@example.com", password: "an0th3rpass" }
 
-      expect(response).to redirect_to(owner_appointments_path)
+      expect(response).to redirect_to(owner_panel_path)
     end
 
     it "refuses the previous password after the change" do
@@ -286,7 +286,7 @@ RSpec.describe "Owner password reset", type: :request do
 
       post owner_session_path, params: { email: "ze@example.com", password: "s3cr3t123" }
 
-      expect(response).to redirect_to(owner_appointments_path)
+      expect(response).to redirect_to(owner_panel_path)
     end
 
     it "keeps the link usable after a password that is too short" do
@@ -295,7 +295,7 @@ RSpec.describe "Owner password reset", type: :request do
 
       patch owner_password_reset_path, params: { token: token, password: "an0th3rpass" }
 
-      expect(response).to redirect_to(owner_appointments_path)
+      expect(response).to redirect_to(owner_panel_path)
     end
 
     it "refuses a blank password without opening a session" do
