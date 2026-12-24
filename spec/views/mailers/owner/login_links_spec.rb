@@ -41,6 +41,17 @@ RSpec.describe Views::Mailers::Owner::LoginLinks, type: :component do
     expect(buttons.last["href"]).to include("mary-sombrancelhas.zubio.com.br/owner/session/new?email=ze%40gmail.com")
   end
 
+  it "lets a long host break instead of running under the entrance button" do
+    tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
+    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    owner = build(:user, tenant: tenant, email: "mary@gmail.com")
+
+    host = Nokogiri::HTML5(render_phlex(described_class.new(targets: [ owner ], email: "mary@gmail.com")))
+      .css("div").find { |node| node.text == "mary-sombrancelhas.zubio.com.br" }
+
+    expect(host["style"]).to include("word-break:break-word")
+  end
+
   it "gives the entrance link a real 44px touch target" do
     tenant = create(:tenant, name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
     create(:branding, :with_background, tenant: tenant)
