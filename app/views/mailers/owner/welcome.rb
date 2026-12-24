@@ -14,7 +14,7 @@ class Views::Mailers::Owner::Welcome < Views::Mailers::Owner::Layout
 
   def preheader_text = PREHEADER
 
-  def band_theme = Branding.platform_default.theme
+  def band_theme = @band_theme ||= Branding.platform_default.theme
 
   def band_letter = "Z"
 

@@ -18,7 +18,7 @@ class Views::Mailers::Owner::PasswordReset < Views::Mailers::Owner::Layout
 
   def preheader_text = PREHEADER
 
-  def band_theme = named_tenant? ? @branding.theme : Branding.platform_default.theme
+  def band_theme = @band_theme ||= named_tenant? ? @branding.theme : Branding.platform_default.theme
 
   def band_letter = named_tenant? ? @tenant.initial : "Z"
 

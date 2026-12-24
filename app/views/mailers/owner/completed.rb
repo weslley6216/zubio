@@ -16,7 +16,7 @@ class Views::Mailers::Owner::Completed < Views::Mailers::Owner::Layout
 
   def preheader_text = Kernel.format(PREHEADER, tenant: @tenant.name)
 
-  def band_theme = @branding.theme
+  def band_theme = @band_theme ||= @branding.theme
 
   def band_letter = @tenant.initial
 

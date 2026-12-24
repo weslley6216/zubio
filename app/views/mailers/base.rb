@@ -22,6 +22,10 @@ class Views::Mailers::Base < Views::Base
 
   private
 
+  def preheader_text = raise NotImplementedError
+
+  def render_message = raise NotImplementedError
+
   def render_preheader
     div(style: PREHEADER_STYLE, data: { preheader: true }) { preheader_text }
   end

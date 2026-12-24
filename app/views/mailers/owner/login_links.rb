@@ -23,7 +23,7 @@ class Views::Mailers::Owner::LoginLinks < Views::Mailers::Owner::Layout
 
   def preheader_text = PREHEADER
 
-  def band_theme = Branding.platform_default.theme
+  def band_theme = @band_theme ||= Branding.platform_default.theme
 
   def band_letter = "Z"
 
@@ -65,7 +65,11 @@ class Views::Mailers::Owner::LoginLinks < Views::Mailers::Owner::Layout
 
   def row_label(tenant) = tenant.name.presence || tenant.canonical_host
 
-  def row_theme(tenant) = tenant.name.present? ? tenant.branding_or_default.theme : Branding.platform_default.theme
+  def row_theme(tenant)
+    row_themes[tenant.id] ||= tenant.name.present? ? tenant.branding_or_default.theme : Branding.platform_default.theme
+  end
+
+  def row_themes = @row_themes ||= {}
 
   def row_logo(tenant)
     return unless tenant.name.present?
