@@ -173,8 +173,8 @@ RSpec.describe "Signup", type: :request do
       tenant = User.unscoped.sole.tenant
       delivery = ActionMailer::Base.deliveries.last
       expect(delivery.subject).to eq("Sua conta no Zubio está pronta")
-      expect(delivery.body.to_s).to include("zubio.com.br/login_link/new?email=ana%40example.com")
-      expect(delivery.body.to_s).not_to include(tenant.subdomain)
+      expect(delivery.text_part.decoded).to include("zubio.com.br/login_link/new?email=ana%40example.com")
+      expect(delivery.text_part.decoded).not_to include(tenant.subdomain)
     end
   end
 end

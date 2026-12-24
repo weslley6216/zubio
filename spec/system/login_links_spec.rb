@@ -23,6 +23,6 @@ RSpec.describe "Welcome link entrance", type: :system, js: true do
     expect(page).to have_content(LoginLinksController::CONFIRMATION)
     delivery = ActionMailer::Base.deliveries.last
     expect(delivery.subject).to eq("Seus acessos no Zubio")
-    expect(delivery.body.to_s).to include("barbearia-do-ze.zubio.com.br")
+    expect(delivery.text_part.decoded).to include("barbearia-do-ze.zubio.com.br")
   end
 end

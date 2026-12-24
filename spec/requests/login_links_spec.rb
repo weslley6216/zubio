@@ -133,8 +133,8 @@ RSpec.describe "Login links", type: :request do
       perform_enqueued_jobs { post login_link_path, params: { email: "ze@example.com" } }
 
       delivery = ActionMailer::Base.deliveries.last
-      expect(delivery.body.to_s).to include("Barbearia do Zé")
-      expect(delivery.body.to_s).not_to include("Estúdio Aurora")
+      expect(delivery.text_part.decoded).to include("Barbearia do Zé")
+      expect(delivery.text_part.decoded).not_to include("Estúdio Aurora")
     end
   end
 end
