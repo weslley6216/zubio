@@ -20,7 +20,7 @@ class Components::Client::Bookings::Panel < Components::Base
   SLOT_TAKEN_NOTICE_CLASS = "text-[12px] font-bold text-(--theme-danger-on-bg)".freeze
 
   FORM_CLASS = "contents lg:flex lg:flex-col lg:h-full".freeze
-  MAIN_CLASS = "flex min-w-0 flex-grow flex-col gap-3 px-5 pt-2 pb-[120px] lg:pb-0".freeze
+  MAIN_CLASS = "flex min-w-0 flex-grow flex-col gap-3 px-5 pt-2 pb-[120px] lg:gap-3.5 lg:pb-0".freeze
   STEP_CLASS = "flex min-w-0 flex-col gap-3".freeze
   STEP_LABEL_ROW_CLASS = "flex items-center gap-2.5".freeze
   STEP_NUMBER_CLASS = "grid h-6 w-6 place-items-center rounded-full bg-(--theme-bg-tint) text-[12px] font-extrabold".freeze
@@ -46,7 +46,7 @@ class Components::Client::Bookings::Panel < Components::Base
   CONFIRM_META_CLASS = "text-[12px] tabular-nums text-(--theme-on-bg-muted)".freeze
   CONFIRM_PROMPT_CLASS = CONFIRM_META_CLASS
   CONFIRM_SUMMARY_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5 lg:hidden".freeze
-  CONFIRM_BUTTON_CLASS = "min-h-[50px] flex-none rounded-xl bg-(--theme-accent) px-4 text-[15px] font-extrabold text-(--theme-on-accent) disabled:bg-(--theme-card-chip) disabled:text-(--theme-on-card-muted) group-has-[[data-summary-prompt]:not([hidden])]/confirm:border group-has-[[data-summary-prompt]:not([hidden])]/confirm:border-dashed group-has-[[data-summary-prompt]:not([hidden])]/confirm:border-(--theme-ghost) group-has-[[data-summary-prompt]:not([hidden])]/confirm:bg-(--theme-bg-tint) group-has-[[data-summary-prompt]:not([hidden])]/confirm:text-(--theme-on-bg-muted) lg:w-full".freeze
+  CONFIRM_BUTTON_CLASS = "min-h-[50px] flex-none rounded-xl bg-(--theme-accent) px-4 text-[15px] font-extrabold text-(--theme-on-accent) disabled:bg-(--theme-card-chip) disabled:text-(--theme-on-card-muted) group-has-[[data-summary-prompt]:not([hidden])]/confirm:border group-has-[[data-summary-prompt]:not([hidden])]/confirm:border-dashed group-has-[[data-summary-prompt]:not([hidden])]/confirm:border-(--theme-ghost) group-has-[[data-summary-prompt]:not([hidden])]/confirm:bg-(--theme-bg-tint) group-has-[[data-summary-prompt]:not([hidden])]/confirm:text-(--theme-on-bg-muted) lg:w-full lg:min-h-[52px] lg:rounded-[14px]".freeze
   DATA_CARD_CLASS = "rounded-2xl bg-(--theme-card) p-3 text-(--theme-on-card)".freeze
   DATA_COLUMN_CLASS = "flex flex-col gap-3 p-1".freeze
   DATA_DIVIDER_CLASS = "flex items-center gap-2.5 text-[12px] text-(--theme-on-card-muted)".freeze
