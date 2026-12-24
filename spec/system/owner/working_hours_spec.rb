@@ -147,6 +147,29 @@ RSpec.describe "Owner working hours", type: :system, js: true do
     expect(page).to have_current_path(owner_services_path)
   end
 
+  it "sets the outside-hours warning 14px from the subtitle and from the week on the phone" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    owner = create(:user, tenant: tenant)
+    professional = create(:professional, tenant: tenant, user: owner)
+    tuesday = Date.current.next_week(:tuesday)
+    ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "18:00" ] ]) }
+    create(:appointment, tenant: tenant, professional: professional, service: create(:service, tenant: tenant), starts_at: tuesday.in_time_zone.change(hour: 10))
+    create(:schedule_exception, tenant: tenant, professional: professional, occurs_on: tuesday)
+    sign_in_owner(owner)
+
+    visit "http://estudio-aurora.zubio.com.br#{edit_owner_working_hours_path}"
+
+    expect(page).to have_css("[data-outside-hours]")
+    expect(page).to fit_the_phone_width
+    expect(page.evaluate_script(<<~JS)).to eq([ 14, 14 ])
+      (() => {
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const warning = box("[data-outside-hours]");
+        return [ warning.top - box("main h1 + p").bottom, box("main form[data-controller='working-week']").top - warning.bottom ].map(Math.round);
+      })()
+    JS
+  end
+
   it "starts the title 20px under the section bar on the phone" do
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
     owner = create(:user, :with_professional, tenant: tenant)
