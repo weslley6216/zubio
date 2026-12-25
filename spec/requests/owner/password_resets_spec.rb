@@ -53,11 +53,18 @@ RSpec.describe "Owner password reset", type: :request do
         .to have_enqueued_mail(OwnerMailer, :password_reset)
     end
 
-    it "sends a known address to the confirmation screen with the email echoed" do
+    it "redirects a known address to the confirmation screen" do
       owner
 
       post owner_password_reset_path, params: { email: "ze@example.com" }
+
       expect(response).to redirect_to(sent_owner_password_reset_path)
+    end
+
+    it "shows a known address the confirmation with the email echoed" do
+      owner
+
+      post owner_password_reset_path, params: { email: "ze@example.com" }
       follow_redirect!
 
       expect(response.body).to include(Views::Owner::PasswordResets::Sent::CONFIRMATION)
@@ -69,9 +76,14 @@ RSpec.describe "Owner password reset", type: :request do
         .not_to have_enqueued_mail(OwnerMailer, :password_reset)
     end
 
-    it "sends an unknown address to the same confirmation screen, echoing the typed email" do
+    it "redirects an unknown address to the confirmation screen" do
       post owner_password_reset_path, params: { email: "ninguem@example.com" }
+
       expect(response).to redirect_to(sent_owner_password_reset_path)
+    end
+
+    it "shows an unknown address the same confirmation, echoing the typed email" do
+      post owner_password_reset_path, params: { email: "ninguem@example.com" }
       follow_redirect!
 
       expect(response.body).to include(Views::Owner::PasswordResets::Sent::CONFIRMATION)
