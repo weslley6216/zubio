@@ -329,9 +329,13 @@ class Branding < ApplicationRecord
 
   def panel_block
     scale = panel_scale
+    light_action = Theme.accent_action(scale, surface_theme: :light)
+    dark_action = Theme.accent_action(scale, surface_theme: :dark)
     base = product_neutrals(:light) +
       self.class.ramp_variables("brand", scale) +
       self.class.action_variables(scale) +
+      Theme.accent_role_variables(scale, surface_theme: :light) +
+      "--theme-accent:#{light_action.hex};--theme-on-accent:#{light_action.foreground};" \
       "--panel:#{scale.hex};--on-panel:#{scale.foreground};" \
       "--panel-emblem:var(--brand-accent);--on-panel-emblem:var(--on-brand-accent);" \
       "--panel-bar:var(--surface);--on-panel-bar:var(--ink);" \
@@ -339,7 +343,9 @@ class Branding < ApplicationRecord
       "--panel-bar-line:3px solid var(--panel-mark);" \
       "--panel-control-line:var(--line);"
     dark = product_neutrals(:dark) +
-      "--brand-600:#{scale.hex};--on-brand:#{scale.foreground};" \
+      "--brand-600:#{scale.hex};--on-brand:#{scale.foreground};" +
+      Theme.accent_role_variables(scale, surface_theme: :dark) +
+      "--theme-accent:#{dark_action.hex};--theme-on-accent:#{dark_action.foreground};" \
       "--panel-mark:#{self.class.action_scale(scale, :dark).hex};"
 
     %(#{PANEL_ROOT}{#{base}}) +

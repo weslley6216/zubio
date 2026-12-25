@@ -35,6 +35,18 @@ RSpec.describe "Generated stylesheets", type: :request do
       expect(response.body).not_to include("#0F766E")
     end
 
+    it "serves the panel's accent roles resolved against the panel color, in light" do
+      ze = create(:tenant, subdomain: "barbearia-do-ze")
+      branding = create(:branding, :with_panel_color, tenant: ze)
+      host! "barbearia-do-ze.zubio.com.br"
+
+      get branding_stylesheet_path(v: branding.stylesheet_digest)
+
+      roles = Branding::Theme.accent_role_variables(branding.panel_scale, surface_theme: :light)
+
+      expect(response.body).to include(roles)
+    end
+
     it "carries the eighteen theme tokens, every one a six-digit hex" do
       ze = create(:tenant, subdomain: "barbearia-do-ze")
       branding = create(:branding, :with_background, tenant: ze)
@@ -42,7 +54,8 @@ RSpec.describe "Generated stylesheets", type: :request do
 
       get branding_stylesheet_path(v: branding.stylesheet_digest)
 
-      tokens = response.body.scan(/--theme-([\w-]+):([^;]+);/)
+      root_block = response.body[/\A:root\{(.*?)\}/, 1]
+      tokens = root_block.scan(/--theme-([\w-]+):([^;]+);/)
 
       expect(tokens.map(&:first)).to eq(%w[
         bg on-bg on-bg-muted bg-tint ghost danger-on-bg danger-line-on-bg

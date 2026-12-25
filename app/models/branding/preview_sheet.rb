@@ -15,14 +15,20 @@ class Branding::PreviewSheet
 
   def self.panel_light_variables(scale)
     action = Branding.action_scale(scale, :light)
+    theme_action = Branding::Theme.accent_action(scale, surface_theme: :light)
 
-    "#{Branding.action_variables(scale)}#{panel_tones(scale, :light)}#{panel_emblem(action)}"
+    "#{Branding.action_variables(scale)}#{panel_tones(scale, :light)}#{panel_emblem(action)}" \
+      "#{Branding::Theme.accent_role_variables(scale, surface_theme: :light)}" \
+      "--theme-accent:#{theme_action.hex};--theme-on-accent:#{theme_action.foreground};"
   end
 
   def self.panel_dark_variables(scale)
     accent = Branding::ColorScale.new(scale.tokens.fetch(Branding::DARK_ACCENT_STEP))
+    theme_action = Branding::Theme.accent_action(scale, surface_theme: :dark)
 
-    "--brand-600:#{scale.hex};--on-brand:#{scale.foreground};#{panel_tones(scale, :dark)}#{panel_emblem(accent)}"
+    "--brand-600:#{scale.hex};--on-brand:#{scale.foreground};#{panel_tones(scale, :dark)}#{panel_emblem(accent)}" \
+      "#{Branding::Theme.accent_role_variables(scale, surface_theme: :dark)}" \
+      "--theme-accent:#{theme_action.hex};--theme-on-accent:#{theme_action.foreground};"
   end
 
   def self.panel_tones(scale, theme)

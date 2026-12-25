@@ -90,5 +90,27 @@ RSpec.describe Branding::PreviewSheet do
       expect(rule).to include(%(@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) [data-preview-panel="#F9C5D9"]{#{dark}))
       expect(rule).to include(%(:root[data-theme="dark"] [data-preview-panel="#F9C5D9"]{#{dark}))
     end
+
+    it "carries the theme accent roles and the resolved theme-accent token, in light" do
+      scale = Branding::ColorScale.new("#F9C5D9")
+      action = Branding::Theme.accent_action(scale, surface_theme: :light)
+
+      rule = described_class.panel_rule("#F9C5D9")
+
+      expect(rule).to include(Branding::Theme.accent_role_variables(scale, surface_theme: :light))
+      expect(rule).to include("--theme-accent:#{action.hex};--theme-on-accent:#{action.foreground};")
+    end
+
+    it "carries the theme accent roles and the resolved theme-accent token, in dark" do
+      scale = Branding::ColorScale.new("#F9C5D9")
+      action = Branding::Theme.accent_action(scale, surface_theme: :dark)
+      roles = Branding::Theme.accent_role_variables(scale, surface_theme: :dark)
+      token = "--theme-accent:#{action.hex};--theme-on-accent:#{action.foreground};"
+
+      rule = described_class.panel_rule("#F9C5D9")
+
+      expect(rule.scan(roles).size).to eq(2)
+      expect(rule.scan(token).size).to eq(2)
+    end
   end
 end

@@ -31,6 +31,9 @@
   --success-soft: #ecfdf3;
   --zubio: #4f46e5;
   --on-zubio: #ffffff;
+  --zubio-100: #e5e4fb;
+  --zubio-800: #1b148f;
+  --zubio-ink: #4F46E5;
 
   --brand-accent: var(--brand-600);
   --on-brand-accent: var(--on-brand, #ffffff);
@@ -253,6 +256,9 @@ turbo-frame:is([busy], [data-loading]) :not(turbo-frame:is([busy], [data-loading
 @theme inline {
   --color-zubio: var(--zubio);
   --color-on-zubio: var(--on-zubio);
+  --color-zubio-100: var(--zubio-100);
+  --color-zubio-800: var(--zubio-800);
+  --color-zubio-ink: var(--zubio-ink);
 
   --color-brand-50: var(--brand-50);
   --color-brand-100: var(--brand-100);
