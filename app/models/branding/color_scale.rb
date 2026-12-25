@@ -8,7 +8,7 @@ class Branding::ColorScale
   attr_reader :hex
 
   def initialize(hex)
-    raise ArgumentError, "invalid brand_600: #{hex.inspect}" unless hex.is_a?(String) && hex.match?(HEX)
+    raise ArgumentError, "invalid color: #{hex.inspect}" unless hex.is_a?(String) && hex.match?(HEX)
 
     @hex = hex
   end

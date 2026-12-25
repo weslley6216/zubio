@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Application head icons", type: :request do
   it "points the tab icon and apple-touch-icon at the tenant's logo variant and drops the svg link" do
     tenant = create(:tenant, subdomain: "with-logo")
-    create(:branding, :with_logo, tenant: tenant, brand_600: "#4F46E5")
+    create(:branding, :with_logo, tenant: tenant, accent_hex: "#4F46E5")
     create(:service, tenant: tenant, name: "Corte")
     host! "with-logo.zubio.com.br"
 

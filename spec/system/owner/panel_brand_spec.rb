@@ -8,7 +8,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
 
   it "dresses the agenda in the brand accent" do
     tenant = create(:tenant, subdomain: "estudio-aurora")
-    create(:branding, tenant: tenant, brand_600: "#B58128")
+    create(:branding, tenant: tenant, accent_hex: "#B58128")
     sign_in_owner(create(:user, tenant: tenant))
 
     expect(computed_hex("[data-owner-header]", "backgroundColor")).to eq("#FFFFFF")
@@ -20,7 +20,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
 
   it "keeps the bar on the neutral surface in dark" do
     tenant = create(:tenant, subdomain: "estudio-aurora")
-    create(:branding, tenant: tenant, brand_600: "#B58128")
+    create(:branding, tenant: tenant, accent_hex: "#B58128")
     emulate_color_scheme("dark")
     sign_in_owner(create(:user, tenant: tenant))
 
@@ -32,7 +32,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
 
   it "dresses the agenda in the chosen color" do
     tenant = create(:tenant, subdomain: "estudio-aurora")
-    create(:branding, tenant: tenant, brand_600: "#F0617A", brand_background: "#16324A", panel_color: "#1D4ED8")
+    create(:branding, tenant: tenant, accent_hex: "#F0617A", background_hex: "#16324A", panel_color: "#1D4ED8")
     sign_in_owner(create(:user, tenant: tenant))
     visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
@@ -56,7 +56,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
 
   it "stretches the new appointment button across the phone and not across the desktop" do
     tenant = create(:tenant, subdomain: "estudio-aurora")
-    create(:branding, tenant: tenant, brand_600: "#B58128")
+    create(:branding, tenant: tenant, accent_hex: "#B58128")
     sign_in_owner(create(:user, tenant: tenant))
     visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     width = "document.querySelector(\"a[href='#{new_owner_appointment_path}']\").getBoundingClientRect().width"
@@ -83,7 +83,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
 
   it "paints the desktop band" do
     tenant = create(:tenant, subdomain: "estudio-aurora")
-    create(:branding, tenant: tenant, brand_600: "#B58128")
+    create(:branding, tenant: tenant, accent_hex: "#B58128")
     emulate_desktop_screen(width: 1440)
     sign_in_owner(create(:user, tenant: tenant))
     visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
@@ -115,7 +115,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
 
   it "shows the keyboard focus on the bar" do
     tenant = create(:tenant, subdomain: "estudio-aurora")
-    create(:branding, tenant: tenant, brand_600: "#B58128")
+    create(:branding, tenant: tenant, accent_hex: "#B58128")
     sign_in_owner(create(:user, tenant: tenant))
 
     page.execute_script("document.querySelector('[data-owner-menu] summary').focus()")
@@ -149,7 +149,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
 
   it "leaves the onboarding undressed, and dresses the agenda once it is done" do
     tenant = create(:tenant, :onboarding, subdomain: "estudio-aurora")
-    create(:branding, tenant: tenant, brand_600: "#B58128")
+    create(:branding, tenant: tenant, accent_hex: "#B58128")
     owner = create(:user, tenant: tenant)
     sign_in_owner(owner)
 
@@ -163,7 +163,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
 
   it "dresses the agenda the owner lands on right after signing in" do
     tenant = create(:tenant, subdomain: "estudio-aurora")
-    create(:branding, tenant: tenant, brand_600: "#B58128")
+    create(:branding, tenant: tenant, accent_hex: "#B58128")
 
     sign_in_owner(create(:user, tenant: tenant))
 
@@ -174,7 +174,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
 
   it "undresses the login page the owner lands on right after signing out" do
     tenant = create(:tenant, subdomain: "estudio-aurora")
-    create(:branding, tenant: tenant, brand_600: "#B58128")
+    create(:branding, tenant: tenant, accent_hex: "#B58128")
     sign_in_owner(create(:user, tenant: tenant))
 
     find("[data-owner-menu] summary").click
@@ -186,7 +186,7 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
 
   it "fits the agenda to the phone width in light and dark" do
     tenant = create(:tenant, subdomain: "estudio-aurora")
-    create(:branding, tenant: tenant, brand_600: "#B58128")
+    create(:branding, tenant: tenant, accent_hex: "#B58128")
     sign_in_owner(create(:user, tenant: tenant))
 
     expect(page).to fit_the_phone_width

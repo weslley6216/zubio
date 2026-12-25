@@ -53,7 +53,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
       find("label:has([data-more-toggle])").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
     end
-    fill_in "branding[brand_600_custom]", with: "#4A90D9"
+    fill_in "branding[accent_hex_custom]", with: "#4A90D9"
     find("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
     click_on "Continuar"
 
@@ -125,7 +125,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     find("h1", text: "Tem uma logo?")
-    starting = Branding::ColorScale.new(Branding::Palette::STARTING.fetch(:brand_600)).tokens.values
+    starting = Branding::ColorScale.new(Branding::Palette::STARTING.fetch(:accent_hex)).tokens.values
 
     painted = %w[name logo colors].index_with do |section|
       page.evaluate_script(<<~JS)
@@ -147,7 +147,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     emulate_color_scheme("light")
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
-    platform = Branding::ColorScale.new(Branding::DEFAULT_BRAND_600).tokens.values
+    platform = Branding::ColorScale.new(Branding::DEFAULT_ACCENT).tokens.values
       .map { |hex| "rgb(#{hex.delete('#').scan(/../).map { |channel| channel.to_i(16) }.join(', ')})" }
     script = <<~JS
       [...document.querySelectorAll("section:not([hidden]) *")]
@@ -177,7 +177,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
 
   it "closes on the saved accent" do
     tenant = create(:tenant)
-    create(:branding, tenant: tenant, brand_background: "#16324A", brand_600: "#F0617A")
+    create(:branding, tenant: tenant, background_hex: "#16324A", accent_hex: "#F0617A")
     emulate_color_scheme("light")
     sign_in_owner(create(:user, :with_professional, tenant: tenant))
 
@@ -191,7 +191,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
 
   it "opens the agenda on neutrals, not on the chosen background" do
     tenant = create(:tenant)
-    create(:branding, tenant: tenant, brand_background: "#16324A", brand_600: "#F0617A")
+    create(:branding, tenant: tenant, background_hex: "#16324A", accent_hex: "#F0617A")
     canvas = Branding::PanelPalette::PRODUCT_NEUTRALS.fetch(:light).fetch("canvas").upcase
     emulate_color_scheme("light")
     sign_in_owner(create(:user, :with_professional, tenant: tenant))
@@ -271,7 +271,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
 
   it "keeps the panel greys outside the onboarding" do
     tenant = create(:tenant)
-    create(:branding, tenant: tenant, brand_background: "#16324A", brand_600: "#F0617A")
+    create(:branding, tenant: tenant, background_hex: "#16324A", accent_hex: "#F0617A")
     muted = Branding::PanelPalette::PRODUCT_NEUTRALS.fetch(:light).fetch("ink-muted").upcase
     emulate_color_scheme("light")
     sign_in_owner(create(:user, :with_professional, tenant: tenant))

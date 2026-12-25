@@ -57,14 +57,14 @@ RSpec.describe Components::Owner::BrandQuestion::Colors, type: :component do
   end
 
   it "reads the stored background and accent colors back into their groups" do
-    html = render_phlex(described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant, brand_background: "#1F4D3A", brand_600: "#F2B33D")))
+    html = render_phlex(described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant, background_hex: "#1F4D3A", accent_hex: "#F2B33D")))
 
     expect(html).to include(%(value="#1F4D3A" checked))
     expect(html).to include(%(value="#F2B33D" checked))
   end
 
   it "marks no background radio when the stored background is nil" do
-    document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant, brand_background: nil, brand_600: "#F2B33D"))))
+    document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant, background_hex: nil, accent_hex: "#F2B33D"))))
 
     background_fieldset = document.css("fieldset").find { |node| node["aria-label"] == described_class::BACKGROUND_LABEL }
     expect(background_fieldset.css("input[type=radio][checked]")).to be_empty
@@ -107,13 +107,13 @@ RSpec.describe Components::Owner::BrandQuestion::Colors, type: :component do
   end
 
   it "falls back to the none background in the preview when there is no stored background" do
-    html = render_phlex(described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant, brand_background: nil, brand_600: "#F2B33D")))
+    html = render_phlex(described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant, background_hex: nil, accent_hex: "#F2B33D")))
 
     expect(html).to include(%(data-preview-bg="none"))
   end
 
   it "surfaces the background and accent errors beside their own group" do
-    branding = build(:branding, tenant: tenant, brand_background: "#16324A", brand_600: "#1E3A55")
+    branding = build(:branding, tenant: tenant, background_hex: "#16324A", accent_hex: "#1E3A55")
     branding.valid?
 
     html = render_phlex(described_class.new(tenant: tenant, branding: branding))

@@ -4,11 +4,11 @@ module Owner::ColorSubmission
   private
 
   def submitted_colors
-    @submitted_colors ||= params.require(:branding).permit(:brand_600, :brand_600_custom, :brand_background, :brand_background_custom)
+    @submitted_colors ||= params.require(:branding).permit(:accent_hex, :accent_hex_custom, :background_hex, :background_hex_custom)
   end
 
   def color_attrs
-    resolved_color(:brand_600).merge(resolved_color(:brand_background))
+    resolved_color(:accent_hex).merge(resolved_color(:background_hex))
   end
 
   def resolved_color(attribute)

@@ -768,7 +768,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
 
   it "paints the theme background edge to edge on a 440px phone" do
     tenant = create(:tenant)
-    create(:branding, tenant: tenant, brand_background: "#16324A", brand_600: "#F0617A")
+    create(:branding, tenant: tenant, background_hex: "#16324A", accent_hex: "#F0617A")
     service = create(:service, tenant: tenant)
     emulate_phone(width: 440, height: 956)
     visit new_client_service_booking_url(service, host: "#{tenant.subdomain}.zubio.com.br")

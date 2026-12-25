@@ -86,8 +86,8 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
   def render_detail_groups(hidden:)
     div(class: hidden ? DETAIL_WRAPPER_CLASS : nil, data: hidden ? { color_detail: true } : {}) do
       div(class: DETAIL_GROUP_CLASS) do
-        render_group(:brand_background, BACKGROUND_LABEL, BACKGROUND_HINT, @branding.brand_background, fallback: Branding::Palette::STARTING.fetch(:brand_background))
-        render_group(:brand_600, ACCENT_LABEL, ACCENT_HINT, @branding.brand_600, fallback: Branding::Palette::STARTING.fetch(:brand_600))
+        render_group(:background_hex, BACKGROUND_LABEL, BACKGROUND_HINT, @branding.background_hex, fallback: Branding::Palette::STARTING.fetch(:background_hex))
+        render_group(:accent_hex, ACCENT_LABEL, ACCENT_HINT, @branding.accent_hex, fallback: Branding::Palette::STARTING.fetch(:accent_hex))
       end
     end
   end
@@ -95,7 +95,7 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
   def render_group(attribute, label, hint, selected, fallback:)
     div(class: GROUP_CARD_CLASS, data: { action: "change->color-swatch#choose" }) do
       render Components::Form::ColorSwatches.new(label: label, hint: hint, attribute: attribute, selected: selected, fallback: fallback,
-        background: attribute == :brand_600 ? @branding.brand_background : nil)
+        background: attribute == :accent_hex ? @branding.background_hex : nil)
       render Components::Form::Errors.new(messages: @branding.errors[attribute])
     end
   end
@@ -103,7 +103,7 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
   def render_preview
     div(class: PREVIEW_CLASS) do
       p(class: PREVIEW_LABEL_CLASS) { PREVIEW_LABEL }
-      div(class: PREVIEW_PANEL_CLASS, data: { "color-swatch-target": "preview", preview_bg: preview_bg, preview_accent: @branding.brand_600 }) do
+      div(class: PREVIEW_PANEL_CLASS, data: { "color-swatch-target": "preview", preview_bg: preview_bg, preview_accent: @branding.accent_hex }) do
         div(class: IDENTITY_ROW_CLASS) do
           render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :preview, tone: :card)
           img(alt: "", hidden: true, class: PREVIEW_LOGO_CLASS, data: { brand_logo_slot: true })
@@ -128,5 +128,5 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
     end
   end
 
-  def preview_bg = @branding.brand_background.presence || "none"
+  def preview_bg = @branding.background_hex.presence || "none"
 end

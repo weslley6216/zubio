@@ -4,7 +4,7 @@ RSpec.describe "Signing in from the guest receipt", type: :system, js: true do
   it "signs in from the guest receipt and finds the appointment in my appointments" do
     travel_to Time.zone.local(2026, 9, 8, 7, 0)
     tenant = create(:tenant, subdomain: "mary", name: "Mary Sombracelhas")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     professional = create(:professional, tenant: tenant, display_name: "Mary")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
     create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "18:00")

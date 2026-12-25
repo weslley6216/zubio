@@ -4,7 +4,7 @@ RSpec.describe "Owner appointment settlement", type: :system, js: true do
   it "marks the row completed from the detail" do
     travel_to Time.zone.local(2026, 9, 8, 19, 0)
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = create(:user, :with_professional, tenant: tenant, name: "Mary")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
@@ -26,7 +26,7 @@ RSpec.describe "Owner appointment settlement", type: :system, js: true do
   it "marks the row as a no-show and leaves only the correction" do
     travel_to Time.zone.local(2026, 9, 8, 19, 0)
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = create(:user, :with_professional, tenant: tenant, name: "Mary")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
@@ -46,7 +46,7 @@ RSpec.describe "Owner appointment settlement", type: :system, js: true do
   it "corrects a no-show to completed from the detail" do
     travel_to Time.zone.local(2026, 9, 8, 19, 0)
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = create(:user, :with_professional, tenant: tenant, name: "Mary")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
@@ -65,7 +65,7 @@ RSpec.describe "Owner appointment settlement", type: :system, js: true do
   it "shows the completed and no-show badges legibly in light" do
     travel_to Time.zone.local(2026, 9, 8, 19, 0)
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = create(:user, :with_professional, tenant: tenant, name: "Mary")
     sobrancelhas = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6000)
     henna = create(:service, tenant: tenant, name: "Design com henna", duration_minutes: 60)
@@ -88,7 +88,7 @@ RSpec.describe "Owner appointment settlement", type: :system, js: true do
   it "shows the completed and no-show badges legibly in dark" do
     travel_to Time.zone.local(2026, 9, 8, 19, 0)
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = create(:user, :with_professional, tenant: tenant, name: "Mary")
     sobrancelhas = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6000)
     henna = create(:service, tenant: tenant, name: "Design com henna", duration_minutes: 60)

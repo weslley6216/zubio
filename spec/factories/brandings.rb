@@ -4,15 +4,11 @@ FactoryBot.define do
     to_create { |branding| ActsAsTenant.with_tenant(branding.tenant) { branding.save! } }
 
     tenant
-    brand_600 { "#4F46E5" }
-
-    trait :with_secondary do
-      brand_secondary_600 { "#1E60C4" }
-    end
+    accent_hex { "#4F46E5" }
 
     trait :with_background do
-      brand_background { "#16324A" }
-      brand_600 { "#F0617A" }
+      background_hex { "#16324A" }
+      accent_hex { "#F0617A" }
     end
 
     trait :with_panel_color do

@@ -6,7 +6,7 @@ RSpec.describe "Owner panel colors", type: :request do
 
   describe "GET /owner/panel_colors/edit" do
     it "shows the title, the five panel suggestions, and marks following the brand when no color is stored" do
-      create(:branding, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
 
       get edit_owner_panel_colors_path
@@ -18,7 +18,7 @@ RSpec.describe "Owner panel colors", type: :request do
     end
 
     it "marks the stored swatch, not the brand row, when a panel color is saved" do
-      create(:branding, :with_panel_color, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, :with_panel_color, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
 
       get edit_owner_panel_colors_path
@@ -38,7 +38,7 @@ RSpec.describe "Owner panel colors", type: :request do
 
   describe "PATCH /owner/panel_colors" do
     it "stores a swatch chosen from the panel grid and redirects with its own notice" do
-      create(:branding, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
 
       patch owner_panel_colors_path, params: { branding: { panel_color: "#1D4ED8" } }
@@ -50,7 +50,7 @@ RSpec.describe "Owner panel colors", type: :request do
     end
 
     it "goes back to following the brand" do
-      create(:branding, :with_panel_color, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, :with_panel_color, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
 
       patch owner_panel_colors_path, params: { branding: { panel_color: "brand" } }
@@ -59,7 +59,7 @@ RSpec.describe "Owner panel colors", type: :request do
     end
 
     it "refuses an illegible custom code and keeps the stored color" do
-      create(:branding, :with_panel_color, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, :with_panel_color, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
 
       patch owner_panel_colors_path, params: { branding: { panel_color: "custom", panel_color_custom: "#808080" } }
@@ -70,7 +70,7 @@ RSpec.describe "Owner panel colors", type: :request do
     end
 
     it "refuses a blank custom code and keeps the stored color" do
-      create(:branding, :with_panel_color, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, :with_panel_color, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
 
       patch owner_panel_colors_path, params: { branding: { panel_color: "custom", panel_color_custom: "" } }
@@ -80,7 +80,7 @@ RSpec.describe "Owner panel colors", type: :request do
     end
 
     it "leaves the stored panel color untouched when the field is absent from the request" do
-      create(:branding, :with_panel_color, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, :with_panel_color, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
 
       patch owner_panel_colors_path, params: { branding: { other: "x" } }
@@ -90,8 +90,8 @@ RSpec.describe "Owner panel colors", type: :request do
 
     it "does not touch another establishment's panel color" do
       other_tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-      create(:branding, :with_panel_color, tenant: other_tenant, brand_600: "#4F46E5")
-      create(:branding, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, :with_panel_color, tenant: other_tenant, accent_hex: "#4F46E5")
+      create(:branding, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
 
       patch owner_panel_colors_path, params: { branding: { panel_color: "#6D28D9" } }

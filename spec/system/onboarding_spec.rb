@@ -491,7 +491,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
-    chosen = Branding::Palette::SUGGESTIONS.fetch(:brand_600)[2]
+    chosen = Branding::Palette::SUGGESTIONS.fetch(:accent_hex)[2]
     click_on "Escolher outras cores"
 
     find("[data-swatch-row] [data-swatch='#{chosen}']").click
@@ -509,7 +509,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
     click_on "Pular por enquanto"
-    chosen = Branding::Palette::SUGGESTIONS.fetch(:brand_600)[2]
+    chosen = Branding::Palette::SUGGESTIONS.fetch(:accent_hex)[2]
     click_on "Escolher outras cores"
     find("[data-swatch-row] [data-swatch='#{chosen}']").click
 
@@ -561,7 +561,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
     end
 
-    fill_in "branding[brand_600_custom]", with: "#4A90D9"
+    fill_in "branding[accent_hex_custom]", with: "#4A90D9"
 
     expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
     expect(find("[data-onboarding-section='colors'] [data-progress-bar] > div:first-child").evaluate_script("getComputedStyle(this).backgroundColor"))
@@ -581,7 +581,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
     end
 
-    fill_in "branding[brand_background_custom]", with: "#123456"
+    fill_in "branding[background_hex_custom]", with: "#123456"
 
     expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-bg='#123456']", visible: :all)
   end
@@ -598,14 +598,14 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
       find("label:has([data-more-toggle])").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
     end
-    fill_in "branding[brand_600_custom]", with: "#4A90D9"
+    fill_in "branding[accent_hex_custom]", with: "#4A90D9"
     find("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
 
-    fill_in "branding[brand_600_custom]", with: "#ZZZ123"
+    fill_in "branding[accent_hex_custom]", with: "#ZZZ123"
 
-    expect(find(%(input[name="branding[brand_600_custom]"]))["aria-invalid"]).to eq("true")
-    expect(find(%(input[name="branding[brand_600_custom]"]))["aria-describedby"]).to eq("brand_600-color-error")
-    expect(find("#brand_600-color-error")).to be_visible
+    expect(find(%(input[name="branding[accent_hex_custom]"]))["aria-invalid"]).to eq("true")
+    expect(find(%(input[name="branding[accent_hex_custom]"]))["aria-describedby"]).to eq("accent_hex-color-error")
+    expect(find("#accent_hex-color-error")).to be_visible
     expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
   end
 
@@ -639,7 +639,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
       find("label:has([data-more-toggle])").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
     end
-    fill_in "branding[brand_600_custom]", with: "#4A90D9"
+    fill_in "branding[accent_hex_custom]", with: "#4A90D9"
     find("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
     click_on "Continuar"
 
@@ -662,7 +662,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     within(%(fieldset[aria-label="Destaque"])) { find("label:has([data-more-toggle])").click }
 
     expect(page).to have_css(%(fieldset[aria-label="Destaque"] input[value="custom"]))
-    expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#{Branding::Palette::STARTING.fetch(:brand_600)}']", visible: :all)
+    expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#{Branding::Palette::STARTING.fetch(:accent_hex)}']", visible: :all)
   end
 
   it "keeps a swatch chosen while a typed color's sheet was still loading" do
@@ -688,7 +688,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
       document.addEventListener("load", record("loaded"), true)
       document.addEventListener("error", record("failed"), true)
     JS
-    fill_in "branding[brand_600_custom]", with: "#4A90D9"
+    fill_in "branding[accent_hex_custom]", with: "#4A90D9"
     wait_until { held.any? { |request| request.url.include?("4A90D9") } }
     find("[data-swatch-row] [data-swatch='#4FB3A9']").click
     find("[data-controller~='onboarding'][data-preview-accent='#4FB3A9']", visible: :all)
@@ -744,11 +744,11 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
       document.addEventListener("error", record("failed"), true)
     JS
 
-    fill_in "branding[brand_600_custom]", with: "#4A90D9"
+    fill_in "branding[accent_hex_custom]", with: "#4A90D9"
     wait_until { page.evaluate_script("window.previewSheets").any? { |entry| entry.start_with?("failed") && entry.include?("%234A90D9") } }
     page.evaluate_async_script("setTimeout(arguments[0], 0)")
 
-    expect(find("[data-controller~='onboarding']", visible: :all)["data-preview-accent"]).to eq(Branding::Palette::STARTING.fetch(:brand_600))
+    expect(find("[data-controller~='onboarding']", visible: :all)["data-preview-accent"]).to eq(Branding::Palette::STARTING.fetch(:accent_hex))
   end
 
   it "fetches a typed color's sheet again after a failed load and repaints" do
@@ -774,11 +774,11 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
       document.addEventListener("load", record("loaded"), true)
       document.addEventListener("error", record("failed"), true)
     JS
-    fill_in "branding[brand_600_custom]", with: "#4A90D9"
+    fill_in "branding[accent_hex_custom]", with: "#4A90D9"
     wait_until { page.evaluate_script("window.previewSheets").any? { |entry| entry.start_with?("failed") && entry.include?("%234A90D9") } }
     page.evaluate_async_script("setTimeout(arguments[0], 0)")
 
-    fill_in "branding[brand_600_custom]", with: "#4A90D9"
+    fill_in "branding[accent_hex_custom]", with: "#4A90D9"
 
     expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
     expect(find("[data-onboarding-section='colors'] [data-progress-bar] > div:first-child").evaluate_script("getComputedStyle(this).backgroundColor"))
@@ -1165,7 +1165,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
       find("label:has([data-more-toggle])").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
     end
-    fill_in "branding[brand_background_custom]", with: "#F0617A"
+    fill_in "branding[background_hex_custom]", with: "#F0617A"
 
     expect(page).to have_css("[data-accent-advice]")
   end
@@ -1347,7 +1347,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     attach_file("Trocar imagem", Rails.root.join("spec/fixtures/files/not-an-image.txt"), make_visible: true)
     click_on "Continuar"
 
-    expect(page).to have_css("input[name='combo'][data-background='#{Branding::Palette::STARTING.fetch(:brand_background)}']:checked", visible: :all)
+    expect(page).to have_css("input[name='combo'][data-background='#{Branding::Palette::STARTING.fetch(:background_hex)}']:checked", visible: :all)
   end
 
   it "paints the generated card inside each combination" do
@@ -1391,7 +1391,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
 
-    chosen = Branding::Palette::SUGGESTIONS.fetch(:brand_background)[1]
+    chosen = Branding::Palette::SUGGESTIONS.fetch(:background_hex)[1]
     within(%(fieldset[aria-label="Fundo"])) { choose(option: chosen, allow_label_click: true) }
 
     expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-bg='#{chosen}']", visible: :all)
@@ -1400,7 +1400,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
       find("label:has([data-more-toggle])").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
     end
-    fill_in "branding[brand_600_custom]", with: "#4A90D9"
+    fill_in "branding[accent_hex_custom]", with: "#4A90D9"
 
     expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
   end

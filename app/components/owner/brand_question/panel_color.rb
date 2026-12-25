@@ -60,7 +60,7 @@ class Components::Owner::BrandQuestion::PanelColor < Components::Base
     label(class: FOLLOW_ROW_CLASS, data: { row_option: true }) do
       input(type: "radio", name: "branding[panel_color]", value: Branding::FOLLOW_BRAND_CHOICE, checked: @branding.panel_color.nil?,
         class: "peer sr-only", aria_label: "#{FOLLOW_LABEL}: #{FOLLOW_HINT}", data: { hex: @branding.color_scale.hex.upcase })
-      render Components::ColorChip.new(attribute: :brand_600, size: :row)
+      render Components::ColorChip.new(attribute: :accent_hex, size: :row)
       div(class: FOLLOW_TEXT_CLASS) do
         span(class: FOLLOW_LABEL_CLASS) { FOLLOW_LABEL }
         span(class: FOLLOW_HINT_CLASS) { FOLLOW_HINT }

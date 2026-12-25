@@ -89,8 +89,8 @@ RSpec.describe "Landing page", type: :request do
     it "never points at any tenant's brand sheet at the platform root" do
       aurora_studio = create(:tenant, subdomain: "aurora-studio")
       joes_barbershop = create(:tenant, subdomain: "joes-barbershop")
-      aurora_branding = create(:branding, tenant: aurora_studio, brand_600: "#1D4ED8")
-      joes_branding = create(:branding, tenant: joes_barbershop, brand_600: "#DC2626")
+      aurora_branding = create(:branding, tenant: aurora_studio, accent_hex: "#1D4ED8")
+      joes_branding = create(:branding, tenant: joes_barbershop, accent_hex: "#DC2626")
 
       get root_path
 

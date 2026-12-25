@@ -10,11 +10,11 @@ RSpec.describe Branding::Palette do
 
   describe "SUGGESTIONS" do
     it "offers the five backgrounds of the R5 artboard, in canvas order" do
-      expect(described_class::SUGGESTIONS.fetch(:brand_background)).to eq(%w[#16324A #1F4D3A #14181F #F6EEF2 #F4F6F8])
+      expect(described_class::SUGGESTIONS.fetch(:background_hex)).to eq(%w[#16324A #1F4D3A #14181F #F6EEF2 #F4F6F8])
     end
 
     it "offers the five accents of the R5 artboard, in canvas order" do
-      expect(described_class::SUGGESTIONS.fetch(:brand_600)).to eq(%w[#F0617A #F2B33D #4FB3A9 #5B9BFF #FFFFFF])
+      expect(described_class::SUGGESTIONS.fetch(:accent_hex)).to eq(%w[#F0617A #F2B33D #4FB3A9 #5B9BFF #FFFFFF])
     end
 
     it "opens the panel suggestions with the curated five, in canvas order" do
@@ -34,12 +34,12 @@ RSpec.describe Branding::Palette do
 
   describe "STARTING" do
     it "is a background and accent pair drawn from the suggestions" do
-      expect(described_class::STARTING.fetch(:brand_background)).to be_in(described_class::BACKGROUNDS)
-      expect(described_class::STARTING.fetch(:brand_600)).to be_in(described_class::ACCENTS)
+      expect(described_class::STARTING.fetch(:background_hex)).to be_in(described_class::BACKGROUNDS)
+      expect(described_class::STARTING.fetch(:accent_hex)).to be_in(described_class::ACCENTS)
     end
 
     it "passes the full branding validation, including the stands-out rule" do
-      branding = build(:branding, brand_background: described_class::STARTING.fetch(:brand_background), brand_600: described_class::STARTING.fetch(:brand_600))
+      branding = build(:branding, background_hex: described_class::STARTING.fetch(:background_hex), accent_hex: described_class::STARTING.fetch(:accent_hex))
 
       expect(branding).to be_valid
     end
@@ -47,19 +47,19 @@ RSpec.describe Branding::Palette do
 
   describe "canvas pairs" do
     it "accepts the Zé pair" do
-      branding = build(:branding, brand_background: "#16324A", brand_600: "#F0617A")
+      branding = build(:branding, background_hex: "#16324A", accent_hex: "#F0617A")
 
       expect(branding).to be_valid
     end
 
     it "accepts the Mary pair" do
-      branding = build(:branding, brand_background: "#F6EEF2", brand_600: "#8E4B6B")
+      branding = build(:branding, background_hex: "#F6EEF2", accent_hex: "#8E4B6B")
 
       expect(branding).to be_valid
     end
 
     it "accepts the Pet pair" do
-      branding = build(:branding, brand_background: "#1F4D3A", brand_600: "#F2B33D")
+      branding = build(:branding, background_hex: "#1F4D3A", accent_hex: "#F2B33D")
 
       expect(branding).to be_valid
     end
@@ -67,8 +67,8 @@ RSpec.describe Branding::Palette do
 
   describe ".extras" do
     it "offers nothing beyond the curated suggestions" do
-      expect(described_class.extras(:brand_background)).to eq([])
-      expect(described_class.extras(:brand_600)).to eq([])
+      expect(described_class.extras(:background_hex)).to eq([])
+      expect(described_class.extras(:accent_hex)).to eq([])
     end
   end
 

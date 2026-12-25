@@ -4,7 +4,7 @@ RSpec.describe "Owner appointment cancellation", type: :system, js: true do
   it "fits the confirmation sheet in the phone width" do
     travel_to Time.zone.local(2026, 9, 8, 7, 0)
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
@@ -22,7 +22,7 @@ RSpec.describe "Owner appointment cancellation", type: :system, js: true do
   it "asks before cancelling and keeps the appointment when the owner gives up" do
     travel_to Time.zone.local(2026, 9, 8, 7, 0)
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
@@ -43,7 +43,7 @@ RSpec.describe "Owner appointment cancellation", type: :system, js: true do
   it "moves the row into the collapsed cancellations group when the owner confirms" do
     travel_to Time.zone.local(2026, 9, 8, 7, 0)
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")

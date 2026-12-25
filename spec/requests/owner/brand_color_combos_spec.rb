@@ -52,8 +52,8 @@ RSpec.describe "Owner brand color combos", type: :request do
         background = radio["data-background"]
         accent = radio["data-accent"]
 
-        expect(Branding::Tones.new(role: :brand_background).valid?(background)).to be true
-        expect(Branding::Tones.new(role: :brand_600, background: background).valid?(accent)).to be true
+        expect(Branding::Tones.new(role: :background_hex).valid?(background)).to be true
+        expect(Branding::Tones.new(role: :accent_hex, background: background).valid?(accent)).to be true
         expect(Branding::ColorScale.new(accent).hue).to be_within(40).of(210)
       end
     end
@@ -91,7 +91,7 @@ RSpec.describe "Owner brand color combos", type: :request do
 
     it "answers the same combinations on any establishment's host, reading nothing of its brand" do
       aurora = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-      create(:branding, tenant: aurora, brand_600: "#F2B33D", brand_background: "#1F4D3A")
+      create(:branding, tenant: aurora, accent_hex: "#F2B33D", background_hex: "#1F4D3A")
       create(:branding, :with_background, tenant: tenant)
       sign_in_owner(create(:user, tenant: aurora, email: "ana@example.com", password: "s3cr3t123"))
       get owner_brand_color_combos_path(brand: "#1E6FD0")

@@ -110,7 +110,7 @@ class Tenant < ApplicationRecord
 
     transaction do
       update!(tenant_attrs)
-      (branding || build_branding(brand_600: Branding::DEFAULT_BRAND_600)).update!(branding_attrs) if writes_branding
+      (branding || build_branding(accent_hex: Branding::DEFAULT_ACCENT)).update!(branding_attrs) if writes_branding
     end
 
     branding.logo.purge_later if remove_logo && !logo_replaced
@@ -163,7 +163,7 @@ class Tenant < ApplicationRecord
 
   def complete_onboarding!(name:, branding_attrs:, services_attrs:, schedule:, professional:)
     assign_attributes(name: name, subdomain: self.class.derive_subdomain(name))
-    new_branding = branding || build_branding(brand_600: Branding::DEFAULT_BRAND_600)
+    new_branding = branding || build_branding(accent_hex: Branding::DEFAULT_ACCENT)
     new_branding.assign_attributes(branding_attrs) if branding_attrs.present?
     new_services = services_attrs.map { |service_attrs| Service.new(service_attrs) }
     new_schedule = Onboarding::Schedule.new(professional: professional, **schedule)

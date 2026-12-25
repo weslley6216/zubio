@@ -32,7 +32,7 @@ RSpec.describe "Owner branding repaint", type: :system, js: true do
 
   it "keeps the save button of the other brand questions in the Zubio color" do
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-    create(:branding, tenant: tenant, brand_600: "#0F766E")
+    create(:branding, tenant: tenant, accent_hex: "#0F766E")
     emulate_color_scheme("light")
     sign_in_owner(create(:user, tenant: tenant))
 
@@ -57,7 +57,7 @@ RSpec.describe "Owner branding repaint", type: :system, js: true do
 
   it "keeps the panel color save button in the Zubio color" do
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-    create(:branding, tenant: tenant, brand_background: "#16324A", brand_600: "#F0617A", panel_color: "#1D4ED8")
+    create(:branding, tenant: tenant, background_hex: "#16324A", accent_hex: "#F0617A", panel_color: "#1D4ED8")
     emulate_color_scheme("light")
     sign_in_owner(create(:user, tenant: tenant))
 

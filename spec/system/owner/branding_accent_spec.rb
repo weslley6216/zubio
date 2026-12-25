@@ -4,7 +4,7 @@ RSpec.describe "Owner branding accent", type: :system, js: true do
   %w[light dark].each do |scheme|
     it "keeps a vivid brand color legible on the accent, in #{scheme}" do
       tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-      create(:branding, tenant: tenant, brand_600: "#ff00bb")
+      create(:branding, tenant: tenant, accent_hex: "#ff00bb")
       emulate_color_scheme(scheme)
 
       sign_in_owner(create(:user, tenant: tenant))
@@ -15,7 +15,7 @@ RSpec.describe "Owner branding accent", type: :system, js: true do
 
     it "underlines the current section in the bar ink and never the support color, in #{scheme}" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-      create(:branding, tenant: tenant, brand_600: "#2C6CB0", brand_secondary_600: "#E8493C")
+      create(:branding, tenant: tenant, accent_hex: "#2C6CB0")
       emulate_desktop_screen(width: 1200, height: 800)
       emulate_color_scheme(scheme)
       sign_in_owner(create(:user, tenant: tenant))
@@ -32,7 +32,7 @@ RSpec.describe "Owner branding accent", type: :system, js: true do
 
     it "keeps a light accent's underline visible on the band, in #{scheme}" do
       tenant = create(:tenant, subdomain: "bicho-feliz-pet", name: "Bicho Feliz Pet")
-      create(:branding, tenant: tenant, brand_600: "#F2B33D", brand_background: "#1F4D3A")
+      create(:branding, tenant: tenant, accent_hex: "#F2B33D", background_hex: "#1F4D3A")
       emulate_desktop_screen(width: 1200, height: 800)
       emulate_color_scheme(scheme)
       sign_in_owner(create(:user, tenant: tenant))
@@ -48,7 +48,7 @@ RSpec.describe "Owner branding accent", type: :system, js: true do
 
     it "lights the current section in the brand inside the phone menu, in #{scheme}" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-      branding = create(:branding, tenant: tenant, brand_600: "#2C6CB0", brand_secondary_600: "#E8493C")
+      branding = create(:branding, tenant: tenant, accent_hex: "#2C6CB0")
       emulate_phone(width: 375, height: 667)
       emulate_color_scheme(scheme)
       sign_in_owner(create(:user, tenant: tenant))

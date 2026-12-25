@@ -5,7 +5,7 @@ class Branding < ApplicationRecord
 
   has_one_attached :logo
 
-  DEFAULT_BRAND_600 = "#4F46E5"
+  DEFAULT_ACCENT = "#4F46E5"
   DARK_ACCENT_STEP = 400
   NEUTRALS = {
     light: { "canvas" => "#f4f6f8", "surface" => "#ffffff", "surface-2" => "#f8fafb", "surface-3" => "#eef2f5" }.freeze,
@@ -57,19 +57,18 @@ class Branding < ApplicationRecord
   FOLLOW_BRAND_CHOICE = "brand".freeze
   PANEL_ROOT = "html:has(>body[data-panel])".freeze
 
-  validates :brand_600, presence: true, format: { with: ColorScale::HEX }
-  validates :brand_secondary_600, format: { with: ColorScale::HEX }, allow_blank: true
-  validates :brand_background, format: { with: ColorScale::HEX }, allow_blank: true
+  validates :accent_hex, presence: true, format: { with: ColorScale::HEX }
+  validates :background_hex, format: { with: ColorScale::HEX }, allow_blank: true
   validates :panel_color, format: { with: ColorScale::HEX }, allow_nil: true
-  validate :brand_600_meets_contrast_minimum
-  validate :brand_background_meets_contrast_minimum
+  validate :accent_hex_meets_contrast_minimum
+  validate :background_hex_meets_contrast_minimum
   validate :panel_color_meets_contrast_minimum, if: -> { will_save_change_to_panel_color? }
-  validate :brand_600_stands_out_on_background, if: -> { will_save_change_to_brand_600? || will_save_change_to_brand_background? }
-  validate :brand_background_separates_card, if: -> { will_save_change_to_brand_background? }
+  validate :accent_hex_stands_out_on_background, if: -> { will_save_change_to_accent_hex? || will_save_change_to_background_hex? }
+  validate :background_hex_separates_card, if: -> { will_save_change_to_background_hex? }
   validate :logo_meets_upload_constraints
 
   def self.platform_default
-    ActsAsTenant.without_tenant { new(brand_600: DEFAULT_BRAND_600) }
+    ActsAsTenant.without_tenant { new(accent_hex: DEFAULT_ACCENT) }
   end
 
   def self.resolve_color(choice, custom)
@@ -118,7 +117,7 @@ class Branding < ApplicationRecord
   end
 
   def color_scale
-    @color_scale ||= ColorScale.new(hex?(brand_600) ? brand_600 : DEFAULT_BRAND_600)
+    @color_scale ||= ColorScale.new(hex?(accent_hex) ? accent_hex : DEFAULT_ACCENT)
   end
 
   def panel_scale
@@ -130,7 +129,7 @@ class Branding < ApplicationRecord
   end
 
   def theme
-    Theme.new(background: (brand_background if hex?(brand_background)), accent: color_scale.hex)
+    Theme.new(background: (background_hex if hex?(background_hex)), accent: color_scale.hex)
   end
 
   def css_variables
@@ -358,16 +357,16 @@ class Branding < ApplicationRecord
     logo.variant(resize_to_fill: [ size, size ], format: :png)
   end
 
-  def brand_600_meets_contrast_minimum = validate_contrast(:brand_600)
+  def accent_hex_meets_contrast_minimum = validate_contrast(:accent_hex)
 
-  def brand_background_meets_contrast_minimum = validate_contrast(:brand_background)
+  def background_hex_meets_contrast_minimum = validate_contrast(:background_hex)
 
-  def brand_600_stands_out_on_background
-    return unless hex?(brand_600)
-    return if brand_background.present? && !hex?(brand_background)
-    return if Tones.new(role: :brand_600, background: brand_background).stands_out?(brand_600)
+  def accent_hex_stands_out_on_background
+    return unless hex?(accent_hex)
+    return if background_hex.present? && !hex?(background_hex)
+    return if Tones.new(role: :accent_hex, background: background_hex).stands_out?(accent_hex)
 
-    errors.add(:brand_600, STANDS_OUT_MESSAGE)
+    errors.add(:accent_hex, STANDS_OUT_MESSAGE)
   end
 
   def panel_color_meets_contrast_minimum
@@ -377,11 +376,11 @@ class Branding < ApplicationRecord
     errors.add(:panel_color, CONTRAST_MESSAGE)
   end
 
-  def brand_background_separates_card
-    return unless hex?(brand_background)
-    return if Tones.new(role: :brand_background).separates_card?(brand_background)
+  def background_hex_separates_card
+    return unless hex?(background_hex)
+    return if Tones.new(role: :background_hex).separates_card?(background_hex)
 
-    errors.add(:brand_background, INVISIBLE_CARDS_MESSAGE)
+    errors.add(:background_hex, INVISIBLE_CARDS_MESSAGE)
   end
 
   def validate_contrast(attribute)

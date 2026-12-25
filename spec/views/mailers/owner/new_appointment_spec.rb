@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Views::Mailers::Owner::NewAppointment, type: :component do
   it "bands the establishment's brand color with the initial" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Alves")
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas")
@@ -22,7 +22,7 @@ RSpec.describe Views::Mailers::Owner::NewAppointment, type: :component do
 
   it "titles the band and subtitles it with the client and owner's first names" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Alves")
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas")
@@ -39,7 +39,7 @@ RSpec.describe Views::Mailers::Owner::NewAppointment, type: :component do
 
   it "shows the four card lines with the appointment's details" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Alves")
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas")
@@ -61,7 +61,7 @@ RSpec.describe Views::Mailers::Owner::NewAppointment, type: :component do
 
   it "opens the appointment's day on the owner agenda" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Alves")
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas")
@@ -78,7 +78,7 @@ RSpec.describe Views::Mailers::Owner::NewAppointment, type: :component do
 
   it "calls the client on WhatsApp from the secondary button" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Alves")
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas")
@@ -95,7 +95,7 @@ RSpec.describe Views::Mailers::Owner::NewAppointment, type: :component do
 
   it "notes that the slot is already blocked on the agenda" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Alves")
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas")
@@ -110,7 +110,7 @@ RSpec.describe Views::Mailers::Owner::NewAppointment, type: :component do
 
   it "explains in the footer that this is recurring, per booked slot" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Alves")
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas")
@@ -126,7 +126,7 @@ RSpec.describe Views::Mailers::Owner::NewAppointment, type: :component do
 
   it "shows the establishment's logo instead of its initial when there is one" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = create(:branding, :with_logo, tenant: tenant, brand_600: "#8E4B6B")
+    branding = create(:branding, :with_logo, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Alves")
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas")
@@ -142,11 +142,11 @@ RSpec.describe Views::Mailers::Owner::NewAppointment, type: :component do
 
   it "keeps another establishment's brand color and owner out" do
     ze_tenant = create(:tenant, name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
-    create(:branding, tenant: ze_tenant, brand_600: "#16324A")
+    create(:branding, tenant: ze_tenant, accent_hex: "#16324A")
     create(:user, tenant: ze_tenant, name: "Zélia Souza")
 
     mary_tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    mary_branding = build(:branding, tenant: mary_tenant, brand_600: "#8E4B6B")
+    mary_branding = build(:branding, tenant: mary_tenant, accent_hex: "#8E4B6B")
     mary_owner = build(:user, tenant: mary_tenant, name: "Mary Alves")
     mary_professional = create(:professional, tenant: mary_tenant)
     mary_service = create(:service, tenant: mary_tenant, name: "Design de sobrancelhas")
@@ -164,7 +164,7 @@ RSpec.describe Views::Mailers::Owner::NewAppointment, type: :component do
 
   it "previews with the service and the client's phone" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Alves")
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas")
@@ -180,7 +180,7 @@ RSpec.describe Views::Mailers::Owner::NewAppointment, type: :component do
 
   it "spaces the buttons, the divider and the footer as drawn" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Alves")
     appointment = create(:appointment, tenant: tenant)
 

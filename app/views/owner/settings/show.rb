@@ -133,8 +133,8 @@ class Views::Owner::Settings::Show < Views::Base
 
   def render_chips
     span(class: CHIPS_CLASS) do
-      render Components::ColorChip.new(attribute: :brand_background, size: :large, data: { chip: "background" }) if @branding.brand_background.present?
-      render Components::ColorChip.new(attribute: :brand_600, size: :large, data: { chip: "accent" })
+      render Components::ColorChip.new(attribute: :background_hex, size: :large, data: { chip: "background" }) if @branding.background_hex.present?
+      render Components::ColorChip.new(attribute: :accent_hex, size: :large, data: { chip: "accent" })
     end
   end
 
@@ -151,13 +151,13 @@ class Views::Owner::Settings::Show < Views::Base
   def logo_summary = @tenant.branded? ? LOGO_UPLOADED : LOGO_INITIAL
 
   def colors_summary
-    [ background_summary, "#{ACCENT_PREFIX} #{@branding.brand_600.upcase}" ].join(" · ")
+    [ background_summary, "#{ACCENT_PREFIX} #{@branding.accent_hex.upcase}" ].join(" · ")
   end
 
   def background_summary
-    return NEUTRAL_BACKGROUND if @branding.brand_background.blank?
+    return NEUTRAL_BACKGROUND if @branding.background_hex.blank?
 
-    "#{BACKGROUND_PREFIX} #{@branding.brand_background.upcase}"
+    "#{BACKGROUND_PREFIX} #{@branding.background_hex.upcase}"
   end
 
   def panel_summary = @branding.panel_color.present? ? PANEL_CUSTOM : PANEL_FOLLOWING

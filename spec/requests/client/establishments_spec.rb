@@ -30,7 +30,7 @@ RSpec.describe "Public establishment showcase", type: :request do
   end
 
   it "applies the establishment brand logo and color" do
-    branding = create(:branding, :with_logo, tenant: tenant, brand_600: "#1D4ED8")
+    branding = create(:branding, :with_logo, tenant: tenant, accent_hex: "#1D4ED8")
     create(:service, tenant: tenant, name: "Corte feminino")
     host! "#{tenant.subdomain}.zubio.com.br"
 

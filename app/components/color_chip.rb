@@ -1,8 +1,8 @@
 class Components::ColorChip < Components::Base
   FILLS = {
-    brand_600: "bg-(--theme-accent) text-(--theme-accent)",
+    accent_hex: "bg-(--theme-accent) text-(--theme-accent)",
     brand_secondary_600: "bg-secondary-600 text-secondary-600",
-    brand_background: "bg-(--theme-bg) text-(--theme-bg)",
+    background_hex: "bg-(--theme-bg) text-(--theme-bg)",
     panel_color: "bg-(--panel) text-(--panel)"
   }.freeze
   SIZES = {

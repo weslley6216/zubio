@@ -32,7 +32,7 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
   %w[light dark].each do |scheme|
     it "paints the price pill in the light pair of the brand, in #{scheme}" do
       tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
-      branding = create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+      branding = create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
       create(:service, tenant: tenant, name: "Design de sobrancelhas", price_cents: 6_000)
       emulate_phone
       emulate_color_scheme(scheme)
@@ -47,7 +47,7 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
 
   it "draws a disabled service on a dashed, faded card and an active one on a solid white card" do
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     create(:service, tenant: tenant, name: "Design de sobrancelhas")
     create(:service, tenant: tenant, name: "Micropigmentação", active: false)
     emulate_phone
@@ -105,7 +105,7 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
   %w[light dark].each do |scheme|
     it "paints the active situation pill in the brand soft pair on the desktop, in #{scheme}" do
       tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
-      branding = create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+      branding = create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
       create(:service, tenant: tenant, name: "Design de sobrancelhas", price_cents: 6_000)
       emulate_color_scheme(scheme)
       emulate_desktop_screen(width: 1280)

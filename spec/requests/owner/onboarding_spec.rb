@@ -4,7 +4,7 @@ RSpec.describe "Owner onboarding", type: :request do
   let(:answers) do
     {
       tenant: { name: "Barbearia do Zé" },
-      branding: { brand_600: "#2F6FED" },
+      branding: { accent_hex: "#2F6FED" },
       services: [ { name: "Corte", duration_minutes: "45", price: "90,00" } ],
       working_hours: { weekdays: %w[2 3], opens_at: "09:00", closes_at: "18:00" }
     }
@@ -124,8 +124,8 @@ RSpec.describe "Owner onboarding", type: :request do
       get owner_onboarding_path
 
       root = Nokogiri::HTML5(response.body).at_css(%([data-controller~="onboarding"]))
-      expect(root["data-preview-bg"]).to eq(Branding::Palette::STARTING.fetch(:brand_background))
-      expect(root["data-preview-accent"]).to eq(Branding::Palette::STARTING.fetch(:brand_600))
+      expect(root["data-preview-bg"]).to eq(Branding::Palette::STARTING.fetch(:background_hex))
+      expect(root["data-preview-accent"]).to eq(Branding::Palette::STARTING.fetch(:accent_hex))
     end
 
     it "opens the colors question with the starting pair already selected" do
@@ -134,8 +134,8 @@ RSpec.describe "Owner onboarding", type: :request do
 
       get owner_onboarding_path
 
-      expect(response.body).to include(%(value="#{Branding::Palette::STARTING.fetch(:brand_background)}" checked))
-      expect(response.body).to include(%(value="#{Branding::Palette::STARTING.fetch(:brand_600)}" checked))
+      expect(response.body).to include(%(value="#{Branding::Palette::STARTING.fetch(:background_hex)}" checked))
+      expect(response.body).to include(%(value="#{Branding::Palette::STARTING.fetch(:accent_hex)}" checked))
     end
 
     it "fills the schedule with the 09:00 to 18:00 starting point on the first visit" do
@@ -195,9 +195,9 @@ RSpec.describe "Owner onboarding", type: :request do
 
     it "opens on its own accent, never on another tenant's" do
       other_tenant = create(:tenant, :onboarding)
-      create(:branding, tenant: other_tenant, brand_600: "#0F766E")
+      create(:branding, tenant: other_tenant, accent_hex: "#0F766E")
       tenant = create(:tenant, :onboarding)
-      create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+      create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
       sign_in_owner(create(:user, :with_professional, tenant: tenant))
 
       get owner_onboarding_path
@@ -232,7 +232,7 @@ RSpec.describe "Owner onboarding", type: :request do
         content_type: "image/png"
       )
 
-      post owner_onboarding_path, params: answers.merge(tenant: { name: "" }, branding: { brand_600: "#2F6FED", logo: blob.signed_id })
+      post owner_onboarding_path, params: answers.merge(tenant: { name: "" }, branding: { accent_hex: "#2F6FED", logo: blob.signed_id })
 
       document = Nokogiri::HTML5(response.body)
       expect(response).to have_http_status(:unprocessable_content)
@@ -246,7 +246,7 @@ RSpec.describe "Owner onboarding", type: :request do
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
 
       post owner_onboarding_path, params: answers.merge(
-        branding: { brand_600: "not-a-hex" },
+        branding: { accent_hex: "not-a-hex" },
         services: [ { name: "Corte", duration_minutes: "", price: "90,00" } ]
       )
 
@@ -417,7 +417,7 @@ RSpec.describe "Owner onboarding", type: :request do
       tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
 
-      post owner_onboarding_path, params: answers.merge(branding: { brand_600: "not-a-hex" })
+      post owner_onboarding_path, params: answers.merge(branding: { accent_hex: "not-a-hex" })
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(%(data-onboarding-open-value="colors"))
@@ -428,7 +428,7 @@ RSpec.describe "Owner onboarding", type: :request do
       tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
 
-      post owner_onboarding_path, params: answers.merge(tenant: { name: "" }, branding: { brand_600: "not-a-hex" })
+      post owner_onboarding_path, params: answers.merge(tenant: { name: "" }, branding: { accent_hex: "not-a-hex" })
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(%(data-onboarding-open-value="name"))
@@ -440,13 +440,13 @@ RSpec.describe "Owner onboarding", type: :request do
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
 
       post owner_onboarding_path, params: answers.merge(
-        branding: { brand_background: Branding::Palette::STARTING.fetch(:brand_background), brand_600: Branding::Palette::STARTING.fetch(:brand_600) }
+        branding: { background_hex: Branding::Palette::STARTING.fetch(:background_hex), accent_hex: Branding::Palette::STARTING.fetch(:accent_hex) }
       )
 
       expect(tenant.reload.onboarding_completed?).to be(true)
       ActsAsTenant.with_tenant(tenant) do
-        expect(tenant.branding.brand_background).to eq(Branding::Palette::STARTING.fetch(:brand_background))
-        expect(tenant.branding.brand_600).to eq(Branding::Palette::STARTING.fetch(:brand_600))
+        expect(tenant.branding.background_hex).to eq(Branding::Palette::STARTING.fetch(:background_hex))
+        expect(tenant.branding.accent_hex).to eq(Branding::Palette::STARTING.fetch(:accent_hex))
       end
     end
 
@@ -455,7 +455,7 @@ RSpec.describe "Owner onboarding", type: :request do
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
 
       post owner_onboarding_path, params: answers.merge(
-        branding: { brand_background: "#16324A", brand_600: "custom", brand_600_custom: "#1E3A55" }
+        branding: { background_hex: "#16324A", accent_hex: "custom", accent_hex_custom: "#1E3A55" }
       )
 
       expect(response).to have_http_status(:unprocessable_content)
@@ -469,7 +469,7 @@ RSpec.describe "Owner onboarding", type: :request do
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
       pdf = Rack::Test::UploadedFile.new(StringIO.new("%PDF-1.4 fake pdf content"), "application/pdf", original_filename: "logo.pdf")
 
-      post owner_onboarding_path, params: answers.merge(branding: { brand_600: "#2F6FED", logo: pdf })
+      post owner_onboarding_path, params: answers.merge(branding: { accent_hex: "#2F6FED", logo: pdf })
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(%(data-onboarding-open-value="logo"))
@@ -481,7 +481,7 @@ RSpec.describe "Owner onboarding", type: :request do
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
       fake_png = Rack::Test::UploadedFile.new(StringIO.new("not an image"), "image/png", original_filename: "logo.png")
 
-      post owner_onboarding_path, params: answers.merge(branding: { brand_600: "#2F6FED", logo: fake_png })
+      post owner_onboarding_path, params: answers.merge(branding: { accent_hex: "#2F6FED", logo: fake_png })
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(%(data-onboarding-open-value="logo"))
@@ -498,7 +498,7 @@ RSpec.describe "Owner onboarding", type: :request do
         identify: false
       )
 
-      post owner_onboarding_path, params: answers.merge(branding: { brand_600: "#2F6FED", logo: blob.signed_id })
+      post owner_onboarding_path, params: answers.merge(branding: { accent_hex: "#2F6FED", logo: blob.signed_id })
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(%(data-onboarding-open-value="logo"))
@@ -515,7 +515,7 @@ RSpec.describe "Owner onboarding", type: :request do
         content_type: "image/png"
       )
 
-      post owner_onboarding_path, params: answers.merge(branding: { brand_600: "#2F6FED", logo: blob.signed_id })
+      post owner_onboarding_path, params: answers.merge(branding: { accent_hex: "#2F6FED", logo: blob.signed_id })
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(%(data-onboarding-open-value="logo"))
@@ -532,7 +532,7 @@ RSpec.describe "Owner onboarding", type: :request do
         content_type: "image/png"
       )
 
-      post owner_onboarding_path, params: answers.merge(branding: { brand_600: "#2F6FED", logo: blob.signed_id })
+      post owner_onboarding_path, params: answers.merge(branding: { accent_hex: "#2F6FED", logo: blob.signed_id })
 
       expect(tenant.reload.onboarding_completed?).to be(true)
     end

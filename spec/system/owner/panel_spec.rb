@@ -43,7 +43,7 @@ RSpec.describe "Owner panel", type: :system, js: true do
   %w[light dark].each do |scheme|
     it "keeps the link icon and the agenda link legible over the cards in #{scheme}" do
       tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-      create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+      create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
       emulate_desktop_screen(width: 1280, height: 900)
       emulate_color_scheme(scheme)
 

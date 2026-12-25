@@ -55,7 +55,7 @@ RSpec.describe "Owner session", type: :request do
     end
 
     it "renders no platform chrome on the tenant's own host" do
-      branding = create(:branding, tenant: tenant, brand_600: "#4F46E5")
+      branding = create(:branding, tenant: tenant, accent_hex: "#4F46E5")
 
       get new_owner_session_path
 
@@ -65,8 +65,8 @@ RSpec.describe "Owner session", type: :request do
 
     it "renders the brand of the tenant in the host and nothing of another tenant" do
       other_tenant = create(:tenant, subdomain: "salon-b", name: "Barbearia do Zé")
-      branding = create(:branding, tenant: tenant, brand_600: "#4F46E5")
-      other_branding = create(:branding, tenant: other_tenant, brand_600: "#DC2626")
+      branding = create(:branding, tenant: tenant, accent_hex: "#4F46E5")
+      other_branding = create(:branding, tenant: other_tenant, accent_hex: "#DC2626")
 
       get new_owner_session_path
 
@@ -78,7 +78,7 @@ RSpec.describe "Owner session", type: :request do
 
     it "renders the brand mark, the panel title and the establishment name" do
       mary = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombracelhas")
-      create(:branding, tenant: mary, brand_600: "#8E4B6B")
+      create(:branding, tenant: mary, accent_hex: "#8E4B6B")
       host! "mary-sombracelhas.zubio.com.br"
 
       get new_owner_session_path
@@ -174,8 +174,8 @@ RSpec.describe "Owner session", type: :request do
 
     it "does not leak another tenant's data when the same email fails on this host" do
       other_tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-      branding = create(:branding, tenant: tenant, brand_600: "#4F46E5")
-      other_branding = create(:branding, tenant: other_tenant, brand_600: "#DC2626")
+      branding = create(:branding, tenant: tenant, accent_hex: "#4F46E5")
+      other_branding = create(:branding, tenant: other_tenant, accent_hex: "#DC2626")
       create(:user, tenant: other_tenant, email: "owner@example.com", password: "s3cr3t123")
       create(:user, tenant: tenant, email: "owner@example.com", password: "s3cr3t123")
 
