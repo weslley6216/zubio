@@ -8,8 +8,9 @@ class Components::Owner::AuthFrame < Components::Base
   FLASH_CLASS = "grid gap-2".freeze
   BRAND_COLUMN_CLASS = "flex flex-col items-center gap-[14px] text-center".freeze
   MAIL_EMBLEM_CLASS = "grid h-16 w-16 flex-none place-items-center rounded-full bg-surface-3".freeze
-  MAIL_ICON_CLASS = "h-[30px] w-[30px] text-brand-600".freeze
-  HEADING_BLOCK_CLASS = "flex flex-col gap-1".freeze
+  MAIL_ICON_CLASS = "h-[30px] w-[30px] text-brand-ink".freeze
+  HEADING_BLOCK_CLASS = "flex flex-col".freeze
+  HEADING_GAPS = { brand: "gap-1", mail: "gap-1.5" }.freeze
   HEADING_CLASS = "text-[24px] leading-[normal] font-extrabold tracking-[-0.02em] text-ink".freeze
   SUBTITLE_CLASS = "text-[14px] leading-[1.5] text-pretty text-ink-muted".freeze
   FOOTER_CLASS = "px-6 pb-7 text-center text-[13px] leading-[1.55] text-ink-muted".freeze
@@ -32,7 +33,7 @@ class Components::Owner::AuthFrame < Components::Base
     div(class: FRAME_CLASS) do
       render_topbar if @back
       div(class: CONTENT_CLASS) do
-        render Components::FlashBanner.new(container_class: FLASH_CLASS)
+        render Components::FlashBanner.new(container_class: FLASH_CLASS, variant: :card)
         render_brand_column
         yield if block
       end
@@ -52,7 +53,7 @@ class Components::Owner::AuthFrame < Components::Base
   def render_brand_column
     div(class: BRAND_COLUMN_CLASS) do
       render_emblem
-      div(class: HEADING_BLOCK_CLASS) do
+      div(class: "#{HEADING_BLOCK_CLASS} #{HEADING_GAPS.fetch(@emblem)}") do
         h1(class: HEADING_CLASS) { @title }
         span(class: SUBTITLE_CLASS) { @subtitle } if @subtitle
       end

@@ -39,7 +39,7 @@ RSpec.describe "Owner session", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("E-mail ou senha inválidos.")
-      expect(response.body).to include(%(class="#{Components::Alert::FRAME_CLASS} border-danger"))
+      expect(response.body).to include(%(class="#{Components::Alert::VARIANTS.dig(:card, :frame)} border-danger"))
       expect(response.body).to include("text-danger")
     end
 

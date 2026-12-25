@@ -2,7 +2,7 @@ class Views::Owner::PasswordResets::Sent < Views::Base
   CONFIRMATION = "Se houver uma conta com esse e-mail neste estabelecimento, enviamos o link para escolher uma nova senha.".freeze
   BOX_CLASS = "flex flex-col gap-0.5 rounded-xl border border-line bg-surface px-4 py-3.5".freeze
   BOX_LABEL_CLASS = "text-[12px] leading-[normal] text-ink-muted".freeze
-  BOX_EMAIL_CLASS = "text-[14px] leading-[normal] font-bold text-ink".freeze
+  BOX_EMAIL_CLASS = "wrap-anywhere text-[14px] leading-[normal] font-bold text-ink".freeze
   HINT_CLASS = "text-center text-[13px] leading-[1.55] text-ink-muted".freeze
   RESEND_CLASS = "min-h-[46px] w-full rounded-[10px] border border-line-strong bg-surface text-[14px] leading-[normal] font-bold text-ink".freeze
   RESEND_HINT = "O link vale por 2 horas. Não chegou? Olhe o spam ou".freeze

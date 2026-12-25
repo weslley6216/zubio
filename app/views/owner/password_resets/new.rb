@@ -15,7 +15,7 @@ class Views::Owner::PasswordResets::New < Views::Base
           form_with(url: owner_password_reset_path, method: :post, class: "contents") do |form|
             div(class: FIELD_CLASS) do
               form.label :email, "E-mail", class: LABEL_CLASS
-              form.email_field :email, required: true, class: EMAIL_CONTROL_CLASS
+              form.email_field :email, required: true, class: BRAND_EMAIL_CONTROL_CLASS
             end
             form.button "Enviar o link", class: SUBMIT_CLASS
           end
