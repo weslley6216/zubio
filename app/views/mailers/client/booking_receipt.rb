@@ -96,22 +96,14 @@ class Views::Mailers::Client::BookingReceipt < Views::Mailers::Base
   def card_table_style = "background:#{tok('card')};border-radius:16px;"
 
   def render_detail_rows
-    render_detail_row(WHEN_LABEL, labels.when_label)
-    render_divider
-    render_detail_row(SERVICE_LABEL, @appointment.service.name)
-    render_divider
-    render_detail_row(DURATION_LABEL, labels.compact_duration_label)
-    render_divider
-    render_detail_row(PRICE_LABEL, labels.price_label)
-  end
+    pairs = [
+      [ WHEN_LABEL, labels.when_label ],
+      [ SERVICE_LABEL, @appointment.service.name ],
+      [ DURATION_LABEL, labels.compact_duration_label ],
+      [ PRICE_LABEL, labels.price_label ]
+    ]
 
-  def render_detail_row(caption, text)
-    table(**TABLE_ATTRS, width: "100%") do
-      tr do
-        td(style: row_label_style) { caption }
-        td(style: row_value_style) { text }
-      end
-    end
+    render_definition_rows(pairs, label_style: row_label_style, value_style: row_value_style, divider_style: row_divider_style)
   end
 
   def row_label_style
@@ -121,8 +113,6 @@ class Views::Mailers::Client::BookingReceipt < Views::Mailers::Base
   def row_value_style
     "font-size:15px;font-weight:700;color:#{tok('on-card')};vertical-align:baseline;font-variant-numeric:tabular-nums;"
   end
-
-  def render_divider = div(style: row_divider_style)
 
   def row_divider_style = "height:1px;background:#{tok('card-line')};margin:14px 0;"
 
