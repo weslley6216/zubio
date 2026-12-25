@@ -181,14 +181,14 @@ RSpec.describe OwnerMailer, type: :mailer do
   end
 
   describe "#new_appointment" do
-    let(:tenant) { create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora") }
-    let(:owner) { create(:user, tenant: tenant, name: "Ana Lima", email: "ana@example.com", role: "owner") }
+    let(:tenant) { create(:tenant, subdomain: "mary-sombrancelhas", name: "Mary Sombracelhas") }
+    let(:owner) { create(:user, tenant: tenant, name: "Mary Alves", email: "mary@example.com", role: "owner") }
     let(:appointment) do
       professional = create(:professional, tenant: tenant)
       service = create(:service, tenant: tenant, name: "Design de sobrancelhas")
-      client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro", phone: "11988771234")
+      client = create(:client, tenant: tenant, name: "Ana Paula Souza", phone: "11987654321")
       create(:appointment, tenant: tenant, professional: professional, service: service, client: client,
-        starts_at: Time.zone.local(2026, 11, 10, 9, 0))
+        starts_at: Time.zone.local(2026, 9, 8, 9, 45))
     end
 
     it "is addressed to the establishment's owner" do
@@ -196,65 +196,60 @@ RSpec.describe OwnerMailer, type: :mailer do
 
       mail = described_class.new_appointment(tenant.id, appointment.id)
 
-      expect(mail.to).to eq([ "ana@example.com" ])
+      expect(mail.to).to eq([ "mary@example.com" ])
     end
 
-    it "names the client and her phone number" do
+    it "comes from Zubio, never the tenant" do
       owner
 
       mail = described_class.new_appointment(tenant.id, appointment.id)
 
-      expect(mail.body.to_s).to include("Ana Paula Ribeiro")
-      expect(mail.body.to_s).to include("11988771234")
+      expect(mail[:from].display_names).to eq([ "Zubio" ])
+      expect(mail.from).to eq([ "no-reply@zubio.com.br" ])
     end
 
-    it "carries the day and time of the appointment" do
+    it "is delivered as HTML with a plain-text alternative" do
       owner
 
       mail = described_class.new_appointment(tenant.id, appointment.id)
 
-      expect(mail.body.to_s).to include("10/11/2026")
-      expect(mail.body.to_s).to include("09:00")
+      expect(mail.mime_type).to eq("multipart/alternative")
+      expect(mail.parts.map(&:mime_type)).to eq([ "text/plain", "text/html" ])
     end
 
-    it "names the booked service" do
+    it "names the client's first name and when, in the subject" do
       owner
 
       mail = described_class.new_appointment(tenant.id, appointment.id)
 
-      expect(mail.body.to_s).to include("Design de sobrancelhas")
+      expect(mail.subject).to eq("Novo agendamento: Ana, ter 8 set às 09:45")
     end
 
-    it "greets the owner by name" do
+    it "carries the appointment's details, buttons and note, in the HTML part" do
       owner
 
       mail = described_class.new_appointment(tenant.id, appointment.id)
+      html = mail.html_part.decoded
 
-      expect(mail.body.to_s).to include("Ana Lima")
+      expect(html).to include("Novo agendamento")
+      expect(html).to include("Ana marcou pela sua página, Mary.")
+      expect(html).to include("Ana Paula Souza")
+      expect(html).to include("(11) 98765-4321")
+      expect(html).to include("Abrir na agenda")
+      expect(html).to include("Chamar no WhatsApp")
+      expect(html).to include("O horário já está bloqueado na sua agenda. Para desmarcar, use o painel.")
+      expect(html).to include("mary-sombrancelhas.zubio.com.br/owner/appointments/#{appointment.id}")
     end
 
-    it "does not name the client in the subject" do
+    it "greets the owner with the formatted phone and the agenda link, in the plain-text part" do
       owner
 
       mail = described_class.new_appointment(tenant.id, appointment.id)
+      text = mail.text_part.decoded
 
-      expect(mail.subject).to eq("Novo agendamento")
-    end
-
-    it "is delivered as plain text" do
-      owner
-
-      mail = described_class.new_appointment(tenant.id, appointment.id)
-
-      expect(mail.mime_type).to eq("text/plain")
-    end
-
-    it "points to the owner agenda on the establishment's host" do
-      owner
-
-      mail = described_class.new_appointment(tenant.id, appointment.id)
-
-      expect(mail.body.to_s).to include("estudio-aurora.zubio.com.br/owner/appointments")
+      expect(text).to include("Mary Alves")
+      expect(text).to include("(11) 98765-4321")
+      expect(text).to include("mary-sombrancelhas.zubio.com.br/owner/appointments/#{appointment.id}")
     end
 
     it "addresses only the appointment tenant's owner, never another tenant's" do
@@ -264,7 +259,7 @@ RSpec.describe OwnerMailer, type: :mailer do
 
       mail = described_class.new_appointment(tenant.id, appointment.id)
 
-      expect(mail.to).to eq([ "ana@example.com" ])
+      expect(mail.to).to eq([ "mary@example.com" ])
     end
 
     it "cannot be built from an appointment id outside the given tenant" do
@@ -274,6 +269,17 @@ RSpec.describe OwnerMailer, type: :mailer do
 
       expect { described_class.new_appointment(tenant.id, ze_appointment.id).message }
         .to raise_error(ActiveRecord::RecordNotFound)
+    end
+
+    it "keeps another establishment's owner out of the HTML" do
+      ze = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      create(:user, tenant: ze, name: "Zélia Souza", email: "ze@example.com", role: "owner")
+      owner
+
+      mail = described_class.new_appointment(tenant.id, appointment.id)
+
+      expect(mail.html_part.decoded).to include("Mary")
+      expect(mail.html_part.decoded).not_to include("Zélia")
     end
   end
 
