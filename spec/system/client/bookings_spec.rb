@@ -68,7 +68,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     (0..6).each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
     third_day = Date.current + 2
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service)}"
-    page.execute_script("document.querySelector('[data-day-selector]').scrollLeft = 40")
+    scroll_day_strip(40)
     scroll_before = page.evaluate_script("document.querySelector('[data-day-selector]').scrollLeft")
 
     find("[data-day='#{third_day.iso8601}']").trigger("click")
@@ -139,7 +139,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     (0..6).each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
     last_day = Date.current + 13
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service)}"
-    page.execute_script("document.querySelector('[data-day-selector]').scrollLeft = 10000")
+    scroll_day_strip(10000)
 
     find("[data-day='#{last_day.iso8601}']").click
 
@@ -649,7 +649,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     (0..6).each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service)}"
 
-    page.execute_script("document.querySelector('[data-day-selector]').scrollLeft = 10000")
+    scroll_day_strip(10000)
 
     expect(page).to have_css("[data-day-strip-overflow-target='backward']")
     expect(page).to have_css("[data-day-strip-overflow-target='forward']", visible: :hidden)
@@ -676,7 +676,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     service = create(:service, tenant: tenant, duration_minutes: 60)
     (0..6).each { |weekday| create(:working_hour, tenant: tenant, professional: professional, weekday: weekday, opens_at: "09:00", closes_at: "18:00") }
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service)}"
-    page.execute_script("const scroller = document.querySelector('[data-day-selector]'); scroller.scrollLeft = scroller.clientWidth")
+    scroll_day_strip("strip.clientWidth")
     expect(page).to have_css("[data-day-strip-overflow-target='backward']")
 
     edges = page.evaluate_script(<<~JS)
