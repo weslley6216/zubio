@@ -20,7 +20,7 @@ class ClientMailer < ApplicationMailer
     labels = Appointment::Labels.new(appointment)
 
     <<~TEXT
-      Olá, #{client.name.split.first}!
+      Olá, #{client.first_name}!
 
       Seu horário está confirmado. #{tenant.name}:
 

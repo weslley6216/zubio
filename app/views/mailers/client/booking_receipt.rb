@@ -56,7 +56,7 @@ class Views::Mailers::Client::BookingReceipt < Views::Mailers::Base
   def subtitle_style = "font-size:14px;color:#{tok('on-bg-muted')};margin-top:5px;"
 
   def subtitle
-    Kernel.format(SUBTITLE, professional: @appointment.professional.display_name.split.first, client: @appointment.client.name.split.first)
+    Kernel.format(SUBTITLE, professional: @appointment.professional.display_name.split.first, client: @appointment.client.first_name)
   end
 
   def render_band_chip
