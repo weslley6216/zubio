@@ -80,7 +80,7 @@ class Views::Client::Bookings::Receipt < Views::Base
   end
 
   def subtitle
-    Kernel.format(SUBTITLE, professional: @professional.display_name.split.first, client: @appointment.client.name.split.first)
+    Kernel.format(SUBTITLE, professional: @professional.display_name.split.first, client: @appointment.client.first_name)
   end
 
   def render_detail_card

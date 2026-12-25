@@ -16,6 +16,11 @@ class Appointment::Labels
     "#{self.class.day_label(@appointment.starts_at.to_date)} · #{@appointment.starts_at.strftime("%H:%M")}"
   end
 
+  def subject_when
+    date = @appointment.starts_at.to_date
+    "#{WEEKDAY_ABBR[date.wday].downcase} #{date.day} #{MONTH_ABBR[date.month - 1]} às #{@appointment.starts_at.strftime("%H:%M")}"
+  end
+
   def compact_duration_label
     "#{::Service::Duration.compact_label(@appointment.service.duration_minutes)} · termina #{@appointment.ends_at.strftime("%H:%M")}"
   end

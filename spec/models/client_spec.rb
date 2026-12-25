@@ -124,6 +124,14 @@ RSpec.describe Client, type: :model do
     end
   end
 
+  describe "#first_name" do
+    it "takes the first token of the name" do
+      client = build(:client, name: "Ana Paula Souza")
+
+      expect(client.first_name).to eq("Ana")
+    end
+  end
+
   describe "#tel_href" do
     it "builds a call link with the country code" do
       client = build(:client, phone: "11988771234")

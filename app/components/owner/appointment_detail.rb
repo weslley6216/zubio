@@ -163,7 +163,7 @@ class Components::Owner::AppointmentDetail < Components::Base
     div(class: "mt-auto flex flex-col gap-2.5", data: { controller: "dialog" }) do
       button(type: "button", data: { action: "dialog#open" },
         class: "min-h-[46px] rounded-[10px] border border-danger bg-surface text-[14px] font-bold text-danger lg:rounded-xl lg:text-[15px] lg:font-extrabold") { CANCEL_LABEL }
-      span(class: "text-center text-[12px] leading-[1.5] text-ink-subtle lg:text-left") { Kernel.format(CANCEL_NOTE, name: @appointment.client.name.split.first) }
+      span(class: "text-center text-[12px] leading-[1.5] text-ink-subtle lg:text-left") { Kernel.format(CANCEL_NOTE, name: @appointment.client.first_name) }
       render_sheet
     end
   end

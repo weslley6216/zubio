@@ -35,4 +35,16 @@ class Views::Mailers::Base < Views::Base
       tr { td(align: "center", style: OUTER_CELL_STYLE) { render_message } }
     end
   end
+
+  def render_definition_rows(pairs, label_style:, value_style:, divider_style:)
+    table(**TABLE_ATTRS, width: "100%") do
+      pairs.each_with_index do |(caption, text), index|
+        tr { td(colspan: 2) { div(style: divider_style) } } if index.positive?
+        tr do
+          td(style: label_style) { caption }
+          td(style: value_style) { text }
+        end
+      end
+    end
+  end
 end

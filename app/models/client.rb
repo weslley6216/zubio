@@ -66,6 +66,8 @@ class Client < ApplicationRecord
 
   def phone_display = self.class.phone_display(phone)
 
+  def first_name = name.split.first
+
   def tel_href = "tel:+#{COUNTRY_CODE}#{phone}"
 
   def whatsapp_url = "https://wa.me/#{COUNTRY_CODE}#{phone}"

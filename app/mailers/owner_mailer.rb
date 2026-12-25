@@ -47,12 +47,10 @@ class OwnerMailer < ApplicationMailer
       appointment = Appointment.find(appointment_id)
       owner = User.owner.first
 
-      mail(
-        to: owner.email,
-        subject: "Novo agendamento",
-        body: new_appointment_body(tenant, owner, appointment),
-        content_type: "text/plain"
-      )
+      mail(from: owner_from, to: owner.email, subject: new_appointment_subject(appointment)) do |format|
+        format.text { render plain: new_appointment_body(tenant, owner, appointment) }
+        format.html { render Views::Mailers::Owner::NewAppointment.new(tenant: tenant, branding: tenant.branding_or_default, owner: owner, appointment: appointment) }
+      end
     end
   end
 
@@ -69,6 +67,10 @@ class OwnerMailer < ApplicationMailer
   private
 
   def owner_from = email_address_with_name(self.class.default_params[:from], "Zubio")
+
+  def new_appointment_subject(appointment)
+    "Novo agendamento: #{appointment.client.first_name}, #{Appointment::Labels.new(appointment).subject_when}"
+  end
 
   def login_links_body(targets)
     links = targets.map { |target| login_link_line(target) }.join("\n")
@@ -122,11 +124,11 @@ class OwnerMailer < ApplicationMailer
       - Serviço: #{appointment.service.name}
       - Quando: #{appointment.starts_at.strftime("%d/%m/%Y")} às #{appointment.starts_at.strftime("%H:%M")}
       - Cliente: #{client.name}
-      - Telefone: #{client.phone}
+      - Telefone: #{client.phone_display}
 
       Veja no painel do seu estabelecimento:
 
-      #{owner_appointments_url(host: tenant.canonical_host)}
+      #{owner_appointment_url(appointment, host: tenant.canonical_host)}
     TEXT
   end
 
