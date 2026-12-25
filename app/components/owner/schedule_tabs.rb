@@ -15,7 +15,7 @@ class Components::Owner::ScheduleTabs < Components::Base
     }
   }.freeze
   TAB_CLASS = "rounded-full text-[13px] leading-[normal] font-bold".freeze
-  CURRENT_CLASS = "bg-brand-600 text-on-brand".freeze
+  CURRENT_CLASS = "bg-(--theme-accent) text-(--theme-on-accent)".freeze
 
   def initialize(current:, variant: :inline)
     @current = current

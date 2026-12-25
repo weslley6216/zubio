@@ -55,7 +55,7 @@ class Views::Owner::Onboarding::Document < Views::Base
   SERVICE_META_CLASS = "mt-0.5 block text-[12px] leading-[normal] text-ink-muted".freeze
   SERVICE_ACTION_CLASS = "grid h-10 w-10 flex-none place-items-center rounded-[9px] border border-line bg-surface".freeze
   SERVICE_ICON_CLASS = "h-4 w-4".freeze
-  NEW_SERVICE_CARD_CLASS = "grid gap-3 rounded-2xl border-2 border-brand-600 bg-surface p-4 shadow-[0_2px_8px_rgba(44,108,176,0.12)]".freeze
+  NEW_SERVICE_CARD_CLASS = "grid gap-3 rounded-2xl border-2 border-(--theme-accent) bg-surface p-4 shadow-[0_2px_8px_rgba(44,108,176,0.12)]".freeze
   NEW_SERVICE_LABEL_CLASS = "#{SECTION_LABEL} leading-[normal] text-ink-subtle".freeze
   ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-xl border-[1.5px] border-line-strong bg-surface text-[15px] leading-[normal] font-extrabold text-ink".freeze
   SERVICES_HELP_CLASS = "text-[12px] leading-[1.45] text-ink-muted".freeze

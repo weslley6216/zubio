@@ -24,7 +24,7 @@ class Views::Owner::Appointments::New < Views::Base
   MAIN_CLASS = "flex min-w-0 flex-grow flex-col gap-[18px] p-5".freeze
   SECTION_CLASS = "flex min-w-0 flex-col gap-2".freeze
   SECTION_LABEL_CLASS = "text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted".freeze
-  PHONE_FIELD_CLASS = "flex min-h-[48px] items-center gap-2.5 rounded-[10px] border-2 border-brand-600 bg-surface px-3.5".freeze
+  PHONE_FIELD_CLASS = "flex min-h-[48px] items-center gap-2.5 rounded-[10px] border-2 border-(--theme-accent) bg-surface px-3.5".freeze
   PHONE_ICON_CLASS = "h-[18px] w-[18px] flex-none text-ink-subtle".freeze
   PHONE_INPUT_CLASS = "min-w-0 flex-grow bg-transparent text-base font-bold tabular-nums text-ink placeholder:text-ink-subtle placeholder:font-normal focus:outline-none".freeze
   NAME_FIELD_CLASS = "min-h-[46px] w-full rounded-lg border border-line-strong bg-surface px-3 text-base text-ink placeholder:text-ink-subtle".freeze
@@ -40,7 +40,7 @@ class Views::Owner::Appointments::New < Views::Base
   DAY_WEEKDAY_FREE_CLASS = Components::DayPill::WEEKDAY_RESTING
   DAY_NUMBER_CLASS = Components::DayPill::NUMBER
   BUTTON_BAR_CLASS = "px-5 pb-[calc(24px+env(safe-area-inset-bottom,0px))]".freeze
-  BUTTON_CLASS = "min-h-[50px] w-full rounded-xl bg-brand-600 text-[15px] font-extrabold text-on-brand disabled:bg-surface-3 disabled:text-ink-muted".freeze
+  BUTTON_CLASS = "min-h-[50px] w-full rounded-xl bg-(--theme-accent) text-[15px] font-extrabold text-(--theme-on-accent) disabled:bg-surface-3 disabled:text-ink-muted".freeze
 
   def initialize(tenant:, branding:, professional:, services:, service:, published:, days: [], reasons: {}, selected_day: nil, slots: [], taken_slots: [], reason: nil)
     @tenant = tenant

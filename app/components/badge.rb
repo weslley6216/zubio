@@ -3,7 +3,7 @@ class Components::Badge < Components::Base
     accent: "bg-secondary-soft text-secondary-soft-ink",
     muted: "bg-surface-3 text-ink-muted",
     neutral: "border border-line bg-surface-2 text-ink-muted",
-    brand: "bg-brand-soft text-brand-ink",
+    brand: "bg-(--theme-accent-soft) text-(--theme-accent-ink)",
     success: "bg-success-soft text-success",
     danger: "bg-danger-soft text-danger"
   }.freeze

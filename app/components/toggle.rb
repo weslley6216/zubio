@@ -1,5 +1,5 @@
 class Components::Toggle < Components::Base
-  TRACK_CLASS = "relative inline-flex flex-none cursor-pointer rounded-full p-[3px] has-checked:bg-brand-600 before:absolute before:-inset-[9px] before:content-['']".freeze
+  TRACK_CLASS = "relative inline-flex flex-none cursor-pointer rounded-full p-[3px] has-checked:bg-(--theme-accent) before:absolute before:-inset-[9px] before:content-['']".freeze
   THUMB_CLASS = "rounded-full bg-white transition-transform".freeze
   SIZES = {
     regular: { track: "h-8 w-[52px] items-start bg-line", thumb: "h-5 w-5 shadow-[0_1px_2px_rgba(14,26,36,0.2)] peer-checked:translate-x-[26px]" },

@@ -14,7 +14,7 @@ class Components::Owner::Emblem < Components::Base
   }.freeze
   TONES = {
     platform: "bg-zubio text-on-zubio",
-    accent: "bg-brand-accent text-on-brand-accent",
+    accent: "bg-(--theme-accent) text-(--theme-on-accent)",
     card: "bg-(--theme-card) text-(--theme-on-card)",
     panel: "bg-(--panel-emblem) text-(--on-panel-emblem)"
   }.freeze

@@ -503,7 +503,7 @@ export default class extends Controller {
     this.editingRow = row
     row.dataset.editing = "true"
     row.classList.remove("border-line")
-    row.classList.add("border-brand-600", "border-2")
+    row.classList.add("border-(--theme-accent)", "border-2")
     this.cardLabelTarget.textContent = this.editingLabelValue
     this.commitLabelTarget.textContent = this.saveServiceLabelValue
   }
@@ -513,7 +513,7 @@ export default class extends Controller {
     this.#clearDurationError()
     if (!this.editingRow) return
     delete this.editingRow.dataset.editing
-    this.editingRow.classList.remove("border-brand-600", "border-2")
+    this.editingRow.classList.remove("border-(--theme-accent)", "border-2")
     this.editingRow.classList.add("border-line")
     this.editingRow = null
     this.cardLabelTarget.textContent = this.newServiceLabelValue

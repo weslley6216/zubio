@@ -186,7 +186,7 @@ RSpec.describe "Owner schedule exceptions", type: :request do
 
       get owner_schedule_exceptions_path
 
-      expect(response.body).to include("bg-brand-soft")
+      expect(response.body).to include("bg-(--theme-accent-soft)")
       expect(response.body).to include("bg-surface-3")
       expect(response.body).not_to include("demo-")
     end

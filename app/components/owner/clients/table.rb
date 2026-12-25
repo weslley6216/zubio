@@ -3,11 +3,11 @@ class Components::Owner::Clients::Table < Components::Base
 
   COLUMNS_CLASS = "grid grid-cols-[minmax(0,1.4fr)_170px_minmax(0,1fr)_90px_56px] items-center gap-4 px-5 py-3 leading-[normal]".freeze
   HEADER_LABEL_CLASS = "text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted".freeze
-  AVATAR_CLASS = "grid h-[38px] w-[38px] flex-none place-items-center rounded-full bg-brand-soft text-[13px] leading-[normal] font-extrabold text-brand-soft-ink".freeze
+  AVATAR_CLASS = "grid h-[38px] w-[38px] flex-none place-items-center rounded-full bg-(--theme-accent-soft) text-[13px] leading-[normal] font-extrabold text-(--theme-accent-soft-ink)".freeze
   NAME_CLASS = "text-[15px] font-bold text-ink".freeze
   PHONE_CLASS = "text-[14px] text-ink-muted tabular-nums".freeze
   VISITS_CLASS = "text-[14px] font-bold tabular-nums".freeze
-  NEXT_VISIT_CLASS = "text-[14px] font-bold text-brand-soft-ink tabular-nums".freeze
+  NEXT_VISIT_CLASS = "text-[14px] font-bold text-(--theme-accent-soft-ink) tabular-nums".freeze
   LAST_VISIT_CLASS = "text-[14px] text-ink-muted tabular-nums".freeze
 
   def initialize(entries:)

@@ -33,7 +33,7 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
   FORM_CLASS = "grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(14,26,36,0.04)] lg:gap-4 lg:rounded-2xl lg:p-6".freeze
   FIELD_CLASS = "grid gap-1.5".freeze
   CONTROL_CLASS = "h-[46px] w-full min-w-0 rounded-lg border border-line-strong bg-surface px-3 text-base leading-[normal] font-bold tabular-nums text-ink placeholder:font-normal placeholder:text-ink-subtle lg:rounded-[10px] lg:px-3.5".freeze
-  SUBMIT_CLASS = "h-12 w-full cursor-pointer rounded-[10px] bg-brand-600 text-[15px] leading-[normal] font-extrabold text-on-brand lg:h-11 lg:text-[14px] lg:font-bold".freeze
+  SUBMIT_CLASS = "h-12 w-full cursor-pointer rounded-[10px] bg-(--theme-accent) text-[15px] leading-[normal] font-extrabold text-(--theme-on-accent) lg:h-11 lg:text-[14px] lg:font-bold".freeze
   FIELD_LABEL_CLASS = "text-[11px] leading-[normal] font-bold uppercase tracking-[0.06em] text-ink-muted lg:tracking-[0.08em]".freeze
   ATTENDS_ROW_CLASS = "flex items-center justify-between gap-3 rounded-lg border border-line bg-surface-2 px-3.5 py-3 lg:rounded-[10px]".freeze
   ATTENDS_TEXT_CLASS = "text-[14px] leading-[normal] font-bold text-ink".freeze

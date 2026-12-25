@@ -16,7 +16,7 @@ RSpec.describe Views::Owner::Appointments::New, type: :component do
 
     expect(html).to include("bg-surface")
     expect(html).to include("text-ink")
-    expect(html).to include("text-on-brand")
+    expect(html).to include("text-(--theme-on-accent)")
     expect(html).not_to match(/#[0-9a-f]{6}/i)
     expect(html).not_to include("rgb(")
     expect(html).not_to include("text-white")

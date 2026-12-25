@@ -51,7 +51,7 @@ RSpec.describe Components::Owner::BrandQuestion::Name, type: :component do
     expect(document.at_css("h1")["class"]).to include("text-[26px]")
     expect(field["class"]).to include("h-[58px]")
     expect(field["class"]).to include("border-2")
-    expect(field["class"]).to include("border-brand-600")
+    expect(field["class"]).to include("border-(--theme-accent)")
     expect(field["class"]).to include("rounded-[14px]")
     expect(field["class"]).to include("text-[20px]")
   end

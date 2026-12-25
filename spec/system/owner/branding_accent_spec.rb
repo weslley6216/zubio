@@ -57,8 +57,9 @@ RSpec.describe "Owner branding accent", type: :system, js: true do
 
       find("details summary").click
 
-      expect(computed_hex("details a[aria-current='page']", "backgroundColor")).to eq(branding.css_variables[/--brand-soft-#{scheme}:(#\h{6});/, 1].upcase)
-      expect(computed_hex("details a[aria-current='page']", "color")).to eq(branding.css_variables[/--brand-soft-ink-#{scheme}:(#\h{6});/, 1].upcase)
+      roles = Branding::Theme.accent_role_variables(branding.panel_scale, surface_theme: scheme.to_sym)
+      expect(computed_hex("details a[aria-current='page']", "backgroundColor")).to eq(roles[/--theme-accent-soft:(#\h{6});/, 1].upcase)
+      expect(computed_hex("details a[aria-current='page']", "color")).to eq(roles[/--theme-accent-soft-ink:(#\h{6});/, 1].upcase)
       expect(contrast_ratio("details a[aria-current='page']")).to be >= Branding::ColorScale::MIN_CONTRAST
     end
   end

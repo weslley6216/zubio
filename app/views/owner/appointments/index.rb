@@ -10,7 +10,7 @@ class Views::Owner::Appointments::Index < Views::Base
   STRIP_BAR_CLASS = "border-b border-line bg-surface lg:col-start-1 lg:row-start-3 lg:border-0 lg:bg-transparent lg:px-10 lg:pt-5".freeze
   STRIP_CLASS = "#{Components::Owner::Panel::CONTENT_WIDE} py-4 lg:max-w-none lg:p-0".freeze
   PILL_CLASS = "#{Components::DayPill::WEEK_ITEM} flex-col items-center justify-center gap-0.5 rounded-xl py-2.5 leading-[normal] lg:min-h-[58px] lg:py-0".freeze
-  PILL_SELECTED_CLASS = "border border-brand-600 bg-brand-600 text-on-brand".freeze
+  PILL_SELECTED_CLASS = "border border-(--theme-accent) bg-(--theme-accent) text-(--theme-on-accent)".freeze
   PILL_RESTING_CLASS = "border border-line bg-surface text-ink data-closed:border-dashed data-closed:border-line-strong data-closed:bg-transparent data-closed:text-ink-muted".freeze
   PILL_WEEKDAY_CLASS = "text-[10px] font-bold lg:text-[11px]".freeze
   PILL_NUMBER_CLASS = "text-[19px] font-extrabold tabular-nums lg:text-[20px]".freeze

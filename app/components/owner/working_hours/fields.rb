@@ -20,7 +20,7 @@ class Components::Owner::WorkingHours::Fields < Components::Base
   SHORTCUT_CLASS = "grid min-h-11 flex-1 place-items-center rounded-full border-[1.5px] border-line-strong text-[13px] leading-[normal] font-bold".freeze
 
   CHIPS_CLASS = "flex gap-[5px]".freeze
-  CHIP_CLASS = "grid min-h-13 place-items-center rounded-[11px] border border-line-strong bg-surface text-[13px] leading-[normal] font-extrabold text-ink-muted peer-checked:border-2 peer-checked:border-brand-600 peer-checked:bg-brand-soft peer-checked:text-brand-ink".freeze
+  CHIP_CLASS = "grid min-h-13 place-items-center rounded-[11px] border border-line-strong bg-surface text-[13px] leading-[normal] font-extrabold text-ink-muted peer-checked:border-2 peer-checked:border-(--theme-accent) peer-checked:bg-brand-soft peer-checked:text-brand-ink".freeze
   COUNTER_CLASS = "-mt-1 text-[12px] leading-[normal] font-semibold text-ink-muted".freeze
 
   ERROR_CLASS = "mt-1 text-sm text-danger".freeze

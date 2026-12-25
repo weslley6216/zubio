@@ -15,7 +15,7 @@ RSpec.describe Components::InstallInvite, type: :component do
 
     initial = Nokogiri::HTML5.fragment(html).at_css("[data-brand-initial]")
     expect(initial.text).to eq("B")
-    expect(initial["class"]).to include("bg-brand-600", "text-on-brand")
+    expect(initial["class"]).to include("bg-(--theme-accent)", "text-(--theme-on-accent)")
     expect(html).not_to include("<img")
   end
 
@@ -152,10 +152,11 @@ RSpec.describe Components::InstallInvite, type: :component do
       expect(html).not_to include("bg-surface")
     end
 
-    it "keeps the owner invite neutral" do
+    it "keeps the owner invite card off the tenant-themed background" do
       html = render_phlex(described_class.for_owner(name: "Barbearia do Zé", icon: nil, initial: "B"))
 
-      expect(html).not_to include("(--theme-")
+      expect(html).not_to include("(--theme-card)")
+      expect(html).not_to include("(--theme-ghost)")
     end
   end
 end

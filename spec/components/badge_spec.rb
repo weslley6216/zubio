@@ -21,8 +21,8 @@ RSpec.describe Components::Badge, type: :component do
   it "paints the brand tone with the soft brand pair for a reduced-hours badge" do
     html = described_class.new(text: "Horário reduzido", tone: :brand).call
 
-    expect(html).to include("bg-brand-soft")
-    expect(html).to include("text-brand-ink")
+    expect(html).to include("bg-(--theme-accent-soft)")
+    expect(html).to include("text-(--theme-accent-ink)")
     expect(html).not_to include("bg-surface-3")
   end
 

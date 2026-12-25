@@ -15,10 +15,10 @@ RSpec.describe Components::Owner::ShareLink, type: :component do
     expect(open_link["href"]).to eq("https://barbearia-do-ze.zubio.com.br")
     expect(open_link["target"]).to eq("_blank")
     expect(open_link["rel"]).to include("noopener")
-    expect(open_link["class"]).to include("bg-brand-600")
+    expect(open_link["class"]).to include("bg-(--theme-accent)")
 
     actions = document.css("[data-share-actions] > *")
-    actions.each { |action| expect(action["class"]).not_to include("bg-brand-600") }
+    actions.each { |action| expect(action["class"]).not_to include("bg-(--theme-accent)") }
   end
 
   it "opens the published page in an outlined action beside WhatsApp when there is a label" do
@@ -27,19 +27,19 @@ RSpec.describe Components::Owner::ShareLink, type: :component do
     )
 
     actions = document.css("[data-share-actions] > *")
-    expect(actions.first["class"]).to include("bg-brand-600")
+    expect(actions.first["class"]).to include("bg-(--theme-accent)")
 
     open_link = document.at_css("[data-share-open]")
     expect(open_link["href"]).to eq("https://barbearia-do-ze.zubio.com.br")
     expect(open_link["target"]).to eq("_blank")
     expect(open_link["rel"]).to include("noopener")
     expect(open_link["class"]).to include("border")
-    expect(open_link["class"]).not_to include("bg-brand-600")
+    expect(open_link["class"]).not_to include("bg-(--theme-accent)")
     expect(open_link.text).to eq("Abrir")
 
     copy_button = actions.last
     expect(copy_button["class"]).to include("border")
-    expect(copy_button["class"]).not_to include("bg-brand-600")
+    expect(copy_button["class"]).not_to include("bg-(--theme-accent)")
     expect(document.css("[data-share-actions] svg")).to be_empty
   end
 

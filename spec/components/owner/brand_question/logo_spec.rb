@@ -14,7 +14,7 @@ RSpec.describe Components::Owner::BrandQuestion::Logo, type: :component do
     html = described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant)).call
 
     expect(html).to include(">B</span>")
-    expect(html).to include("bg-brand-accent")
+    expect(html).to include("bg-(--theme-accent)")
     expect(html).to include(described_class::GALLERY_LABEL)
     expect(html).to include(described_class::CAMERA_LABEL)
     expect(html).to include(%(capture="environment"))

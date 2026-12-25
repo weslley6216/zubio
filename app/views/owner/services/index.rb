@@ -19,10 +19,10 @@ class Views::Owner::Services::Index < Views::Base
   HEADING_BLOCK_CLASS = "grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 leading-[normal] lg:items-end lg:gap-x-4".freeze
   HEADING_CLASS = "text-[22px] font-extrabold tracking-[-0.02em] text-ink lg:text-[28px]".freeze
   SUBTITLE_CLASS = "hidden text-[14px] text-ink-muted lg:col-start-1 lg:block".freeze
-  ACTION_CLASS = "inline-flex min-h-11 flex-none items-center justify-self-start gap-1.5 rounded-[10px] bg-brand-accent px-3.5 text-sm leading-[normal] font-bold text-on-brand-accent hover:opacity-90 lg:gap-2 lg:px-[18px] lg:row-span-2 lg:self-end".freeze
+  ACTION_CLASS = "inline-flex min-h-11 flex-none items-center justify-self-start gap-1.5 rounded-[10px] bg-(--theme-accent) px-3.5 text-sm leading-[normal] font-bold text-(--theme-on-accent) hover:opacity-90 lg:gap-2 lg:px-[18px] lg:row-span-2 lg:self-end".freeze
   PLUS_ICON_CLASS = "h-[18px] w-[18px] flex-none".freeze
   LIST_CLASS = "grid max-w-2xl gap-2.5 lg:hidden".freeze
-  PRICE_CLASS = "flex-none rounded-full bg-brand-soft px-3 py-[7px] text-[13px] leading-[normal] font-extrabold tabular-nums text-brand-soft-ink".freeze
+  PRICE_CLASS = "flex-none rounded-full bg-(--theme-accent-soft) px-3 py-[7px] text-[13px] leading-[normal] font-extrabold tabular-nums text-(--theme-accent-soft-ink)".freeze
   DISABLED_PRICE_CLASS = "flex-none rounded-full bg-surface-3 px-3 py-[7px] text-[13px] leading-[normal] font-extrabold tabular-nums text-ink-subtle".freeze
   EMPTY_CLASS = "grid max-w-2xl gap-2 rounded-xl border border-line bg-surface p-6".freeze
   EMPTY_TITLE_CLASS = "text-lg font-bold text-ink".freeze
@@ -47,7 +47,7 @@ class Views::Owner::Services::Index < Views::Base
   TABLE_UNPRICED_DISABLED_CLASS = "text-[13px] font-bold text-ink-subtle".freeze
   TABLE_HIDDEN_HINT_CLASS = "text-[11px] font-semibold text-ink-subtle".freeze
   STATUS_PILL_CLASS = "rounded-full px-2.5 py-1 text-[11px] font-extrabold whitespace-nowrap".freeze
-  TABLE_ACTIVE_PILL_CLASS = "#{STATUS_PILL_CLASS} bg-brand-soft text-brand-soft-ink".freeze
+  TABLE_ACTIVE_PILL_CLASS = "#{STATUS_PILL_CLASS} bg-(--theme-accent-soft) text-(--theme-accent-soft-ink)".freeze
   TABLE_DISABLED_PILL_CLASS = "#{STATUS_PILL_CLASS} bg-surface-3 text-ink-muted".freeze
   TABLE_ACTION_CELL_CLASS = "flex justify-end".freeze
   TABLE_EDIT_CLASS = "grid h-10 w-10 place-items-center rounded-[9px] border border-line bg-surface text-ink-muted hover:bg-surface-2".freeze

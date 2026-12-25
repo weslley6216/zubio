@@ -139,7 +139,7 @@ class Components::Owner::AppointmentDetail < Components::Base
     client = @appointment.client
     div(class: "flex flex-col gap-2.5 lg:flex-row") do
       a(href: client.whatsapp_url, target: "_blank", rel: "noopener",
-        class: "flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-extrabold text-on-brand lg:min-h-[46px] lg:flex-grow") do
+        class: "flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-(--theme-accent) text-[15px] font-extrabold text-(--theme-on-accent) lg:min-h-[46px] lg:flex-grow") do
         render_whatsapp_icon
         plain WHATSAPP_LABEL
       end

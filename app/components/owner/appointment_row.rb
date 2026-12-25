@@ -5,7 +5,7 @@ class Components::Owner::AppointmentRow < Components::Base
     "completed" => { label: "Concluído", tone: :success },
     "no_show" => { label: "Falta", tone: :danger }
   }.freeze
-  ACTIVE_CLASS = "border border-line bg-surface lg:border-2 lg:border-brand-600".freeze
+  ACTIVE_CLASS = "border border-line bg-surface lg:border-2 lg:border-(--theme-accent)".freeze
   RESTING_CLASS = "border border-line bg-surface shadow-[0_1px_2px_rgba(14,26,36,0.04)] lg:shadow-none".freeze
   OUT_OF_HOURS_LABEL = "Fora do expediente".freeze
   OUT_OF_HOURS_CLASS = "border border-danger bg-surface".freeze
@@ -15,8 +15,8 @@ class Components::Owner::AppointmentRow < Components::Base
   TEXT_COLUMN_CLASS = "flex min-w-0 flex-grow flex-col gap-1.5 lg:flex-row lg:items-center lg:justify-between lg:gap-3".freeze
   TAGS_CLASS = "flex flex-wrap items-center gap-1.5 lg:flex-none".freeze
   BADGE_CLASS = "rounded-full px-2 py-[3px] text-[10px] font-extrabold uppercase tracking-[0.04em] lg:px-[11px] lg:py-[5px] lg:text-[12px] lg:font-bold lg:normal-case lg:tracking-normal".freeze
-  CONFIRMED_BADGE_CLASS = "bg-brand-soft text-brand-ink lg:border lg:border-line lg:bg-surface-2 lg:text-ink-muted".freeze
-  PHONE_CLASS = "relative z-10 text-[12px] font-bold text-brand-ink lg:hidden".freeze
+  CONFIRMED_BADGE_CLASS = "bg-(--theme-accent-soft) text-(--theme-accent-ink) lg:border lg:border-line lg:bg-surface-2 lg:text-ink-muted".freeze
+  PHONE_CLASS = "relative z-10 text-[12px] font-bold text-(--theme-accent-ink) lg:hidden".freeze
 
   def initialize(appointment:, selected: false, out_of_hours: false)
     @appointment = appointment

@@ -26,8 +26,8 @@ RSpec.describe Components::Owner::Menu, type: :component do
   it "wears the brand outline and the light fill when the menu is open" do
     html = render_phlex(described_class.new(items: [ [ "Configurações", "/owner/settings", false, :settings ] ]))
 
-    expect(html).to include("group-open:bg-brand-soft")
-    expect(html).to include("group-open:border-brand-600")
+    expect(html).to include("group-open:bg-(--theme-accent-soft)")
+    expect(html).to include("group-open:border-(--theme-accent)")
   end
 
   it "closes the list with sign out as an item below the theme switch, keeping the delete" do

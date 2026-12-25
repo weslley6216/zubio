@@ -15,7 +15,7 @@ RSpec.describe Components::Owner::ScheduleTabs, type: :component do
 
     week_tab, exceptions_tab = document.css("a")
     expect(week_tab["aria-current"]).to eq("page")
-    expect(week_tab["class"].split).to include("bg-brand-600", "text-on-brand")
+    expect(week_tab["class"].split).to include("bg-(--theme-accent)", "text-(--theme-on-accent)")
     expect(exceptions_tab["aria-current"]).to be_nil
     expect(exceptions_tab["class"].split).to include("border", "text-ink-muted")
   end
@@ -36,6 +36,6 @@ RSpec.describe Components::Owner::ScheduleTabs, type: :component do
     expect(wrapper["class"].split).to include("lg:hidden", "bg-surface", "border-b")
     expect(week_tab["class"].split).to include("bg-canvas")
     expect(week_tab["class"].split).not_to include("border")
-    expect(exceptions_tab["class"].split).to include("bg-brand-600", "text-on-brand")
+    expect(exceptions_tab["class"].split).to include("bg-(--theme-accent)", "text-(--theme-on-accent)")
   end
 end

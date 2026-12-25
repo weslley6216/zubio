@@ -22,7 +22,7 @@ module Components::Owner::Clients::Shared
 
   def whatsapp_link(client, size:)
     button_class = size == :mobile ? MOBILE_WHATSAPP_BUTTON_CLASS : DESKTOP_WHATSAPP_BUTTON_CLASS
-    icon_class = size == :mobile ? "h-[18px] w-[18px] text-brand-600" : "h-[17px] w-[17px] text-brand-600"
+    icon_class = size == :mobile ? "h-[18px] w-[18px] text-(--theme-accent)" : "h-[17px] w-[17px] text-(--theme-accent)"
 
     a(href: client.whatsapp_url, target: "_blank", rel: "noopener", aria_label: "WhatsApp de #{client.name}", class: button_class) do
       render Components::Icon.new(:message_circle, class: icon_class)
