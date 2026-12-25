@@ -59,6 +59,17 @@ RSpec.describe "Landing page appearance", type: :system, js: true do
     expect(bottom_edge).to be <= 667
   end
 
+  %w[light dark].each do |scheme|
+    it "keeps the indigo highlights readable over the page, in #{scheme}" do
+      emulate_color_scheme(scheme)
+
+      visit "http://zubio.com.br/"
+
+      expect(contrast_against("h1 span.text-zubio-ink", "html")).to be >= Branding::ColorScale::MIN_CONTRAST
+      expect(contrast_against("#como span.text-zubio-ink", "html")).to be >= Branding::ColorScale::MIN_CONTRAST
+    end
+  end
+
   it "draws a branded focus ring for whoever navigates by keyboard" do
     emulate_color_scheme("light")
     visit "http://zubio.com.br/"

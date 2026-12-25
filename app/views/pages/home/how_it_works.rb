@@ -18,7 +18,7 @@ class Views::Pages::Home::HowItWorks < Views::Base
 
   def render_intro
     div(class: "mb-11 grid max-w-2xl gap-3") do
-      span(class: "text-[0.65rem] font-extrabold uppercase tracking-[0.14em] text-zubio") { "Como funciona" }
+      span(class: "text-[0.65rem] font-extrabold uppercase tracking-[0.14em] text-zubio-ink") { "Como funciona" }
       h2(class: "text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl") { "Do cadastro ao primeiro agendamento" }
       p(class: "text-lg text-ink-muted") { "Não tem instalação, não tem curso, não tem passar o caderno a limpo. São três passos." }
     end

@@ -78,7 +78,7 @@ RSpec.describe "Landing page", type: :request do
       expect(response.body).to include("bg-zubio ", "text-on-zubio")
       expect(response.body).to include("bg-zubio-100", "text-zubio-800")
       expect(response.body).to include("bg-zubio-800")
-      expect(response.body).to include("text-zubio\"")
+      expect(response.body).to include("text-zubio-ink")
       expect(response.body).to include("border-zubio")
       expect(response.body).not_to include("bg-brand-accent")
       expect(response.body).not_to include("text-on-brand-accent")

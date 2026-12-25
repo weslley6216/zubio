@@ -28,7 +28,7 @@ class Views::Pages::Home::Hero < Views::Base
       br
       plain "sozinho."
       br
-      span(class: "text-zubio") { "Você só atende." }
+      span(class: "text-zubio-ink") { "Você só atende." }
     end
   end
 
