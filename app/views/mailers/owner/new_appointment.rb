@@ -13,6 +13,8 @@ class Views::Mailers::Owner::NewAppointment < Views::Mailers::Owner::Layout
   LABEL_STYLE =
     "width:92px;padding:0;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#68798a;vertical-align:baseline;".freeze
   VALUE_STYLE = "padding:0;font-size:15px;font-weight:700;color:#0e1a24;vertical-align:baseline;font-variant-numeric:tabular-nums;".freeze
+  PRIMARY_BUTTON_TABLE_STYLE = "margin-top:16px;".freeze
+  FOOTER_DIVIDER_STYLE = "height:1px;background:#e4eaef;margin-top:24px;".freeze
   ROW_DIVIDER_STYLE = "height:1px;background:#e4eaef;margin:14px 0;".freeze
 
   def initialize(tenant:, branding:, owner:, appointment:)
@@ -46,9 +48,12 @@ class Views::Mailers::Owner::NewAppointment < Views::Mailers::Owner::Layout
 
   def footer_note = FOOTER_NOTE_TEXT
 
+  def divider_style = FOOTER_DIVIDER_STYLE
+
   def render_card_area
     render_card { render_definition_rows(definition_pairs, label_style: LABEL_STYLE, value_style: VALUE_STYLE, divider_style: ROW_DIVIDER_STYLE) }
-    render_primary_button(label: PRIMARY_BUTTON_LABEL, href: owner_appointment_url(@appointment, host: @tenant.canonical_host), weight: 700, border: true)
+    render_primary_button(label: PRIMARY_BUTTON_LABEL, href: owner_appointment_url(@appointment, host: @tenant.canonical_host),
+      weight: 700, border: true, table_style: PRIMARY_BUTTON_TABLE_STYLE)
     render_secondary_button(label: SECONDARY_BUTTON_LABEL, href: @appointment.client.whatsapp_url)
   end
 

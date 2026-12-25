@@ -177,4 +177,19 @@ RSpec.describe Views::Mailers::Owner::NewAppointment, type: :component do
 
     expect(preheader.text).to eq("Design de sobrancelhas · (11) 98765-4321")
   end
+
+  it "spaces the buttons, the divider and the footer as drawn" do
+    tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
+    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    owner = build(:user, tenant: tenant, name: "Mary Alves")
+    appointment = create(:appointment, tenant: tenant)
+
+    html = Nokogiri::HTML5(render_phlex(described_class.new(tenant: tenant, branding: branding, owner: owner, appointment: appointment)))
+    footer_note = html.at_css("[data-footer-note]")
+
+    expect(html.at_css("a[data-primary-button]").ancestors("table").first["style"]).to eq("margin-top:16px;")
+    expect(html.at_css("a[data-secondary-button]").ancestors("table").first["style"]).to eq("margin-top:10px;")
+    expect(footer_note.parent.previous_element["style"]).to include("margin-top:24px")
+    expect(footer_note.next_element["style"]).to include("margin-top:12px")
+  end
 end

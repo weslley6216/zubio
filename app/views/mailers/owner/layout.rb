@@ -16,7 +16,7 @@ class Views::Mailers::Owner::Layout < Views::Mailers::Base
   DIVIDER_STYLE = "height:1px;background:#e4eaef;margin-top:16px;".freeze
   FOOTER_STYLE = "margin-top:16px;font-size:11px;color:#68798a;text-align:center;".freeze
   FOOTER_NOTE_STYLE = "font-size:12px;color:#68798a;".freeze
-  FOOTER_ZUBIO_STYLE = "font-size:11px;color:#68798a;margin-top:10px;".freeze
+  FOOTER_ZUBIO_STYLE = "font-size:11px;color:#68798a;margin-top:12px;".freeze
   FOOTER_TEXT = "Zubio".freeze
 
   private
@@ -93,8 +93,8 @@ class Views::Mailers::Owner::Layout < Views::Mailers::Base
 
   def render_paragraph(text) = p(style: PARAGRAPH_STYLE) { text }
 
-  def render_primary_button(label:, href:, weight: 800, border: nil)
-    table(**TABLE_ATTRS, width: "100%", style: BUTTON_TABLE_STYLE) do
+  def render_primary_button(label:, href:, weight: 800, border: nil, table_style: BUTTON_TABLE_STYLE)
+    table(**TABLE_ATTRS, width: "100%", style: table_style) do
       tr { td { a(href: href, style: button_style(weight, border), data: { primary_button: true }) { label } } }
     end
   end
@@ -114,7 +114,9 @@ class Views::Mailers::Owner::Layout < Views::Mailers::Base
 
   def render_note = p(style: NOTE_STYLE) { note_text }
 
-  def render_divider = div(style: DIVIDER_STYLE)
+  def divider_style = DIVIDER_STYLE
+
+  def render_divider = div(style: divider_style)
 
   def render_footer
     return div(style: FOOTER_STYLE) { FOOTER_TEXT } unless footer_note
