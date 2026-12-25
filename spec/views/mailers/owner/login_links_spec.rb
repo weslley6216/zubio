@@ -52,6 +52,19 @@ RSpec.describe Views::Mailers::Owner::LoginLinks, type: :component do
     expect(host["style"]).to include("word-break:break-word")
   end
 
+  it "spaces the host from the name and leaves the text all the width the button does not use" do
+    tenant = create(:tenant, name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
+    create(:branding, :with_background, tenant: tenant)
+    owner = build(:user, tenant: tenant, email: "ze@gmail.com")
+
+    html = Nokogiri::HTML5(render_phlex(described_class.new(targets: [ owner ], email: "ze@gmail.com")))
+    host = html.css("div").find { |node| node.text == "barbearia-do-ze.zubio.com.br" }
+    action_cell = html.at_css("a[data-row-button]").parent
+
+    expect(host["style"]).to include("margin-top:2px")
+    expect(action_cell["style"]).to include("width:81px")
+  end
+
   it "gives the entrance link a real 44px touch target" do
     tenant = create(:tenant, name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
     create(:branding, :with_background, tenant: tenant)

@@ -9,7 +9,7 @@ class Views::Mailers::Owner::Layout < Views::Mailers::Base
   CARD_STYLE = "padding:20px;background:#ffffff;border:1px solid #e4eaef;border-radius:16px;box-shadow:0 4px 14px rgba(14,26,36,0.07);".freeze
   PARAGRAPH_STYLE = "margin:0;font-size:15px;line-height:1.55;".freeze
   BUTTON_TABLE_STYLE = "margin-top:14px;".freeze
-  NOTE_STYLE = "margin-top:16px;font-size:13px;line-height:1.55;color:#68798a;text-align:center;".freeze
+  NOTE_STYLE = "margin-top:16px;font-size:13px;line-height:1.55;color:#68798a;text-align:center;text-wrap:pretty;".freeze
   DIVIDER_STYLE = "height:1px;background:#e4eaef;margin-top:16px;".freeze
   FOOTER_STYLE = "margin-top:16px;font-size:11px;color:#68798a;text-align:center;".freeze
   FOOTER_TEXT = "Zubio".freeze

@@ -51,6 +51,14 @@ RSpec.describe Views::Mailers::Owner::Welcome, type: :component do
     expect(html).to include("Ainda não terminou de montar sua página? Ela só aparece para as clientes depois do último passo.")
   end
 
+  it "balances the note's lines so no word is left alone" do
+    owner = build(:user, name: "José Carlos", email: "jose@example.com")
+
+    note = Nokogiri::HTML5(render_phlex(described_class.new(owner: owner))).css("p").last
+
+    expect(note["style"]).to include("text-wrap:pretty")
+  end
+
   it "previews with the return message" do
     owner = build(:user, name: "José Carlos", email: "jose@example.com")
 

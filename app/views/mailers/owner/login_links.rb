@@ -9,10 +9,10 @@ class Views::Mailers::Owner::LoginLinks < Views::Mailers::Owner::Layout
   ROW_EMBLEM_CELL_STYLE = "width:40px;".freeze
   ROW_TEXT_CELL_STYLE = "padding-left:12px;".freeze
   ROW_NAME_STYLE = "font-size:15px;font-weight:800;color:#0e1a24;".freeze
-  ROW_HOST_STYLE = "font-size:12px;color:#68798a;word-break:break-word;".freeze
+  ROW_HOST_STYLE = "margin-top:2px;font-size:12px;color:#68798a;word-break:break-word;".freeze
   ROW_EMBLEM_LOGO_STYLE = "width:40px;height:40px;border-radius:10px;background:#ffffff;padding:4px;box-sizing:border-box;".freeze
   ROW_EMBLEM_LOGO_IMG_STYLE = "display:block;width:32px;height:32px;border-radius:7px;".freeze
-  ROW_ACTION_CELL_STYLE = "width:90px;text-align:right;".freeze
+  ROW_ACTION_CELL_STYLE = "width:81px;text-align:right;".freeze
 
   def initialize(targets:, email:)
     @targets = targets
