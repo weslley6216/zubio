@@ -15,6 +15,14 @@ RSpec.describe Appointment::Labels do
     end
   end
 
+  describe "#subject_when" do
+    it "tells when the appointment happens in subject-line shorthand" do
+      appointment = create(:appointment, starts_at: Time.zone.local(2026, 9, 8, 9, 45))
+
+      expect(described_class.new(appointment).subject_when).to eq("ter 8 set às 09:45")
+    end
+  end
+
   describe "#compact_duration_label" do
     it "tells a duration under the hour in minutes and when it ends" do
       appointment = create(:appointment, starts_at: Time.zone.local(2026, 11, 10, 9, 45))
