@@ -9,9 +9,14 @@ class Views::Mailers::Owner::Layout < Views::Mailers::Base
   CARD_STYLE = "padding:20px;background:#ffffff;border:1px solid #e4eaef;border-radius:16px;box-shadow:0 4px 14px rgba(14,26,36,0.07);".freeze
   PARAGRAPH_STYLE = "margin:0;font-size:15px;line-height:1.55;".freeze
   BUTTON_TABLE_STYLE = "margin-top:14px;".freeze
+  SECONDARY_BUTTON_TABLE_STYLE = "margin-top:10px;".freeze
+  SECONDARY_BUTTON_STYLE = "display:block;padding:13px 16px;border-radius:10px;text-align:center;font-size:15px;font-weight:700;text-decoration:none;" \
+    "background:#ffffff;color:#0e1a24;border:1px solid #cfd9e1;".freeze
   NOTE_STYLE = "margin-top:16px;font-size:13px;line-height:1.55;color:#68798a;text-align:center;text-wrap:pretty;".freeze
   DIVIDER_STYLE = "height:1px;background:#e4eaef;margin-top:16px;".freeze
   FOOTER_STYLE = "margin-top:16px;font-size:11px;color:#68798a;text-align:center;".freeze
+  FOOTER_NOTE_STYLE = "font-size:12px;color:#68798a;".freeze
+  FOOTER_ZUBIO_STYLE = "font-size:11px;color:#68798a;margin-top:10px;".freeze
   FOOTER_TEXT = "Zubio".freeze
 
   private
@@ -31,6 +36,8 @@ class Views::Mailers::Owner::Layout < Views::Mailers::Base
   def render_card_area = raise NotImplementedError
 
   def note_text = raise NotImplementedError
+
+  def footer_note = nil
 
   def render_message
     table(**TABLE_ATTRS, width: "600", style: CONTAINER_STYLE) do
@@ -86,20 +93,35 @@ class Views::Mailers::Owner::Layout < Views::Mailers::Base
 
   def render_paragraph(text) = p(style: PARAGRAPH_STYLE) { text }
 
-  def render_primary_button(label:, href:, weight: 800)
+  def render_primary_button(label:, href:, weight: 800, border: nil)
     table(**TABLE_ATTRS, width: "100%", style: BUTTON_TABLE_STYLE) do
-      tr { td { a(href: href, style: button_style(weight), data: { primary_button: true }) { label } } }
+      tr { td { a(href: href, style: button_style(weight, border), data: { primary_button: true }) { label } } }
     end
   end
 
-  def button_style(weight)
-    "display:block;padding:13px 16px;border-radius:10px;text-align:center;font-size:15px;font-weight:#{weight};text-decoration:none;" \
+  def button_style(weight, border = nil)
+    style = "display:block;padding:13px 16px;border-radius:10px;text-align:center;font-size:15px;font-weight:#{weight};text-decoration:none;" \
       "background:#{band_tok('accent')};color:#{band_tok('on-accent')};"
+    style += "border:1px solid #{band_tok('accent')};" if border
+    style
+  end
+
+  def render_secondary_button(label:, href:)
+    table(**TABLE_ATTRS, width: "100%", style: SECONDARY_BUTTON_TABLE_STYLE) do
+      tr { td { a(href: href, style: SECONDARY_BUTTON_STYLE, data: { secondary_button: true }) { label } } }
+    end
   end
 
   def render_note = p(style: NOTE_STYLE) { note_text }
 
   def render_divider = div(style: DIVIDER_STYLE)
 
-  def render_footer = div(style: FOOTER_STYLE) { FOOTER_TEXT }
+  def render_footer
+    return div(style: FOOTER_STYLE) { FOOTER_TEXT } unless footer_note
+
+    div(style: FOOTER_STYLE) do
+      div(style: FOOTER_NOTE_STYLE, data: { footer_note: true }) { footer_note }
+      div(style: FOOTER_ZUBIO_STYLE) { FOOTER_TEXT }
+    end
+  end
 end
