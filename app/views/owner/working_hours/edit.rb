@@ -24,7 +24,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   DAY_REFUSED_CLASS = "border-danger-line lg:bg-danger-soft".freeze
   DAY_ORDER_CLASSES = %w[lg:order-1 lg:order-2 lg:order-3 lg:order-4 lg:order-5 lg:order-6 lg:order-7].freeze
   NAME_CLASS = "grow text-[14px] font-extrabold leading-[normal] text-ink lg:text-[15px] lg:text-ink-subtle lg:group-has-checked:text-ink".freeze
-  TOGGLE_TRACK_CLASS = "relative inline-flex h-8 w-[52px] flex-none cursor-pointer items-start rounded-full bg-line p-[3px] outline-offset-2 outline-(--theme-accent) group-has-checked:bg-(--theme-accent) group-has-[[type=checkbox]:focus-visible]:outline-2".freeze
+  TOGGLE_TRACK_CLASS = "relative inline-flex h-8 w-[52px] flex-none cursor-pointer items-start rounded-full bg-line p-[3px] outline-offset-2 outline-(--theme-accent-vivid) group-has-checked:bg-(--theme-accent) group-has-[[type=checkbox]:focus-visible]:outline-2".freeze
   TOGGLE_THUMB_CLASS = "h-5 w-5 rounded-full bg-white shadow-[0_1px_2px_rgba(14,26,36,0.2)] transition-transform group-has-checked:translate-x-[26px]".freeze
   FIELDS_CLASS = "hidden min-w-0 gap-2.5 max-lg:group-has-checked:grid lg:flex-wrap lg:items-center lg:gap-x-5 lg:gap-y-2.5 lg:group-has-checked:flex".freeze
   DIVIDER_CLASS = "hidden h-7 w-px flex-none bg-line min-[1080px]:block".freeze

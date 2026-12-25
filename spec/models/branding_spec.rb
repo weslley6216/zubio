@@ -487,6 +487,15 @@ RSpec.describe Branding, type: :model do
       expect(light_rule).to include("--theme-on-accent:#0e1a24;")
     end
 
+    it "keeps the pure panel color as the accent in both dark blocks, apart from the lightened line" do
+      branding = build(:branding, panel_color: "#1D4ED8")
+
+      stylesheet = branding.stylesheet
+
+      expect(stylesheet.scan("--theme-accent:#1D4ED8;--theme-on-accent:#ffffff;").size).to eq(3)
+      expect(stylesheet).not_to include("--theme-accent:#6689ea;")
+    end
+
     it "draws the line in the raw panel color in both themes when it stands out on each surface" do
       branding = build(:branding, panel_color: "#F0617A")
 

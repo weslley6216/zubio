@@ -118,4 +118,16 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
     expect(computed_hex("[data-preview-role='panel-status']", "backgroundColor")).to eq(scale.tokens.fetch(900).upcase)
     expect(computed_hex("[data-preview-role='panel-emblem']", "backgroundColor")).to eq(computed_hex("[data-brand-initial]", "backgroundColor"))
   end
+
+  it "shows the page accent in its own color even when the panel wears another one" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, tenant: tenant, accent_hex: "#F0617A", background_hex: "#16324A", panel_color: "#1D4ED8")
+    sign_in_owner(create(:user, tenant: tenant))
+
+    visit "http://barbearia-do-ze.zubio.com.br#{owner_settings_path}"
+
+    expect(computed_hex("[data-setting='colors'] [data-chip='accent']", "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex("[data-setting='panel'] [data-chip='panel']", "backgroundColor")).to eq("#1D4ED8")
+    expect(page).to fit_the_phone_width
+  end
 end

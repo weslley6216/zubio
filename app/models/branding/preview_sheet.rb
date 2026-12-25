@@ -4,7 +4,7 @@ class Branding::PreviewSheet
     selector = %([data-preview-accent="#{hex}"])
     dark = Branding::Theme.accent_role_variables(scale, surface_theme: :dark)
 
-    "#{selector}{#{Branding::Theme.accent_variables(hex)}#{Branding::Theme.accent_role_variables(scale, surface_theme: :light)}}" \
+    "#{selector}{#{Branding::Theme.accent_variables(hex)}--theme-page-accent:#{hex};#{Branding::Theme.accent_role_variables(scale, surface_theme: :light)}}" \
       "@media (prefers-color-scheme: dark){:root:not([data-theme=\"light\"]) #{selector}{#{dark}}}" \
       ":root[data-theme=\"dark\"] #{selector}{#{dark}}"
   end
@@ -22,17 +22,14 @@ class Branding::PreviewSheet
   def self.panel_light_variables(scale)
     theme_action = Branding::Theme.accent_action(scale, surface_theme: :light)
 
-    "--panel-emblem:var(--theme-accent);--on-panel-emblem:var(--theme-on-accent);" \
+    "--panel-emblem:var(--theme-accent-vivid);--on-panel-emblem:var(--theme-on-accent-vivid);" \
       "#{Branding::Theme.accent_role_variables(scale, surface_theme: :light)}" \
       "--theme-accent:#{theme_action.hex};--theme-on-accent:#{theme_action.foreground};"
   end
 
   def self.panel_dark_variables(scale)
-    theme_action = Branding::Theme.accent_action(scale, surface_theme: :dark)
-
-    "--panel-emblem:var(--theme-accent);--on-panel-emblem:var(--theme-on-accent);" \
-      "#{Branding::Theme.accent_role_variables(scale, surface_theme: :dark)}" \
-      "--theme-accent:#{theme_action.hex};--theme-on-accent:#{theme_action.foreground};"
+    "#{Branding::Theme.accent_role_variables(scale, surface_theme: :dark)}" \
+      "--theme-accent:#{scale.hex};--theme-on-accent:#{scale.foreground};"
   end
 
   private_class_method :panel_light_variables, :panel_dark_variables

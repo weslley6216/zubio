@@ -103,7 +103,7 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
   it "paints an off-palette stored color through the chosen-accent token, never through the palette sheet" do
     html = render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: "#123456"))
 
-    expect(html).to include("bg-(--theme-accent)")
+    expect(html).to include("bg-(--theme-page-accent)")
     expect(html).not_to include(%(data-swatch="#123456"))
   end
 
@@ -126,7 +126,7 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
     html = render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: "#123456", fallback: "#16324A"))
 
     expect(html).to include("bg-(--theme-bg)")
-    expect(html).not_to include("bg-(--theme-accent)")
+    expect(html).not_to include("bg-(--theme-page-accent)")
   end
 
   it "paints each swatch through the served palette sheet, never an inline style attribute" do
@@ -157,7 +157,7 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
     html = render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: "#123456"))
 
     expect(html).to include(described_class::CUSTOMIZE_LABEL)
-    expect(html).to include("bg-(--theme-accent)")
+    expect(html).to include("bg-(--theme-page-accent)")
   end
 
   it "shows no chip beside the customize label when the stored color is a suggestion" do

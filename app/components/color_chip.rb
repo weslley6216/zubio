@@ -1,6 +1,6 @@
 class Components::ColorChip < Components::Base
   FILLS = {
-    accent_hex: "bg-(--theme-accent) text-(--theme-accent)",
+    accent_hex: "bg-(--theme-page-accent) text-(--theme-page-accent)",
     background_hex: "bg-(--theme-bg) text-(--theme-bg)",
     panel_color: "bg-(--panel) text-(--panel)"
   }.freeze

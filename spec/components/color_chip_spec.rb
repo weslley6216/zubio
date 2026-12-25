@@ -4,7 +4,7 @@ RSpec.describe Components::ColorChip, type: :component do
   it "paints the brand chip with the chosen accent token" do
     html = described_class.new(attribute: :accent_hex, size: :small).call
 
-    expect(html).to include("bg-(--theme-accent)")
+    expect(html).to include("bg-(--theme-page-accent)")
   end
 
   it "paints the background chip with the theme background token" do

@@ -317,6 +317,16 @@ RSpec.describe Branding::Theme do
       end
     end
 
+    it "follows the accent with the vivid role in light and lightens it in dark" do
+      scale = Branding::ColorScale.new("#B58128")
+
+      light = described_class.accent_role_variables(scale, surface_theme: :light)
+      dark = described_class.accent_role_variables(scale, surface_theme: :dark)
+
+      expect(light).to include("--theme-accent-vivid:var(--theme-accent);--theme-on-accent-vivid:var(--theme-on-accent);")
+      expect(dark).to include("--theme-accent-vivid:#e0b771;--theme-on-accent-vivid:#0e1a24;")
+    end
+
     it "darkens a light yellow accent's ink until it reads on the light neutrals" do
       scale = Branding::ColorScale.new("#EAB308")
 

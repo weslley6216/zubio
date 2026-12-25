@@ -93,16 +93,13 @@ RSpec.describe Branding::PreviewSheet do
       expect(rule).to include("--on-panel:#0e1a24;")
       expect(rule).to include("--theme-accent:#c21457;")
       expect(rule).to include("--theme-on-accent:#ffffff;")
-      expect(rule).to include("--panel-emblem:var(--theme-accent);")
-      expect(rule).to include("--on-panel-emblem:var(--theme-on-accent);")
+      expect(rule).to include("--panel-emblem:var(--theme-accent-vivid);")
+      expect(rule).to include("--on-panel-emblem:var(--theme-on-accent-vivid);")
     end
 
     it "swaps to the panel's dark tones on a dark device and on the chosen dark theme" do
       scale = Branding::ColorScale.new("#F9C5D9")
-      dark_action = Branding::Theme.accent_action(scale, surface_theme: :dark)
-      dark = "--panel-emblem:var(--theme-accent);--on-panel-emblem:var(--theme-on-accent);" \
-        "#{Branding::Theme.accent_role_variables(scale, surface_theme: :dark)}" \
-        "--theme-accent:#{dark_action.hex};--theme-on-accent:#{dark_action.foreground};"
+      dark = "#{Branding::Theme.accent_role_variables(scale, surface_theme: :dark)}--theme-accent:#F9C5D9;--theme-on-accent:#0e1a24;"
 
       rule = described_class.panel_rule("#F9C5D9")
 
@@ -120,16 +117,11 @@ RSpec.describe Branding::PreviewSheet do
       expect(rule).to include("--theme-accent:#{action.hex};--theme-on-accent:#{action.foreground};")
     end
 
-    it "carries the theme accent roles and the resolved theme-accent token, in dark" do
-      scale = Branding::ColorScale.new("#F9C5D9")
-      action = Branding::Theme.accent_action(scale, surface_theme: :dark)
-      roles = Branding::Theme.accent_role_variables(scale, surface_theme: :dark)
-      token = "--theme-accent:#{action.hex};--theme-on-accent:#{action.foreground};"
+    it "keeps the pure panel color as the accent in dark, even when it sinks into the surface" do
+      rule = described_class.panel_rule("#8E4B6B")
 
-      rule = described_class.panel_rule("#F9C5D9")
-
-      expect(rule.scan(roles).size).to eq(2)
-      expect(rule.scan(token).size).to eq(2)
+      expect(rule.scan("--theme-accent:#8E4B6B;--theme-on-accent:#ffffff;").size).to eq(3)
+      expect(rule.scan("--theme-accent-vivid:#c38ea7;").size).to eq(2)
     end
   end
 end

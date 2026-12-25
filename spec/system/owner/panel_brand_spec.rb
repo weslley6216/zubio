@@ -30,6 +30,31 @@ RSpec.describe "Owner panel brand", type: :system, js: true do
     expect(computed_hex("html", "backgroundColor")).to eq("#0B1117")
   end
 
+  it "keeps the pure accent on the day and the action, with a lighter emblem, in dark" do
+    tenant = create(:tenant, subdomain: "estudio-aurora")
+    create(:branding, tenant: tenant, accent_hex: "#B58128")
+    emulate_color_scheme("dark")
+    sign_in_owner(create(:user, :with_professional, tenant: tenant))
+    visit "http://estudio-aurora.zubio.com.br#{owner_appointments_path}"
+
+    expect(computed_hex("a[aria-current='date']", "backgroundColor")).to eq("#B58128")
+    expect(computed_hex("a[href='#{new_owner_appointment_path}']", "backgroundColor")).to eq("#B58128")
+    expect(computed_hex("[data-brand-initial]", "backgroundColor")).to eq("#E0B771")
+    expect(page).to fit_the_phone_width
+  end
+
+  it "never lightens the action of a deep accent in dark" do
+    tenant = create(:tenant, subdomain: "estudio-aurora")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
+    emulate_color_scheme("dark")
+    sign_in_owner(create(:user, :with_professional, tenant: tenant))
+    visit "http://estudio-aurora.zubio.com.br#{owner_appointments_path}"
+
+    expect(computed_hex("a[aria-current='date']", "backgroundColor")).to eq("#8E4B6B")
+    expect(computed_hex("a[aria-current='date']", "color")).to eq("#FFFFFF")
+    expect(computed_hex("[data-owner-header]", "borderBottomColor")).to eq("#C38EA7")
+  end
+
   it "dresses the agenda in the chosen color" do
     tenant = create(:tenant, subdomain: "estudio-aurora")
     create(:branding, tenant: tenant, accent_hex: "#F0617A", background_hex: "#16324A", panel_color: "#1D4ED8")

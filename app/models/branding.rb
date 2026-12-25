@@ -282,7 +282,7 @@ class Branding < ApplicationRecord
     light = Theme.accent_role_variables(color_scale, surface_theme: :light)
     dark = Theme.accent_role_variables(color_scale, surface_theme: :dark)
 
-    %(:root{#{light}}) +
+    %(:root{--theme-page-accent:#{color_scale.hex};#{light}}) +
       %(@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){#{dark}}}) +
       %(:root[data-theme="dark"]{#{dark}})
   end
@@ -290,20 +290,19 @@ class Branding < ApplicationRecord
   def panel_block
     scale = panel_scale
     light_action = Theme.accent_action(scale, surface_theme: :light)
-    dark_action = Theme.accent_action(scale, surface_theme: :dark)
     base = product_neutrals(:light) +
       Theme.accent_role_variables(scale, surface_theme: :light) +
       "--theme-accent:#{light_action.hex};--theme-on-accent:#{light_action.foreground};" \
       "--panel:#{scale.hex};--on-panel:#{scale.foreground};" \
-      "--panel-emblem:var(--theme-accent);--on-panel-emblem:var(--theme-on-accent);" \
+      "--panel-emblem:var(--theme-accent-vivid);--on-panel-emblem:var(--theme-on-accent-vivid);" \
       "--panel-bar:var(--surface);--on-panel-bar:var(--ink);" \
       "--panel-mark:#{light_action.hex};" \
       "--panel-bar-line:3px solid var(--panel-mark);" \
       "--panel-control-line:var(--line);"
     dark = product_neutrals(:dark) +
       Theme.accent_role_variables(scale, surface_theme: :dark) +
-      "--theme-accent:#{dark_action.hex};--theme-on-accent:#{dark_action.foreground};" \
-      "--panel-mark:#{dark_action.hex};"
+      "--theme-accent:#{scale.hex};--theme-on-accent:#{scale.foreground};" \
+      "--panel-mark:#{Theme.accent_action(scale, surface_theme: :dark).hex};"
 
     %(#{PANEL_ROOT}{#{base}}) +
       %(@media (prefers-color-scheme: dark){#{PANEL_ROOT}:not([data-theme="light"]){#{dark}}}) +
