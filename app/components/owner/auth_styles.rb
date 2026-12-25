@@ -1,0 +1,7 @@
+module Components::Owner::AuthStyles
+  CARD_CLASS = "flex flex-col gap-[14px] rounded-2xl border border-line bg-surface p-5".freeze
+  FIELD_CLASS = "flex flex-col gap-1.5".freeze
+  LABEL_CLASS = "text-[11px] leading-[normal] font-bold uppercase tracking-[0.06em] text-ink-muted".freeze
+  EMAIL_CONTROL_CLASS = "min-h-[50px] w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-base leading-[normal] font-bold tabular-nums text-ink".freeze
+  SUBMIT_CLASS = "flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] leading-[normal] font-extrabold text-on-brand".freeze
+end
