@@ -4,7 +4,7 @@ module Components::DayPill
   ITEM = "flex shrink-0 basis-[calc((100%-1.5rem)/4)] snap-start".freeze
   WEEK_ITEM = "#{ITEM} lg:basis-[calc((100%-3rem)/7)]".freeze
   FRAME = "flex-col items-center gap-px rounded-xl py-3".freeze
-  SELECTED = "bg-brand-600 text-on-brand shadow-[0_2px_6px_color-mix(in_srgb,var(--brand-600)_20%,transparent)]".freeze
+  SELECTED = "bg-(--theme-accent) text-(--theme-on-accent) shadow-[0_2px_6px_color-mix(in_srgb,var(--theme-accent)_20%,transparent)]".freeze
   RESTING = "border border-line bg-surface".freeze
   DISABLED = "border border-dashed border-line-strong bg-surface-2 text-ink-subtle".freeze
   WEEKDAY = "text-[10px] font-bold tracking-[0.04em]".freeze

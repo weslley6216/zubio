@@ -8,7 +8,7 @@ class Components::Owner::AuthFrame < Components::Base
   FLASH_CLASS = "grid gap-2".freeze
   BRAND_COLUMN_CLASS = "flex flex-col items-center gap-[14px] text-center".freeze
   MAIL_EMBLEM_CLASS = "grid h-16 w-16 flex-none place-items-center rounded-full bg-surface-3".freeze
-  MAIL_ICON_CLASS = "h-[30px] w-[30px] text-brand-ink".freeze
+  MAIL_ICON_CLASS = "h-[30px] w-[30px] text-(--theme-accent-ink)".freeze
   HEADING_BLOCK_CLASS = "flex flex-col".freeze
   HEADING_GAPS = { brand: "gap-1", mail: "gap-1.5" }.freeze
   HEADING_CLASS = "text-[24px] leading-[normal] font-extrabold tracking-[-0.02em] text-ink".freeze

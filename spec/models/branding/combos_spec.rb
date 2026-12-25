@@ -7,8 +7,8 @@ RSpec.describe Branding::Combos do
 
       expect(combos.size).to eq(3)
       combos.each do |combo|
-        expect(Branding::Tones.new(role: :brand_background).valid?(combo.background)).to be true
-        expect(Branding::Tones.new(role: :brand_600, background: combo.background).valid?(combo.accent)).to be true
+        expect(Branding::Tones.new(role: :background_hex).valid?(combo.background)).to be true
+        expect(Branding::Tones.new(role: :accent_hex, background: combo.background).valid?(combo.accent)).to be true
       end
     end
 
@@ -44,8 +44,8 @@ RSpec.describe Branding::Combos do
       combos = described_class.new(brand: nil).to_a
 
       expect(combos).to all(satisfy { |combo|
-        Branding::Tones.new(role: :brand_background).valid?(combo.background) &&
-          Branding::Tones.new(role: :brand_600, background: combo.background).valid?(combo.accent)
+        Branding::Tones.new(role: :background_hex).valid?(combo.background) &&
+          Branding::Tones.new(role: :accent_hex, background: combo.background).valid?(combo.accent)
       })
     end
 

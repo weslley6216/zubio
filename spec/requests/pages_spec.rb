@@ -72,6 +72,23 @@ RSpec.describe "Landing page", type: :request do
       expect(response.body).to include(Components::ThemeToggle::LABEL)
     end
 
+    it "paints the institutional page with the fixed zubio scale, never the removed brand tokens" do
+      get root_path
+
+      expect(response.body).to include("bg-zubio ", "text-on-zubio")
+      expect(response.body).to include("bg-zubio-100", "text-zubio-800")
+      expect(response.body).to include("bg-zubio-800")
+      expect(response.body).to include("text-zubio-ink")
+      expect(response.body).to include("border-zubio")
+      expect(response.body).not_to include("bg-brand-accent")
+      expect(response.body).not_to include("text-on-brand-accent")
+      expect(response.body).not_to include("bg-brand-100")
+      expect(response.body).not_to include("text-brand-800")
+      expect(response.body).not_to include("bg-brand-800")
+      expect(response.body).not_to include("text-brand-accent")
+      expect(response.body).not_to include("border-brand-accent")
+    end
+
     it "marks the reminder channel as unreleased instead of promising it" do
       get root_path
 
@@ -89,8 +106,8 @@ RSpec.describe "Landing page", type: :request do
     it "never points at any tenant's brand sheet at the platform root" do
       aurora_studio = create(:tenant, subdomain: "aurora-studio")
       joes_barbershop = create(:tenant, subdomain: "joes-barbershop")
-      aurora_branding = create(:branding, tenant: aurora_studio, brand_600: "#1D4ED8")
-      joes_branding = create(:branding, tenant: joes_barbershop, brand_600: "#DC2626")
+      aurora_branding = create(:branding, tenant: aurora_studio, accent_hex: "#1D4ED8")
+      joes_branding = create(:branding, tenant: joes_barbershop, accent_hex: "#DC2626")
 
       get root_path
 

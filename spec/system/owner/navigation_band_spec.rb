@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Owner desktop navigation band", type: :system, js: true do
   it "shows the band with the destinations on the 1280px desktop, without a way out" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-    create(:branding, tenant: tenant, brand_600: "#2C6CB0")
+    create(:branding, tenant: tenant, accent_hex: "#2C6CB0")
     owner = create(:user, :with_professional, tenant: tenant)
     emulate_desktop_screen(width: 1280, height: 900)
     sign_in_owner(owner)
@@ -24,7 +24,7 @@ RSpec.describe "Owner desktop navigation band", type: :system, js: true do
   %w[light dark].each do |scheme|
     it "renders the band in #{scheme}" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-      create(:branding, tenant: tenant, brand_600: "#2C6CB0")
+      create(:branding, tenant: tenant, accent_hex: "#2C6CB0")
       owner = create(:user, :with_professional, tenant: tenant)
       emulate_color_scheme(scheme)
       emulate_desktop_screen(width: 1280, height: 900)
@@ -38,7 +38,7 @@ RSpec.describe "Owner desktop navigation band", type: :system, js: true do
 
   it "hides the band on the phone and keeps the menu, without sideways scroll" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-    create(:branding, tenant: tenant, brand_600: "#2C6CB0")
+    create(:branding, tenant: tenant, accent_hex: "#2C6CB0")
     owner = create(:user, :with_professional, tenant: tenant)
     emulate_phone
     sign_in_owner(owner)

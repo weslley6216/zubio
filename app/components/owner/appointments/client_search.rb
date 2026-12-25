@@ -6,13 +6,13 @@ class Components::Owner::Appointments::ClientSearch < Components::Base
   NEW_CLIENT_LABEL = "Novo cliente com este telefone".freeze
 
   CARD_CLASS = "rounded-xl border border-line bg-surface overflow-hidden".freeze
-  MATCH_ROW_CLASS = "flex w-full items-center gap-3 bg-brand-100 px-4 py-3 text-left".freeze
-  AVATAR_CLASS = "grid h-9 w-9 flex-none place-items-center rounded-full bg-surface text-[13px] font-extrabold text-brand-800".freeze
+  MATCH_ROW_CLASS = "flex w-full items-center gap-3 bg-(--theme-accent-soft) px-4 py-3 text-left".freeze
+  AVATAR_CLASS = "grid h-9 w-9 flex-none place-items-center rounded-full bg-surface text-[13px] font-extrabold text-(--theme-accent-soft-ink)".freeze
   TEXT_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5".freeze
-  NAME_CLASS = "text-[14px] font-bold text-brand-800".freeze
-  SUB_CLASS = "text-[12px] text-brand-800".freeze
-  CHECK_ICON_CLASS = "h-5 w-5 flex-none text-brand-600".freeze
-  NEW_ROW_CLASS = "flex w-full items-center gap-2 border-t border-line px-4 py-3 text-[14px] font-bold text-brand-ink".freeze
+  NAME_CLASS = "text-[14px] font-bold text-(--theme-accent-soft-ink)".freeze
+  SUB_CLASS = "text-[12px] text-(--theme-accent-soft-ink)".freeze
+  CHECK_ICON_CLASS = "h-5 w-5 flex-none text-(--theme-accent)".freeze
+  NEW_ROW_CLASS = "flex w-full items-center gap-2 border-t border-line px-4 py-3 text-[14px] font-bold text-(--theme-accent-ink)".freeze
   PLUS_ICON_CLASS = "h-5 w-5 flex-none".freeze
 
   def initialize(matches:, query:)

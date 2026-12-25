@@ -6,7 +6,7 @@ RSpec.describe "Owner brand logo", type: :request do
 
   describe "GET /owner/brand_logo/edit" do
     it "shows the initial and both the gallery and the camera action when there is no logo" do
-      create(:branding, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
 
       get edit_owner_brand_logo_path
@@ -29,7 +29,7 @@ RSpec.describe "Owner brand logo", type: :request do
 
   describe "PATCH /owner/brand_logo" do
     it "saves a valid logo and enqueues variant precomputation, leaving the name untouched" do
-      create(:branding, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
       logo = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/logo.png"), "image/png")
 
@@ -45,7 +45,7 @@ RSpec.describe "Owner brand logo", type: :request do
     end
 
     it "removes the logo and shows the initial again" do
-      create(:branding, :with_logo, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, :with_logo, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
 
       perform_enqueued_jobs do
@@ -58,7 +58,7 @@ RSpec.describe "Owner brand logo", type: :request do
     end
 
     it "rejects an unsupported file type without attaching it" do
-      create(:branding, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
       pdf = Rack::Test::UploadedFile.new(StringIO.new("%PDF-1.4 fake pdf content"), "application/pdf", original_filename: "logo.pdf")
 
@@ -71,7 +71,7 @@ RSpec.describe "Owner brand logo", type: :request do
     it "does not touch another establishment's logo" do
       other_tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
       create(:branding, :with_logo, tenant: other_tenant)
-      create(:branding, :with_logo, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, :with_logo, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
 
       perform_enqueued_jobs do
@@ -83,7 +83,7 @@ RSpec.describe "Owner brand logo", type: :request do
     end
 
     it "rejects a file whose bytes are not an image, keeping the previous logo" do
-      branding = create(:branding, :with_logo, tenant: tenant, brand_600: "#4F46E5")
+      branding = create(:branding, :with_logo, tenant: tenant, accent_hex: "#4F46E5")
       original_blob_id = ActsAsTenant.with_tenant(tenant) { branding.logo.blob.id }
       sign_in_owner(owner)
       fake_png = Rack::Test::UploadedFile.new(StringIO.new("not an image"), "image/png", original_filename: "logo.png")
@@ -98,7 +98,7 @@ RSpec.describe "Owner brand logo", type: :request do
       other_tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
       other_branding = create(:branding, :with_logo, tenant: other_tenant)
       other_blob_id = ActsAsTenant.with_tenant(other_tenant) { other_branding.logo.blob.id }
-      create(:branding, :with_logo, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, :with_logo, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
       fake_png = Rack::Test::UploadedFile.new(StringIO.new("not an image"), "image/png", original_filename: "logo.png")
 
@@ -109,7 +109,7 @@ RSpec.describe "Owner brand logo", type: :request do
     end
 
     it "rejects an image over the pixel ceiling, keeping the previous logo" do
-      branding = create(:branding, :with_logo, tenant: tenant, brand_600: "#4F46E5")
+      branding = create(:branding, :with_logo, tenant: tenant, accent_hex: "#4F46E5")
       original_blob_id = ActsAsTenant.with_tenant(tenant) { branding.logo.blob.id }
       sign_in_owner(owner)
       edge = Branding::LOGO_MAX_PIXELS + 1
@@ -125,7 +125,7 @@ RSpec.describe "Owner brand logo", type: :request do
       other_tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
       other_branding = create(:branding, :with_logo, tenant: other_tenant)
       other_blob_id = ActsAsTenant.with_tenant(other_tenant) { other_branding.logo.blob.id }
-      create(:branding, :with_logo, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, :with_logo, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)
       edge = Branding::LOGO_MAX_PIXELS + 1
       huge_png = Rack::Test::UploadedFile.new(StringIO.new(Vips::Image.black(edge, edge).pngsave_buffer), "image/png", original_filename: "logo.png")

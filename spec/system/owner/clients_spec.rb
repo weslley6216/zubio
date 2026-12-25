@@ -76,7 +76,7 @@ RSpec.describe "Owner clients screen", type: :system, js: true do
 
   it "moves the focus ring from the search input to the search box border" do
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = create(:user, :with_professional, tenant: tenant)
     sign_in_owner(owner)
     visit "http://#{tenant.subdomain}.zubio.com.br#{owner_clients_path}"

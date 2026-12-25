@@ -31,7 +31,7 @@ class Components::InstallInvite < Components::Base
     "client" => "grid gap-3.5 rounded-2xl border border-(--theme-card-line) bg-(--theme-card) p-5"
   }.freeze
   INITIAL_CLASS = {
-    "owner" => "grid place-items-center bg-brand-600 text-[22px] leading-[normal] font-extrabold text-on-brand",
+    "owner" => "grid place-items-center bg-(--theme-accent) text-[22px] leading-[normal] font-extrabold text-(--theme-on-accent)",
     "client" => "grid place-items-center bg-(--theme-accent) text-[22px] leading-[normal] font-extrabold text-(--theme-on-accent)"
   }.freeze
   TITLE_CLASS = {
@@ -45,7 +45,7 @@ class Components::InstallInvite < Components::Base
   TITLE_TRACKING_CLASS = { action: "tracking-[-0.01em]", instructions: "tracking-normal" }.freeze
   HELPER_LEADING_CLASS = { action: "leading-[normal]", instructions: "leading-[1.4]" }.freeze
   INSTALL_CLASS = {
-    "owner" => "flex min-h-11 flex-grow items-center justify-center gap-2 rounded-[10px] bg-brand-600 text-sm leading-[normal] font-bold text-on-brand",
+    "owner" => "flex min-h-11 flex-grow items-center justify-center gap-2 rounded-[10px] bg-(--theme-accent) text-sm leading-[normal] font-bold text-(--theme-on-accent)",
     "client" => "flex min-h-11 flex-grow items-center justify-center gap-2 rounded-[10px] bg-(--theme-accent) text-sm leading-[normal] font-bold text-(--theme-on-accent)"
   }.freeze
   DISMISS_CLASS = {
@@ -57,7 +57,7 @@ class Components::InstallInvite < Components::Base
     "client" => "flex items-center gap-3 rounded-[10px] border border-(--theme-card-line) bg-(--theme-card-chip) px-3.5 py-3"
   }.freeze
   STEP_NUMBER_CLASS = {
-    "owner" => "grid h-6 w-6 flex-none place-items-center rounded-full bg-brand-600 text-xs leading-[normal] font-extrabold text-on-brand",
+    "owner" => "grid h-6 w-6 flex-none place-items-center rounded-full bg-(--theme-accent) text-xs leading-[normal] font-extrabold text-(--theme-on-accent)",
     "client" => "grid h-6 w-6 flex-none place-items-center rounded-full bg-(--theme-accent) text-xs leading-[normal] font-extrabold text-(--theme-on-accent)"
   }.freeze
   STEP_TEXT_CLASS = {

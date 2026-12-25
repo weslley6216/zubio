@@ -28,12 +28,12 @@ class Components::Owner::BrandQuestion::PanelColor < Components::Base
   PREVIEW_EMBLEM_CLASS = "grid h-7 w-7 flex-none place-items-center rounded-lg bg-(--panel-emblem) text-[12px] font-extrabold text-(--on-panel-emblem)".freeze
   PREVIEW_NAME_CLASS = "flex-grow text-[13px] font-extrabold".freeze
   PREVIEW_AGENDA_CLASS = "flex items-center gap-2.5 px-3.5 py-3".freeze
-  PREVIEW_DAY_CLASS = "flex flex-col items-center gap-0 rounded-[10px] bg-brand-600 px-3 py-1.5 text-on-brand".freeze
+  PREVIEW_DAY_CLASS = "flex flex-col items-center gap-0 rounded-[10px] bg-(--theme-accent) px-3 py-1.5 text-(--theme-on-accent)".freeze
   PREVIEW_DAY_LABEL_CLASS = "text-[9px] font-bold".freeze
   PREVIEW_DAY_NUMBER_CLASS = "text-[15px] font-extrabold leading-[1.15] tabular-nums".freeze
   PREVIEW_CARD_CLASS = "flex flex-grow flex-col gap-0.5 rounded-[10px] border border-line bg-surface px-3 py-2".freeze
   PREVIEW_APPOINTMENT_CLASS = "text-[12px] font-bold text-ink".freeze
-  PREVIEW_STATUS_CLASS = "self-start rounded-full bg-brand-soft px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-(--brand-ink)".freeze
+  PREVIEW_STATUS_CLASS = "self-start rounded-full bg-(--theme-accent-soft) px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-(--theme-accent-ink)".freeze
   PREVIEW_CAPTION_CLASS = "text-center text-[12px] text-ink-muted".freeze
 
   def initialize(tenant:, branding:)
@@ -60,7 +60,7 @@ class Components::Owner::BrandQuestion::PanelColor < Components::Base
     label(class: FOLLOW_ROW_CLASS, data: { row_option: true }) do
       input(type: "radio", name: "branding[panel_color]", value: Branding::FOLLOW_BRAND_CHOICE, checked: @branding.panel_color.nil?,
         class: "peer sr-only", aria_label: "#{FOLLOW_LABEL}: #{FOLLOW_HINT}", data: { hex: @branding.color_scale.hex.upcase })
-      render Components::ColorChip.new(attribute: :brand_600, size: :row)
+      render Components::ColorChip.new(attribute: :accent_hex, size: :row)
       div(class: FOLLOW_TEXT_CLASS) do
         span(class: FOLLOW_LABEL_CLASS) { FOLLOW_LABEL }
         span(class: FOLLOW_HINT_CLASS) { FOLLOW_HINT }

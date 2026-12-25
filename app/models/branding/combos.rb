@@ -4,7 +4,7 @@ class Branding::Combos
   DESIRED_LIGHTNESSES = [ 0.12, 0.22, 0.92 ].freeze
   DESIRED_SATURATION = 0.82
   DEFAULT_PAIRS = [
-    Branding::Palette::STARTING.values_at(:brand_background, :brand_600),
+    Branding::Palette::STARTING.values_at(:background_hex, :accent_hex),
     %w[#2B1620 #F0617A],
     %w[#F4F6F8 #16324A]
   ].freeze
@@ -32,7 +32,7 @@ class Branding::Combos
 
   def build_combo(lightness)
     background = background_tones.nearest_valid(desired_background(lightness))
-    combo(background, Branding::Tones.new(role: :brand_600, background: background).nearest_valid(brand))
+    combo(background, Branding::Tones.new(role: :accent_hex, background: background).nearest_valid(brand))
   end
 
   def combo(background, accent)
@@ -43,5 +43,5 @@ class Branding::Combos
 
   def brand_hue = Branding::Tones.hue_of(brand)
 
-  def background_tones = @background_tones ||= Branding::Tones.new(role: :brand_background)
+  def background_tones = @background_tones ||= Branding::Tones.new(role: :background_hex)
 end

@@ -42,7 +42,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     JS
     expect(page).to have_css("[data-day='#{last_day.iso8601}']")
 
-    page.execute_script("document.querySelector('[data-day-selector]').scrollLeft = 10000")
+    scroll_day_strip(10000)
     find("[data-day='#{last_day.iso8601}']").click
 
     expect(page).to have_css("[data-day='#{last_day.iso8601}'][aria-current='date']")
@@ -131,7 +131,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
       })()
     JS
 
-    page.execute_script("document.querySelector('[data-day-selector]').scrollLeft = 10000")
+    scroll_day_strip(10000)
     find("[data-day='#{last_day.iso8601}']").click
 
     expect(page).to have_css("[data-day='#{last_day.iso8601}'][aria-current='date']")
@@ -157,7 +157,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     sign_in_owner(professional_user)
     visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
-    page.execute_script("const scroller = document.querySelector('[data-day-selector]'); scroller.scrollLeft = scroller.clientWidth")
+    scroll_day_strip("strip.clientWidth")
 
     expect(page).to have_css("[data-day-strip-overflow-target='backward']")
     expect(page).to have_css("[data-day-strip-overflow-target='forward']")
@@ -170,7 +170,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     sign_in_owner(professional_user)
     visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
 
-    page.execute_script("document.querySelector('[data-day-selector]').scrollLeft = 10000")
+    scroll_day_strip(10000)
 
     expect(page).to have_css("[data-day-strip-overflow-target='backward']")
     expect(page).to have_css("[data-day-strip-overflow-target='forward']", visible: :hidden)
@@ -243,7 +243,7 @@ RSpec.describe "Owner appointments", type: :system, js: true do
     professional_user = create(:user, :with_professional, tenant: tenant, name: "Ana Lima")
     sign_in_owner(professional_user)
     visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
-    page.execute_script("const scroller = document.querySelector('[data-day-selector]'); scroller.scrollLeft = scroller.clientWidth")
+    scroll_day_strip("strip.clientWidth")
     expect(page).to have_css("[data-day-strip-overflow-target='backward']")
 
     edges = page.evaluate_script(<<~JS)

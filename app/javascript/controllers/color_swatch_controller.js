@@ -2,14 +2,14 @@ import { Controller } from "@hotwired/stimulus"
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 const ROLE = {
-  "branding[brand_background]": "previewBg",
-  "branding[brand_600]": "previewAccent",
+  "branding[background_hex]": "previewBg",
+  "branding[accent_hex]": "previewAccent",
   "branding[panel_color]": "previewPanel"
 }
 const PARAM = { previewBg: "bg", previewAccent: "accent", previewPanel: "panel" }
-const BACKGROUND = "branding[brand_background]"
-const ACCENT = "branding[brand_600]"
-const BACKGROUND_CODE = "branding[brand_background_custom]"
+const BACKGROUND = "branding[background_hex]"
+const ACCENT = "branding[accent_hex]"
+const BACKGROUND_CODE = "branding[background_hex_custom]"
 const COMBO = "combo"
 const TONES_PATH = "/owner/brand_color_tones"
 const ACCENT_PATH = "/owner/brand_accent_swatches"

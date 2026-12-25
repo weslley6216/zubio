@@ -27,7 +27,7 @@ RSpec.describe Landing::ShowcaseBrand do
   describe "color quality" do
     it "holds only colors the platform would accept from a real establishment" do
       described_class.all.each do |showcase_brand|
-        contrast = Branding::ColorScale.new(showcase_brand.brand_600).contrast_against_white
+        contrast = Branding::ColorScale.new(showcase_brand.accent).contrast_against_white
 
         expect(contrast).to be >= Branding::ColorScale::MIN_CONTRAST
       end

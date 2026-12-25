@@ -32,7 +32,7 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
   %w[light dark].each do |scheme|
     it "paints the price pill in the light pair of the brand, in #{scheme}" do
       tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
-      branding = create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+      branding = create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
       create(:service, tenant: tenant, name: "Design de sobrancelhas", price_cents: 6_000)
       emulate_phone
       emulate_color_scheme(scheme)
@@ -40,14 +40,15 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
 
       visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
 
-      expect(computed_hex("[data-price]", "backgroundColor")).to eq(branding.css_variables[/--brand-soft-#{scheme}:(#\h{6});/, 1].upcase)
-      expect(computed_hex("[data-price]", "color")).to eq(branding.css_variables[/--brand-soft-ink-#{scheme}:(#\h{6});/, 1].upcase)
+      roles = Branding::Theme.accent_role_variables(branding.panel_scale, surface_theme: scheme.to_sym)
+      expect(computed_hex("[data-price]", "backgroundColor")).to eq(roles[/--theme-accent-soft:(#\h{6});/, 1].upcase)
+      expect(computed_hex("[data-price]", "color")).to eq(roles[/--theme-accent-soft-ink:(#\h{6});/, 1].upcase)
     end
   end
 
   it "draws a disabled service on a dashed, faded card and an active one on a solid white card" do
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     create(:service, tenant: tenant, name: "Design de sobrancelhas")
     create(:service, tenant: tenant, name: "Micropigmentação", active: false)
     emulate_phone
@@ -105,7 +106,7 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
   %w[light dark].each do |scheme|
     it "paints the active situation pill in the brand soft pair on the desktop, in #{scheme}" do
       tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
-      branding = create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+      branding = create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
       create(:service, tenant: tenant, name: "Design de sobrancelhas", price_cents: 6_000)
       emulate_color_scheme(scheme)
       emulate_desktop_screen(width: 1280)
@@ -113,8 +114,9 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
 
       visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
 
-      expect(computed_hex("[data-service-table] [data-status]", "backgroundColor")).to eq(branding.css_variables[/--brand-soft-#{scheme}:(#\h{6});/, 1].upcase)
-      expect(computed_hex("[data-service-table] [data-status]", "color")).to eq(branding.css_variables[/--brand-soft-ink-#{scheme}:(#\h{6});/, 1].upcase)
+      roles = Branding::Theme.accent_role_variables(branding.panel_scale, surface_theme: scheme.to_sym)
+      expect(computed_hex("[data-service-table] [data-status]", "backgroundColor")).to eq(roles[/--theme-accent-soft:(#\h{6});/, 1].upcase)
+      expect(computed_hex("[data-service-table] [data-status]", "color")).to eq(roles[/--theme-accent-soft-ink:(#\h{6});/, 1].upcase)
     end
   end
 

@@ -106,7 +106,7 @@ RSpec.describe OwnerMailer, type: :mailer do
     it "keeps another tenant's color and name out of the HTML" do
       create(:branding, :with_background, tenant: tenant)
       other_tenant = create(:tenant, subdomain: "mary-sombrancelhas", name: "Mary Sombracelhas")
-      create(:branding, tenant: other_tenant, brand_600: "#8E4B6B")
+      create(:branding, tenant: other_tenant, accent_hex: "#8E4B6B")
 
       mail = described_class.completed(tenant.id, owner.id)
 
@@ -273,8 +273,8 @@ RSpec.describe OwnerMailer, type: :mailer do
 
     it "keeps another establishment's color, name and owner out of the HTML" do
       ze = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-      create(:branding, tenant: ze, brand_600: "#16324A")
-      create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+      create(:branding, tenant: ze, accent_hex: "#16324A")
+      create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
       create(:user, tenant: ze, name: "Zélia Souza", email: "ze@example.com", role: "owner")
       owner
 

@@ -246,7 +246,7 @@ RSpec.describe "Client booking time grid skeleton", type: :system, js: true do
     ze_professional = create(:professional, tenant: ze)
     ze_service = create(:service, tenant: ze, duration_minutes: 45)
     create(:working_hour, tenant: ze, professional: ze_professional, weekday: day.wday, opens_at: "09:00", closes_at: "12:00")
-    create(:branding, tenant: ze, brand_600: "#2C6CB0")
+    create(:branding, tenant: ze, accent_hex: "#2C6CB0")
     visit "http://#{ze.subdomain}.zubio.com.br#{new_client_service_booking_path(ze_service, day: day.iso8601)}"
 
     expect(computed_hex("#booking-grid [data-skeleton] > *", "backgroundColor")).to eq("#CFD9E1")

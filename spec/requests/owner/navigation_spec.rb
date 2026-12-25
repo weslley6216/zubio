@@ -136,7 +136,7 @@ RSpec.describe "Owner panel navigation", type: :request do
 
   it "names the establishment in the host on the navigation and never another one" do
     other_tenant = create(:tenant, subdomain: "salon-b", name: "Barbearia do Zé")
-    create(:branding, :with_logo, tenant: other_tenant, brand_600: "#DC2626")
+    create(:branding, :with_logo, tenant: other_tenant, accent_hex: "#DC2626")
     create(:branding, tenant: tenant)
     sign_in_owner(owner)
 

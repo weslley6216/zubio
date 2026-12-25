@@ -1,9 +1,9 @@
 class Components::Owner::PasswordField < Components::Base
   include Components::Owner::AuthStyles
 
-  BOX_CLASS = "flex min-h-[52px] items-center gap-2 rounded-[10px] border-2 border-brand-600 bg-surface pl-3.5 pr-1.5".freeze
+  BOX_CLASS = "flex min-h-[52px] items-center gap-2 rounded-[10px] border-2 border-(--theme-accent) bg-surface pl-3.5 pr-1.5".freeze
   CONTROL_CLASS = "w-full border-0 bg-transparent p-0 text-[18px] leading-[normal] tracking-[0.2em] text-ink focus:outline-none".freeze
-  TOGGLE_CLASS = "flex min-h-11 flex-none cursor-pointer border-0 bg-transparent text-[13px] leading-[normal] font-bold text-brand-ink".freeze
+  TOGGLE_CLASS = "flex min-h-11 flex-none cursor-pointer border-0 bg-transparent text-[13px] leading-[normal] font-bold text-(--theme-accent-ink)".freeze
   TOGGLE_LABEL_CLASS = "flex items-center px-2.5".freeze
   HINT_CLASS = "text-[12px] leading-[normal] text-ink-muted".freeze
 

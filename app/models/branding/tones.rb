@@ -28,8 +28,8 @@ class Branding::Tones
 
   def valid?(hex)
     text_legible?(hex) &&
-      (role != :brand_600 || stands_out?(hex)) &&
-      (role != :brand_background || separates_card?(hex))
+      (role != :accent_hex || stands_out?(hex)) &&
+      (role != :background_hex || separates_card?(hex))
   end
 
   def text_legible?(hex)
@@ -50,7 +50,7 @@ class Branding::Tones
   attr_reader :role, :background
 
   def gap(target, candidate)
-    return target.distance_to(candidate) if role == :brand_background
+    return target.distance_to(candidate) if role == :background_hex
 
     (candidate.luminance - target.luminance).abs
   end

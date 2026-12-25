@@ -10,10 +10,44 @@ class Branding::Theme
   CARD_STEP = 100
   DANGER = "#b42318".freeze
   DANGER_ON_DARK = "#ffb4be".freeze
+  ON_NEUTRAL_STEPS = { light: [ 600, 700, 800, 900 ], dark: [ 400, 300, 200, 100, 50 ] }.freeze
+  SOFT_STEP = { light: 50, dark: 900 }.freeze
+  VIVID_DARK_STEP = 400
+  ON_SOFT_STEPS = { light: [ 700, 800, 900 ], dark: [ 300, 200, 100, 50 ] }.freeze
 
   def self.background_variables(hex) = new(background: hex, accent: nil).background_css
 
   def self.accent_variables(hex) = new(background: nil, accent: hex).accent_css
+
+  def self.accent_role_variables(scale, surface_theme:)
+    soft_step = SOFT_STEP.fetch(surface_theme)
+    steps = {
+      "ink" => accent_ink_step(scale, surface_theme),
+      "soft" => soft_step,
+      "soft-ink" => scale.first_step_reaching(Branding::ColorScale::MIN_CONTRAST, steps: ON_SOFT_STEPS.fetch(surface_theme), against: [ scale.tokens.fetch(soft_step) ])
+    }
+
+    steps.map { |role, step| "--theme-accent-#{role}:#{scale.tokens.fetch(step)};" }.join + accent_vivid_variables(scale, surface_theme)
+  end
+
+  def self.accent_action(scale, surface_theme:)
+    surface = Branding::NEUTRALS.fetch(surface_theme).fetch("surface")
+    step = scale.first_step_reaching(Branding::ColorScale::MIN_NON_TEXT_CONTRAST, steps: [ 600, *ON_NEUTRAL_STEPS.fetch(surface_theme) ].uniq, against: [ surface ])
+
+    Branding::ColorScale.new(scale.tokens.fetch(step))
+  end
+
+  def self.accent_ink_step(scale, surface_theme)
+    scale.first_step_reaching(Branding::ColorScale::MIN_CONTRAST, steps: ON_NEUTRAL_STEPS.fetch(surface_theme), against: Branding::NEUTRALS.fetch(surface_theme).values)
+  end
+
+  def self.accent_vivid_variables(scale, surface_theme)
+    return "--theme-accent-vivid:var(--theme-accent);--theme-on-accent-vivid:var(--theme-on-accent);" if surface_theme == :light
+
+    vivid = Branding::ColorScale.new(scale.tokens.fetch(VIVID_DARK_STEP))
+    "--theme-accent-vivid:#{vivid.hex};--theme-on-accent-vivid:#{vivid.foreground};"
+  end
+  private_class_method :accent_ink_step, :accent_vivid_variables
 
   def initialize(background:, accent:)
     @background = background

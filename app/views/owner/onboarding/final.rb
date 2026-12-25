@@ -11,7 +11,7 @@ class Views::Owner::Onboarding::Final < Views::Base
   NO_DAYS = "Nenhum dia definido ainda.".freeze
 
   MAIN_CLASS = "flex min-h-dvh w-full flex-col bg-canvas".freeze
-  BANNER_CLASS = "bg-brand-600 pt-8 pb-10.5 text-on-brand".freeze
+  BANNER_CLASS = "bg-(--theme-accent) pt-8 pb-10.5 text-(--theme-on-accent)".freeze
   BANNER_COLUMN_CLASS = "mx-auto flex w-full max-w-md flex-col px-6".freeze
   BADGE_CLASS = "mb-3.5 grid h-13 w-13 place-items-center rounded-full bg-white/33".freeze
   BADGE_ICON_CLASS = "h-7 w-7".freeze
@@ -26,12 +26,12 @@ class Views::Owner::Onboarding::Final < Views::Base
   ROW_COLUMN_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5".freeze
   ROW_PRIMARY_CLASS = "block truncate text-sm leading-[normal] font-bold text-ink".freeze
   ROW_SUBTITLE_CLASS = "block truncate text-xs leading-[normal] font-normal text-ink-muted".freeze
-  ROW_EDIT_CLASS = "relative text-[13px] leading-[normal] font-extrabold text-brand-ink after:absolute after:-inset-3.5".freeze
+  ROW_EDIT_CLASS = "relative text-[13px] leading-[normal] font-extrabold text-(--theme-accent-ink) after:absolute after:-inset-3.5".freeze
   LOGO_NOTICE_CLASS = "flex items-center gap-3 rounded-xl border border-dashed border-line-strong bg-surface px-4 py-2.5 text-[13px] leading-normal text-ink-muted".freeze
   LOGO_NOTICE_ICON_CLASS = "h-5 w-5 flex-none text-ink-muted".freeze
   FOOTER_CLASS = "mx-auto flex w-full max-w-md flex-col gap-2 px-6 pt-4 pb-6".freeze
   DASHBOARD_LINK_CLASS = "grid min-h-[50px] place-items-center rounded-xl border-[1.5px] border-line-strong text-base leading-[normal] font-extrabold text-ink".freeze
-  ADD_SERVICE_CLASS = "flex min-h-11 items-center text-[13px] font-bold text-brand-ink".freeze
+  ADD_SERVICE_CLASS = "flex min-h-11 items-center text-[13px] font-bold text-(--theme-accent-ink)".freeze
 
   def initialize(tenant:, branding:, owner_name:, services:, working_hours:, logo_attached:)
     @tenant = tenant

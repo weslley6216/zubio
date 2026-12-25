@@ -27,7 +27,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
 
   it "paints the button accent on a themeless brand" do
     tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
-    branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
+    branding = build(:branding, tenant: tenant, accent_hex: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -45,7 +45,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
 
   it "switches to dark text on a light brand" do
     tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
-    branding = build(:branding, tenant: tenant, brand_600: "#F2C94C")
+    branding = build(:branding, tenant: tenant, accent_hex: "#F2C94C")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -60,7 +60,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
 
   it "shows the four details with the screen's texts" do
     tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
-    branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
+    branding = build(:branding, tenant: tenant, accent_hex: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -85,7 +85,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
 
   it "greets without an article before a masculine professional's name" do
     tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
-    branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
+    branding = build(:branding, tenant: tenant, accent_hex: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Kauê Souza")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
     client = create(:client, tenant: tenant, name: "Rafael Lima")
@@ -100,7 +100,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
 
   it "links the button to the appointment on the establishment's host" do
     tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
-    branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
+    branding = build(:branding, tenant: tenant, accent_hex: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -115,7 +115,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
 
   it "explains what the button does" do
     tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
-    branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
+    branding = build(:branding, tenant: tenant, accent_hex: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -130,7 +130,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
 
   it "previews with the date, time and service" do
     tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
-    branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
+    branding = build(:branding, tenant: tenant, accent_hex: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -147,7 +147,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
 
   it "follows the verified custom domain" do
     tenant = create(:tenant, :with_verified_custom_domain, name: "Barbearia 2K", subdomain: "barbearia-2k")
-    branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
+    branding = build(:branding, tenant: tenant, accent_hex: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -162,7 +162,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
 
   it "shows the logo once, at the top" do
     tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
-    branding = create(:branding, :with_logo, tenant: tenant, brand_600: "#B5123E")
+    branding = create(:branding, :with_logo, tenant: tenant, accent_hex: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -178,7 +178,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
 
   it "shows the initial once when there is no logo" do
     tenant = create(:tenant, name: "Titiko Crochê", subdomain: "titiko-croche")
-    branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
+    branding = build(:branding, tenant: tenant, accent_hex: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -193,7 +193,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
 
   it "signs with the name, the page and the Zubio note" do
     tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
-    branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
+    branding = build(:branding, tenant: tenant, accent_hex: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
     service = create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")
@@ -226,7 +226,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
     create(:branding, :with_background, tenant: ze)
 
     mary = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: mary, brand_background: "#F6EEF2", brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: mary, background_hex: "#F6EEF2", accent_hex: "#8E4B6B")
     professional = create(:professional, tenant: mary, display_name: "Mary Sombracelhas")
     service = create(:service, tenant: mary, name: "Design de sobrancelhas", duration_minutes: 45, price_cents: 6_000)
     client = create(:client, tenant: mary, name: "Ana Paula Ribeiro")
@@ -241,7 +241,7 @@ RSpec.describe Views::Mailers::Client::BookingReceipt, type: :component do
 
   it "escapes what the establishment typed" do
     tenant = create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k")
-    branding = build(:branding, tenant: tenant, brand_600: "#B5123E")
+    branding = build(:branding, tenant: tenant, accent_hex: "#B5123E")
     professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
     service = create(:service, tenant: tenant, name: "Corte <b>premium</b>", duration_minutes: 45, price_cents: 6_000)
     client = create(:client, tenant: tenant, name: "Ana Paula Ribeiro")

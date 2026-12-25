@@ -1,24 +1,26 @@
-RSpec::Matchers.define :have_legible_roles do |prefix|
-  match do |css|
-    color = ->(name) { Branding::ColorScale.new(css[/--#{prefix}-#{name}:(#\h{6});/, 1]) }
+RSpec::Matchers.define :have_legible_accent_roles do
+  match do |scale|
+    @failures = %i[light dark].flat_map do |surface_theme|
+      roles = Branding::Theme.accent_role_variables(scale, surface_theme: surface_theme)
+      ink = Branding::ColorScale.new(roles[/--theme-accent-ink:(#\h{6});/, 1])
+      soft = Branding::ColorScale.new(roles[/--theme-accent-soft:(#\h{6});/, 1])
+      soft_ink = Branding::ColorScale.new(roles[/--theme-accent-soft-ink:(#\h{6});/, 1])
+      backgrounds = Branding::NEUTRALS.fetch(surface_theme).values.map { |hex| Branding::ColorScale.new(hex) }
 
-    @failures = Branding::NEUTRALS.flat_map do |theme, neutrals|
-      backgrounds = neutrals.values.map { |hex| Branding::ColorScale.new(hex) }
       [
-        ("ink #{theme}" if backgrounds.any? { |background| color.("ink-#{theme}").contrast_against(background) < Branding::ColorScale::MIN_CONTRAST }),
-        ("mark #{theme}" if backgrounds.any? { |background| color.("mark-#{theme}").contrast_against(background) < Branding::ColorScale::MIN_NON_TEXT_CONTRAST }),
-        ("soft-ink #{theme}" if color.("soft-ink-#{theme}").contrast_against(color.("soft-#{theme}")) < Branding::ColorScale::MIN_CONTRAST)
+        ("ink #{surface_theme}" if backgrounds.any? { |background| ink.contrast_against(background) < Branding::ColorScale::MIN_CONTRAST }),
+        ("soft-ink #{surface_theme}" if soft_ink.contrast_against(soft) < Branding::ColorScale::MIN_CONTRAST)
       ].compact
     end
 
     @failures.empty?
   end
 
-  failure_message do |css|
-    "expected the #{prefix} roles of #{css[/--#{prefix}-600:(#\h{6});/, 1]} to read, but these did not: #{@failures.join(', ')}"
+  failure_message do |scale|
+    "expected the accent roles of #{scale.hex} to read, but these did not: #{@failures.join(', ')}"
   end
 
-  failure_message_when_negated do |css|
-    "expected some #{prefix} role of #{css[/--#{prefix}-600:(#\h{6});/, 1]} not to read, but every one did"
+  failure_message_when_negated do |scale|
+    "expected some accent role of #{scale.hex} not to read, but every one did"
   end
 end

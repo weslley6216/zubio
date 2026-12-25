@@ -23,11 +23,11 @@ RSpec.describe "Owner brand colors", type: :request do
 
       get edit_owner_brand_colors_path
 
-      Branding::Palette.accent_suggestions(background: branding.brand_background)
+      Branding::Palette.accent_suggestions(background: branding.background_hex)
         .each { |hex| expect(response.body).to include(%(data-swatch="#{hex}")) }
-      Branding::Palette::SUGGESTIONS.fetch(:brand_background).each { |hex| expect(response.body).to include(%(data-swatch="#{hex}")) }
-      expect(response.body).to include(%(name="branding[brand_600_custom]"))
-      expect(response.body).to include(%(name="branding[brand_background_custom]"))
+      Branding::Palette::SUGGESTIONS.fetch(:background_hex).each { |hex| expect(response.body).to include(%(data-swatch="#{hex}")) }
+      expect(response.body).to include(%(name="branding[accent_hex_custom]"))
+      expect(response.body).to include(%(name="branding[background_hex_custom]"))
     end
 
     it "sends an anonymous visitor to the login" do
@@ -39,12 +39,12 @@ RSpec.describe "Owner brand colors", type: :request do
     end
 
     it "paints an off-palette stored accent, keeping the suggestions, the plus and the current color selected" do
-      create(:branding, tenant: tenant, brand_600: "#2C6CB0")
+      create(:branding, tenant: tenant, accent_hex: "#2C6CB0")
       sign_in_owner(owner)
 
       get edit_owner_brand_colors_path
 
-      Branding::Palette::SUGGESTIONS.fetch(:brand_600).each { |hex| expect(response.body).to include(%(data-swatch="#{hex}")) }
+      Branding::Palette::SUGGESTIONS.fetch(:accent_hex).each { |hex| expect(response.body).to include(%(data-swatch="#{hex}")) }
       expect(response.body).to include(Components::Form::ColorSwatches::CUSTOM_SUMMARY)
       expect(response.body).to include("bg-(--theme-accent)")
       expect(response.body).not_to include(%(data-swatch="#2C6CB0"))
@@ -52,7 +52,7 @@ RSpec.describe "Owner brand colors", type: :request do
     end
 
     it "marks no background radio when the stored branding has no background" do
-      create(:branding, tenant: tenant, brand_600: "#4F46E5", brand_background: nil)
+      create(:branding, tenant: tenant, accent_hex: "#4F46E5", background_hex: nil)
       sign_in_owner(owner)
 
       get edit_owner_brand_colors_path
@@ -68,12 +68,12 @@ RSpec.describe "Owner brand colors", type: :request do
       create(:branding, :with_logo, :with_background, tenant: tenant)
       sign_in_owner(owner)
 
-      patch owner_brand_colors_path, params: { branding: { brand_600: "#F2B33D" } }
+      patch owner_brand_colors_path, params: { branding: { accent_hex: "#F2B33D" } }
 
       expect(response).to redirect_to(edit_owner_brand_colors_path)
       ActsAsTenant.with_tenant(tenant) do
         expect(tenant.reload.name).to eq("Barbearia do Zé")
-        expect(tenant.branding.brand_600).to eq("#F2B33D")
+        expect(tenant.branding.accent_hex).to eq("#F2B33D")
         expect(tenant.branding.logo).to be_attached
       end
     end
@@ -82,70 +82,70 @@ RSpec.describe "Owner brand colors", type: :request do
       create(:branding, :with_background, tenant: tenant)
       sign_in_owner(owner)
 
-      patch owner_brand_colors_path, params: { branding: { brand_600: Branding::Palette::ACCENTS.last, brand_600_custom: "" } }
+      patch owner_brand_colors_path, params: { branding: { accent_hex: Branding::Palette::ACCENTS.last, accent_hex_custom: "" } }
 
-      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.brand_600).to eq(Branding::Palette::ACCENTS.last) }
+      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.accent_hex).to eq(Branding::Palette::ACCENTS.last) }
     end
 
     it "leaves the background untouched when only the accent is submitted" do
-      create(:branding, tenant: tenant, brand_600: "#4F46E5", brand_background: nil)
+      create(:branding, tenant: tenant, accent_hex: "#4F46E5", background_hex: nil)
       sign_in_owner(owner)
 
-      patch owner_brand_colors_path, params: { branding: { brand_600: "#2F6FED" } }
+      patch owner_brand_colors_path, params: { branding: { accent_hex: "#2F6FED" } }
 
       expect(response).to redirect_to(edit_owner_brand_colors_path)
-      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.brand_background).to be_nil }
+      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.background_hex).to be_nil }
     end
 
     it "changes the background when it is submitted alongside an accent that stands out on it" do
-      create(:branding, tenant: tenant, brand_600: "#4F46E5", brand_background: nil)
+      create(:branding, tenant: tenant, accent_hex: "#4F46E5", background_hex: nil)
       sign_in_owner(owner)
 
-      patch owner_brand_colors_path, params: { branding: { brand_600: "#F2B33D", brand_background: "#1F4D3A" } }
+      patch owner_brand_colors_path, params: { branding: { accent_hex: "#F2B33D", background_hex: "#1F4D3A" } }
 
       expect(response).to redirect_to(edit_owner_brand_colors_path)
-      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.brand_background).to eq("#1F4D3A") }
+      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.background_hex).to eq("#1F4D3A") }
     end
 
     it "refuses an accent without contrast on the same screen and keeps the stored one" do
       create(:branding, :with_background, tenant: tenant)
       sign_in_owner(owner)
 
-      patch owner_brand_colors_path, params: { branding: { brand_600: "#7A7A7A" } }
+      patch owner_brand_colors_path, params: { branding: { accent_hex: "#7A7A7A" } }
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(Owner::BrandQuestionsController::REFUSED)
-      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.brand_600).to eq("#F0617A") }
+      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.accent_hex).to eq("#F0617A") }
     end
 
     it "refuses an accent that does not stand out against the background, on the same screen" do
       create(:branding, :with_background, tenant: tenant)
       sign_in_owner(owner)
 
-      patch owner_brand_colors_path, params: { branding: { brand_600: "custom", brand_600_custom: "#1E3A55" } }
+      patch owner_brand_colors_path, params: { branding: { accent_hex: "custom", accent_hex_custom: "#1E3A55" } }
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(Owner::BrandQuestionsController::REFUSED)
       expect(response.body).to include(Branding::STANDS_OUT_MESSAGE)
-      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.brand_600).to eq("#F0617A") }
+      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.accent_hex).to eq("#F0617A") }
     end
 
     it "refuses a white background that hides the cards, on the same screen, and keeps the stored one" do
       create(:branding, :with_background, tenant: tenant)
       sign_in_owner(owner)
 
-      patch owner_brand_colors_path, params: { branding: { brand_600: "#4F46E5", brand_background: "custom", brand_background_custom: "#FFFFFF" } }
+      patch owner_brand_colors_path, params: { branding: { accent_hex: "#4F46E5", background_hex: "custom", background_hex_custom: "#FFFFFF" } }
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(Branding::INVISIBLE_CARDS_MESSAGE)
-      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.brand_background).to eq("#16324A") }
+      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.background_hex).to eq("#16324A") }
     end
 
     it "states an unrecognised color in Portuguese, not the default English" do
       create(:branding, :with_background, tenant: tenant)
       sign_in_owner(owner)
 
-      patch owner_brand_colors_path, params: { branding: { brand_600: "azul" } }
+      patch owner_brand_colors_path, params: { branding: { accent_hex: "azul" } }
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("não é válido")
@@ -156,29 +156,29 @@ RSpec.describe "Owner brand colors", type: :request do
       create(:branding, :with_background, :with_panel_color, tenant: tenant)
       sign_in_owner(owner)
 
-      patch owner_brand_colors_path, params: { branding: { brand_600: "#F2B33D" } }
+      patch owner_brand_colors_path, params: { branding: { accent_hex: "#F2B33D" } }
 
       ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.panel_color).to eq("#1D4ED8") }
     end
 
     it "does not touch another establishment's brand" do
       other_tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-      create(:branding, tenant: other_tenant, brand_600: "#000000")
+      create(:branding, tenant: other_tenant, accent_hex: "#000000")
       create(:branding, :with_background, tenant: tenant)
       sign_in_owner(owner)
 
-      patch owner_brand_colors_path, params: { branding: { brand_600: "#F2B33D" } }
+      patch owner_brand_colors_path, params: { branding: { accent_hex: "#F2B33D" } }
 
-      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.brand_600).to eq("#F2B33D") }
+      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.accent_hex).to eq("#F2B33D") }
       expect(other_tenant.reload.name).to eq("Estúdio Aurora")
-      ActsAsTenant.with_tenant(other_tenant) { expect(other_tenant.branding.reload.brand_600).to eq("#000000") }
+      ActsAsTenant.with_tenant(other_tenant) { expect(other_tenant.branding.reload.accent_hex).to eq("#000000") }
     end
   end
 
   describe "GET /owner/brand_colors/edit across establishments" do
     it "shows its own brand and nothing of another establishment" do
       other_tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-      create(:branding, tenant: other_tenant, brand_600: "#000000")
+      create(:branding, tenant: other_tenant, accent_hex: "#000000")
       create(:branding, :with_background, tenant: tenant)
       sign_in_owner(owner)
 

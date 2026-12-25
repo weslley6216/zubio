@@ -17,7 +17,7 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
     expect(html).to include("Design de sobrancelhas")
     expect(html).to include("Confirmado")
     badge = Nokogiri::HTML5.fragment(html).at_xpath(".//span[text()='Confirmado']")
-    expect(badge["class"]).to include("bg-brand-soft", "lg:bg-surface-2", "lg:text-ink-muted")
+    expect(badge["class"]).to include("bg-(--theme-accent-soft)", "lg:bg-surface-2", "lg:text-ink-muted")
     phone = Nokogiri::HTML5.fragment(html).at_css("a[href='tel:+5511988771234']")
     expect(phone.text).to eq("(11) 98877-1234")
     expect(phone["class"]).to include("lg:hidden")
@@ -131,7 +131,7 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
     link = fragment.at_css(%(a[href="/owner/appointments/#{appointment.id}"]))
 
     expect(link["aria-current"]).to eq("true")
-    expect(html).to include("lg:border-2 lg:border-brand-600")
+    expect(html).to include("lg:border-2 lg:border-(--theme-accent)")
   end
 
   it "leaves an unselected row without the highlight" do
@@ -147,7 +147,7 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
     link = fragment.at_css(%(a[href="/owner/appointments/#{appointment.id}"]))
 
     expect(link["aria-current"]).to be_nil
-    expect(html).not_to include("lg:border-brand-600")
+    expect(html).not_to include("lg:border-(--theme-accent)")
   end
 
   it "frames the out-of-hours row in danger with the notice badge and the danger time" do
@@ -197,7 +197,7 @@ RSpec.describe Components::Owner::AppointmentRow, type: :component do
 
     expect(link["aria-current"]).to eq("true")
     expect(html).to include("border-danger")
-    expect(html).not_to include("lg:border-brand-600")
+    expect(html).not_to include("lg:border-(--theme-accent)")
     expect(fragment.at_css(%([data-out-of-hours="true"]))).to be_present
   end
 

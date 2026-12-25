@@ -5,7 +5,7 @@ RSpec.describe Components::Toggle, type: :component do
     html = described_class.new.call
 
     expect(html).to include("w-[52px]")
-    expect(html).to include("has-checked:bg-brand-600")
+    expect(html).to include("has-checked:bg-(--theme-accent)")
     expect(html).to include("peer-checked:translate-x-[26px]")
   end
 

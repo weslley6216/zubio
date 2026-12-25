@@ -16,8 +16,8 @@ class Components::Owner::TodayCard < Components::Base
   CLIENT_CLASS = "text-sm leading-[normal] font-bold text-ink".freeze
   SERVICE_CLASS = "text-[12px] leading-[normal] text-ink-muted".freeze
   BADGE_CLASS = "shrink-0 rounded-full px-2.5 py-1 text-[11px] leading-[normal] font-extrabold whitespace-nowrap".freeze
-  CONFIRMED_BADGE_CLASS = "bg-brand-soft text-brand-soft-ink".freeze
-  AGENDA_LINK_CLASS = "flex items-center justify-self-start gap-1.5 text-sm leading-[normal] font-bold text-brand-ink".freeze
+  CONFIRMED_BADGE_CLASS = "bg-(--theme-accent-soft) text-(--theme-accent-soft-ink)".freeze
+  AGENDA_LINK_CLASS = "flex items-center justify-self-start gap-1.5 text-sm leading-[normal] font-bold text-(--theme-accent-ink)".freeze
   AGENDA_LINK_ICON_CLASS = "h-4 w-4 flex-none".freeze
 
   WEEKDAY_NAMES = Appointment::Labels::WEEKDAY_NAMES

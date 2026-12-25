@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Views::Mailers::Owner::PasswordReset, type: :component do
   it "bands the establishment's color with its initial" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Sombracelhas")
 
     html = Nokogiri::HTML5(render_phlex(described_class.new(tenant: tenant, branding: branding, owner: owner, token: "reset-token")))
@@ -18,7 +18,7 @@ RSpec.describe Views::Mailers::Owner::PasswordReset, type: :component do
 
   it "titles the band and subtitles it with the establishment's name" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Sombracelhas")
 
     html = Nokogiri::HTML5(render_phlex(described_class.new(tenant: tenant, branding: branding, owner: owner, token: "reset-token")))
@@ -30,7 +30,7 @@ RSpec.describe Views::Mailers::Owner::PasswordReset, type: :component do
 
   it "asks to choose a new password within two hours, from the owner's token" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Sombracelhas")
 
     html = render_phlex(described_class.new(tenant: tenant, branding: branding, owner: owner, token: "reset-token"))
@@ -44,7 +44,7 @@ RSpec.describe Views::Mailers::Owner::PasswordReset, type: :component do
 
   it "warns that only the latest link works and the password stays if it wasn't the owner" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Sombracelhas")
 
     html = render_phlex(described_class.new(tenant: tenant, branding: branding, owner: owner, token: "reset-token"))
@@ -54,7 +54,7 @@ RSpec.describe Views::Mailers::Owner::PasswordReset, type: :component do
 
   it "previews the two-hour window" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = build(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    branding = build(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Sombracelhas")
 
     preheader = Nokogiri::HTML5(render_phlex(described_class.new(tenant: tenant, branding: branding, owner: owner, token: "reset-token"))).at_css("[data-preheader]")
@@ -64,7 +64,7 @@ RSpec.describe Views::Mailers::Owner::PasswordReset, type: :component do
 
   it "shows the establishment's logo instead of its initial when there is one" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    branding = create(:branding, :with_logo, tenant: tenant, brand_600: "#8E4B6B")
+    branding = create(:branding, :with_logo, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, name: "Mary Sombracelhas")
 
     logo = Nokogiri::HTML5(render_phlex(described_class.new(tenant: tenant, branding: branding, owner: owner, token: "reset-token")))

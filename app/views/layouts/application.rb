@@ -106,7 +106,7 @@ class Views::Layouts::Application < Views::Base
   end
 
   def render_theme_color_meta
-    return meta(name: "theme-color", content: @branding.brand_600) unless @panel
+    return meta(name: "theme-color", content: @branding.accent_hex) unless @panel
 
     colors = @branding.panel_theme_colors
     meta(name: "theme-color", content: colors.fetch(:light), media: "(prefers-color-scheme: light)")

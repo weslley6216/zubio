@@ -15,7 +15,7 @@ RSpec.describe Components::Owner::SectionTabs, type: :component do
 
     panel_tab, services_tab, working_hours_tab, brand_tab = document.css("a")
     expect(services_tab["aria-current"]).to eq("page")
-    expect(services_tab["class"].split).to include("text-brand-ink", "border-b-2", "border-brand-600", "font-extrabold")
+    expect(services_tab["class"].split).to include("text-(--theme-accent-ink)", "border-b-2", "border-(--theme-accent)", "font-extrabold")
     expect([ panel_tab, working_hours_tab, brand_tab ].map { |tab| tab["aria-current"] }).to all(be_nil)
     expect([ panel_tab, working_hours_tab, brand_tab ].map { |tab| tab["class"].split }).to all(include("text-ink-muted"))
   end

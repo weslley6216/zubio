@@ -23,7 +23,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   PREVIEW_CLASS = "mt-4 grid justify-items-center gap-2 rounded-xl border border-dashed border-line-strong bg-surface-2 p-6".freeze
   HINT_CLASS = "text-center text-xs leading-snug text-ink-muted".freeze
   ACTIONS_CLASS = "mt-3 grid grid-cols-2 gap-2".freeze
-  PICKER_CLASS = "inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-lg border border-line-strong text-sm font-bold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-accent".freeze
+  PICKER_CLASS = "inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-lg border border-line-strong text-sm font-bold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--theme-accent-vivid)".freeze
   REMOVE_CLASS = "mt-3 flex items-center gap-2 text-sm text-ink-muted".freeze
 
   EMPTY_UPLOAD_CLASS = "mt-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-line-strong bg-surface px-5 py-7 " \

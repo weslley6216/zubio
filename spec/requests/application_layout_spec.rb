@@ -17,7 +17,7 @@ RSpec.describe "Application layout branding", type: :request do
 
   it "applies a stored theme choice before the stylesheet, so the page never flashes the other one" do
     tenant = create(:tenant, subdomain: "joes-barbershop")
-    create(:branding, tenant: tenant, brand_600: "#4F46E5")
+    create(:branding, tenant: tenant, accent_hex: "#4F46E5")
     host! "joes-barbershop.zubio.com.br"
 
     get "/layout_probe"
@@ -28,7 +28,7 @@ RSpec.describe "Application layout branding", type: :request do
 
   it "points at the tenant's brand as a sheet the browser fetches, never as inline style" do
     tenant = create(:tenant, subdomain: "joes-barbershop")
-    branding = create(:branding, tenant: tenant, brand_600: "#4F46E5")
+    branding = create(:branding, tenant: tenant, accent_hex: "#4F46E5")
     host! "joes-barbershop.zubio.com.br"
 
     get "/layout_probe"
@@ -39,7 +39,7 @@ RSpec.describe "Application layout branding", type: :request do
 
   it "marks the brand sheet as dynamic, which is what makes a Turbo visit swap it" do
     tenant = create(:tenant, subdomain: "joes-barbershop")
-    create(:branding, tenant: tenant, brand_600: "#4F46E5")
+    create(:branding, tenant: tenant, accent_hex: "#4F46E5")
     host! "joes-barbershop.zubio.com.br"
 
     get "/layout_probe"
@@ -51,8 +51,8 @@ RSpec.describe "Application layout branding", type: :request do
   it "points a tenant at its own brand sheet and not at another tenant's" do
     tenant = create(:tenant, subdomain: "salon-a")
     other_tenant = create(:tenant, subdomain: "salon-b")
-    branding = create(:branding, tenant: tenant, brand_600: "#4F46E5")
-    other_branding = create(:branding, tenant: other_tenant, brand_600: "#DC2626")
+    branding = create(:branding, tenant: tenant, accent_hex: "#4F46E5")
+    other_branding = create(:branding, tenant: other_tenant, accent_hex: "#DC2626")
     host! "salon-a.zubio.com.br"
 
     get "/layout_probe"
@@ -71,9 +71,9 @@ RSpec.describe "Application layout branding", type: :request do
     expect(response.body).to include(%(href="/branding.css?v=#{Branding.platform_default.stylesheet_digest}"))
   end
 
-  it "never points at a sheet built from a brand_600 that fails validation" do
+  it "never points at a sheet built from a accent_hex that fails validation" do
     tenant = create(:tenant, subdomain: "attacker")
-    build(:branding, tenant: tenant, brand_600: "#4F46E5; } body { display:none } .x {").save
+    build(:branding, tenant: tenant, accent_hex: "#4F46E5; } body { display:none } .x {").save
     host! "attacker.zubio.com.br"
 
     get "/layout_probe"
@@ -84,7 +84,7 @@ RSpec.describe "Application layout branding", type: :request do
 
   it "includes a theme-color meta tag matching the tenant's brand" do
     tenant = create(:tenant, subdomain: "joes-barbershop")
-    create(:branding, tenant: tenant, brand_600: "#4F46E5")
+    create(:branding, tenant: tenant, accent_hex: "#4F46E5")
     host! "joes-barbershop.zubio.com.br"
 
     get "/layout_probe"
@@ -125,7 +125,7 @@ RSpec.describe "Application layout branding", type: :request do
 
   it "marks the document for the panel theme and splits theme-color by scheme when the view opts in" do
     tenant = create(:tenant, subdomain: "joes-barbershop")
-    create(:branding, tenant: tenant, brand_600: "#B58128")
+    create(:branding, tenant: tenant, accent_hex: "#B58128")
     host! "joes-barbershop.zubio.com.br"
 
     get "/layout_probe", params: { panel: "true" }
@@ -139,7 +139,7 @@ RSpec.describe "Application layout branding", type: :request do
 
   it "leaves the document without the panel theme and with a single theme-color when the view does not opt in" do
     tenant = create(:tenant, subdomain: "joes-barbershop")
-    create(:branding, tenant: tenant, brand_600: "#4F46E5")
+    create(:branding, tenant: tenant, accent_hex: "#4F46E5")
     host! "joes-barbershop.zubio.com.br"
 
     get "/layout_probe"
@@ -163,7 +163,7 @@ RSpec.describe "Application layout branding", type: :request do
 
   it "announces nothing to share when a view passes no social metadata, leaving the head as before" do
     tenant = create(:tenant, subdomain: "joes-barbershop")
-    create(:branding, tenant: tenant, brand_600: "#4F46E5")
+    create(:branding, tenant: tenant, accent_hex: "#4F46E5")
     host! "joes-barbershop.zubio.com.br"
 
     get "/layout_probe"

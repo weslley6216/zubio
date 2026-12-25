@@ -29,7 +29,7 @@ class Components::Form::ColorSwatches < Components::Base
     "[&::-moz-range-track]:h-2 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,red,yellow,lime,cyan,blue,magenta,red)]".freeze
   NEUTRAL_BUTTON_CLASS = "h-11 min-w-11 shrink-0 px-2 text-xs font-bold text-ink-muted".freeze
 
-  def initialize(label:, hint:, attribute:, selected:, fallback: Branding::DEFAULT_BRAND_600, background: nil, role: attribute, label_class: LABEL_CLASS)
+  def initialize(label:, hint:, attribute:, selected:, fallback: Branding::DEFAULT_ACCENT, background: nil, role: attribute, label_class: LABEL_CLASS)
     @label = label
     @hint = hint
     @attribute = attribute
@@ -59,7 +59,7 @@ class Components::Form::ColorSwatches < Components::Base
   private
 
   def render_suggestions
-    return render Components::Form::AccentSwatches.new(tones: suggestions, selected: custom? ? nil : selected) if @attribute == :brand_600
+    return render Components::Form::AccentSwatches.new(tones: suggestions, selected: custom? ? nil : selected) if @attribute == :accent_hex
 
     suggestions.each { |hex| render_row_option(hex) }
   end
@@ -134,7 +134,7 @@ class Components::Form::ColorSwatches < Components::Base
   def error_id = "#{@attribute}-color-error"
 
   def suggestions
-    return Branding::Palette.accent_suggestions(background: @background) if @attribute == :brand_600 && @background.present?
+    return Branding::Palette.accent_suggestions(background: @background) if @attribute == :accent_hex && @background.present?
 
     Branding::Palette::SUGGESTIONS.fetch(@attribute)
   end
@@ -147,7 +147,7 @@ class Components::Form::ColorSwatches < Components::Base
 
   def selected = normalized(@selected).to_s
 
-  def resolved = normalized(@selected) || normalized(@fallback) || Branding::DEFAULT_BRAND_600
+  def resolved = normalized(@selected) || normalized(@fallback) || Branding::DEFAULT_ACCENT
 
   def custom? = normalized(@selected).present? && !suggestions.include?(normalized(@selected))
 
@@ -155,7 +155,7 @@ class Components::Form::ColorSwatches < Components::Base
 
   def tones = @tones ||= Branding::Tones.new(role: @role, background: @background)
 
-  def hue_source = hex?(resolved) ? resolved : normalized(@fallback) || Branding::DEFAULT_BRAND_600
+  def hue_source = hex?(resolved) ? resolved : normalized(@fallback) || Branding::DEFAULT_ACCENT
 
   def hue_or_neutral = @hue_or_neutral ||= Branding::Tones.hue_of(hue_source)
 

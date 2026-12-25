@@ -2,7 +2,7 @@ class Views::Owner::Sessions::New < Views::Base
   include Components::Owner::AuthStyles
 
   FORGOT_LABEL = "Esqueci minha senha".freeze
-  FORGOT_CLASS = "self-center p-1.5 text-[14px] leading-[normal] font-bold text-brand-ink".freeze
+  FORGOT_CLASS = "self-center p-1.5 text-[14px] leading-[normal] font-bold text-(--theme-accent-ink)".freeze
 
   def initialize(tenant:, branding:, email: nil)
     @tenant = tenant

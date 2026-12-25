@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe ClientMailer, type: :mailer do
   describe "#booking_receipt" do
     let(:tenant) { create(:tenant, name: "Barbearia 2K", subdomain: "barbearia-2k") }
-    let(:branding) { create(:branding, :with_logo, tenant: tenant, brand_600: "#B5123E") }
+    let(:branding) { create(:branding, :with_logo, tenant: tenant, accent_hex: "#B5123E") }
     let(:appointment) do
       branding
       professional = create(:professional, tenant: tenant, display_name: "Mary Sombracelhas")
@@ -81,7 +81,7 @@ RSpec.describe ClientMailer, type: :mailer do
 
     it "shows the initial when the establishment has no logo" do
       bald_tenant = create(:tenant, name: "Titiko Crochê", subdomain: "titiko-croche")
-      create(:branding, tenant: bald_tenant, brand_600: "#2F6B3A")
+      create(:branding, tenant: bald_tenant, accent_hex: "#2F6B3A")
       professional = create(:professional, tenant: bald_tenant, display_name: "Dona Titiko")
       service = create(:service, tenant: bald_tenant, name: "Ponto de crochê")
       client = create(:client, tenant: bald_tenant, name: "Joana Reis", email: "joana@gmail.com")
@@ -112,7 +112,7 @@ RSpec.describe ClientMailer, type: :mailer do
       appointment
 
       titiko = create(:tenant, name: "Titiko Crochê", subdomain: "titiko-croche")
-      create(:branding, :with_logo, tenant: titiko, brand_600: "#2F6B3A")
+      create(:branding, :with_logo, tenant: titiko, accent_hex: "#2F6B3A")
       professional = create(:professional, tenant: titiko, display_name: "Dona Titiko")
       service = create(:service, tenant: titiko, name: "Ponto de crochê")
       client = create(:client, tenant: titiko, name: "Joana Reis", email: "joana@gmail.com")

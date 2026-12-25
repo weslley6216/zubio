@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Public booking card separation", type: :system, js: true do
   it "shows the service card and the time grid apart from a light tinted background, fitting the phone" do
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-    create(:branding, tenant: tenant, brand_background: "#F6EEF2", brand_600: "#A88638")
+    create(:branding, tenant: tenant, background_hex: "#F6EEF2", accent_hex: "#A88638")
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, name: "Corte", duration_minutes: 60)
     tuesday = Date.current.next_week(:tuesday)

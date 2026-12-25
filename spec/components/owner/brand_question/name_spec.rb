@@ -33,7 +33,7 @@ RSpec.describe Components::Owner::BrandQuestion::Name, type: :component do
 
   it "shows the emblem, the brand name and the address in the derived card" do
     tenant = Tenant.new(name: "Barbearia do Zé")
-    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, brand_600: "#2C6CB0") }
+    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, accent_hex: "#2C6CB0") }
 
     html = described_class.new(tenant: tenant, branding: branding, deriving: true).call
 
@@ -51,7 +51,7 @@ RSpec.describe Components::Owner::BrandQuestion::Name, type: :component do
     expect(document.at_css("h1")["class"]).to include("text-[26px]")
     expect(field["class"]).to include("h-[58px]")
     expect(field["class"]).to include("border-2")
-    expect(field["class"]).to include("border-brand-600")
+    expect(field["class"]).to include("border-(--theme-accent)")
     expect(field["class"]).to include("rounded-[14px]")
     expect(field["class"]).to include("text-[20px]")
   end
@@ -66,7 +66,7 @@ RSpec.describe Components::Owner::BrandQuestion::Name, type: :component do
 
   it "keeps the platform border and drops the outer focus ring on the name field" do
     tenant = Tenant.new(name: "Barbearia do Zé")
-    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, brand_600: "#2C6CB0") }
+    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, accent_hex: "#2C6CB0") }
 
     html = described_class.new(tenant: tenant, branding: branding, deriving: true).call
 
@@ -77,7 +77,7 @@ RSpec.describe Components::Owner::BrandQuestion::Name, type: :component do
 
   it "marks the name field autocomplete off and drops the HTML required in the deriving variant" do
     tenant = Tenant.new(name: "Barbearia do Zé")
-    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, brand_600: "#2C6CB0") }
+    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, accent_hex: "#2C6CB0") }
 
     html = described_class.new(tenant: tenant, branding: branding, deriving: true).call
 
@@ -88,7 +88,7 @@ RSpec.describe Components::Owner::BrandQuestion::Name, type: :component do
 
   it "keeps the HTML required on the settings form" do
     tenant = Tenant.new(name: "Barbearia do Zé")
-    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, brand_600: "#2C6CB0") }
+    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, accent_hex: "#2C6CB0") }
 
     html = described_class.new(tenant: tenant, branding: branding).call
 
@@ -97,7 +97,7 @@ RSpec.describe Components::Owner::BrandQuestion::Name, type: :component do
 
   it "renders a hidden brand-name error carrying the required message" do
     tenant = Tenant.new(name: "Barbearia do Zé")
-    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, brand_600: "#2C6CB0") }
+    branding = ActsAsTenant.with_tenant(tenant) { Branding.new(tenant: tenant, accent_hex: "#2C6CB0") }
 
     html = described_class.new(tenant: tenant, branding: branding, deriving: true).call
 

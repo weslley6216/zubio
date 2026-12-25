@@ -2,70 +2,46 @@ require "rails_helper"
 
 RSpec.describe Branding, type: :model do
   describe "validations" do
-    it "is valid with a well-formed hex brand_600 with sufficient contrast" do
-      branding = build(:branding, brand_600: "#4F46E5")
+    it "is valid with a well-formed hex accent_hex with sufficient contrast" do
+      branding = build(:branding, accent_hex: "#4F46E5")
 
       expect(branding).to be_valid
     end
 
-    it "is invalid without a brand_600" do
-      branding = build(:branding, brand_600: nil)
+    it "is invalid without a accent_hex" do
+      branding = build(:branding, accent_hex: nil)
 
       expect(branding).not_to be_valid
     end
 
-    it "is invalid when brand_600 is not a 6-digit hex color" do
-      branding = build(:branding, brand_600: "#fff")
+    it "is invalid when accent_hex is not a 6-digit hex color" do
+      branding = build(:branding, accent_hex: "#fff")
 
       expect(branding).not_to be_valid
     end
 
-    it "is invalid when brand_600 carries a CSS injection payload" do
-      branding = build(:branding, brand_600: "#4F46E5; } body { display: none } .x {")
+    it "is invalid when accent_hex carries a CSS injection payload" do
+      branding = build(:branding, accent_hex: "#4F46E5; } body { display: none } .x {")
 
       expect(branding).not_to be_valid
     end
 
-    it "is invalid when brand_600 reaches 4.5:1 against neither a light nor a dark foreground" do
-      branding = build(:branding, brand_600: "#7A7A7A")
+    it "is invalid when accent_hex reaches 4.5:1 against neither a light nor a dark foreground" do
+      branding = build(:branding, accent_hex: "#7A7A7A")
 
       expect(branding).not_to be_valid
-      expect(branding.errors[:brand_600]).to be_present
+      expect(branding.errors[:accent_hex]).to be_present
     end
 
-    it "accepts a vivid brand_600 that fails against white but carries a dark foreground" do
-      branding = build(:branding, brand_600: "#ff00bb")
+    it "accepts a vivid accent_hex that fails against white but carries a dark foreground" do
+      branding = build(:branding, accent_hex: "#ff00bb")
 
       expect(Branding::ColorScale.new("#ff00bb").contrast_against_white).to be < Branding::ColorScale::MIN_CONTRAST
       expect(branding).to be_valid
     end
 
-    it "is valid without a brand_secondary_600" do
-      branding = build(:branding, brand_secondary_600: nil)
-
-      expect(branding).to be_valid
-    end
-
-    it "is valid with a brand_secondary_600 that has sufficient contrast" do
-      branding = build(:branding, :with_secondary)
-
-      expect(branding).to be_valid
-    end
-
-    it "is invalid when brand_secondary_600 is not a 6-digit hex color" do
-      branding = build(:branding, brand_secondary_600: "#fff")
-
-      expect(branding).not_to be_valid
-    end
-
-    it "no longer weighs the contrast of a support color that paints nothing" do
-      branding = build(:branding, brand_secondary_600: "#7A7A7A")
-
-      expect(branding).to be_valid
-    end
-
     it "is valid without a background" do
-      branding = build(:branding, brand_background: nil)
+      branding = build(:branding, background_hex: nil)
 
       expect(branding).to be_valid
     end
@@ -77,72 +53,72 @@ RSpec.describe Branding, type: :model do
     end
 
     it "is invalid when the background is not a 6-digit hex color" do
-      branding = build(:branding, brand_background: "#fff")
+      branding = build(:branding, background_hex: "#fff")
 
       expect(branding).not_to be_valid
     end
 
     it "is invalid when the background carries a CSS injection payload" do
-      branding = build(:branding, brand_background: "#16324A;}body{")
+      branding = build(:branding, background_hex: "#16324A;}body{")
 
       expect(branding).not_to be_valid
     end
 
     it "refuses a background no text reads on" do
-      branding = build(:branding, brand_background: "#7A7A7A", brand_600: "#000000")
+      branding = build(:branding, background_hex: "#7A7A7A", accent_hex: "#000000")
 
       expect(branding).not_to be_valid
-      expect(branding.errors[:brand_background]).to eq([ Branding::CONTRAST_MESSAGE ])
+      expect(branding.errors[:background_hex]).to eq([ Branding::CONTRAST_MESSAGE ])
     end
 
     it "refuses an accent lost on the background with the stands-out message" do
-      branding = build(:branding, brand_background: "#16324A", brand_600: "#1E3A55")
+      branding = build(:branding, background_hex: "#16324A", accent_hex: "#1E3A55")
 
       expect(branding).not_to be_valid
-      expect(branding.errors[:brand_600]).to eq([ Branding::STANDS_OUT_MESSAGE ])
+      expect(branding.errors[:accent_hex]).to eq([ Branding::STANDS_OUT_MESSAGE ])
     end
 
     it "refuses the exact production bug pair and does not persist it" do
-      branding = build(:branding, brand_background: "#0000FF", brand_600: "#FF0000")
+      branding = build(:branding, background_hex: "#0000FF", accent_hex: "#FF0000")
 
       expect(branding.save).to be false
-      expect(branding.errors[:brand_600]).to include(Branding::STANDS_OUT_MESSAGE)
+      expect(branding.errors[:accent_hex]).to include(Branding::STANDS_OUT_MESSAGE)
     end
 
     it "persists a pair the selector would have offered for the same background" do
       background = "#0000FF"
-      accent = Branding::Tones.new(role: :brand_600, background: background).options(0).first
-      branding = build(:branding, brand_background: background, brand_600: accent)
+      accent = Branding::Tones.new(role: :accent_hex, background: background).options(0).first
+      branding = build(:branding, background_hex: background, accent_hex: accent)
 
       expect(branding.save).to be true
     end
 
     it "rejects exactly what Tones.valid? rejects for the same role and background" do
-      tones = Branding::Tones.new(role: :brand_600, background: "#0000FF")
-      branding = build(:branding, brand_background: "#0000FF", brand_600: "#FF0000")
+      tones = Branding::Tones.new(role: :accent_hex, background: "#0000FF")
+      branding = build(:branding, background_hex: "#0000FF", accent_hex: "#FF0000")
 
       expect(tones.valid?("#FF0000")).to be false
       expect(branding).not_to be_valid
     end
 
     it "refuses a light accent with no background, since it would sit on the neutral" do
-      branding = build(:branding, brand_600: "#F2B33D")
+      branding = build(:branding, accent_hex: "#F2B33D")
 
       expect(branding).not_to be_valid
     end
 
     it "accepts the same light accent over a dark background" do
-      branding = build(:branding, brand_600: "#F2B33D", brand_background: "#1F4D3A")
+      branding = build(:branding, accent_hex: "#F2B33D", background_hex: "#1F4D3A")
 
       expect(branding).to be_valid
     end
 
     it "keeps a stored light accent valid when only another field changes" do
       branding = create(:branding)
-      ActsAsTenant.with_tenant(branding.tenant) { branding.update_column(:brand_600, "#EAB308") }
+      ActsAsTenant.with_tenant(branding.tenant) { branding.update_column(:accent_hex, "#EAB308") }
       branding.reload
 
-      branding.brand_secondary_600 = "#1E60C4"
+      branding.panel_color = "#1D4ED8"
 
       expect(branding).to be_valid
     end
@@ -150,31 +126,31 @@ RSpec.describe Branding, type: :model do
     it "still refuses the stored light accent when the owner chooses it again" do
       branding = create(:branding)
 
-      branding.brand_600 = "#EAB308"
+      branding.accent_hex = "#EAB308"
 
       expect(branding).not_to be_valid
-      expect(branding.errors[:brand_600]).to eq([ Branding::STANDS_OUT_MESSAGE ])
+      expect(branding.errors[:accent_hex]).to eq([ Branding::STANDS_OUT_MESSAGE ])
     end
 
     it "refuses a white background with the invisible-cards message and does not persist it" do
-      branding = build(:branding, brand_background: "#FFFFFF", brand_600: "#4F46E5")
+      branding = build(:branding, background_hex: "#FFFFFF", accent_hex: "#4F46E5")
 
       expect(branding.save).to be false
-      expect(branding.errors[:brand_background]).to eq([ Branding::INVISIBLE_CARDS_MESSAGE ])
+      expect(branding.errors[:background_hex]).to eq([ Branding::INVISIBLE_CARDS_MESSAGE ])
     end
 
     it "accepts a tinted background the card stands out over" do
-      branding = build(:branding, brand_background: "#F6EEF2", brand_600: "#A88638")
+      branding = build(:branding, background_hex: "#F6EEF2", accent_hex: "#A88638")
 
       expect(branding).to be_valid
     end
 
     it "keeps a stored white background valid when only another field changes" do
       branding = create(:branding)
-      ActsAsTenant.with_tenant(branding.tenant) { branding.update_column(:brand_background, "#FFFFFF") }
+      ActsAsTenant.with_tenant(branding.tenant) { branding.update_column(:background_hex, "#FFFFFF") }
       branding.reload
 
-      branding.brand_secondary_600 = "#1E60C4"
+      branding.panel_color = "#1D4ED8"
 
       expect(branding).to be_valid
     end
@@ -275,7 +251,7 @@ RSpec.describe Branding, type: :model do
       branding = create(:branding, :with_logo)
       branding.reload
 
-      branding.brand_600 = "#2C6CB0"
+      branding.accent_hex = "#2C6CB0"
 
       expect(branding).to be_valid
     end
@@ -381,12 +357,12 @@ RSpec.describe Branding, type: :model do
       expect(branding.errors[:panel_color]).to eq([ Branding::CONTRAST_MESSAGE ])
     end
 
-    it "keeps an illegible stored panel_color valid when only brand_600 changes" do
+    it "keeps an illegible stored panel_color valid when only accent_hex changes" do
       branding = create(:branding)
       ActsAsTenant.with_tenant(branding.tenant) { branding.update_column(:panel_color, "#808080") }
       branding.reload
 
-      branding.brand_600 = "#1E60C4"
+      branding.accent_hex = "#1E60C4"
 
       expect(branding).to be_valid
     end
@@ -397,14 +373,14 @@ RSpec.describe Branding, type: :model do
       branding = Branding.platform_default
 
       expect(branding).not_to be_persisted
-      expect(branding.brand_600).to eq(Branding::DEFAULT_BRAND_600)
+      expect(branding.accent_hex).to eq(Branding::DEFAULT_ACCENT)
     end
 
-    it "has a default color that satisfies the brand_600 format and contrast validation" do
+    it "has a default color that satisfies the accent_hex format and contrast validation" do
       branding = Branding.platform_default
       branding.valid?
 
-      expect(branding.errors[:brand_600]).to be_empty
+      expect(branding.errors[:accent_hex]).to be_empty
     end
   end
 
@@ -430,7 +406,7 @@ RSpec.describe Branding, type: :model do
     end
 
     it "falls back to the neutral background when the stored one is not a well-formed hex" do
-      branding = build(:branding, brand_background: "not-a-hex")
+      branding = build(:branding, background_hex: "not-a-hex")
 
       expect(branding.theme.background).to eq("#f8fafb")
       expect { branding.css_variables }.not_to raise_error
@@ -438,136 +414,52 @@ RSpec.describe Branding, type: :model do
   end
 
   describe "#css_variables" do
-    it "includes the brand scale and the on-brand token" do
-      branding = build(:branding, brand_600: "#4F46E5")
-
-      expect(branding.css_variables).to include("--brand-600:#4F46E5;")
-      expect(branding.css_variables).to include("--on-brand:")
-    end
-
-    it "carries a foreground for the dark accent step, not only for step 600" do
-      branding = build(:branding, brand_600: "#4F46E5")
-      dark_accent = Branding::ColorScale.new(branding.color_scale.tokens[Branding::DARK_ACCENT_STEP])
-
-      expect(branding.css_variables).to include("--on-brand-400:#{dark_accent.foreground};")
-    end
-
-    it "picks opposite foregrounds for the two accent steps of a mid-luminance brand" do
-      branding = build(:branding, brand_600: "#0B7658")
-
-      expect(branding.css_variables).to include("--on-brand:#{Branding::ColorScale::WHITE};")
-      expect(branding.css_variables).to include("--on-brand-400:#{Branding::ColorScale::DARK_NEUTRAL};")
-    end
-
-    it "falls back to the default color instead of raising when brand_600 is not a well-formed hex" do
-      branding = build(:branding, brand_600: "not-a-hex")
-
-      expect { branding.css_variables }.not_to raise_error
-      expect(branding.css_variables).to include("--brand-600:#{Branding::DEFAULT_BRAND_600};")
-    end
-
-    it "gives every swatch, as brand, a label and an underline that read on every neutral and a light pair that reads, in both themes" do
-      stylesheets = Branding::Palette.swatches.map { |hex| build(:branding, brand_600: hex).css_variables }
-
-      expect(Branding::Palette.swatches.size).to eq(10)
-      expect(stylesheets).to all(have_legible_roles("brand"))
-    end
-
-    it "catches a label that does not read on the neutrals" do
-      css = build(:branding, brand_600: "#EAB308").css_variables.sub(/--brand-ink-light:#\h{6};/, "--brand-ink-light:#EAB308;")
-
-      expect(css).not_to have_legible_roles("brand")
-    end
-
-    it "labels a light yellow brand on a darker step of its ramp, because the chosen color fails on the neutrals" do
-      branding = build(:branding, brand_600: "#EAB308")
-
-      css = branding.css_variables
-
-      expect(css[/--brand-ink-light:(#\h{6});/, 1]).not_to eq("#EAB308")
-      expect(css[/--brand-ink-light:(#\h{6});/, 1]).to eq(branding.color_scale.tokens.fetch(900))
-    end
-
-    it "keeps the chosen color as the label when it already reads on every neutral" do
-      css = build(:branding, brand_600: "#2C6CB0").css_variables
-
-      expect(css[/--brand-ink-light:(#\h{6});/, 1]).to eq("#2C6CB0")
-    end
-
-    it "takes the light pair from the end of the ramp that belongs to each theme" do
-      branding = build(:branding, brand_600: "#2C6CB0")
-
-      css = branding.css_variables
-
-      expect(css[/--brand-soft-light:(#\h{6});/, 1]).to eq(branding.color_scale.tokens.fetch(50))
-      expect(css[/--brand-soft-dark:(#\h{6});/, 1]).to eq(branding.color_scale.tokens.fetch(900))
-    end
-
-    it "derives the same ramp through the class method that the instance uses" do
-      scale = Branding::ColorScale.new("#4F46E5")
-
-      expect(Branding.ramp_variables("brand", scale)).to include("--brand-600:#4F46E5;")
-      expect(Branding.ramp_variables("brand", scale)).to include("--brand-ink-light:")
-    end
-
-    it "carries every theme token of the establishment" do
+    it "equals the theme's own css variables" do
       branding = build(:branding, :with_background)
 
-      expect(branding.css_variables).to include(branding.theme.css_variables)
-      expect(branding.css_variables).to include("--brand-600:#F0617A;")
+      expect(branding.css_variables).to eq(branding.theme.css_variables)
     end
 
-    it "derives nothing from a stored support color" do
-      branding = build(:branding, brand_600: "#2C6CB0", brand_secondary_600: "#E8493C")
+    it "falls back to the default color instead of raising when accent_hex is not a well-formed hex" do
+      branding = build(:branding, accent_hex: "not-a-hex")
 
-      expect(branding.css_variables).not_to include("--secondary-")
-      expect(branding.css_variables.downcase).not_to include("e8493c")
-      expect(branding.css_variables).to include("--brand-mark-light:")
+      expect { branding.css_variables }.not_to raise_error
+      expect(branding.css_variables).to include("--theme-accent:#{Branding::DEFAULT_ACCENT};")
+    end
+
+    it "gives every swatch a light pair that reads against the product neutrals, in both themes" do
+      scales = Branding::Palette.swatches.map { |hex| Branding::ColorScale.new(hex) }
+
+      expect(Branding::Palette.swatches.size).to eq(10)
+      expect(scales).to all(have_legible_accent_roles)
     end
   end
 
   describe "#panel_scale" do
     it "falls back to the brand scale when there is no panel_color" do
-      branding = build(:branding, brand_600: "#B58128")
+      branding = build(:branding, accent_hex: "#B58128")
 
       expect(branding.panel_scale.hex).to eq("#B58128")
     end
 
     it "uses the panel_color when it is set" do
-      branding = build(:branding, brand_600: "#B58128", panel_color: "#1D4ED8")
+      branding = build(:branding, accent_hex: "#B58128", panel_color: "#1D4ED8")
 
       expect(branding.panel_scale.hex).to eq("#1D4ED8")
     end
   end
 
-  describe "#light_ink" do
-    it "keeps a brand dark enough to read on the light surfaces" do
-      branding = build(:branding, brand_600: "#B5123E")
-
-      expect(branding.light_ink).to eq("#B5123E")
-    end
-
-    it "darkens a light brand until it reads on the light surfaces" do
-      branding = build(:branding, brand_600: "#F2C94C")
-
-      ink = branding.light_ink
-
-      expect(ink).not_to eq("#F2C94C")
-      expect(Branding::ColorScale.new(ink).contrast_against(Branding::ColorScale.new("#ffffff"))).to be >= Branding::ColorScale::MIN_CONTRAST
-    end
-  end
-
   describe "#stylesheet" do
-    it "wraps the brand scale in a root rule a browser can apply on its own" do
-      branding = build(:branding, brand_600: "#4F46E5")
+    it "wraps the theme tokens in a root rule a browser can apply on its own" do
+      branding = build(:branding, accent_hex: "#4F46E5")
 
       expect(branding.stylesheet).to start_with(":root{")
-      expect(branding.stylesheet).to include("--brand-600:#4F46E5;")
+      expect(branding.stylesheet).to include("--theme-accent:#4F46E5;")
       expect(branding.stylesheet).to end_with("}")
     end
 
     it "declares the product neutrals in light and the neutral surface in both dark blocks" do
-      branding = build(:branding, brand_600: "#B58128")
+      branding = build(:branding, accent_hex: "#B58128")
 
       stylesheet = branding.stylesheet
 
@@ -577,24 +469,31 @@ RSpec.describe Branding, type: :model do
       expect(stylesheet.scan("--surface:#141e27;").size).to eq(2)
     end
 
-    it "overrides the light brand-600 with the action tone and the dark one with the raw panel color" do
+    it "sets the panel's theme accent to the action tone derived from the panel color, in light" do
       branding = build(:branding, panel_color: "#F9C5D9")
 
-      stylesheet = branding.stylesheet
-      light_rule = stylesheet[/#{Regexp.escape(described_class::PANEL_ROOT)}\{(.*?)\}/m, 1]
+      light_rule = branding.stylesheet[/#{Regexp.escape(described_class::PANEL_ROOT)}\{(.*?)\}/m, 1]
 
-      expect(light_rule.scan(/--brand-600:(#\h{6});/).last.first).to eq("#c21457")
-      expect(light_rule.scan(/--on-brand:(#\h{6});/).last.first).to eq("#ffffff")
-      expect(stylesheet.scan("--brand-600:#F9C5D9;").size).to eq(3)
+      expect(light_rule).to include("--theme-accent:#c21457;")
+      expect(light_rule).to include("--theme-on-accent:#ffffff;")
     end
 
-    it "keeps the raw panel color on the light actions when it stands out on the surface" do
+    it "keeps the theme accent equal to the raw panel color when it already stands out on the light surface" do
       branding = build(:branding, panel_color: "#F0617A")
 
       light_rule = branding.stylesheet[/#{Regexp.escape(described_class::PANEL_ROOT)}\{(.*?)\}/m, 1]
 
-      expect(light_rule.scan(/--brand-600:(#\h{6});/).last.first).to eq("#F0617A")
-      expect(light_rule.scan(/--on-brand:(#\h{6});/).last.first).to eq("#0e1a24")
+      expect(light_rule).to include("--theme-accent:#F0617A;")
+      expect(light_rule).to include("--theme-on-accent:#0e1a24;")
+    end
+
+    it "keeps the pure panel color as the accent in both dark blocks, apart from the lightened line" do
+      branding = build(:branding, panel_color: "#1D4ED8")
+
+      stylesheet = branding.stylesheet
+
+      expect(stylesheet.scan("--theme-accent:#1D4ED8;--theme-on-accent:#ffffff;").size).to eq(3)
+      expect(stylesheet).not_to include("--theme-accent:#6689ea;")
     end
 
     it "draws the line in the raw panel color in both themes when it stands out on each surface" do
@@ -612,8 +511,8 @@ RSpec.describe Branding, type: :model do
       expect(stylesheet.scan("--panel-mark:#6689ea;").size).to eq(2)
     end
 
-    it "keeps css_variables free of panel variables while :root still carries the brand ramp" do
-      branding = build(:branding, brand_600: "#4F46E5", panel_color: "#1D4ED8")
+    it "keeps css_variables free of panel variables while :root still carries the theme tokens" do
+      branding = build(:branding, accent_hex: "#4F46E5", panel_color: "#1D4ED8")
 
       expect(branding.stylesheet).to start_with(":root{#{branding.css_variables}}")
       expect(branding.css_variables).not_to include("--panel")
@@ -624,14 +523,24 @@ RSpec.describe Branding, type: :model do
 
       stylesheet = branding.stylesheet
 
-      expect(stylesheet).to include("--brand-600:#c21457;")
+      expect(stylesheet).to include("--theme-accent:#c21457;")
       expect(stylesheet).not_to include("--danger:")
+    end
+
+    it "exposes the accent ink/soft roles outside the panel too, from the stored accent" do
+      branding = build(:branding, accent_hex: "#8E4B6B")
+      scale = branding.color_scale
+
+      stylesheet = branding.stylesheet
+      outside_panel = stylesheet[0...stylesheet.index(described_class::PANEL_ROOT)]
+
+      expect(outside_panel).to include(Branding::Theme.accent_role_variables(scale, surface_theme: :light))
     end
   end
 
   describe "#panel_theme_colors" do
     it "uses the product's neutral surfaces, the same for any brand" do
-      branding = build(:branding, brand_600: "#B58128")
+      branding = build(:branding, accent_hex: "#B58128")
 
       expect(branding.panel_theme_colors).to eq(light: "#ffffff", dark: "#141e27")
     end
@@ -639,17 +548,17 @@ RSpec.describe Branding, type: :model do
 
   describe "#stylesheet_digest" do
     it "repeats for the same brand and changes for a different one" do
-      indigo = build(:branding, brand_600: "#4F46E5")
-      twin = build(:branding, brand_600: "#4F46E5")
-      crimson = build(:branding, brand_600: "#B42318")
+      indigo = build(:branding, accent_hex: "#4F46E5")
+      twin = build(:branding, accent_hex: "#4F46E5")
+      crimson = build(:branding, accent_hex: "#B42318")
 
       expect(indigo.stylesheet_digest).to eq(twin.stylesheet_digest)
       expect(indigo.stylesheet_digest).not_to eq(crimson.stylesheet_digest)
     end
 
     it "changes when only panel_color changes" do
-      without_panel = build(:branding, brand_600: "#4F46E5")
-      with_panel = build(:branding, brand_600: "#4F46E5", panel_color: "#1D4ED8")
+      without_panel = build(:branding, accent_hex: "#4F46E5")
+      with_panel = build(:branding, accent_hex: "#4F46E5", panel_color: "#1D4ED8")
 
       expect(without_panel.stylesheet_digest).not_to eq(with_panel.stylesheet_digest)
     end
@@ -659,8 +568,8 @@ RSpec.describe Branding, type: :model do
     end
 
     it "changes when only the background changes" do
-      navy = build(:branding, brand_600: "#F0617A", brand_background: "#16324A")
-      green = build(:branding, brand_600: "#F0617A", brand_background: "#1F4D3A")
+      navy = build(:branding, accent_hex: "#F0617A", background_hex: "#16324A")
+      green = build(:branding, accent_hex: "#F0617A", background_hex: "#1F4D3A")
 
       expect(navy.stylesheet_digest).not_to eq(green.stylesheet_digest)
     end
@@ -1038,7 +947,7 @@ RSpec.describe Branding, type: :model do
       branding = create(:branding, :with_background)
       digest_before = branding.startup_image_digest
 
-      branding.update!(brand_600: "#F2B33D")
+      branding.update!(accent_hex: "#F2B33D")
 
       reloaded = ActsAsTenant.with_tenant(branding.tenant) { Branding.find(branding.id) }
       expect(reloaded.startup_image_digest).not_to eq(digest_before)
@@ -1048,7 +957,7 @@ RSpec.describe Branding, type: :model do
       branding = create(:branding, :with_background)
       digest_before = branding.startup_image_digest
 
-      branding.update!(brand_background: "#1D4D36")
+      branding.update!(background_hex: "#1D4D36")
 
       expect(branding.startup_image_digest).not_to eq(digest_before)
     end

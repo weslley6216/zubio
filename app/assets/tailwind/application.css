@@ -31,16 +31,9 @@
   --success-soft: #ecfdf3;
   --zubio: #4f46e5;
   --on-zubio: #ffffff;
-
-  --brand-accent: var(--brand-600);
-  --on-brand-accent: var(--on-brand, #ffffff);
-  --brand-ink: var(--brand-ink-light);
-  --brand-mark: var(--brand-mark-light);
-  --brand-soft: var(--brand-soft-light);
-  --brand-soft-ink: var(--brand-soft-ink-light);
-  --secondary-mark: var(--secondary-mark-light);
-  --secondary-soft: var(--secondary-soft-light);
-  --secondary-soft-ink: var(--secondary-soft-ink-light);
+  --zubio-100: #e5e4fb;
+  --zubio-800: #1b148f;
+  --zubio-ink: #4F46E5;
   --on-demo: #ffffff;
 }
 
@@ -49,18 +42,6 @@
    the ramp on the showcase stage — on :root it would resolve to nothing. */
 [data-demo-brand] {
   --demo: var(--demo-600);
-}
-
-[data-preview-brand] {
-  --brand-accent: var(--brand-600);
-  --on-brand-accent: var(--on-brand, #ffffff);
-  --brand-ink: var(--brand-ink-light);
-  --brand-mark: var(--brand-mark-light);
-  --brand-soft: var(--brand-soft-light);
-  --brand-soft-ink: var(--brand-soft-ink-light);
-  --secondary-mark: var(--secondary-mark-light);
-  --secondary-soft: var(--secondary-soft-light);
-  --secondary-soft-ink: var(--secondary-soft-ink-light);
 }
 
 [data-onboarding-ink] {
@@ -90,15 +71,7 @@
     --success: #75e0a7;
     --success-soft: #0c2a1e;
 
-    --brand-accent: var(--brand-400);
-    --on-brand-accent: var(--on-brand-400, #08121a);
-    --brand-ink: var(--brand-ink-dark);
-    --brand-mark: var(--brand-mark-dark);
-    --brand-soft: var(--brand-soft-dark);
-    --brand-soft-ink: var(--brand-soft-ink-dark);
-    --secondary-mark: var(--secondary-mark-dark);
-    --secondary-soft: var(--secondary-soft-dark);
-    --secondary-soft-ink: var(--secondary-soft-ink-dark);
+    --zubio-ink: #9994f0;
     --on-demo: #08121a;
   }
 
@@ -109,18 +82,6 @@
   :root:not([data-theme="light"]) [data-onboarding-ink] {
     --ink-muted: #9baebc;
     --ink-subtle: #8ea1b0;
-  }
-
-  :root:not([data-theme="light"]) [data-preview-brand] {
-    --brand-accent: var(--brand-400);
-    --on-brand-accent: var(--on-brand-400, #08121a);
-    --brand-ink: var(--brand-ink-dark);
-    --brand-mark: var(--brand-mark-dark);
-    --brand-soft: var(--brand-soft-dark);
-    --brand-soft-ink: var(--brand-soft-ink-dark);
-    --secondary-mark: var(--secondary-mark-dark);
-    --secondary-soft: var(--secondary-soft-dark);
-    --secondary-soft-ink: var(--secondary-soft-ink-dark);
   }
 }
 
@@ -141,16 +102,7 @@
   --danger-soft-ink: #9baebc;
   --success: #75e0a7;
   --success-soft: #0c2a1e;
-
-  --brand-accent: var(--brand-400);
-  --on-brand-accent: var(--on-brand-400, #08121a);
-  --brand-ink: var(--brand-ink-dark);
-  --brand-mark: var(--brand-mark-dark);
-  --brand-soft: var(--brand-soft-dark);
-  --brand-soft-ink: var(--brand-soft-ink-dark);
-  --secondary-mark: var(--secondary-mark-dark);
-  --secondary-soft: var(--secondary-soft-dark);
-  --secondary-soft-ink: var(--secondary-soft-ink-dark);
+  --zubio-ink: #9994f0;
   --on-demo: #08121a;
 }
 
@@ -163,23 +115,11 @@
   --ink-subtle: #8ea1b0;
 }
 
-:root[data-theme="dark"] [data-preview-brand] {
-  --brand-accent: var(--brand-400);
-  --on-brand-accent: var(--on-brand-400, #08121a);
-  --brand-ink: var(--brand-ink-dark);
-  --brand-mark: var(--brand-mark-dark);
-  --brand-soft: var(--brand-soft-dark);
-  --brand-soft-ink: var(--brand-soft-ink-dark);
-  --secondary-mark: var(--secondary-mark-dark);
-  --secondary-soft: var(--secondary-soft-dark);
-  --secondary-soft-ink: var(--secondary-soft-ink-dark);
-}
-
 /* One rule instead of a focus utility on every control: the ring then exists
    on anything focusable, including whatever gets added later. */
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--brand-accent);
+    outline: 2px solid var(--theme-accent-vivid);
     outline-offset: 2px;
   }
 
@@ -204,7 +144,7 @@
 }
 
 .turbo-progress-bar {
-  background-color: var(--brand-600);
+  background-color: var(--theme-accent);
   height: 2px;
 }
 
@@ -253,39 +193,9 @@ turbo-frame:is([busy], [data-loading]) :not(turbo-frame:is([busy], [data-loading
 @theme inline {
   --color-zubio: var(--zubio);
   --color-on-zubio: var(--on-zubio);
-
-  --color-brand-50: var(--brand-50);
-  --color-brand-100: var(--brand-100);
-  --color-brand-200: var(--brand-200);
-  --color-brand-300: var(--brand-300);
-  --color-brand-400: var(--brand-400);
-  --color-brand-500: var(--brand-500);
-  --color-brand-600: var(--brand-600);
-  --color-brand-700: var(--brand-700);
-  --color-brand-800: var(--brand-800);
-  --color-brand-900: var(--brand-900);
-  --color-on-brand: var(--on-brand);
-  --color-brand-accent: var(--brand-accent);
-  --color-on-brand-accent: var(--on-brand-accent);
-  --color-brand-ink: var(--brand-ink);
-  --color-brand-mark: var(--brand-mark);
-  --color-brand-soft: var(--brand-soft);
-  --color-brand-soft-ink: var(--brand-soft-ink);
-
-  --color-secondary-50: var(--secondary-50);
-  --color-secondary-100: var(--secondary-100);
-  --color-secondary-200: var(--secondary-200);
-  --color-secondary-300: var(--secondary-300);
-  --color-secondary-400: var(--secondary-400);
-  --color-secondary-500: var(--secondary-500);
-  --color-secondary-600: var(--secondary-600);
-  --color-secondary-700: var(--secondary-700);
-  --color-secondary-800: var(--secondary-800);
-  --color-secondary-900: var(--secondary-900);
-  --color-on-secondary: var(--on-secondary);
-  --color-secondary-mark: var(--secondary-mark);
-  --color-secondary-soft: var(--secondary-soft);
-  --color-secondary-soft-ink: var(--secondary-soft-ink);
+  --color-zubio-100: var(--zubio-100);
+  --color-zubio-800: var(--zubio-800);
+  --color-zubio-ink: var(--zubio-ink);
 
   --color-demo-100: var(--demo-100);
   --color-demo-700: var(--demo-700);

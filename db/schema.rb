@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_130400) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "citext"
@@ -66,12 +66,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_130400) do
   end
 
   create_table "brandings", force: :cascade do |t|
-    t.string "brand_600", null: false
-    t.string "brand_secondary_600"
+    t.string "accent_hex", null: false
     t.datetime "created_at", null: false
     t.bigint "tenant_id", null: false
     t.datetime "updated_at", null: false
-    t.string "brand_background"
+    t.string "background_hex"
     t.string "panel_color"
     t.index ["tenant_id"], name: "index_brandings_on_tenant_id", unique: true
   end

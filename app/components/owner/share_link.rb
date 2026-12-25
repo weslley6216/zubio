@@ -15,20 +15,20 @@ class Components::Owner::ShareLink < Components::Base
   ICON_CLASS = "h-4.5 w-4.5".freeze
   COPY_ICON_CLASS = "h-[17px] w-[17px]".freeze
 
-  OPEN_CLASS = "flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-base leading-[normal] font-extrabold text-on-brand".freeze
+  OPEN_CLASS = "flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-(--theme-accent) px-4 text-base leading-[normal] font-extrabold text-(--theme-on-accent)".freeze
   ACTION_CLASS = "flex min-h-[46px] items-center justify-center gap-2 rounded-xl whitespace-nowrap leading-[normal] font-extrabold".freeze
   OUTLINE_CLASS = "border-[1.5px] border-line-strong text-ink".freeze
   FINAL_TEXT_CLASS = "text-sm max-[374px]:text-[13px]".freeze
   PANEL_TEXT_CLASS = "text-[13px]".freeze
   OPEN_SHORT_CLASS = "#{ACTION_CLASS} #{OUTLINE_CLASS} #{PANEL_TEXT_CLASS} px-3 max-[374px]:px-2".freeze
   WHATSAPP_OUTLINE_CLASS = "#{ACTION_CLASS} #{OUTLINE_CLASS} #{FINAL_TEXT_CLASS} flex-1 px-2".freeze
-  WHATSAPP_FILLED_CLASS = "#{ACTION_CLASS} #{PANEL_TEXT_CLASS} flex-1 bg-brand-600 px-1.5 text-on-brand".freeze
+  WHATSAPP_FILLED_CLASS = "#{ACTION_CLASS} #{PANEL_TEXT_CLASS} flex-1 bg-(--theme-accent) px-1.5 text-(--theme-on-accent)".freeze
   COPY_FINAL_CLASS = "#{ACTION_CLASS} #{OUTLINE_CLASS} #{FINAL_TEXT_CLASS} px-4 max-[374px]:px-2".freeze
   COPY_PANEL_CLASS = "#{ACTION_CLASS} #{OUTLINE_CLASS} #{PANEL_TEXT_CLASS} px-3 max-[374px]:px-2".freeze
 
   PANEL_CARD_CLASS = "flex flex-col gap-3 rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(14,26,36,0.04)] lg:gap-4 lg:rounded-2xl lg:p-6".freeze
   PANEL_HEADER_CLASS = "flex items-center gap-2".freeze
-  PANEL_ICON_CLASS = "h-4 w-4 flex-none text-brand-ink".freeze
+  PANEL_ICON_CLASS = "h-4 w-4 flex-none text-(--theme-accent-ink)".freeze
   PANEL_ADDRESS_CLASS = "break-all rounded-[10px] border border-line bg-surface-2 px-3.5 py-3 text-sm leading-[normal] font-bold text-ink lg:min-w-0 lg:flex-1 lg:break-normal lg:wrap-anywhere lg:text-[15px]".freeze
   PANEL_HELPER_CLASS = "text-[13px] leading-[1.5] text-ink-muted".freeze
   PANEL_MOBILE_CLASS = "flex flex-col gap-3 lg:hidden".freeze
@@ -36,7 +36,7 @@ class Components::Owner::ShareLink < Components::Base
   PANEL_DESKTOP_CLASS = "hidden lg:flex lg:flex-col lg:gap-4".freeze
   PANEL_DESKTOP_ROW_CLASS = "flex items-center gap-2.5".freeze
   PANEL_BUTTON_CLASS = "flex min-h-11 items-center justify-center rounded-[10px] text-sm leading-[normal] font-bold whitespace-nowrap max-[374px]:px-2".freeze
-  PANEL_WHATSAPP_CLASS = "#{PANEL_BUTTON_CLASS} flex-1 gap-2 bg-brand-600 px-3.5 text-on-brand lg:flex-none lg:px-[18px]".freeze
+  PANEL_WHATSAPP_CLASS = "#{PANEL_BUTTON_CLASS} flex-1 gap-2 bg-(--theme-accent) px-3.5 text-(--theme-on-accent) lg:flex-none lg:px-[18px]".freeze
   PANEL_COPY_CLASS = "#{PANEL_BUTTON_CLASS} flex-none gap-1.5 border border-line-strong px-3.5 text-ink lg:gap-2 lg:px-4".freeze
   PANEL_BUTTON_ICON_CLASS = ICON_CLASS
 

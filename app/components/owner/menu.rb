@@ -3,7 +3,7 @@ class Components::Owner::Menu < Components::Base
 
   LABEL = "Abrir menu".freeze
   ITEM_CLASS = "flex items-center gap-3 px-4 py-3.5 text-[14px] leading-[normal]".freeze
-  CURRENT_CLASS = "bg-brand-soft text-brand-soft-ink font-extrabold".freeze
+  CURRENT_CLASS = "bg-(--theme-accent-soft) text-(--theme-accent-soft-ink) font-extrabold".freeze
   RESTING_CLASS = "font-bold text-ink hover:bg-surface-2".freeze
 
   def initialize(items:)
@@ -25,7 +25,7 @@ class Components::Owner::Menu < Components::Base
 
   def render_summary
     summary(
-      class: "-my-0.5 grid h-11 w-11 cursor-pointer list-none place-items-center rounded-lg border border-(--panel-control-line) bg-transparent text-(--on-panel-bar) group-open:border-brand-600 group-open:bg-brand-soft group-open:text-brand-ink focus-visible:outline-(--on-panel-bar) [&::-webkit-details-marker]:hidden"
+      class: "-my-0.5 grid h-11 w-11 cursor-pointer list-none place-items-center rounded-lg border border-(--panel-control-line) bg-transparent text-(--on-panel-bar) group-open:border-(--theme-accent) group-open:bg-(--theme-accent-soft) group-open:text-(--theme-accent-ink) focus-visible:outline-(--on-panel-bar) [&::-webkit-details-marker]:hidden"
     ) do
       span(class: "sr-only") { LABEL }
       render Components::Icon.new(:menu, class: "h-5 w-5")
@@ -41,11 +41,11 @@ class Components::Owner::Menu < Components::Base
   end
 
   def render_icon(icon, current)
-    render Components::Icon.new(icon, class: "h-[18px] w-[18px] flex-none #{current ? "text-brand-600" : "text-ink-muted"}")
+    render Components::Icon.new(icon, class: "h-[18px] w-[18px] flex-none #{current ? "text-(--theme-accent)" : "text-ink-muted"}")
   end
 
   def render_chevron
-    render Components::Icon.new(:chevron_right, stroke_width: "2.5", class: "h-4 w-4 flex-none text-brand-600")
+    render Components::Icon.new(:chevron_right, stroke_width: "2.5", class: "h-4 w-4 flex-none text-(--theme-accent)")
   end
 
   def render_theme_row

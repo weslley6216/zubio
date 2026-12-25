@@ -40,6 +40,6 @@ class Views::Owner::BrandQuestions::Edit < Views::Base
   def submit_class = PLATFORM_SUBMIT
 
   def preview_data
-    { panel: true, preview_bg: @branding.brand_background.presence || "none", preview_accent: @branding.brand_600 }
+    { panel: true, preview_bg: @branding.background_hex.presence || "none", preview_accent: @branding.accent_hex }
   end
 end

@@ -62,14 +62,14 @@ class Views::Pages::Home::DashboardPreview < Views::Base
         span(class: "text-sm font-bold text-ink") { "Terça, 4 de agosto" }
         span(class: "text-sm text-ink-muted") { "12 agendamentos · 2 encaixes livres" }
       end
-      span(class: "rounded-lg bg-brand-accent px-4 py-3 text-center text-sm font-bold text-on-brand-accent sm:ml-auto sm:py-2") { "Novo agendamento" }
+      span(class: "rounded-lg bg-zubio px-4 py-3 text-center text-sm font-bold text-on-zubio sm:ml-auto sm:py-2") { "Novo agendamento" }
     end
   end
 
   def render_nav
     nav(class: "hidden content-start gap-1 lg:grid") do
       NAV.each_with_index do |label, index|
-        frame = index.zero? ? "bg-brand-100 font-bold text-brand-800" : "text-ink-muted"
+        frame = index.zero? ? "bg-zubio-100 font-bold text-zubio-800" : "text-ink-muted"
         span(class: "rounded-lg px-3 py-2 text-sm #{frame}") { label }
       end
     end

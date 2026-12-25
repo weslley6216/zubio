@@ -24,7 +24,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   DAY_REFUSED_CLASS = "border-danger-line lg:bg-danger-soft".freeze
   DAY_ORDER_CLASSES = %w[lg:order-1 lg:order-2 lg:order-3 lg:order-4 lg:order-5 lg:order-6 lg:order-7].freeze
   NAME_CLASS = "grow text-[14px] font-extrabold leading-[normal] text-ink lg:text-[15px] lg:text-ink-subtle lg:group-has-checked:text-ink".freeze
-  TOGGLE_TRACK_CLASS = "relative inline-flex h-8 w-[52px] flex-none cursor-pointer items-start rounded-full bg-line p-[3px] outline-offset-2 outline-brand-accent group-has-checked:bg-brand-600 group-has-[[type=checkbox]:focus-visible]:outline-2".freeze
+  TOGGLE_TRACK_CLASS = "relative inline-flex h-8 w-[52px] flex-none cursor-pointer items-start rounded-full bg-line p-[3px] outline-offset-2 outline-(--theme-accent-vivid) group-has-checked:bg-(--theme-accent) group-has-[[type=checkbox]:focus-visible]:outline-2".freeze
   TOGGLE_THUMB_CLASS = "h-5 w-5 rounded-full bg-white shadow-[0_1px_2px_rgba(14,26,36,0.2)] transition-transform group-has-checked:translate-x-[26px]".freeze
   FIELDS_CLASS = "hidden min-w-0 gap-2.5 max-lg:group-has-checked:grid lg:flex-wrap lg:items-center lg:gap-x-5 lg:gap-y-2.5 lg:group-has-checked:flex".freeze
   DIVIDER_CLASS = "hidden h-7 w-px flex-none bg-line min-[1080px]:block".freeze
@@ -38,8 +38,8 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   BREAK_CLASS = "grid min-w-0 gap-1.5 lg:[&:not(.hidden)]:flex lg:items-center lg:gap-2.5".freeze
   BREAK_LABEL_CLASS = "text-[11px] font-bold uppercase tracking-[0.06em] leading-[normal] text-ink-muted lg:text-[13px] lg:normal-case lg:tracking-normal".freeze
   REMOVE_CLASS = "grid h-11 w-11 flex-none place-items-center rounded-lg border border-line bg-surface lg:h-10 lg:w-10".freeze
-  ADD_CLASS = "hidden min-h-10 items-center gap-1.5 self-start justify-self-start rounded-lg border border-dashed border-brand-600 bg-surface px-3 text-[13px] leading-[normal] font-bold text-brand-ink lg:self-center".freeze
-  COPY_CLASS = "hidden min-h-10 items-center gap-1.5 self-start justify-self-start px-1 text-[13px] leading-[normal] font-bold text-brand-ink lg:ml-auto".freeze
+  ADD_CLASS = "hidden min-h-10 items-center gap-1.5 self-start justify-self-start rounded-lg border border-dashed border-(--theme-accent) bg-surface px-3 text-[13px] leading-[normal] font-bold text-(--theme-accent-ink) lg:self-center".freeze
+  COPY_CLASS = "hidden min-h-10 items-center gap-1.5 self-start justify-self-start px-1 text-[13px] leading-[normal] font-bold text-(--theme-accent-ink) lg:ml-auto".freeze
   ERROR_CLASS = "text-[12px] font-semibold leading-[normal] text-danger lg:basis-full lg:text-[13px]".freeze
   GROUP_CLASS = "w-full min-w-0 rounded-xl border border-line bg-surface lg:contents lg:[&::details-content]:contents".freeze
   SUMMARY_CLASS = "flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden lg:hidden".freeze
@@ -47,7 +47,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   SUMMARY_SUFFIX_CLASS = "flex-none whitespace-nowrap text-[12px] font-semibold leading-[normal] text-ink-subtle".freeze
   GROUP_BODY_CLASS = "grid min-w-0 gap-2.5 px-4 pb-4 lg:contents".freeze
   FOOTER_CLASS = "mt-1 grid gap-3.5 lg:mt-0 lg:flex lg:items-center lg:gap-4".freeze
-  SUBMIT_CLASS = "h-12 w-full cursor-pointer rounded-[10px] bg-brand-600 text-[15px] leading-[normal] font-extrabold text-on-brand lg:h-11 lg:w-auto lg:flex-none lg:px-[18px] lg:text-[14px] lg:font-bold".freeze
+  SUBMIT_CLASS = "h-12 w-full cursor-pointer rounded-[10px] bg-(--theme-accent) text-[15px] leading-[normal] font-extrabold text-(--theme-on-accent) lg:h-11 lg:w-auto lg:flex-none lg:px-[18px] lg:text-[14px] lg:font-bold".freeze
   NOTE_CLASS = "text-center text-[12px] leading-[normal] text-ink-muted lg:order-first lg:grow lg:text-left lg:text-[13px]".freeze
   NOTICE_WRAP_CLASS = "mt-3.5 lg:mt-0".freeze
   INVITE_CLASS = "mt-3 rounded-lg border border-line bg-surface-2 p-3 text-sm text-ink-muted".freeze

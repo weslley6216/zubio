@@ -10,7 +10,7 @@ class Components::Owner::SectionTabs < Components::Base
   RESTING_PADDING = "px-2".freeze
   CURRENT_PADDING = "px-3".freeze
   RESTING_CLASS = "font-bold text-ink-muted".freeze
-  CURRENT_CLASS = "-mb-px border-b-2 border-brand-600 font-extrabold text-brand-ink".freeze
+  CURRENT_CLASS = "-mb-px border-b-2 border-(--theme-accent) font-extrabold text-(--theme-accent-ink)".freeze
 
   def initialize(current_section:)
     @current_section = current_section

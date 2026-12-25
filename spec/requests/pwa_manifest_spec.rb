@@ -4,7 +4,7 @@ RSpec.describe "PWA manifest", type: :request do
   describe "GET /manifest.webmanifest" do
     it "returns the tenant's brand as name and theme_color with the manifest content-type" do
       tenant = create(:tenant, subdomain: "joes-barbershop", name: "Joe's Barbershop")
-      create(:branding, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, tenant: tenant, accent_hex: "#4F46E5")
       host! "joes-barbershop.zubio.com.br"
 
       get "/manifest.webmanifest"

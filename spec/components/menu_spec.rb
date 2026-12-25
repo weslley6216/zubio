@@ -30,7 +30,7 @@ RSpec.describe Components::Menu, type: :component do
   it "lights the current item with the light pair of the brand and fills no item with the secondary color" do
     html = described_class.new(items: [ [ "Configurações", "/owner/settings", true ], [ "Painel", "/owner/dashboard", false ] ]).call
 
-    expect(described_class::CURRENT_CLASS.split).to include("bg-brand-soft", "text-brand-soft-ink")
+    expect(described_class::CURRENT_CLASS.split).to include("bg-(--theme-accent-soft)", "text-(--theme-accent-soft-ink)")
     expect(html).to include(%(<a href="/owner/settings" aria-current="page" class="#{described_class::ITEM_CLASS} #{described_class::CURRENT_CLASS}">))
     expect(html).not_to match(/\bbg-secondary/)
   end

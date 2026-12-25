@@ -50,7 +50,7 @@ class Components::Platform::Header < Components::Base
   def render_cta
     text, href = @cta
 
-    a(href: href, class: "inline-flex min-h-11 items-center rounded-lg bg-brand-accent px-4 text-sm font-bold text-on-brand-accent shadow-sm hover:opacity-90") { text }
+    a(href: href, class: "inline-flex min-h-11 items-center rounded-lg bg-zubio px-4 text-sm font-bold text-on-zubio shadow-sm hover:opacity-90") { text }
   end
 
   def mobile_menu? = @links.any?

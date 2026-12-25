@@ -61,7 +61,7 @@ RSpec.describe "Owner password reset", type: :system, js: true do
 
   it "outlines the request e-mail field in the brand color, as tall as the password box" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     emulate_color_scheme("light")
 
     visit new_owner_password_reset_url(host: "#{tenant.subdomain}.zubio.com.br")
@@ -97,7 +97,7 @@ RSpec.describe "Owner password reset", type: :system, js: true do
   %w[light dark].each do |scheme|
     it "keeps the mail emblem visible on its circle, in #{scheme}" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-      create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+      create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
       emulate_color_scheme(scheme)
       visit new_owner_password_reset_url(host: "#{tenant.subdomain}.zubio.com.br")
 

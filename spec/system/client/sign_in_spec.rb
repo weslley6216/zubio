@@ -6,7 +6,7 @@ RSpec.describe "Client Google sign-in", type: :system, js: true do
 
   before do
     travel_to Time.zone.local(2026, 9, 8, 7, 0)
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
   end
 
   it "returns from Google for the first time to the WhatsApp step with the Google name" do

@@ -12,7 +12,7 @@ class PwaController < ApplicationController
     branding = tenant.branding_or_default
 
     render json: tenant.manifest_identity.merge(
-      theme_color: branding.brand_600,
+      theme_color: branding.accent_hex,
       background_color: branding.theme.background,
       icons: icons_for(branding)
     ), content_type: "application/manifest+json"

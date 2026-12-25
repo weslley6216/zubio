@@ -9,7 +9,7 @@ RSpec.describe Components::Owner::Emblem, type: :component do
 
     expect(html).to include(">B</span>")
     expect(html).to include("data-brand-initial")
-    expect(html).to include("bg-brand-accent")
+    expect(html).to include("bg-(--theme-accent-vivid)")
     expect(html).not_to include("<img")
   end
 
@@ -69,8 +69,8 @@ RSpec.describe Components::Owner::Emblem, type: :component do
   it "paints the initial with the brand accent tone by default" do
     html = described_class.new(tenant: tenant, branding: branding, size: :medium).call
 
-    expect(html).to include("bg-brand-accent")
-    expect(html).to include("text-on-brand-accent")
+    expect(html).to include("bg-(--theme-accent-vivid)")
+    expect(html).to include("text-(--theme-on-accent-vivid)")
   end
 
   it "paints the initial on the theme card when asked for the card tone" do
@@ -78,7 +78,7 @@ RSpec.describe Components::Owner::Emblem, type: :component do
 
     expect(html).to include("bg-(--theme-card)")
     expect(html).to include("text-(--theme-on-card)")
-    expect(html).not_to include("bg-brand-accent")
+    expect(html).not_to include("bg-(--theme-accent-vivid)")
   end
 
   it "paints the initial with the panel tone when asked for it" do
@@ -86,7 +86,7 @@ RSpec.describe Components::Owner::Emblem, type: :component do
 
     expect(html).to include("bg-(--panel-emblem)")
     expect(html).to include("text-(--on-panel-emblem)")
-    expect(html).not_to include("bg-brand-accent")
+    expect(html).not_to include("bg-(--theme-accent-vivid)")
   end
 
   it "still shows the logo image in the panel tone when there is one" do

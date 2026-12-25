@@ -68,7 +68,7 @@ RSpec.describe Views::Mailers::Owner::Completed, type: :component do
     ze_owner = build(:user, tenant: ze_tenant, name: "Ana Lima")
 
     mary_tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    create(:branding, tenant: mary_tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: mary_tenant, accent_hex: "#8E4B6B")
 
     html = render_phlex(described_class.new(tenant: ze_tenant, branding: ze_branding, owner: ze_owner))
 

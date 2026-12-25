@@ -6,7 +6,7 @@ RSpec.describe "My appointments journey", type: :system, js: true do
   let(:service) { create(:service, tenant: tenant, name: "Design de sobrancelhas", duration_minutes: 45) }
 
   before do
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "18:00")
   end
 

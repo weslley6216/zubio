@@ -194,7 +194,7 @@ RSpec.describe "Owner agenda live updates", type: :system, js: true, cable: true
     sign_in_owner(professional_user)
     visit "http://#{tenant.subdomain}.zubio.com.br#{owner_appointments_path}"
     find("turbo-cable-stream-source[connected]", visible: :all)
-    page.execute_script("document.querySelector('[data-day-selector]').scrollLeft = 10000")
+    scroll_day_strip(10000)
 
     ActsAsTenant.with_tenant(tenant) { create(:appointment, tenant: tenant, professional: professional_user.professional, service: service, client: create(:client, tenant: tenant, name: "Ana Paula Ribeiro"), starts_at: Time.zone.local(2026, 9, 8, 9, 45)) }
 

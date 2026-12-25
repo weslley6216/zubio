@@ -17,7 +17,7 @@ class Views::Pages::Home::Hero < Views::Base
   private
 
   def render_eyebrow
-    span(class: "justify-self-start rounded-full bg-brand-100 px-3.5 py-1.5 text-xs font-extrabold tracking-wide text-brand-800") do
+    span(class: "justify-self-start rounded-full bg-zubio-100 px-3.5 py-1.5 text-xs font-extrabold tracking-wide text-zubio-800") do
       "Salão, barbearia, estética, consultório"
     end
   end
@@ -28,7 +28,7 @@ class Views::Pages::Home::Hero < Views::Base
       br
       plain "sozinho."
       br
-      span(class: "text-brand-accent") { "Você só atende." }
+      span(class: "text-zubio-ink") { "Você só atende." }
     end
   end
 
@@ -40,7 +40,7 @@ class Views::Pages::Home::Hero < Views::Base
 
   def render_actions
     div(class: "grid gap-3 sm:flex sm:flex-wrap sm:items-center") do
-      a(href: new_signup_path, id: "hero-cta", class: "rounded-xl bg-brand-accent px-7 py-4 text-center text-base font-bold text-on-brand-accent shadow-md hover:opacity-90") do
+      a(href: new_signup_path, id: "hero-cta", class: "rounded-xl bg-zubio px-7 py-4 text-center text-base font-bold text-on-zubio shadow-md hover:opacity-90") do
         "Criar minha agenda grátis"
       end
       a(href: "#como", class: "rounded-xl border border-line-strong bg-surface px-6 py-4 text-center text-base font-bold text-ink hover:bg-surface-2") do

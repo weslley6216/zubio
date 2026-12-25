@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Views::Mailers::Owner::LoginLinks, type: :component do
   it "bands the Zubio brand and subtitles it with the queried address" do
     mary_tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    create(:branding, tenant: mary_tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: mary_tenant, accent_hex: "#8E4B6B")
     mary = build(:user, tenant: mary_tenant, email: "mary@gmail.com")
 
     html = Nokogiri::HTML5(render_phlex(described_class.new(targets: [ mary ], email: "mary@gmail.com")))
@@ -22,7 +22,7 @@ RSpec.describe Views::Mailers::Owner::LoginLinks, type: :component do
     ze = build(:user, tenant: ze_tenant, email: "ze@gmail.com")
 
     mary_tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    create(:branding, tenant: mary_tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: mary_tenant, accent_hex: "#8E4B6B")
     mary = build(:user, tenant: mary_tenant, email: "ze@gmail.com")
 
     html = Nokogiri::HTML5(render_phlex(described_class.new(targets: [ ze, mary ], email: "ze@gmail.com")))
@@ -43,7 +43,7 @@ RSpec.describe Views::Mailers::Owner::LoginLinks, type: :component do
 
   it "lets a long host break instead of running under the entrance button" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, email: "mary@gmail.com")
 
     host = Nokogiri::HTML5(render_phlex(described_class.new(targets: [ owner ], email: "mary@gmail.com")))
@@ -80,7 +80,7 @@ RSpec.describe Views::Mailers::Owner::LoginLinks, type: :component do
 
   it "shows an establishment's logo instead of its initial when there is one" do
     tenant = create(:tenant, name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
-    create(:branding, :with_logo, tenant: tenant, brand_600: "#B5123E")
+    create(:branding, :with_logo, tenant: tenant, accent_hex: "#B5123E")
     owner = build(:user, tenant: tenant, email: "ze@gmail.com")
 
     logo = Nokogiri::HTML5(render_phlex(described_class.new(targets: [ owner ], email: "ze@gmail.com"))).at_css("img[data-row-logo]")
@@ -101,7 +101,7 @@ RSpec.describe Views::Mailers::Owner::LoginLinks, type: :component do
 
   it "explains that each button prefills the email, and previews the search" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
-    create(:branding, tenant: tenant, brand_600: "#8E4B6B")
+    create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, email: "mary@gmail.com")
 
     html = Nokogiri::HTML5(render_phlex(described_class.new(targets: [ owner ], email: "mary@gmail.com")))

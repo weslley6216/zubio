@@ -5,7 +5,7 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
 
   it "previews and saves" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-    create(:branding, tenant: tenant, brand_600: "#4F46E5")
+    create(:branding, tenant: tenant, accent_hex: "#4F46E5")
     sign_in_owner(create(:user, tenant: tenant))
     visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_panel_colors_path}"
 
@@ -27,7 +27,7 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
 
   it "goes back to following the brand" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-    create(:branding, :with_panel_color, tenant: tenant, brand_600: "#F0617A", brand_background: "#16324A")
+    create(:branding, :with_panel_color, tenant: tenant, accent_hex: "#F0617A", background_hex: "#16324A")
     sign_in_owner(create(:user, tenant: tenant))
     visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_panel_colors_path}"
 
@@ -45,7 +45,7 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
 
   it "moves an illegible code" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-    create(:branding, tenant: tenant, brand_600: "#4F46E5")
+    create(:branding, tenant: tenant, accent_hex: "#4F46E5")
     adjusted = Branding::Tones.new(role: :panel).nearest_valid("#808080")
     sign_in_owner(create(:user, tenant: tenant))
     visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_panel_colors_path}"
@@ -63,7 +63,7 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
 
   it "opens on a lowercase stored color" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-    create(:branding, tenant: tenant, brand_600: "#4F46E5", panel_color: "#1d4ed8")
+    create(:branding, tenant: tenant, accent_hex: "#4F46E5", panel_color: "#1d4ed8")
     sign_in_owner(create(:user, tenant: tenant))
     visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_panel_colors_path}"
 
@@ -83,7 +83,7 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
 
   it "draws the swatch group label at the size the canvas asks for" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-    create(:branding, tenant: tenant, brand_600: "#4F46E5")
+    create(:branding, tenant: tenant, accent_hex: "#4F46E5")
     sign_in_owner(create(:user, tenant: tenant))
 
     visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_panel_colors_path}"
@@ -93,7 +93,7 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
 
   it "fits the panel color screen to the phone width in light and dark" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-    create(:branding, tenant: tenant, brand_600: "#4F46E5")
+    create(:branding, tenant: tenant, accent_hex: "#4F46E5")
     sign_in_owner(create(:user, tenant: tenant))
     visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_panel_colors_path}"
 
@@ -107,7 +107,7 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
 
   it "previews the panel color with the dark tones the panel wears in dark mode" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-    create(:branding, tenant: tenant, brand_600: "#F0617A", brand_background: "#16324A", panel_color: "#F9C5D9")
+    create(:branding, tenant: tenant, accent_hex: "#F0617A", background_hex: "#16324A", panel_color: "#F9C5D9")
     emulate_color_scheme("dark")
     sign_in_owner(create(:user, tenant: tenant))
 
@@ -117,5 +117,17 @@ RSpec.describe "Owner panel color choice", type: :system, js: true do
     expect(computed_hex("[data-preview-role='panel-day']", "backgroundColor")).to eq("#F9C5D9")
     expect(computed_hex("[data-preview-role='panel-status']", "backgroundColor")).to eq(scale.tokens.fetch(900).upcase)
     expect(computed_hex("[data-preview-role='panel-emblem']", "backgroundColor")).to eq(computed_hex("[data-brand-initial]", "backgroundColor"))
+  end
+
+  it "shows the page accent in its own color even when the panel wears another one" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, tenant: tenant, accent_hex: "#F0617A", background_hex: "#16324A", panel_color: "#1D4ED8")
+    sign_in_owner(create(:user, tenant: tenant))
+
+    visit "http://barbearia-do-ze.zubio.com.br#{owner_settings_path}"
+
+    expect(computed_hex("[data-setting='colors'] [data-chip='accent']", "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex("[data-setting='panel'] [data-chip='panel']", "backgroundColor")).to eq("#1D4ED8")
+    expect(page).to fit_the_phone_width
   end
 end

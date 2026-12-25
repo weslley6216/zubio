@@ -2,7 +2,7 @@ class Owner::BrandColorTonesController < Owner::BaseController
   skip_before_action :enforce_onboarding_gate
 
   CACHE_WINDOW = 365.days
-  ROLES = %w[brand_600 brand_background panel].freeze
+  ROLES = %w[accent_hex background_hex panel].freeze
 
   def show
     return head :not_found unless valid_role? && valid_background?

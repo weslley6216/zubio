@@ -17,7 +17,7 @@ class Components::Owner::Header < Components::Base
   PILL_RESTING_CLASS = "border-line-strong".freeze
 
   IDENTITY_CLASS = "flex min-w-0 items-center gap-3 font-extrabold focus-visible:outline-(--on-panel-bar)".freeze
-  IDENTITY_CURRENT_CLASS = "rounded-xl bg-brand-soft py-1.5 pr-3 pl-1.5".freeze
+  IDENTITY_CURRENT_CLASS = "rounded-xl bg-(--theme-accent-soft) py-1.5 pr-3 pl-1.5".freeze
 
   def initialize(tenant:, branding:, current_section:, subtitle: PANEL_SUBTITLE)
     @tenant = tenant

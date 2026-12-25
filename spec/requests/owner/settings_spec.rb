@@ -31,7 +31,7 @@ RSpec.describe "Owner settings", type: :request do
     end
 
     it "gathers the brand, the service and the account groups, each row with its current value" do
-      create(:branding, :with_background, tenant: tenant, brand_secondary_600: "#E8493C")
+      create(:branding, :with_background, tenant: tenant)
       create(:service, tenant: tenant)
       create(:service, tenant: tenant)
       create(:service, tenant: tenant, active: false)
@@ -51,7 +51,7 @@ RSpec.describe "Owner settings", type: :request do
       expect(document.at_css("[data-setting='logo']").at_css("img")).to be_nil
       expect(document.at_css("[data-setting='logo']").css("span").map(&:text)).to include("B")
       expect(document.at_css("[data-setting='colors'] [data-summary]").text).to eq("Fundo #16324A · Destaque #F0617A")
-      expect(document.at_css("[data-setting='colors']").to_html).to include("bg-(--theme-bg)", "bg-(--theme-accent)")
+      expect(document.at_css("[data-setting='colors']").to_html).to include("bg-(--theme-bg)", "bg-(--theme-page-accent)")
       expect(document.at_css("[data-setting='colors']").to_html).not_to include("bg-secondary-600", "apoio")
       expect(document.at_css("[data-setting='colors']").css("[data-chip]").map { |chip| chip["data-chip"] }).to eq(%w[background accent])
       expect(document.at_css("[data-setting='address'] [data-summary]").text).to eq("barbearia-do-ze.zubio.com.br")
@@ -95,7 +95,7 @@ RSpec.describe "Owner settings", type: :request do
     end
 
     it "reads the neutral background and the accent in capitals, with a single chip, when there is no background" do
-      create(:branding, tenant: tenant, brand_600: "#7e22ce")
+      create(:branding, tenant: tenant, accent_hex: "#7e22ce")
       sign_in_owner(owner)
 
       get owner_settings_path
@@ -111,7 +111,7 @@ RSpec.describe "Owner settings", type: :request do
       get owner_settings_path
 
       document = Nokogiri::HTML5(response.body)
-      expect(document.at_css("[data-setting='colors'] [data-summary]").text).to eq("Fundo neutro · Destaque #{Branding::DEFAULT_BRAND_600}")
+      expect(document.at_css("[data-setting='colors'] [data-summary]").text).to eq("Fundo neutro · Destaque #{Branding::DEFAULT_ACCENT}")
     end
 
     it "counts a single registered service in the singular, with no disabled part" do
@@ -269,7 +269,7 @@ RSpec.describe "Owner settings", type: :request do
       ActsAsTenant.with_tenant(tenant) { host_professional.replace_working_hours!(2 => [ [ "07:00", "13:00" ] ]) }
       aurora = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
       aurora_owner = create(:user, tenant: aurora, email: "ana@example.com", password: "s3cr3t123")
-      create(:branding, tenant: aurora, brand_600: "#7E22CE")
+      create(:branding, tenant: aurora, accent_hex: "#7E22CE")
       create(:service, tenant: aurora)
       ActsAsTenant.with_tenant(aurora) { create(:professional, tenant: aurora, user: aurora_owner) }
       sign_in_owner(aurora_owner)

@@ -187,7 +187,7 @@ RSpec.describe Tenant, type: :model do
       tenant = create(:tenant)
 
       ActsAsTenant.with_tenant(tenant) do
-        expect(tenant.branding_or_default.brand_600).to eq(Branding::DEFAULT_BRAND_600)
+        expect(tenant.branding_or_default.accent_hex).to eq(Branding::DEFAULT_ACCENT)
       end
     end
   end
@@ -247,22 +247,22 @@ RSpec.describe Tenant, type: :model do
   describe "#update_branding!" do
     it "updates the tenant name and the branding attributes atomically" do
       tenant = create(:tenant, name: "Old Name")
-      create(:branding, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, tenant: tenant, accent_hex: "#4F46E5")
 
       ActsAsTenant.with_tenant(tenant) do
-        tenant.update_branding!(tenant_attrs: { name: "New Name" }, branding_attrs: { brand_600: "#2F6FED" }, remove_logo: false)
+        tenant.update_branding!(tenant_attrs: { name: "New Name" }, branding_attrs: { accent_hex: "#2F6FED" }, remove_logo: false)
 
         expect(tenant.reload.name).to eq("New Name")
-        expect(tenant.branding.reload.brand_600).to eq("#2F6FED")
+        expect(tenant.branding.reload.accent_hex).to eq("#2F6FED")
       end
     end
 
     it "rolls back the tenant name change when the branding attributes are invalid" do
       tenant = create(:tenant, name: "Old Name")
-      create(:branding, tenant: tenant, brand_600: "#4F46E5")
+      create(:branding, tenant: tenant, accent_hex: "#4F46E5")
 
       expect {
-        tenant.update_branding!(tenant_attrs: { name: "New Name" }, branding_attrs: { brand_600: "not-a-hex" }, remove_logo: false)
+        tenant.update_branding!(tenant_attrs: { name: "New Name" }, branding_attrs: { accent_hex: "not-a-hex" }, remove_logo: false)
       }.to raise_error(ActiveRecord::RecordInvalid)
 
       expect(tenant.reload.name).to eq("Old Name")
@@ -274,16 +274,16 @@ RSpec.describe Tenant, type: :model do
       logo = fixture_file_upload("spec/fixtures/files/logo.png", "image/png")
 
       expect {
-        tenant.update_branding!(tenant_attrs: { name: tenant.name }, branding_attrs: { brand_600: "#4F46E5", logo: logo }, remove_logo: false)
+        tenant.update_branding!(tenant_attrs: { name: tenant.name }, branding_attrs: { accent_hex: "#4F46E5", logo: logo }, remove_logo: false)
       }.to have_enqueued_job(Branding::PrecomputeVariantsJob).with(tenant.id)
     end
 
     it "enqueues variant precomputation when only a color changes, because the startup image is painted with it" do
       tenant = create(:tenant)
-      create(:branding, tenant: tenant, brand_600: "#2F6FED")
+      create(:branding, tenant: tenant, accent_hex: "#2F6FED")
 
       expect {
-        tenant.update_branding!(tenant_attrs: { name: tenant.name }, branding_attrs: { brand_600: "#4F46E5" }, remove_logo: false)
+        tenant.update_branding!(tenant_attrs: { name: tenant.name }, branding_attrs: { accent_hex: "#4F46E5" }, remove_logo: false)
       }.to have_enqueued_job(Branding::PrecomputeVariantsJob).with(tenant.id)
     end
 
@@ -301,7 +301,7 @@ RSpec.describe Tenant, type: :model do
       create(:branding, :with_logo, tenant: tenant)
 
       perform_enqueued_jobs do
-        tenant.update_branding!(tenant_attrs: { name: tenant.name }, branding_attrs: { brand_600: "#4F46E5" }, remove_logo: true)
+        tenant.update_branding!(tenant_attrs: { name: tenant.name }, branding_attrs: { accent_hex: "#4F46E5" }, remove_logo: true)
       end
 
       expect(tenant.branding.reload.logo).not_to be_attached
@@ -314,7 +314,7 @@ RSpec.describe Tenant, type: :model do
 
       ActsAsTenant.with_tenant(tenant) do
         perform_enqueued_jobs do
-          tenant.update_branding!(tenant_attrs: { name: tenant.name }, branding_attrs: { brand_600: "#4F46E5", logo: logo }, remove_logo: true)
+          tenant.update_branding!(tenant_attrs: { name: tenant.name }, branding_attrs: { accent_hex: "#4F46E5", logo: logo }, remove_logo: true)
         end
 
         expect(tenant.branding.reload.logo).to be_attached
@@ -336,9 +336,9 @@ RSpec.describe Tenant, type: :model do
       tenant = create(:tenant)
 
       ActsAsTenant.with_tenant(tenant) do
-        tenant.update_branding!(tenant_attrs: { name: tenant.name }, branding_attrs: { brand_600: "#2F6FED" }, remove_logo: false)
+        tenant.update_branding!(tenant_attrs: { name: tenant.name }, branding_attrs: { accent_hex: "#2F6FED" }, remove_logo: false)
 
-        expect(tenant.reload.branding.brand_600).to eq("#2F6FED")
+        expect(tenant.reload.branding.accent_hex).to eq("#2F6FED")
       end
     end
   end
@@ -458,7 +458,7 @@ RSpec.describe Tenant, type: :model do
     let(:answers) do
       {
         name: "Barbearia do Zé",
-        branding_attrs: { brand_600: "#2F6FED" },
+        branding_attrs: { accent_hex: "#2F6FED" },
         services_attrs: [ { name: "Corte", duration_minutes: 45, price: "90,00" } ],
         schedule: { weekdays: [ 2, 3 ], opens_at: "09:00", closes_at: "18:00", break_starts_at: nil, break_ends_at: nil }
       }
@@ -473,7 +473,7 @@ RSpec.describe Tenant, type: :model do
         tenant.complete_onboarding!(professional: professional, **answers)
 
         expect(tenant.reload).to have_attributes(name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
-        expect(tenant.branding.brand_600).to eq("#2F6FED")
+        expect(tenant.branding.accent_hex).to eq("#2F6FED")
         expect(Service.pluck(:name)).to eq([ "Corte" ])
         expect(professional.working_hours.count).to eq(2)
         expect(tenant.onboarding_completed?).to be(true)
@@ -513,9 +513,9 @@ RSpec.describe Tenant, type: :model do
       professional = create(:professional, tenant: tenant, user: owner)
 
       ActsAsTenant.with_tenant(tenant) do
-        expect { tenant.complete_onboarding!(professional: professional, **answers.merge(services_attrs: [ { name: "Corte", duration_minutes: 45, price: "abc" } ], branding_attrs: { brand_600: "not-a-hex" })) }
+        expect { tenant.complete_onboarding!(professional: professional, **answers.merge(services_attrs: [ { name: "Corte", duration_minutes: 45, price: "abc" } ], branding_attrs: { accent_hex: "not-a-hex" })) }
           .to raise_error(Tenant::OnboardingRejected) do |rejection|
-            expect(rejection.branding.errors[:brand_600]).to be_present
+            expect(rejection.branding.errors[:accent_hex]).to be_present
             expect(rejection.services.first.errors[:price_cents]).to be_present
           end
 

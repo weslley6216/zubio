@@ -10,13 +10,13 @@ RSpec.describe "Generated stylesheets", type: :request do
       ze = create(:tenant, subdomain: "barbearia-do-ze")
       other = create(:tenant, subdomain: "salon-b")
       branding = create(:branding, :with_background, tenant: ze)
-      create(:branding, tenant: other, brand_600: "#DC2626")
+      create(:branding, tenant: other, accent_hex: "#DC2626")
       host! "barbearia-do-ze.zubio.com.br"
 
       get branding_stylesheet_path(v: branding.stylesheet_digest)
 
       expect(response.media_type).to eq("text/css")
-      expect(response.body).to include("--brand-600:#F0617A;")
+      expect(response.body).to include("--theme-accent:#F0617A;")
       expect(response.body).to include("--theme-bg:#16324A;")
       expect(response.body).to include("--theme-card:#e7f0f8;")
       expect(response.body).not_to include("#DC2626")
@@ -35,6 +35,18 @@ RSpec.describe "Generated stylesheets", type: :request do
       expect(response.body).not_to include("#0F766E")
     end
 
+    it "serves the panel's accent roles resolved against the panel color, in light" do
+      ze = create(:tenant, subdomain: "barbearia-do-ze")
+      branding = create(:branding, :with_panel_color, tenant: ze)
+      host! "barbearia-do-ze.zubio.com.br"
+
+      get branding_stylesheet_path(v: branding.stylesheet_digest)
+
+      roles = Branding::Theme.accent_role_variables(branding.panel_scale, surface_theme: :light)
+
+      expect(response.body).to include(roles)
+    end
+
     it "carries the eighteen theme tokens, every one a six-digit hex" do
       ze = create(:tenant, subdomain: "barbearia-do-ze")
       branding = create(:branding, :with_background, tenant: ze)
@@ -42,7 +54,8 @@ RSpec.describe "Generated stylesheets", type: :request do
 
       get branding_stylesheet_path(v: branding.stylesheet_digest)
 
-      tokens = response.body.scan(/--theme-([\w-]+):([^;]+);/)
+      root_block = response.body[/\A:root\{(.*?)\}/, 1]
+      tokens = root_block.scan(/--theme-([\w-]+):([^;]+);/)
 
       expect(tokens.map(&:first)).to eq(%w[
         bg on-bg on-bg-muted bg-tint ghost danger-on-bg danger-line-on-bg
@@ -53,25 +66,11 @@ RSpec.describe "Generated stylesheets", type: :request do
       expect(response.body).not_to include("--secondary-")
     end
 
-    it "derives no rule from a stored support color" do
-      tenant = create(:tenant, subdomain: "estudio-aurora")
-      branding = create(:branding, tenant: tenant, brand_600: "#2C6CB0", brand_secondary_600: "#E8493C")
-      host! "estudio-aurora.zubio.com.br"
-
-      get branding_stylesheet_path(v: branding.stylesheet_digest)
-
-      body = response.body.downcase
-      leaked = Branding::ColorScale.new("#E8493C").tokens.values.map(&:downcase).select { |hex| body.include?(hex) }
-
-      expect(leaked).to be_empty
-      expect(body).to include("--theme-accent:#2c6cb0;")
-    end
-
     it "keeps another establishment's background out of the sheet" do
       ze = create(:tenant, subdomain: "barbearia-do-ze")
       create(:branding, :with_background, tenant: ze)
       mary = create(:tenant, subdomain: "mary-sombracelhas")
-      mary_branding = create(:branding, tenant: mary, brand_600: "#8E4B6B")
+      mary_branding = create(:branding, tenant: mary, accent_hex: "#8E4B6B")
       host! "mary-sombracelhas.zubio.com.br"
 
       get branding_stylesheet_path(v: mary_branding.stylesheet_digest)
@@ -87,13 +86,13 @@ RSpec.describe "Generated stylesheets", type: :request do
 
     it "serves the platform default at the platform root, where no establishment is resolved" do
       aurora = create(:tenant, subdomain: "estudio-aurora")
-      create(:branding, tenant: aurora, brand_600: "#1D4ED8")
+      create(:branding, tenant: aurora, accent_hex: "#1D4ED8")
       host! "zubio.com.br"
 
       get branding_stylesheet_path(v: Branding.platform_default.stylesheet_digest)
 
-      expect(response.body).to include("--brand-600:#{Branding::DEFAULT_BRAND_600};")
-      expect(response.body).not_to include("--brand-600:#1D4ED8;")
+      expect(response.body).to include("--theme-accent:#{Branding::DEFAULT_ACCENT};")
+      expect(response.body).not_to include("--theme-accent:#1D4ED8;")
       expect(response.body).to include("--theme-bg:#f8fafb;")
     end
 
@@ -104,7 +103,7 @@ RSpec.describe "Generated stylesheets", type: :request do
       get branding_stylesheet_path(v: Branding.platform_default.stylesheet_digest)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("--brand-600:#{Branding::DEFAULT_BRAND_600};")
+      expect(response.body).to include("--theme-accent:#{Branding::DEFAULT_ACCENT};")
     end
 
     it "answers nothing for a host no establishment owns" do
@@ -117,7 +116,7 @@ RSpec.describe "Generated stylesheets", type: :request do
 
     it "lets the sheet be cached forever when the URL carries the digest of what it serves" do
       tenant = create(:tenant, subdomain: "estudio-aurora")
-      branding = create(:branding, tenant: tenant, brand_600: "#1D4ED8")
+      branding = create(:branding, tenant: tenant, accent_hex: "#1D4ED8")
       host! "estudio-aurora.zubio.com.br"
 
       get branding_stylesheet_path(v: branding.stylesheet_digest)
@@ -128,13 +127,13 @@ RSpec.describe "Generated stylesheets", type: :request do
 
     it "refuses to be cached when the URL carries a version it no longer serves" do
       tenant = create(:tenant, subdomain: "estudio-aurora")
-      create(:branding, tenant: tenant, brand_600: "#1D4ED8")
+      create(:branding, tenant: tenant, accent_hex: "#1D4ED8")
       host! "estudio-aurora.zubio.com.br"
 
       get branding_stylesheet_path(v: "stale-digest")
 
       expect(response.headers["Cache-Control"]).to include("no-cache")
-      expect(response.body).to include("--brand-600:#1D4ED8;")
+      expect(response.body).to include("--theme-accent:#1D4ED8;")
     end
 
     it "serves an outdated browser too, so the landing it paints never loses its colors" do
@@ -155,7 +154,7 @@ RSpec.describe "Generated stylesheets", type: :request do
 
       expect(response.media_type).to eq("text/css")
       expect(response.body).to include("--demo-600:#96590B;")
-      expect(response.body).not_to include("--brand-600:")
+      expect(response.body).not_to include("--theme-accent:")
     end
 
     it "lets the sheet be cached forever when the URL carries the digest of what it serves" do
@@ -183,7 +182,7 @@ RSpec.describe "Generated stylesheets", type: :request do
 
     it "is built from the families alone and never carries a stored brand color" do
       tenant = create(:tenant, subdomain: "estudio-aurora")
-      create(:branding, tenant: tenant, brand_600: "#123456")
+      create(:branding, tenant: tenant, accent_hex: "#123456")
       host! "estudio-aurora.zubio.com.br"
 
       get palette_stylesheet_path(v: Branding::Palette.stylesheet_digest)
@@ -285,7 +284,7 @@ RSpec.describe "Generated stylesheets", type: :request do
 
     it "carries no establishment data and is identical on any host" do
       tenant = create(:tenant, subdomain: "estudio-aurora")
-      create(:branding, tenant: tenant, brand_600: "#123456")
+      create(:branding, tenant: tenant, accent_hex: "#123456")
       host! "zubio.com.br"
       get "/preview.css", params: { bg: "#2C6CB0" }
       on_platform = response.body

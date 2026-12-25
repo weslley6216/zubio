@@ -5,15 +5,11 @@ class Branding < ApplicationRecord
 
   has_one_attached :logo
 
-  DEFAULT_BRAND_600 = "#4F46E5"
-  DARK_ACCENT_STEP = 400
+  DEFAULT_ACCENT = "#4F46E5"
   NEUTRALS = {
     light: { "canvas" => "#f4f6f8", "surface" => "#ffffff", "surface-2" => "#f8fafb", "surface-3" => "#eef2f5" }.freeze,
     dark: { "canvas" => "#0b1117", "surface" => "#141e27", "surface-2" => "#18242e", "surface-3" => "#1f2c37" }.freeze
   }.freeze
-  ON_NEUTRAL_STEPS = { light: [ 600, 700, 800, 900 ], dark: [ 400, 300, 200, 100, 50 ] }.freeze
-  SOFT_STEP = { light: 50, dark: 900 }.freeze
-  ON_SOFT_STEPS = { light: [ 700, 800, 900 ], dark: [ 300, 200, 100, 50 ] }.freeze
   ICON_SIZES = [ [ 192, "any" ], [ 512, "any" ], [ 512, "maskable" ] ].freeze
   INVITE_ICON_SIZE = 192
   APPLE_TOUCH_ICON_SIZE = 180
@@ -57,88 +53,42 @@ class Branding < ApplicationRecord
   FOLLOW_BRAND_CHOICE = "brand".freeze
   PANEL_ROOT = "html:has(>body[data-panel])".freeze
 
-  validates :brand_600, presence: true, format: { with: ColorScale::HEX }
-  validates :brand_secondary_600, format: { with: ColorScale::HEX }, allow_blank: true
-  validates :brand_background, format: { with: ColorScale::HEX }, allow_blank: true
+  validates :accent_hex, presence: true, format: { with: ColorScale::HEX }
+  validates :background_hex, format: { with: ColorScale::HEX }, allow_blank: true
   validates :panel_color, format: { with: ColorScale::HEX }, allow_nil: true
-  validate :brand_600_meets_contrast_minimum
-  validate :brand_background_meets_contrast_minimum
+  validate :accent_hex_meets_contrast_minimum
+  validate :background_hex_meets_contrast_minimum
   validate :panel_color_meets_contrast_minimum, if: -> { will_save_change_to_panel_color? }
-  validate :brand_600_stands_out_on_background, if: -> { will_save_change_to_brand_600? || will_save_change_to_brand_background? }
-  validate :brand_background_separates_card, if: -> { will_save_change_to_brand_background? }
+  validate :accent_hex_stands_out_on_background, if: -> { will_save_change_to_accent_hex? || will_save_change_to_background_hex? }
+  validate :background_hex_separates_card, if: -> { will_save_change_to_background_hex? }
   validate :logo_meets_upload_constraints
 
   def self.platform_default
-    ActsAsTenant.without_tenant { new(brand_600: DEFAULT_BRAND_600) }
+    ActsAsTenant.without_tenant { new(accent_hex: DEFAULT_ACCENT) }
   end
 
   def self.resolve_color(choice, custom)
     (choice == CUSTOM_COLOR_CHOICE ? custom : choice).presence
   end
 
-  def self.ramp_variables(prefix, scale)
-    ramp = scale.tokens.map { |step, value| "--#{prefix}-#{step}:#{value};" }.join
-    dark_accent = ColorScale.new(scale.tokens[DARK_ACCENT_STEP])
-    roles = NEUTRALS.each_key.map { |theme| role_variables(prefix, scale, theme) }.join
-
-    "#{ramp}--on-#{prefix}:#{scale.foreground};--on-#{prefix}-#{DARK_ACCENT_STEP}:#{dark_accent.foreground};#{roles}"
-  end
-
-  def self.ink_step(scale, theme)
-    scale.first_step_reaching(ColorScale::MIN_CONTRAST, steps: ON_NEUTRAL_STEPS.fetch(theme), against: NEUTRALS.fetch(theme).values)
-  end
-
-  def self.mark_step(scale, theme)
-    scale.first_step_reaching(ColorScale::MIN_NON_TEXT_CONTRAST, steps: ON_NEUTRAL_STEPS.fetch(theme), against: NEUTRALS.fetch(theme).values)
-  end
-
-  def self.action_scale(scale, theme)
-    surface = NEUTRALS.fetch(theme).fetch("surface")
-    step = scale.first_step_reaching(ColorScale::MIN_NON_TEXT_CONTRAST, steps: [ 600, *ON_NEUTRAL_STEPS.fetch(theme) ].uniq, against: [ surface ])
-
-    ColorScale.new(scale.tokens.fetch(step))
-  end
-
-  def self.role_variables(prefix, scale, theme)
-    soft_step = SOFT_STEP.fetch(theme)
-    steps = {
-      "ink" => ink_step(scale, theme),
-      "mark" => mark_step(scale, theme),
-      "soft" => soft_step,
-      "soft-ink" => scale.first_step_reaching(ColorScale::MIN_CONTRAST, steps: ON_SOFT_STEPS.fetch(theme), against: [ scale.tokens.fetch(soft_step) ])
-    }
-
-    steps.map { |role, step| "--#{prefix}-#{role}-#{theme}:#{scale.tokens.fetch(step)};" }.join
-  end
-
-  def self.action_variables(scale)
-    action = action_scale(scale, :light)
-
-    "--brand-600:#{action.hex};--on-brand:#{action.foreground};"
-  end
-
   def color_scale
-    @color_scale ||= ColorScale.new(hex?(brand_600) ? brand_600 : DEFAULT_BRAND_600)
+    @color_scale ||= ColorScale.new(hex?(accent_hex) ? accent_hex : DEFAULT_ACCENT)
   end
 
   def panel_scale
     hex?(panel_color) ? ColorScale.new(panel_color) : color_scale
   end
 
-  def light_ink
-    color_scale.tokens.fetch(self.class.ink_step(color_scale, :light))
-  end
-
   def theme
-    Theme.new(background: (brand_background if hex?(brand_background)), accent: color_scale.hex)
+    Theme.new(background: (background_hex if hex?(background_hex)), accent: color_scale.hex)
   end
 
   def css_variables
-    self.class.ramp_variables("brand", color_scale) + theme.css_variables
+    theme.css_variables
   end
 
   def stylesheet
-    ":root{#{css_variables}}#{panel_block}"
+    ":root{#{css_variables}}#{accent_role_block}#{panel_block}"
   end
 
   def panel_theme_colors
@@ -328,20 +278,31 @@ class Branding < ApplicationRecord
 
   def hex_rgb(hex) = hex.delete("#").scan(/../).map { |channel| channel.to_i(16) }
 
+  def accent_role_block
+    light = Theme.accent_role_variables(color_scale, surface_theme: :light)
+    dark = Theme.accent_role_variables(color_scale, surface_theme: :dark)
+
+    %(:root{--theme-page-accent:#{color_scale.hex};#{light}}) +
+      %(@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){#{dark}}}) +
+      %(:root[data-theme="dark"]{#{dark}})
+  end
+
   def panel_block
     scale = panel_scale
+    light_action = Theme.accent_action(scale, surface_theme: :light)
     base = product_neutrals(:light) +
-      self.class.ramp_variables("brand", scale) +
-      self.class.action_variables(scale) +
+      Theme.accent_role_variables(scale, surface_theme: :light) +
+      "--theme-accent:#{light_action.hex};--theme-on-accent:#{light_action.foreground};" \
       "--panel:#{scale.hex};--on-panel:#{scale.foreground};" \
-      "--panel-emblem:var(--brand-accent);--on-panel-emblem:var(--on-brand-accent);" \
+      "--panel-emblem:var(--theme-accent-vivid);--on-panel-emblem:var(--theme-on-accent-vivid);" \
       "--panel-bar:var(--surface);--on-panel-bar:var(--ink);" \
-      "--panel-mark:#{self.class.action_scale(scale, :light).hex};" \
+      "--panel-mark:#{light_action.hex};" \
       "--panel-bar-line:3px solid var(--panel-mark);" \
       "--panel-control-line:var(--line);"
     dark = product_neutrals(:dark) +
-      "--brand-600:#{scale.hex};--on-brand:#{scale.foreground};" \
-      "--panel-mark:#{self.class.action_scale(scale, :dark).hex};"
+      Theme.accent_role_variables(scale, surface_theme: :dark) +
+      "--theme-accent:#{scale.hex};--theme-on-accent:#{scale.foreground};" \
+      "--panel-mark:#{Theme.accent_action(scale, surface_theme: :dark).hex};"
 
     %(#{PANEL_ROOT}{#{base}}) +
       %(@media (prefers-color-scheme: dark){#{PANEL_ROOT}:not([data-theme="light"]){#{dark}}}) +
@@ -358,16 +319,16 @@ class Branding < ApplicationRecord
     logo.variant(resize_to_fill: [ size, size ], format: :png)
   end
 
-  def brand_600_meets_contrast_minimum = validate_contrast(:brand_600)
+  def accent_hex_meets_contrast_minimum = validate_contrast(:accent_hex)
 
-  def brand_background_meets_contrast_minimum = validate_contrast(:brand_background)
+  def background_hex_meets_contrast_minimum = validate_contrast(:background_hex)
 
-  def brand_600_stands_out_on_background
-    return unless hex?(brand_600)
-    return if brand_background.present? && !hex?(brand_background)
-    return if Tones.new(role: :brand_600, background: brand_background).stands_out?(brand_600)
+  def accent_hex_stands_out_on_background
+    return unless hex?(accent_hex)
+    return if background_hex.present? && !hex?(background_hex)
+    return if Tones.new(role: :accent_hex, background: background_hex).stands_out?(accent_hex)
 
-    errors.add(:brand_600, STANDS_OUT_MESSAGE)
+    errors.add(:accent_hex, STANDS_OUT_MESSAGE)
   end
 
   def panel_color_meets_contrast_minimum
@@ -377,11 +338,11 @@ class Branding < ApplicationRecord
     errors.add(:panel_color, CONTRAST_MESSAGE)
   end
 
-  def brand_background_separates_card
-    return unless hex?(brand_background)
-    return if Tones.new(role: :brand_background).separates_card?(brand_background)
+  def background_hex_separates_card
+    return unless hex?(background_hex)
+    return if Tones.new(role: :background_hex).separates_card?(background_hex)
 
-    errors.add(:brand_background, INVISIBLE_CARDS_MESSAGE)
+    errors.add(:background_hex, INVISIBLE_CARDS_MESSAGE)
   end
 
   def validate_contrast(attribute)
