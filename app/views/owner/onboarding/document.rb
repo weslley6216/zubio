@@ -119,8 +119,7 @@ class Views::Owner::Onboarding::Document < Views::Base
       onboarding_duration_message_value: ::Service::DURATION_GUIDANCE_MESSAGE,
       onboarding_brand_name_message_value: Tenant::NAME_REQUIRED_MESSAGE,
       preview_bg: @branding.background_hex.presence || "none",
-      preview_accent: @branding.accent_hex,
-      preview_brand: true
+      preview_accent: @branding.accent_hex
     }
   end
 

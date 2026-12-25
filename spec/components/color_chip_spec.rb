@@ -1,32 +1,22 @@
 require "rails_helper"
 
 RSpec.describe Components::ColorChip, type: :component do
-  it "paints the brand chip with the chosen accent token, not the saved brand token" do
+  it "paints the brand chip with the chosen accent token" do
     html = described_class.new(attribute: :accent_hex, size: :small).call
 
     expect(html).to include("bg-(--theme-accent)")
-    expect(html).not_to include("bg-brand-600")
   end
 
   it "paints the background chip with the theme background token" do
     html = described_class.new(attribute: :background_hex, size: :small).call
 
     expect(html).to include("bg-(--theme-bg)")
-    expect(html).not_to include("bg-brand-600")
-  end
-
-  it "paints the secondary chip with the secondary token" do
-    html = described_class.new(attribute: :brand_secondary_600, size: :small).call
-
-    expect(html).to include("bg-secondary-600")
-    expect(html).not_to include("bg-brand-600")
   end
 
   it "paints the panel chip with the panel token" do
     html = described_class.new(attribute: :panel_color, size: :small).call
 
     expect(html).to include("bg-(--panel)")
-    expect(html).not_to include("bg-brand-600")
   end
 
   it "sizes a settings row chip at 32 by 32 with a soft corner" do

@@ -294,34 +294,57 @@ RSpec.describe Branding::Theme do
 
   describe ".accent_role_variables" do
     %i[light dark].each do |surface_theme|
-      it "derives the panel accent roles exactly as the legacy ramp did, in #{surface_theme}" do
+      it "derives an accent ink role that reads against every product neutral, in #{surface_theme}" do
         scale = Branding::ColorScale.new("#8E4B6B")
 
         roles = described_class.accent_role_variables(scale, surface_theme: surface_theme)
+        ink = Branding::ColorScale.new(roles[/--theme-accent-ink:(#\h{6});/, 1])
 
-        expect(roles).to include("--theme-accent-ink:#{scale.tokens.fetch(Branding.ink_step(scale, surface_theme))};")
-        expect(roles).to include("--theme-accent-soft:#{scale.tokens.fetch(Branding::SOFT_STEP.fetch(surface_theme))};")
+        expect(Branding::NEUTRALS.fetch(surface_theme).values).to all(
+          satisfy { |hex| ink.contrast_against(Branding::ColorScale.new(hex)) >= Branding::ColorScale::MIN_CONTRAST }
+        )
         expect(roles).not_to include("--theme-accent-mark")
       end
 
-      it "derives the soft-ink accent role exactly as the legacy ramp did, in #{surface_theme}" do
+      it "derives a soft-ink accent role that reads against its own soft background, in #{surface_theme}" do
         scale = Branding::ColorScale.new("#8E4B6B")
-        soft_step = Branding::SOFT_STEP.fetch(surface_theme)
-        soft_ink_step = scale.first_step_reaching(Branding::ColorScale::MIN_CONTRAST, steps: Branding::ON_SOFT_STEPS.fetch(surface_theme), against: [ scale.tokens.fetch(soft_step) ])
 
         roles = described_class.accent_role_variables(scale, surface_theme: surface_theme)
+        soft = Branding::ColorScale.new(roles[/--theme-accent-soft:(#\h{6});/, 1])
+        soft_ink = Branding::ColorScale.new(roles[/--theme-accent-soft-ink:(#\h{6});/, 1])
 
-        expect(roles).to include("--theme-accent-soft-ink:#{scale.tokens.fetch(soft_ink_step)};")
+        expect(soft_ink.contrast_against(soft)).to be >= Branding::ColorScale::MIN_CONTRAST
       end
+    end
+
+    it "darkens a light yellow accent's ink until it reads on the light neutrals" do
+      scale = Branding::ColorScale.new("#EAB308")
+
+      roles = described_class.accent_role_variables(scale, surface_theme: :light)
+      ink = roles[/--theme-accent-ink:(#\h{6});/, 1]
+
+      expect(ink).not_to eq("#EAB308")
+      expect(ink).to eq(scale.tokens.fetch(900))
+    end
+
+    it "keeps a blue accent's own hex as the ink when it already reads on the light neutrals" do
+      scale = Branding::ColorScale.new("#2C6CB0")
+
+      roles = described_class.accent_role_variables(scale, surface_theme: :light)
+
+      expect(roles[/--theme-accent-ink:(#\h{6});/, 1]).to eq("#2C6CB0")
     end
   end
 
   describe ".accent_action" do
     %i[light dark].each do |surface_theme|
-      it "derives the action color exactly as the legacy action_scale did, in #{surface_theme}" do
+      it "derives an action color that reads against the surface, in #{surface_theme}" do
         scale = Branding::ColorScale.new("#8E4B6B")
+        surface = Branding::NEUTRALS.fetch(surface_theme).fetch("surface")
 
-        expect(described_class.accent_action(scale, surface_theme: surface_theme).hex).to eq(Branding.action_scale(scale, surface_theme).hex)
+        action = described_class.accent_action(scale, surface_theme: surface_theme)
+
+        expect(action.contrast_against(Branding::ColorScale.new(surface))).to be >= Branding::ColorScale::MIN_NON_TEXT_CONTRAST
       end
     end
   end

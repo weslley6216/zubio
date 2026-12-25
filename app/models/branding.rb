@@ -6,14 +6,10 @@ class Branding < ApplicationRecord
   has_one_attached :logo
 
   DEFAULT_ACCENT = "#4F46E5"
-  DARK_ACCENT_STEP = 400
   NEUTRALS = {
     light: { "canvas" => "#f4f6f8", "surface" => "#ffffff", "surface-2" => "#f8fafb", "surface-3" => "#eef2f5" }.freeze,
     dark: { "canvas" => "#0b1117", "surface" => "#141e27", "surface-2" => "#18242e", "surface-3" => "#1f2c37" }.freeze
   }.freeze
-  ON_NEUTRAL_STEPS = { light: [ 600, 700, 800, 900 ], dark: [ 400, 300, 200, 100, 50 ] }.freeze
-  SOFT_STEP = { light: 50, dark: 900 }.freeze
-  ON_SOFT_STEPS = { light: [ 700, 800, 900 ], dark: [ 300, 200, 100, 50 ] }.freeze
   ICON_SIZES = [ [ 192, "any" ], [ 512, "any" ], [ 512, "maskable" ] ].freeze
   INVITE_ICON_SIZE = 192
   APPLE_TOUCH_ICON_SIZE = 180
@@ -75,47 +71,6 @@ class Branding < ApplicationRecord
     (choice == CUSTOM_COLOR_CHOICE ? custom : choice).presence
   end
 
-  def self.ramp_variables(prefix, scale)
-    ramp = scale.tokens.map { |step, value| "--#{prefix}-#{step}:#{value};" }.join
-    dark_accent = ColorScale.new(scale.tokens[DARK_ACCENT_STEP])
-    roles = NEUTRALS.each_key.map { |theme| role_variables(prefix, scale, theme) }.join
-
-    "#{ramp}--on-#{prefix}:#{scale.foreground};--on-#{prefix}-#{DARK_ACCENT_STEP}:#{dark_accent.foreground};#{roles}"
-  end
-
-  def self.ink_step(scale, theme)
-    scale.first_step_reaching(ColorScale::MIN_CONTRAST, steps: ON_NEUTRAL_STEPS.fetch(theme), against: NEUTRALS.fetch(theme).values)
-  end
-
-  def self.mark_step(scale, theme)
-    scale.first_step_reaching(ColorScale::MIN_NON_TEXT_CONTRAST, steps: ON_NEUTRAL_STEPS.fetch(theme), against: NEUTRALS.fetch(theme).values)
-  end
-
-  def self.action_scale(scale, theme)
-    surface = NEUTRALS.fetch(theme).fetch("surface")
-    step = scale.first_step_reaching(ColorScale::MIN_NON_TEXT_CONTRAST, steps: [ 600, *ON_NEUTRAL_STEPS.fetch(theme) ].uniq, against: [ surface ])
-
-    ColorScale.new(scale.tokens.fetch(step))
-  end
-
-  def self.role_variables(prefix, scale, theme)
-    soft_step = SOFT_STEP.fetch(theme)
-    steps = {
-      "ink" => ink_step(scale, theme),
-      "mark" => mark_step(scale, theme),
-      "soft" => soft_step,
-      "soft-ink" => scale.first_step_reaching(ColorScale::MIN_CONTRAST, steps: ON_SOFT_STEPS.fetch(theme), against: [ scale.tokens.fetch(soft_step) ])
-    }
-
-    steps.map { |role, step| "--#{prefix}-#{role}-#{theme}:#{scale.tokens.fetch(step)};" }.join
-  end
-
-  def self.action_variables(scale)
-    action = action_scale(scale, :light)
-
-    "--brand-600:#{action.hex};--on-brand:#{action.foreground};"
-  end
-
   def color_scale
     @color_scale ||= ColorScale.new(hex?(accent_hex) ? accent_hex : DEFAULT_ACCENT)
   end
@@ -124,20 +79,16 @@ class Branding < ApplicationRecord
     hex?(panel_color) ? ColorScale.new(panel_color) : color_scale
   end
 
-  def light_ink
-    color_scale.tokens.fetch(self.class.ink_step(color_scale, :light))
-  end
-
   def theme
     Theme.new(background: (background_hex if hex?(background_hex)), accent: color_scale.hex)
   end
 
   def css_variables
-    self.class.ramp_variables("brand", color_scale) + theme.css_variables
+    theme.css_variables
   end
 
   def stylesheet
-    ":root{#{css_variables}}#{panel_block}"
+    ":root{#{css_variables}}#{accent_role_block}#{panel_block}"
   end
 
   def panel_theme_colors
@@ -327,26 +278,32 @@ class Branding < ApplicationRecord
 
   def hex_rgb(hex) = hex.delete("#").scan(/../).map { |channel| channel.to_i(16) }
 
+  def accent_role_block
+    light = Theme.accent_role_variables(color_scale, surface_theme: :light)
+    dark = Theme.accent_role_variables(color_scale, surface_theme: :dark)
+
+    %(:root{#{light}}) +
+      %(@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){#{dark}}}) +
+      %(:root[data-theme="dark"]{#{dark}})
+  end
+
   def panel_block
     scale = panel_scale
     light_action = Theme.accent_action(scale, surface_theme: :light)
     dark_action = Theme.accent_action(scale, surface_theme: :dark)
     base = product_neutrals(:light) +
-      self.class.ramp_variables("brand", scale) +
-      self.class.action_variables(scale) +
       Theme.accent_role_variables(scale, surface_theme: :light) +
       "--theme-accent:#{light_action.hex};--theme-on-accent:#{light_action.foreground};" \
       "--panel:#{scale.hex};--on-panel:#{scale.foreground};" \
-      "--panel-emblem:var(--brand-accent);--on-panel-emblem:var(--on-brand-accent);" \
+      "--panel-emblem:var(--theme-accent);--on-panel-emblem:var(--theme-on-accent);" \
       "--panel-bar:var(--surface);--on-panel-bar:var(--ink);" \
-      "--panel-mark:#{self.class.action_scale(scale, :light).hex};" \
+      "--panel-mark:#{light_action.hex};" \
       "--panel-bar-line:3px solid var(--panel-mark);" \
       "--panel-control-line:var(--line);"
     dark = product_neutrals(:dark) +
-      "--brand-600:#{scale.hex};--on-brand:#{scale.foreground};" +
       Theme.accent_role_variables(scale, surface_theme: :dark) +
       "--theme-accent:#{dark_action.hex};--theme-on-accent:#{dark_action.foreground};" \
-      "--panel-mark:#{self.class.action_scale(scale, :dark).hex};"
+      "--panel-mark:#{dark_action.hex};"
 
     %(#{PANEL_ROOT}{#{base}}) +
       %(@media (prefers-color-scheme: dark){#{PANEL_ROOT}:not([data-theme="light"]){#{dark}}}) +

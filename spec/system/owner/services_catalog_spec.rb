@@ -40,8 +40,9 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
 
       visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
 
-      expect(computed_hex("[data-price]", "backgroundColor")).to eq(branding.css_variables[/--brand-soft-#{scheme}:(#\h{6});/, 1].upcase)
-      expect(computed_hex("[data-price]", "color")).to eq(branding.css_variables[/--brand-soft-ink-#{scheme}:(#\h{6});/, 1].upcase)
+      roles = Branding::Theme.accent_role_variables(branding.panel_scale, surface_theme: scheme.to_sym)
+      expect(computed_hex("[data-price]", "backgroundColor")).to eq(roles[/--theme-accent-soft:(#\h{6});/, 1].upcase)
+      expect(computed_hex("[data-price]", "color")).to eq(roles[/--theme-accent-soft-ink:(#\h{6});/, 1].upcase)
     end
   end
 
@@ -113,8 +114,9 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
 
       visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
 
-      expect(computed_hex("[data-service-table] [data-status]", "backgroundColor")).to eq(branding.css_variables[/--brand-soft-#{scheme}:(#\h{6});/, 1].upcase)
-      expect(computed_hex("[data-service-table] [data-status]", "color")).to eq(branding.css_variables[/--brand-soft-ink-#{scheme}:(#\h{6});/, 1].upcase)
+      roles = Branding::Theme.accent_role_variables(branding.panel_scale, surface_theme: scheme.to_sym)
+      expect(computed_hex("[data-service-table] [data-status]", "backgroundColor")).to eq(roles[/--theme-accent-soft:(#\h{6});/, 1].upcase)
+      expect(computed_hex("[data-service-table] [data-status]", "color")).to eq(roles[/--theme-accent-soft-ink:(#\h{6});/, 1].upcase)
     end
   end
 

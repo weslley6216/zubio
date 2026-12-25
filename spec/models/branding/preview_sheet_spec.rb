@@ -56,12 +56,28 @@ RSpec.describe Branding::PreviewSheet do
   end
 
   describe ".accent_rule" do
-    it "carries the accent and the whole brand ramp under the accent selector" do
+    it "carries the accent and its own foreground under the accent selector, in light" do
       rule = described_class.accent_rule("#F0617A")
 
-      expect(rule).to start_with(%([data-preview-accent="#F0617A"]{))
-      expect(rule).to include("--theme-accent:#F0617A;", "--brand-600:#F0617A;", "--on-brand:#0e1a24;")
-      expect(rule).to include("--brand-soft-light:#fef1f3;", "--brand-ink-light:#c41332;", "--brand-soft-dark:#660a1a;")
+      expect(rule).to start_with(%([data-preview-accent="#F0617A"]{--theme-accent:#F0617A;--theme-on-accent:#0e1a24;))
+    end
+
+    it "carries the accent ink/soft roles so the live preview tracks the candidate everywhere, not only in the panel" do
+      scale = Branding::ColorScale.new("#F0617A")
+
+      rule = described_class.accent_rule("#F0617A")
+
+      expect(rule).to include(Branding::Theme.accent_role_variables(scale, surface_theme: :light))
+    end
+
+    it "swaps the accent ink/soft roles to dark on a dark device and on the chosen dark theme" do
+      scale = Branding::ColorScale.new("#F0617A")
+      dark = Branding::Theme.accent_role_variables(scale, surface_theme: :dark)
+
+      rule = described_class.accent_rule("#F0617A")
+
+      expect(rule).to include(%(@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) [data-preview-accent="#F0617A"]{#{dark}))
+      expect(rule).to include(%(:root[data-theme="dark"] [data-preview-accent="#F0617A"]{#{dark}))
     end
   end
 
@@ -70,20 +86,23 @@ RSpec.describe Branding::PreviewSheet do
       expect(described_class.panel_rule("#F9C5D9")).to start_with(%([data-preview-panel="#F9C5D9"]{))
     end
 
-    it "carries the panel surface, the action color and the soft badge tokens" do
+    it "carries the panel surface, the action color and the panel emblem tokens" do
       rule = described_class.panel_rule("#F9C5D9")
 
       expect(rule).to include("--panel:#F9C5D9;")
       expect(rule).to include("--on-panel:#0e1a24;")
-      expect(rule).to include("--brand-600:#c21457;")
-      expect(rule).to include("--on-brand:#ffffff;")
-      expect(rule).to include("--brand-soft:#fef1f6;")
-      expect(rule).to include("--brand-ink:#c21457;")
+      expect(rule).to include("--theme-accent:#c21457;")
+      expect(rule).to include("--theme-on-accent:#ffffff;")
+      expect(rule).to include("--panel-emblem:var(--theme-accent);")
+      expect(rule).to include("--on-panel-emblem:var(--theme-on-accent);")
     end
 
     it "swaps to the panel's dark tones on a dark device and on the chosen dark theme" do
       scale = Branding::ColorScale.new("#F9C5D9")
-      dark = "--brand-600:#F9C5D9;--on-brand:#0e1a24;--brand-soft:#{scale.tokens.fetch(900)};"
+      dark_action = Branding::Theme.accent_action(scale, surface_theme: :dark)
+      dark = "--panel-emblem:var(--theme-accent);--on-panel-emblem:var(--theme-on-accent);" \
+        "#{Branding::Theme.accent_role_variables(scale, surface_theme: :dark)}" \
+        "--theme-accent:#{dark_action.hex};--theme-on-accent:#{dark_action.foreground};"
 
       rule = described_class.panel_rule("#F9C5D9")
 

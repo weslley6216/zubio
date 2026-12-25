@@ -47,6 +47,8 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
   MONTH_CLASS = "text-[10px] leading-[normal] font-bold uppercase tracking-[0.06em] text-ink-muted".freeze
   DETAIL_CLASS = "grid min-w-0 flex-1 gap-[3px] lg:gap-1".freeze
   BADGE_CLASS = "justify-self-start rounded-full px-2 py-[3px] text-[10px] leading-[normal] font-extrabold uppercase tracking-[0.04em] whitespace-nowrap lg:px-2.5 lg:py-1 lg:text-[11px] lg:normal-case lg:tracking-normal".freeze
+  MUTED_BADGE_CLASS = "bg-surface-3 text-ink-muted".freeze
+  REDUCED_BADGE_CLASS = "bg-(--theme-accent-soft) text-(--theme-accent-ink)".freeze
   REASON_CLASS = "text-[13px] leading-[normal] text-ink-muted".freeze
   WINDOW_TEXT_CLASS = "text-[13px] leading-[normal] font-bold tabular-nums text-ink".freeze
   REMOVE_CLASS = "grid h-11 w-11 flex-none cursor-pointer place-items-center rounded-lg border border-line bg-surface text-danger hover:bg-surface-2 lg:h-10 lg:w-10 lg:rounded-[9px]".freeze
@@ -170,8 +172,8 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
   end
 
   def render_badge(exception)
-    label, tone = exception.closed? ? [ CLOSED_LABEL, :muted ] : [ REDUCED_LABEL, :brand ]
-    span(class: "#{BADGE_CLASS} #{Components::Badge::TONES.fetch(tone)}", data: { badge: true }) { label }
+    label, tone_class = exception.closed? ? [ CLOSED_LABEL, MUTED_BADGE_CLASS ] : [ REDUCED_LABEL, REDUCED_BADGE_CLASS ]
+    span(class: "#{BADGE_CLASS} #{tone_class}", data: { badge: true }) { label }
   end
 
   def render_detail(exception)

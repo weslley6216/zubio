@@ -414,83 +414,24 @@ RSpec.describe Branding, type: :model do
   end
 
   describe "#css_variables" do
-    it "includes the brand scale and the on-brand token" do
-      branding = build(:branding, accent_hex: "#4F46E5")
+    it "equals the theme's own css variables" do
+      branding = build(:branding, :with_background)
 
-      expect(branding.css_variables).to include("--brand-600:#4F46E5;")
-      expect(branding.css_variables).to include("--on-brand:")
-    end
-
-    it "carries a foreground for the dark accent step, not only for step 600" do
-      branding = build(:branding, accent_hex: "#4F46E5")
-      dark_accent = Branding::ColorScale.new(branding.color_scale.tokens[Branding::DARK_ACCENT_STEP])
-
-      expect(branding.css_variables).to include("--on-brand-400:#{dark_accent.foreground};")
-    end
-
-    it "picks opposite foregrounds for the two accent steps of a mid-luminance brand" do
-      branding = build(:branding, accent_hex: "#0B7658")
-
-      expect(branding.css_variables).to include("--on-brand:#{Branding::ColorScale::WHITE};")
-      expect(branding.css_variables).to include("--on-brand-400:#{Branding::ColorScale::DARK_NEUTRAL};")
+      expect(branding.css_variables).to eq(branding.theme.css_variables)
     end
 
     it "falls back to the default color instead of raising when accent_hex is not a well-formed hex" do
       branding = build(:branding, accent_hex: "not-a-hex")
 
       expect { branding.css_variables }.not_to raise_error
-      expect(branding.css_variables).to include("--brand-600:#{Branding::DEFAULT_ACCENT};")
+      expect(branding.css_variables).to include("--theme-accent:#{Branding::DEFAULT_ACCENT};")
     end
 
-    it "gives every swatch, as brand, a label and an underline that read on every neutral and a light pair that reads, in both themes" do
-      stylesheets = Branding::Palette.swatches.map { |hex| build(:branding, accent_hex: hex).css_variables }
+    it "gives every swatch a light pair that reads against the product neutrals, in both themes" do
+      scales = Branding::Palette.swatches.map { |hex| Branding::ColorScale.new(hex) }
 
       expect(Branding::Palette.swatches.size).to eq(10)
-      expect(stylesheets).to all(have_legible_roles("brand"))
-    end
-
-    it "catches a label that does not read on the neutrals" do
-      css = build(:branding, accent_hex: "#EAB308").css_variables.sub(/--brand-ink-light:#\h{6};/, "--brand-ink-light:#EAB308;")
-
-      expect(css).not_to have_legible_roles("brand")
-    end
-
-    it "labels a light yellow brand on a darker step of its ramp, because the chosen color fails on the neutrals" do
-      branding = build(:branding, accent_hex: "#EAB308")
-
-      css = branding.css_variables
-
-      expect(css[/--brand-ink-light:(#\h{6});/, 1]).not_to eq("#EAB308")
-      expect(css[/--brand-ink-light:(#\h{6});/, 1]).to eq(branding.color_scale.tokens.fetch(900))
-    end
-
-    it "keeps the chosen color as the label when it already reads on every neutral" do
-      css = build(:branding, accent_hex: "#2C6CB0").css_variables
-
-      expect(css[/--brand-ink-light:(#\h{6});/, 1]).to eq("#2C6CB0")
-    end
-
-    it "takes the light pair from the end of the ramp that belongs to each theme" do
-      branding = build(:branding, accent_hex: "#2C6CB0")
-
-      css = branding.css_variables
-
-      expect(css[/--brand-soft-light:(#\h{6});/, 1]).to eq(branding.color_scale.tokens.fetch(50))
-      expect(css[/--brand-soft-dark:(#\h{6});/, 1]).to eq(branding.color_scale.tokens.fetch(900))
-    end
-
-    it "derives the same ramp through the class method that the instance uses" do
-      scale = Branding::ColorScale.new("#4F46E5")
-
-      expect(Branding.ramp_variables("brand", scale)).to include("--brand-600:#4F46E5;")
-      expect(Branding.ramp_variables("brand", scale)).to include("--brand-ink-light:")
-    end
-
-    it "carries every theme token of the establishment" do
-      branding = build(:branding, :with_background)
-
-      expect(branding.css_variables).to include(branding.theme.css_variables)
-      expect(branding.css_variables).to include("--brand-600:#F0617A;")
+      expect(scales).to all(have_legible_accent_roles)
     end
   end
 
@@ -508,29 +449,12 @@ RSpec.describe Branding, type: :model do
     end
   end
 
-  describe "#light_ink" do
-    it "keeps a brand dark enough to read on the light surfaces" do
-      branding = build(:branding, accent_hex: "#B5123E")
-
-      expect(branding.light_ink).to eq("#B5123E")
-    end
-
-    it "darkens a light brand until it reads on the light surfaces" do
-      branding = build(:branding, accent_hex: "#F2C94C")
-
-      ink = branding.light_ink
-
-      expect(ink).not_to eq("#F2C94C")
-      expect(Branding::ColorScale.new(ink).contrast_against(Branding::ColorScale.new("#ffffff"))).to be >= Branding::ColorScale::MIN_CONTRAST
-    end
-  end
-
   describe "#stylesheet" do
-    it "wraps the brand scale in a root rule a browser can apply on its own" do
+    it "wraps the theme tokens in a root rule a browser can apply on its own" do
       branding = build(:branding, accent_hex: "#4F46E5")
 
       expect(branding.stylesheet).to start_with(":root{")
-      expect(branding.stylesheet).to include("--brand-600:#4F46E5;")
+      expect(branding.stylesheet).to include("--theme-accent:#4F46E5;")
       expect(branding.stylesheet).to end_with("}")
     end
 
@@ -545,24 +469,22 @@ RSpec.describe Branding, type: :model do
       expect(stylesheet.scan("--surface:#141e27;").size).to eq(2)
     end
 
-    it "overrides the light brand-600 with the action tone and the dark one with the raw panel color" do
+    it "sets the panel's theme accent to the action tone derived from the panel color, in light" do
       branding = build(:branding, panel_color: "#F9C5D9")
 
-      stylesheet = branding.stylesheet
-      light_rule = stylesheet[/#{Regexp.escape(described_class::PANEL_ROOT)}\{(.*?)\}/m, 1]
+      light_rule = branding.stylesheet[/#{Regexp.escape(described_class::PANEL_ROOT)}\{(.*?)\}/m, 1]
 
-      expect(light_rule.scan(/--brand-600:(#\h{6});/).last.first).to eq("#c21457")
-      expect(light_rule.scan(/--on-brand:(#\h{6});/).last.first).to eq("#ffffff")
-      expect(stylesheet.scan("--brand-600:#F9C5D9;").size).to eq(3)
+      expect(light_rule).to include("--theme-accent:#c21457;")
+      expect(light_rule).to include("--theme-on-accent:#ffffff;")
     end
 
-    it "keeps the raw panel color on the light actions when it stands out on the surface" do
+    it "keeps the theme accent equal to the raw panel color when it already stands out on the light surface" do
       branding = build(:branding, panel_color: "#F0617A")
 
       light_rule = branding.stylesheet[/#{Regexp.escape(described_class::PANEL_ROOT)}\{(.*?)\}/m, 1]
 
-      expect(light_rule.scan(/--brand-600:(#\h{6});/).last.first).to eq("#F0617A")
-      expect(light_rule.scan(/--on-brand:(#\h{6});/).last.first).to eq("#0e1a24")
+      expect(light_rule).to include("--theme-accent:#F0617A;")
+      expect(light_rule).to include("--theme-on-accent:#0e1a24;")
     end
 
     it "draws the line in the raw panel color in both themes when it stands out on each surface" do
@@ -580,7 +502,7 @@ RSpec.describe Branding, type: :model do
       expect(stylesheet.scan("--panel-mark:#6689ea;").size).to eq(2)
     end
 
-    it "keeps css_variables free of panel variables while :root still carries the brand ramp" do
+    it "keeps css_variables free of panel variables while :root still carries the theme tokens" do
       branding = build(:branding, accent_hex: "#4F46E5", panel_color: "#1D4ED8")
 
       expect(branding.stylesheet).to start_with(":root{#{branding.css_variables}}")
@@ -592,8 +514,18 @@ RSpec.describe Branding, type: :model do
 
       stylesheet = branding.stylesheet
 
-      expect(stylesheet).to include("--brand-600:#c21457;")
+      expect(stylesheet).to include("--theme-accent:#c21457;")
       expect(stylesheet).not_to include("--danger:")
+    end
+
+    it "exposes the accent ink/soft roles outside the panel too, from the stored accent" do
+      branding = build(:branding, accent_hex: "#8E4B6B")
+      scale = branding.color_scale
+
+      stylesheet = branding.stylesheet
+      outside_panel = stylesheet[0...stylesheet.index(described_class::PANEL_ROOT)]
+
+      expect(outside_panel).to include(Branding::Theme.accent_role_variables(scale, surface_theme: :light))
     end
   end
 

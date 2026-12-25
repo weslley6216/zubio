@@ -16,7 +16,7 @@ RSpec.describe "Generated stylesheets", type: :request do
       get branding_stylesheet_path(v: branding.stylesheet_digest)
 
       expect(response.media_type).to eq("text/css")
-      expect(response.body).to include("--brand-600:#F0617A;")
+      expect(response.body).to include("--theme-accent:#F0617A;")
       expect(response.body).to include("--theme-bg:#16324A;")
       expect(response.body).to include("--theme-card:#e7f0f8;")
       expect(response.body).not_to include("#DC2626")
@@ -91,8 +91,8 @@ RSpec.describe "Generated stylesheets", type: :request do
 
       get branding_stylesheet_path(v: Branding.platform_default.stylesheet_digest)
 
-      expect(response.body).to include("--brand-600:#{Branding::DEFAULT_ACCENT};")
-      expect(response.body).not_to include("--brand-600:#1D4ED8;")
+      expect(response.body).to include("--theme-accent:#{Branding::DEFAULT_ACCENT};")
+      expect(response.body).not_to include("--theme-accent:#1D4ED8;")
       expect(response.body).to include("--theme-bg:#f8fafb;")
     end
 
@@ -103,7 +103,7 @@ RSpec.describe "Generated stylesheets", type: :request do
       get branding_stylesheet_path(v: Branding.platform_default.stylesheet_digest)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("--brand-600:#{Branding::DEFAULT_ACCENT};")
+      expect(response.body).to include("--theme-accent:#{Branding::DEFAULT_ACCENT};")
     end
 
     it "answers nothing for a host no establishment owns" do
@@ -133,7 +133,7 @@ RSpec.describe "Generated stylesheets", type: :request do
       get branding_stylesheet_path(v: "stale-digest")
 
       expect(response.headers["Cache-Control"]).to include("no-cache")
-      expect(response.body).to include("--brand-600:#1D4ED8;")
+      expect(response.body).to include("--theme-accent:#1D4ED8;")
     end
 
     it "serves an outdated browser too, so the landing it paints never loses its colors" do
@@ -154,7 +154,7 @@ RSpec.describe "Generated stylesheets", type: :request do
 
       expect(response.media_type).to eq("text/css")
       expect(response.body).to include("--demo-600:#96590B;")
-      expect(response.body).not_to include("--brand-600:")
+      expect(response.body).not_to include("--theme-accent:")
     end
 
     it "lets the sheet be cached forever when the URL carries the digest of what it serves" do
