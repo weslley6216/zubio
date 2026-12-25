@@ -15,6 +15,29 @@ class Branding::Theme
 
   def self.accent_variables(hex) = new(background: nil, accent: hex).accent_css
 
+  def self.accent_role_variables(scale, surface_theme:)
+    soft_step = Branding::SOFT_STEP.fetch(surface_theme)
+    steps = {
+      "ink" => accent_ink_step(scale, surface_theme),
+      "soft" => soft_step,
+      "soft-ink" => scale.first_step_reaching(Branding::ColorScale::MIN_CONTRAST, steps: Branding::ON_SOFT_STEPS.fetch(surface_theme), against: [ scale.tokens.fetch(soft_step) ])
+    }
+
+    steps.map { |role, step| "--theme-accent-#{role}:#{scale.tokens.fetch(step)};" }.join
+  end
+
+  def self.accent_action(scale, surface_theme:)
+    surface = Branding::NEUTRALS.fetch(surface_theme).fetch("surface")
+    step = scale.first_step_reaching(Branding::ColorScale::MIN_NON_TEXT_CONTRAST, steps: [ 600, *Branding::ON_NEUTRAL_STEPS.fetch(surface_theme) ].uniq, against: [ surface ])
+
+    Branding::ColorScale.new(scale.tokens.fetch(step))
+  end
+
+  def self.accent_ink_step(scale, surface_theme)
+    scale.first_step_reaching(Branding::ColorScale::MIN_CONTRAST, steps: Branding::ON_NEUTRAL_STEPS.fetch(surface_theme), against: Branding::NEUTRALS.fetch(surface_theme).values)
+  end
+  private_class_method :accent_ink_step
+
   def initialize(background:, accent:)
     @background = background
     @accent = accent

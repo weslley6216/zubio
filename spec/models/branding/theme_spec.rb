@@ -291,4 +291,38 @@ RSpec.describe Branding::Theme do
       expect(css).to eq("--theme-accent:#F0617A;--theme-on-accent:#0e1a24;")
     end
   end
+
+  describe ".accent_role_variables" do
+    %i[light dark].each do |surface_theme|
+      it "derives the panel accent roles exactly as the legacy ramp did, in #{surface_theme}" do
+        scale = Branding::ColorScale.new("#8E4B6B")
+
+        roles = described_class.accent_role_variables(scale, surface_theme: surface_theme)
+
+        expect(roles).to include("--theme-accent-ink:#{scale.tokens.fetch(Branding.ink_step(scale, surface_theme))};")
+        expect(roles).to include("--theme-accent-soft:#{scale.tokens.fetch(Branding::SOFT_STEP.fetch(surface_theme))};")
+        expect(roles).not_to include("--theme-accent-mark")
+      end
+
+      it "derives the soft-ink accent role exactly as the legacy ramp did, in #{surface_theme}" do
+        scale = Branding::ColorScale.new("#8E4B6B")
+        soft_step = Branding::SOFT_STEP.fetch(surface_theme)
+        soft_ink_step = scale.first_step_reaching(Branding::ColorScale::MIN_CONTRAST, steps: Branding::ON_SOFT_STEPS.fetch(surface_theme), against: [ scale.tokens.fetch(soft_step) ])
+
+        roles = described_class.accent_role_variables(scale, surface_theme: surface_theme)
+
+        expect(roles).to include("--theme-accent-soft-ink:#{scale.tokens.fetch(soft_ink_step)};")
+      end
+    end
+  end
+
+  describe ".accent_action" do
+    %i[light dark].each do |surface_theme|
+      it "derives the action color exactly as the legacy action_scale did, in #{surface_theme}" do
+        scale = Branding::ColorScale.new("#8E4B6B")
+
+        expect(described_class.accent_action(scale, surface_theme: surface_theme).hex).to eq(Branding.action_scale(scale, surface_theme).hex)
+      end
+    end
+  end
 end
