@@ -17,28 +17,38 @@ RSpec.describe OwnerMailer, type: :mailer do
       expect(mail.subject).to eq("Sua conta no Zubio está pronta")
     end
 
-    it "is delivered as plain text" do
+    it "comes from Zubio, never the tenant" do
       mail = described_class.welcome(tenant.id, owner.id)
 
-      expect(mail.mime_type).to eq("text/plain")
+      expect(mail[:from].display_names).to eq([ "Zubio" ])
+      expect(mail.from).to eq([ "no-reply@zubio.com.br" ])
     end
 
-    it "points back through the platform entrance, with the owner's e-mail" do
+    it "is delivered as HTML with a plain-text alternative" do
       mail = described_class.welcome(tenant.id, owner.id)
 
-      expect(mail.body.to_s).to include("zubio.com.br/login_link/new?email=ana%40example.com")
+      expect(mail.mime_type).to eq("multipart/alternative")
+      expect(mail.parts.map(&:mime_type)).to eq([ "text/plain", "text/html" ])
     end
 
-    it "never carries the provisional host that dies after onboarding" do
+    it "points back through the platform entrance, with the owner's e-mail, in both parts" do
       mail = described_class.welcome(tenant.id, owner.id)
 
-      expect(mail.body.to_s).not_to include("abc123def456.zubio.com.br")
+      expect(mail.text_part.decoded).to include("zubio.com.br/login_link/new?email=ana%40example.com")
+      expect(mail.html_part.decoded).to include("zubio.com.br/login_link/new?email=ana%40example.com")
     end
 
-    it "greets the owner by name" do
+    it "never carries the provisional host that dies after onboarding, in either part" do
       mail = described_class.welcome(tenant.id, owner.id)
 
-      expect(mail.body.to_s).to include("Ana Lima")
+      expect(mail.text_part.decoded).not_to include("abc123def456.zubio.com.br")
+      expect(mail.html_part.decoded).not_to include("abc123def456.zubio.com.br")
+    end
+
+    it "greets the owner by name in the plain-text part" do
+      mail = described_class.welcome(tenant.id, owner.id)
+
+      expect(mail.text_part.decoded).to include("Ana Lima")
     end
 
     it "refuses to render an owner who belongs to another tenant" do
@@ -65,22 +75,44 @@ RSpec.describe OwnerMailer, type: :mailer do
       expect(mail.subject).to eq("Sua página está no ar no Zubio")
     end
 
-    it "carries the establishment's final address" do
+    it "comes from Zubio, never the tenant" do
       mail = described_class.completed(tenant.id, owner.id)
 
-      expect(mail.body.to_s).to include("barbearia-do-ze.zubio.com.br")
+      expect(mail[:from].display_names).to eq([ "Zubio" ])
+      expect(mail.from).to eq([ "no-reply@zubio.com.br" ])
     end
 
-    it "greets the owner by name" do
+    it "is delivered as HTML with a plain-text alternative" do
       mail = described_class.completed(tenant.id, owner.id)
 
-      expect(mail.body.to_s).to include("Ana Lima")
+      expect(mail.mime_type).to eq("multipart/alternative")
+      expect(mail.parts.map(&:mime_type)).to eq([ "text/plain", "text/html" ])
     end
 
-    it "is delivered as plain text" do
+    it "carries the establishment's final address and page title in both parts" do
       mail = described_class.completed(tenant.id, owner.id)
 
-      expect(mail.mime_type).to eq("text/plain")
+      expect(mail.text_part.decoded).to include("barbearia-do-ze.zubio.com.br")
+      expect(mail.html_part.decoded).to include("barbearia-do-ze.zubio.com.br")
+      expect(mail.html_part.decoded).to include("Sua página está no ar")
+    end
+
+    it "greets the owner by name in the plain-text part" do
+      mail = described_class.completed(tenant.id, owner.id)
+
+      expect(mail.text_part.decoded).to include("Ana Lima")
+    end
+
+    it "keeps another tenant's color and name out of the HTML" do
+      create(:branding, :with_background, tenant: tenant)
+      other_tenant = create(:tenant, subdomain: "mary-sombrancelhas", name: "Mary Sombracelhas")
+      create(:branding, tenant: other_tenant, brand_600: "#8E4B6B")
+
+      mail = described_class.completed(tenant.id, owner.id)
+
+      expect(mail.html_part.decoded).to include("#F0617A")
+      expect(mail.html_part.decoded).not_to include("#8E4B6B")
+      expect(mail.html_part.decoded).not_to include("Mary Sombracelhas")
     end
 
     it "refuses to render an owner who belongs to another tenant" do
@@ -107,28 +139,37 @@ RSpec.describe OwnerMailer, type: :mailer do
       expect(mail.subject).to eq("Recuperação de senha no Zubio")
     end
 
-    it "is delivered as plain text" do
+    it "comes from Zubio, never the tenant" do
       mail = described_class.password_reset(tenant.id, owner.id, "reset-token")
 
-      expect(mail.mime_type).to eq("text/plain")
+      expect(mail[:from].display_names).to eq([ "Zubio" ])
+      expect(mail.from).to eq([ "no-reply@zubio.com.br" ])
     end
 
-    it "carries the reset link on the establishment's host" do
+    it "is delivered as HTML with a plain-text alternative" do
       mail = described_class.password_reset(tenant.id, owner.id, "reset-token")
 
-      expect(mail.body.to_s).to include("barbearia-do-ze.zubio.com.br/owner/password_reset/edit?token=reset-token")
+      expect(mail.mime_type).to eq("multipart/alternative")
+      expect(mail.parts.map(&:mime_type)).to eq([ "text/plain", "text/html" ])
     end
 
-    it "warns that only the latest link works" do
+    it "carries the reset link on the establishment's host, in both parts" do
       mail = described_class.password_reset(tenant.id, owner.id, "reset-token")
 
-      expect(mail.body.to_s).to include("só o link mais recente funciona")
+      expect(mail.text_part.decoded).to include("barbearia-do-ze.zubio.com.br/owner/password_reset/edit?token=reset-token")
+      expect(mail.html_part.decoded).to include("barbearia-do-ze.zubio.com.br/owner/password_reset/edit?token=reset-token")
     end
 
-    it "greets the owner by name" do
+    it "warns that only the latest link works, in the plain-text part" do
       mail = described_class.password_reset(tenant.id, owner.id, "reset-token")
 
-      expect(mail.body.to_s).to include("Ana Lima")
+      expect(mail.text_part.decoded).to include("só o link mais recente funciona")
+    end
+
+    it "greets the owner by name in the plain-text part" do
+      mail = described_class.password_reset(tenant.id, owner.id, "reset-token")
+
+      expect(mail.text_part.decoded).to include("Ana Lima")
     end
 
     it "refuses to render an owner who belongs to another tenant" do
@@ -237,45 +278,58 @@ RSpec.describe OwnerMailer, type: :mailer do
   end
 
   describe "#login_links" do
-    it "is addressed to the queried email and delivered as plain text" do
+    it "comes from Zubio and is delivered as HTML with a plain-text alternative" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      create(:user, tenant: tenant, email: "ze@example.com", role: "owner")
+
+      mail = described_class.login_links("ze@example.com")
+
+      expect(mail[:from].display_names).to eq([ "Zubio" ])
+      expect(mail.mime_type).to eq("multipart/alternative")
+      expect(mail.parts.map(&:mime_type)).to eq([ "text/plain", "text/html" ])
+    end
+
+    it "is addressed to the queried email" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
       create(:user, tenant: tenant, email: "ze@example.com", role: "owner")
 
       mail = described_class.login_links("ze@example.com")
 
       expect(mail.to).to eq([ "ze@example.com" ])
-      expect(mail.mime_type).to eq("text/plain")
     end
 
-    it "carries the tenant login link with the email already in the prefill parameter" do
+    it "carries the tenant login link with the email already in the prefill parameter, in both parts" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
       create(:user, tenant: tenant, email: "ze@example.com", role: "owner")
 
       mail = described_class.login_links("ze@example.com")
 
-      expect(mail.body.to_s).to include("barbearia-do-ze.zubio.com.br/owner/session/new?email=ze%40example.com")
+      expect(mail.text_part.decoded).to include("barbearia-do-ze.zubio.com.br/owner/session/new?email=ze%40example.com")
+      expect(mail.html_part.decoded).to include("barbearia-do-ze.zubio.com.br/owner/session/new?email=ze%40example.com")
     end
 
-    it "lists one link per establishment the address owns" do
+    it "lists one link per establishment the address owns, in both parts" do
       first_tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
       second_tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
       create(:user, tenant: first_tenant, email: "ze@example.com", role: "owner")
       create(:user, tenant: second_tenant, email: "ze@example.com", role: "owner")
 
-      body = described_class.login_links("ze@example.com").body.to_s
+      mail = described_class.login_links("ze@example.com")
 
-      expect(body).to include("barbearia-do-ze.zubio.com.br/owner/session/new")
-      expect(body).to include("estudio-aurora.zubio.com.br/owner/session/new")
+      expect(mail.text_part.decoded).to include("barbearia-do-ze.zubio.com.br/owner/session/new")
+      expect(mail.text_part.decoded).to include("estudio-aurora.zubio.com.br/owner/session/new")
+      expect(mail.html_part.decoded).to include("barbearia-do-ze.zubio.com.br/owner/session/new")
+      expect(mail.html_part.decoded).to include("estudio-aurora.zubio.com.br/owner/session/new")
     end
 
     it "falls back to the host as the label for a tenant still without a name" do
       tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
       create(:user, tenant: tenant, email: "ze@example.com", role: "owner")
 
-      body = described_class.login_links("ze@example.com").body.to_s
+      mail = described_class.login_links("ze@example.com")
 
-      expect(body).to include("abc123def456.zubio.com.br")
-      expect(body).not_to include("nil")
+      expect(mail.text_part.decoded).to include("abc123def456.zubio.com.br")
+      expect(mail.text_part.decoded).not_to include("nil")
     end
 
     it "names only the queried address's establishments, never another owner's" do
@@ -284,10 +338,12 @@ RSpec.describe OwnerMailer, type: :mailer do
       create(:user, tenant: ze_tenant, email: "ze@example.com", role: "owner")
       create(:user, tenant: ana_tenant, email: "ana@example.com", role: "owner")
 
-      body = described_class.login_links("ze@example.com").body.to_s
+      mail = described_class.login_links("ze@example.com")
 
-      expect(body).to include("Barbearia do Zé")
-      expect(body).not_to include("Estúdio Aurora")
+      expect(mail.text_part.decoded).to include("Barbearia do Zé")
+      expect(mail.text_part.decoded).not_to include("Estúdio Aurora")
+      expect(mail.html_part.decoded).to include("Barbearia do Zé")
+      expect(mail.html_part.decoded).not_to include("Estúdio Aurora")
     end
 
     it "delivers nothing when no owner matches the address" do

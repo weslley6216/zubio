@@ -43,7 +43,7 @@ class User < ApplicationRecord
 
   def self.login_targets_for(email)
     ActsAsTenant.without_tenant do
-      owner.where(email: email).joins(:tenant).merge(Tenant.active).preload(:tenant).to_a
+      owner.where(email: email).joins(:tenant).merge(Tenant.active).preload(tenant: { branding: { logo_attachment: :blob } }).to_a
     end
   end
 

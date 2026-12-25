@@ -1,4 +1,4 @@
-class Views::Mailers::Client::BookingReceipt < Views::Base
+class Views::Mailers::Client::BookingReceipt < Views::Mailers::Base
   SUCCESS_TITLE = "Horário confirmado".freeze
   SUBTITLE = "%<professional>s já está sabendo, %<client>s.".freeze
   WHEN_LABEL = "Quando".freeze
@@ -8,12 +8,7 @@ class Views::Mailers::Client::BookingReceipt < Views::Base
   BUTTON_LABEL = "Ver ou desmarcar".freeze
   BUTTON_NOTE = "O botão abre este horário em qualquer aparelho, sem precisar entrar. Ele também fica em Meus agendamentos.".freeze
   SIGNATURE_NOTE = "Agendado pelo Zubio".freeze
-  FONT_URL = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap".freeze
 
-  TABLE_ATTRS = { role: "presentation", cellpadding: 0, cellspacing: 0 }.freeze
-  BODY_STYLE = "margin:0;background:#eef2f5;font-family:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased;".freeze
-  PREHEADER_STYLE = "display:none;max-height:0;overflow:hidden;".freeze
-  OUTER_CELL_STYLE = "padding:20px;".freeze
   CONTENT_CELL_STYLE = "padding:0 20px 24px;".freeze
   CARD_CELL_STYLE = "padding:20px;".freeze
   BUTTON_TABLE_STYLE = "margin-top:14px;".freeze
@@ -27,21 +22,6 @@ class Views::Mailers::Client::BookingReceipt < Views::Base
     @appointment = appointment
   end
 
-  def view_template
-    doctype
-    html(lang: "pt-BR") do
-      head do
-        meta(charset: "utf-8")
-        meta(name: "viewport", content: "width=device-width,initial-scale=1")
-        link(rel: "stylesheet", href: FONT_URL)
-      end
-      body(style: BODY_STYLE) do
-        render_preheader
-        render_outer_table
-      end
-    end
-  end
-
   private
 
   def labels = @labels ||= Appointment::Labels.new(@appointment)
@@ -50,19 +30,9 @@ class Views::Mailers::Client::BookingReceipt < Views::Base
 
   def tok(name) = theme.tokens.fetch(name)
 
-  def render_preheader
-    div(style: PREHEADER_STYLE, data: { preheader: true }) { preheader_text }
-  end
-
   def preheader_text = "#{labels.when_label} · #{@appointment.service.name}"
 
-  def render_outer_table
-    table(**TABLE_ATTRS, width: "100%") do
-      tr { td(align: "center", style: OUTER_CELL_STYLE) { render_content_table } }
-    end
-  end
-
-  def render_content_table
+  def render_message
     table(**TABLE_ATTRS, width: "600", style: content_table_style) do
       tr { render_band }
       tr { td(style: CONTENT_CELL_STYLE) { render_content } }
