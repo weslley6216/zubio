@@ -271,14 +271,19 @@ RSpec.describe OwnerMailer, type: :mailer do
         .to raise_error(ActiveRecord::RecordNotFound)
     end
 
-    it "keeps another establishment's owner out of the HTML" do
+    it "keeps another establishment's color, name and owner out of the HTML" do
       ze = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      create(:branding, tenant: ze, brand_600: "#16324A")
+      create(:branding, tenant: tenant, brand_600: "#8E4B6B")
       create(:user, tenant: ze, name: "Zélia Souza", email: "ze@example.com", role: "owner")
       owner
 
       mail = described_class.new_appointment(tenant.id, appointment.id)
 
-      expect(mail.html_part.decoded).to include("Mary")
+      expect(mail.html_part.decoded).to include("#8E4B6B")
+      expect(mail.html_part.decoded).to include("Ana marcou pela sua página, Mary.")
+      expect(mail.html_part.decoded).not_to include("#16324A")
+      expect(mail.html_part.decoded).not_to include("Barbearia do Zé")
       expect(mail.html_part.decoded).not_to include("Zélia")
     end
   end
