@@ -26,6 +26,29 @@ RSpec.describe "Owner login screen", type: :system, js: true do
     end
   end
 
+  it "shows the expired-link warning above the emblem on a 390px phone" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    emulate_phone
+
+    visit edit_owner_password_reset_url(host: "#{tenant.subdomain}.zubio.com.br", token: "not-a-real-token")
+
+    expect(page).to have_content(Owner::PasswordResetsController::REFUSED)
+    expect(page).to have_content("Entrar no painel")
+    expect(page).to fit_the_phone_width
+  end
+
+  it "draws the expired-link warning as the card of the login screen" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    emulate_phone
+
+    visit edit_owner_password_reset_url(host: "#{tenant.subdomain}.zubio.com.br", token: "not-a-real-token")
+
+    expect(computed("[data-alert]", "borderTopLeftRadius")).to eq("12px")
+    expect(computed("[data-alert]", "paddingLeft")).to eq("14px")
+    expect(computed("[data-alert] span", "fontSize")).to eq("13px")
+    expect(computed("[data-alert] svg", "width")).to eq("18px")
+  end
+
   it "keeps the focus ring on the e-mail field and drops it inside the branded password box" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
     visit new_owner_session_url(host: "#{tenant.subdomain}.zubio.com.br")

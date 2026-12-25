@@ -26,6 +26,16 @@ RSpec.describe "Owner password reset", type: :request do
 
       expect(response.body).not_to include(%(type="password"))
     end
+
+    it "renders the brand emblem, the back link and the request copy" do
+      get new_owner_password_reset_path
+
+      expect(response.body).to include("data-brand-initial")
+      expect(response.body).to include("Recuperar senha")
+      expect(response.body).to include("Informe o e-mail da sua conta.")
+      expect(response.body).to include(%(href="#{new_owner_session_path}"))
+      expect(response.body).to include("Voltar para entrar")
+    end
   end
 
   describe "POST /owner/password_reset" do
@@ -43,13 +53,22 @@ RSpec.describe "Owner password reset", type: :request do
         .to have_enqueued_mail(OwnerMailer, :password_reset)
     end
 
-    it "confirms the send for a known address" do
+    it "redirects a known address to the confirmation screen" do
+      owner
+
+      post owner_password_reset_path, params: { email: "ze@example.com" }
+
+      expect(response).to redirect_to(sent_owner_password_reset_path)
+    end
+
+    it "shows a known address the confirmation with the email echoed" do
       owner
 
       post owner_password_reset_path, params: { email: "ze@example.com" }
       follow_redirect!
 
-      expect(response.body).to include(Owner::PasswordResetsController::CONFIRMATION)
+      expect(response.body).to include(Views::Owner::PasswordResets::Sent::CONFIRMATION)
+      expect(response.body).to include("ze@example.com")
     end
 
     it "enqueues nothing for an unknown address" do
@@ -57,11 +76,18 @@ RSpec.describe "Owner password reset", type: :request do
         .not_to have_enqueued_mail(OwnerMailer, :password_reset)
     end
 
-    it "shows the same confirmation for an unknown address" do
+    it "redirects an unknown address to the confirmation screen" do
+      post owner_password_reset_path, params: { email: "ninguem@example.com" }
+
+      expect(response).to redirect_to(sent_owner_password_reset_path)
+    end
+
+    it "shows an unknown address the same confirmation, echoing the typed email" do
       post owner_password_reset_path, params: { email: "ninguem@example.com" }
       follow_redirect!
 
-      expect(response.body).to include(Owner::PasswordResetsController::CONFIRMATION)
+      expect(response.body).to include(Views::Owner::PasswordResets::Sent::CONFIRMATION)
+      expect(response.body).to include("ninguem@example.com")
     end
 
     it "enqueues nothing for a blank email" do
@@ -91,6 +117,32 @@ RSpec.describe "Owner password reset", type: :request do
       follow_redirect!
 
       expect(response.body).to include("Muitas tentativas. Tente novamente mais tarde.")
+    end
+  end
+
+  describe "GET /owner/password_reset/sent" do
+    it "installs as the Agenda app, not as the client app" do
+      post owner_password_reset_path, params: { email: "ze@example.com" }
+      follow_redirect!
+
+      expect(Nokogiri::HTML5(response.body).at_css('link[rel="manifest"]')["href"]).to eq(owner_pwa_manifest_path)
+    end
+
+    it "shows the confirmation copy, the validity notice, the resend button and the typed email" do
+      post owner_password_reset_path, params: { email: "ze@example.com" }
+      follow_redirect!
+
+      expect(response.body).to include("Confira seu e-mail")
+      expect(response.body).to include(Views::Owner::PasswordResets::Sent::CONFIRMATION)
+      expect(response.body).to include("ze@example.com")
+      expect(response.body).to include("O link vale por 2 horas")
+      expect(response.body).to include("Enviar de novo")
+    end
+
+    it "sends a direct visit without a pending email back to the request form" do
+      get sent_owner_password_reset_path
+
+      expect(response).to redirect_to(new_owner_password_reset_path)
     end
   end
 
@@ -197,6 +249,17 @@ RSpec.describe "Owner password reset", type: :request do
       get edit_owner_password_reset_path(token: token)
 
       expect(response).to redirect_to(new_owner_session_path)
+    end
+
+    it "shows the minimum-length hint, the reveal control, the auto sign-in note and the establishment name" do
+      token = ActsAsTenant.with_tenant(tenant) { owner.issue_password_reset_token! }
+
+      get edit_owner_password_reset_path(token: token)
+
+      expect(response.body).to include("Mínimo de 8 caracteres")
+      expect(response.body).to include("Mostrar")
+      expect(response.body).to include("Ao salvar, você já entra no painel.")
+      expect(response.body).to include(tenant.name)
     end
   end
 

@@ -555,7 +555,7 @@ RSpec.describe "Owner services catalog", type: :request do
       post owner_services_path, params: { service: service_fields.merge(duration_minutes: "7") }
 
       expect(response.body).to include(Owner::ServicesController::REFUSED)
-      expect(response.body).to include(%(class="#{Components::Alert::FRAME_CLASS} border-danger"))
+      expect(response.body).to include(%(class="#{Components::Alert::VARIANTS.dig(:compact, :frame)} border-danger"))
       expect(response.body).not_to include("border-success")
     end
 

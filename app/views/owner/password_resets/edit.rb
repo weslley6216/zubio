@@ -1,24 +1,27 @@
 class Views::Owner::PasswordResets::Edit < Views::Base
-  include Components::Form::Styles
+  include Components::Owner::AuthStyles
 
-  def initialize(branding:, user:, token:)
+  SAVE_HINT_CLASS = "text-center text-[12px] leading-[1.5] text-ink-muted".freeze
+  SAVE_HINT = "Ao salvar, você já entra no painel.".freeze
+
+  def initialize(tenant:, branding:, user:, token:)
+    @tenant = tenant
     @branding = branding
     @user = user
     @token = token
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "Nova senha · Zubio", branding: @branding, owner_app: true) do
-      render Components::Panel.new(title: "Escolher nova senha") do
-        form_with(url: owner_password_reset_path, method: :patch, class: "space-y-4") do |form|
-          form.hidden_field :token, value: @token
-          div do
-            form.label :password, "Nova senha", class: LABEL
-            form.password_field :password, required: true, minlength: User::MINIMUM_PASSWORD_LENGTH, class: CONTROL
-            p(class: HINT) { "Mínimo de #{User::MINIMUM_PASSWORD_LENGTH} caracteres" }
-            render Components::Form::Errors.new(messages: @user.errors[:password])
+    render Views::Layouts::Application.new(title: "Nova senha · Zubio", branding: @branding, owner_app: true, flash_in_content: true) do
+      render Components::Owner::AuthFrame.new(tenant: @tenant, branding: @branding, title: "Escolher nova senha", subtitle: @tenant.name) do
+        div(class: CARD_CLASS, data: { surface: true }) do
+          form_with(url: owner_password_reset_path, method: :patch, class: "contents") do |form|
+            form.hidden_field :token, value: @token
+            render Components::Owner::PasswordField.new(label: "Nova senha", minlength: User::MINIMUM_PASSWORD_LENGTH,
+              hint: "Mínimo de #{User::MINIMUM_PASSWORD_LENGTH} caracteres", errors: @user.errors[:password])
+            form.button "Salvar nova senha", class: SUBMIT_CLASS
           end
-          form.submit "Salvar nova senha", class: SUBMIT
+          span(class: SAVE_HINT_CLASS) { SAVE_HINT }
         end
       end
     end

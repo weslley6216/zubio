@@ -3,8 +3,9 @@ class Components::FlashBanner < Components::Base
 
   TONES = { "notice" => :success, "alert" => :danger }.freeze
 
-  def initialize(container_class:)
+  def initialize(container_class:, variant: :compact)
     @container_class = container_class
+    @variant = variant
   end
 
   def view_template
@@ -12,7 +13,7 @@ class Components::FlashBanner < Components::Base
     return if messages.empty?
 
     div(role: "status", class: @container_class) do
-      messages.each { |text, tone| render Components::Alert.new(text: text, tone: tone) }
+      messages.each { |text, tone| render Components::Alert.new(text: text, tone: tone, variant: @variant) }
     end
   end
 end
