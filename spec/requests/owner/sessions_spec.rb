@@ -43,14 +43,15 @@ RSpec.describe "Owner session", type: :request do
       expect(response.body).to include("text-danger")
     end
 
-    it "keeps the refused-login alert at the top of the page, where there is no panel header" do
+    it "renders the refused-login alert above the brand emblem, inside the content column" do
       create(:user, tenant: tenant, email: "owner@example.com", password: "s3cr3t123")
 
       post owner_session_path, params: { email: "owner@example.com", password: "wrong" }
 
       document = Nokogiri::HTML5(response.body)
-      expect(document.at_css("header[data-controller='theme']")).to be_nil
-      expect(document.at_xpath("//body/*[1]//*[@data-alert]").text).to include("E-mail ou senha inválidos.")
+      alert = document.at_xpath("//*[@data-alert]")
+      expect(alert.ancestors.map { |node| node["class"] }).to include(Components::Owner::AuthFrame::CONTENT_CLASS)
+      expect(document.at_xpath("//*[@data-alert]/following::*[@data-brand-initial]")).to be_present
     end
 
     it "renders no platform chrome on the tenant's own host" do
