@@ -1,20 +1,24 @@
 class Views::Owner::PasswordResets::New < Views::Base
-  include Components::Form::Styles
+  include Components::Owner::AuthStyles
 
-  def initialize(branding:)
+  HINT = "Informe o e-mail da sua conta. Enviamos um link para você escolher uma nova senha.".freeze
+
+  def initialize(tenant:, branding:)
+    @tenant = tenant
     @branding = branding
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "Recuperar senha · Zubio", branding: @branding, owner_app: true) do
-      render Components::Panel.new(title: "Recuperar senha") do
-        p(class: HINT) { "Informe o e-mail da sua conta. Enviamos um link para você escolher uma nova senha." }
-        form_with(url: owner_password_reset_path, method: :post, class: "space-y-4") do |form|
-          div do
-            form.label :email, "E-mail", class: LABEL
-            form.email_field :email, required: true, class: CONTROL
+    render Views::Layouts::Application.new(title: "Recuperar senha · Zubio", branding: @branding, owner_app: true, flash_in_content: true) do
+      render Components::Owner::AuthFrame.new(tenant: @tenant, branding: @branding, title: "Recuperar senha", subtitle: HINT, back: true) do
+        div(class: CARD_CLASS, data: { surface: true }) do
+          form_with(url: owner_password_reset_path, method: :post, class: "contents") do |form|
+            div(class: FIELD_CLASS) do
+              form.label :email, "E-mail", class: LABEL_CLASS
+              form.email_field :email, required: true, class: EMAIL_CONTROL_CLASS
+            end
+            form.button "Enviar o link", class: SUBMIT_CLASS
           end
-          form.submit "Enviar o link", class: SUBMIT
         end
       end
     end
