@@ -1,11 +1,11 @@
 require "rails_helper"
 
 RSpec.describe Components::Platform::Emblem, type: :component do
-  it "stamps the Zubio z on the brand accent for the header" do
+  it "stamps the Zubio z on the fixed zubio scale for the header" do
     html = described_class.new(size: :header).call
 
     expect(html).to include(">z</span>")
-    expect(html).to include("bg-brand-accent")
+    expect(html).to include("bg-zubio", "text-on-zubio")
   end
 
   it "grows the mark for the onboarding welcome" do

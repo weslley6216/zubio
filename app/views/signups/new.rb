@@ -1,7 +1,7 @@
 class Views::Signups::New < Views::Base
   include Components::Form::Styles
 
-  TOGGLE_CLASS = "mt-1 text-xs font-medium text-brand-ink".freeze
+  TOGGLE_CLASS = "mt-1 text-xs font-medium text-zubio-ink".freeze
 
   def initialize(user:, branding:)
     @user = user

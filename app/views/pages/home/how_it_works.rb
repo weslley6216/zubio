@@ -18,7 +18,7 @@ class Views::Pages::Home::HowItWorks < Views::Base
 
   def render_intro
     div(class: "mb-11 grid max-w-2xl gap-3") do
-      span(class: "text-[0.65rem] font-extrabold uppercase tracking-[0.14em] text-brand-accent") { "Como funciona" }
+      span(class: "text-[0.65rem] font-extrabold uppercase tracking-[0.14em] text-zubio") { "Como funciona" }
       h2(class: "text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl") { "Do cadastro ao primeiro agendamento" }
       p(class: "text-lg text-ink-muted") { "Não tem instalação, não tem curso, não tem passar o caderno a limpo. São três passos." }
     end
@@ -26,7 +26,7 @@ class Views::Pages::Home::HowItWorks < Views::Base
 
   def render_step(number, title, body)
     div(class: "grid content-start gap-3") do
-      span(class: "grid h-9 w-9 place-items-center rounded-full bg-brand-100 text-sm font-extrabold text-brand-800") { number }
+      span(class: "grid h-9 w-9 place-items-center rounded-full bg-zubio-100 text-sm font-extrabold text-zubio-800") { number }
       h3(class: "text-lg font-bold tracking-tight text-ink") { title }
       p(class: "text-sm leading-relaxed text-ink-muted") { body }
     end

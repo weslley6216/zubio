@@ -93,6 +93,8 @@
     --success: #75e0a7;
     --success-soft: #0c2a1e;
 
+    --zubio-ink: #9994f0;
+
     --brand-accent: var(--brand-400);
     --on-brand-accent: var(--on-brand-400, #08121a);
     --brand-ink: var(--brand-ink-dark);
@@ -144,6 +146,7 @@
   --danger-soft-ink: #9baebc;
   --success: #75e0a7;
   --success-soft: #0c2a1e;
+  --zubio-ink: #9994f0;
 
   --brand-accent: var(--brand-400);
   --on-brand-accent: var(--on-brand-400, #08121a);

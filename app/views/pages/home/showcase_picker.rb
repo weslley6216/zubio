@@ -20,7 +20,7 @@ class Views::Pages::Home::ShowcasePicker < Views::Base
     button(
       type: "button",
       aria_pressed: selected.to_s,
-      class: "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs font-bold text-ink-muted aria-pressed:border-brand-accent aria-pressed:bg-brand-accent aria-pressed:text-on-brand-accent",
+      class: "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs font-bold text-ink-muted aria-pressed:border-zubio aria-pressed:bg-zubio aria-pressed:text-on-zubio",
       data: {
         showcase_brand_target: "option",
         showcase_brand_key_param: showcase_brand.key,

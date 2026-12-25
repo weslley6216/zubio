@@ -19,6 +19,13 @@ RSpec.describe "Signup", type: :request do
       expect(response.body).to include("Criar sua conta")
     end
 
+    it "paints the password toggle in the fixed zubio ink, never the removed brand ink" do
+      get new_signup_path
+
+      expect(response.body).to include("text-zubio-ink")
+      expect(response.body).not_to include("text-brand-ink")
+    end
+
     it "sends the acquisition funnel back to the platform host when reached on a tenant subdomain" do
       host! "joes-barbershop.zubio.com.br"
 
