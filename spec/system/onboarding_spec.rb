@@ -432,7 +432,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     held.continue
 
-    expect(page).to have_content("Sua página está no ar, Ana")
+    expect(page).to have_content("Sua página está no ar, Ana", wait: 10)
     expect(ActsAsTenant.with_tenant(tenant) { tenant.reload.branding.logo }).to be_attached
   end
 

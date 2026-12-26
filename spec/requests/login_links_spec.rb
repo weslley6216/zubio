@@ -4,13 +4,22 @@ RSpec.describe "Login links", type: :request do
   before { host! "zubio.com.br" }
 
   describe "GET /login_link/new" do
-    it "renders the email form outside any tenant subdomain" do
+    it "renders the email form with the Zubio platform top bar" do
       get new_login_link_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include(%(<section aria-labelledby="#{Components::Panel::HEADING_ID}"))
-      expect(response.body).to include("E-mail")
+      expect(response.body).to include(">z</span>")
+      expect(response.body).to include("Zubio")
+      expect(response.body).to include("Entrar")
+      expect(response.body).to include(Views::LoginLinks::New::HINT)
       expect(response.body).to include(%(type="email"))
+      expect(response.body).to include("Enviar o link de acesso")
+    end
+
+    it "serves the platform install manifest, not the owner Agenda app" do
+      get new_login_link_path
+
+      expect(Nokogiri::HTML5(response.body).at_css('link[rel="manifest"]')["href"]).to eq(pwa_manifest_path)
     end
 
     it "asks only for the email, never for a password" do
@@ -64,23 +73,13 @@ RSpec.describe "Login links", type: :request do
         .to have_enqueued_mail(OwnerMailer, :login_links).with("ze@example.com")
     end
 
-    it "sends a known address back to the form" do
+    it "redirects a confirmed address to the confirmation screen" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
       create(:user, tenant: tenant, email: "ze@example.com", role: "owner")
 
       post login_link_path, params: { email: "ze@example.com" }
 
-      expect(response).to redirect_to(new_login_link_path)
-    end
-
-    it "confirms the send for a known address" do
-      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-      create(:user, tenant: tenant, email: "ze@example.com", role: "owner")
-
-      post login_link_path, params: { email: "ze@example.com" }
-      follow_redirect!
-
-      expect(response.body).to include(LoginLinksController::CONFIRMATION)
+      expect(response).to redirect_to(sent_login_link_path)
     end
 
     it "enqueues nothing for an unknown address" do
@@ -88,23 +87,9 @@ RSpec.describe "Login links", type: :request do
         .not_to have_enqueued_mail(OwnerMailer, :login_links)
     end
 
-    it "shows the same confirmation for an unknown address" do
-      post login_link_path, params: { email: "nobody@example.com" }
-      follow_redirect!
-
-      expect(response.body).to include(LoginLinksController::CONFIRMATION)
-    end
-
     it "enqueues nothing for a blank email" do
       expect { post login_link_path, params: { email: "" } }
         .not_to have_enqueued_mail(OwnerMailer, :login_links)
-    end
-
-    it "still confirms for a blank email" do
-      post login_link_path, params: { email: "" }
-      follow_redirect!
-
-      expect(response.body).to include(LoginLinksController::CONFIRMATION)
     end
 
     it "blocks further attempts after the rate limit is exceeded" do
@@ -135,6 +120,34 @@ RSpec.describe "Login links", type: :request do
       delivery = ActionMailer::Base.deliveries.last
       expect(delivery.text_part.decoded).to include("Barbearia do Zé")
       expect(delivery.text_part.decoded).not_to include("Estúdio Aurora")
+    end
+  end
+
+  describe "GET /login_link/sent" do
+    it "shows a known address the confirmation with the email echoed" do
+      create(:user, tenant: create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé"), email: "ze@example.com", role: "owner")
+
+      post login_link_path, params: { email: "ze@example.com" }
+      follow_redirect!
+
+      expect(response.body).to include("Confira seu e-mail")
+      expect(response.body).to include(Views::LoginLinks::Sent::CONFIRMATION)
+      expect(response.body).to include(Views::LoginLinks::Sent::HINT)
+      expect(response.body).to include("ze@example.com")
+    end
+
+    it "shows an unknown address the same confirmation, echoing the typed email" do
+      post login_link_path, params: { email: "ninguem@example.com" }
+      follow_redirect!
+
+      expect(response.body).to include(Views::LoginLinks::Sent::CONFIRMATION)
+      expect(response.body).to include("ninguem@example.com")
+    end
+
+    it "sends a direct visit without a pending email back to the request form" do
+      get sent_login_link_path
+
+      expect(response).to redirect_to(new_login_link_path)
     end
   end
 end

@@ -18,4 +18,12 @@ RSpec.describe Components::Platform::Emblem, type: :component do
     expect(html).to include("bg-zubio", "text-on-zubio")
     expect(html).not_to include("brand-accent")
   end
+
+  it "grows the mark to the login brand column, keeping the Zubio color" do
+    html = described_class.new(size: :login).call
+
+    expect(html).to include("h-16", "w-16", "rounded-[18px]", "text-[28px]")
+    expect(html).to include("bg-zubio", "text-on-zubio")
+    expect(html).to include(">z</span>")
+  end
 end

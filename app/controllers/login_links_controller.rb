@@ -1,7 +1,5 @@
 class LoginLinksController < ApplicationController
-  CONFIRMATION = "Se houver uma conta com esse e-mail, enviamos os links de acesso.".freeze
-
-  skip_before_action :resolve_tenant, only: %i[new create]
+  skip_before_action :resolve_tenant, only: %i[new create sent]
   before_action :redirect_to_platform_host, unless: :platform_root_host?
 
   rate_limit to: 5, within: 1.hour, only: :create, name: "login_link",
@@ -15,7 +13,13 @@ class LoginLinksController < ApplicationController
     email = params[:email].to_s
     OwnerMailer.login_links(email).deliver_later if User.login_targets_for(email).any?
 
-    redirect_to new_login_link_path, notice: CONFIRMATION
+    redirect_to sent_login_link_path, flash: { email: email }
+  end
+
+  def sent
+    return redirect_to(new_login_link_path) unless flash.key?(:email)
+
+    render Views::LoginLinks::Sent.new(branding: Branding.platform_default, email: flash[:email])
   end
 
   private
