@@ -32,4 +32,23 @@ RSpec.describe "Welcome link entrance", type: :system, js: true do
     expect(delivery.subject).to eq("Seus acessos no Zubio")
     expect(delivery.text_part.decoded).to include("barbearia-do-ze.zubio.com.br")
   end
+
+  it "rests the request screen on a phone with no scroll below it" do
+    emulate_phone(width: 390, height: 800)
+
+    visit new_login_link_url(host: Tenant::PLATFORM_HOST)
+
+    expect(page).to have_button("Enviar o link de acesso")
+    expect(page.evaluate_script("document.documentElement.scrollHeight > window.innerHeight")).to be(false)
+  end
+
+  it "rests the confirmation screen on a phone with no scroll below it" do
+    emulate_phone(width: 390, height: 800)
+    visit new_login_link_url(host: Tenant::PLATFORM_HOST, email: "nobody@example.com")
+
+    click_on "Enviar o link de acesso"
+
+    expect(page).to have_content(Views::LoginLinks::Sent::HINT)
+    expect(page.evaluate_script("document.documentElement.scrollHeight > window.innerHeight")).to be(false)
+  end
 end
