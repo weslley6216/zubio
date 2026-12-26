@@ -51,4 +51,26 @@ RSpec.describe "Welcome link entrance", type: :system, js: true do
     expect(page).to have_content(Views::LoginLinks::Sent::HINT)
     expect(page.evaluate_script("document.documentElement.scrollHeight > window.innerHeight")).to be(false)
   end
+
+  it "stretches the platform bar across a desktop screen, lined up with the platform header" do
+    emulate_desktop_screen
+
+    visit new_login_link_url(host: Tenant::PLATFORM_HOST)
+
+    expect(page).to have_button("Enviar o link de acesso")
+    expect(find("header").evaluate_script("this.getBoundingClientRect().width")).to eq(1280)
+    expect(find("header span", text: "Zubio").evaluate_script("this.parentElement.firstElementChild.getBoundingClientRect().left")).to eq(88)
+    expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
+  end
+
+  it "stretches the platform bar across a desktop screen on the confirmation too" do
+    emulate_desktop_screen
+    visit new_login_link_url(host: Tenant::PLATFORM_HOST, email: "nobody@example.com")
+
+    click_on "Enviar o link de acesso"
+
+    expect(page).to have_content(Views::LoginLinks::Sent::HINT)
+    expect(find("header").evaluate_script("this.getBoundingClientRect().width")).to eq(1280)
+    expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
+  end
 end

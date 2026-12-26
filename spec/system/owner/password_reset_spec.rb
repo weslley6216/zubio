@@ -108,4 +108,16 @@ RSpec.describe "Owner password reset", type: :system, js: true do
       expect(contrast_against("[data-icon='mail']", "span:has(> [data-icon='mail'])")).to be >= Branding::ColorScale::MIN_NON_TEXT_CONTRAST
     end
   end
+
+  it "stretches the back bar across a desktop screen, lined up with the platform header" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    emulate_desktop_screen
+
+    visit new_owner_password_reset_url(host: "#{tenant.subdomain}.zubio.com.br")
+
+    expect(page).to have_button("Enviar o link")
+    expect(find("header").evaluate_script("this.getBoundingClientRect().width")).to eq(1280)
+    expect(find_link("Voltar para entrar").evaluate_script("this.firstElementChild.getBoundingClientRect().left")).to eq(88)
+    expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
+  end
 end
