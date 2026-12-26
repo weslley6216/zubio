@@ -2,11 +2,6 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["schedule", "data"]
-  static values = { start: { type: String, default: "schedule" } }
-
-  connect() {
-    this.#show(this.startValue)
-  }
 
   next(event) {
     event.preventDefault()
