@@ -21,7 +21,9 @@ Rails.application.routes.draw do
   get "swatches.css" => "stylesheets#swatches", as: :swatch_stylesheet
 
   resource :signup, only: %i[new create]
-  resource :login_link, only: %i[new create]
+  resource :login_link, only: %i[new create] do
+    get :sent
+  end
 
   get "/entrar/google", to: "client/auth/omniauth#new", as: :google_entry
   get "/auth/:provider/callback", to: "client/auth/omniauth#callback"
