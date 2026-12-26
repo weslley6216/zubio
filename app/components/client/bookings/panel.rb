@@ -30,7 +30,7 @@ class Components::Client::Bookings::Panel < Components::Base
   EMBEDDED_FORM_CLASS = "flex h-full flex-col gap-3".freeze
   SCREEN_CLASS = "flex min-w-0 flex-grow flex-col".freeze
   MAIN_CLASS = "flex min-w-0 flex-grow flex-col gap-3 px-5 pt-2 pb-[120px]".freeze
-  EMBEDDED_MAIN_CLASS = "flex min-w-0 flex-col gap-3 leading-[normal] [&_[data-day]]:gap-0 [&_[data-slot]]:min-h-11 [&_[data-slot-taken]]:min-h-11".freeze
+  EMBEDDED_MAIN_CLASS = "flex min-w-0 flex-col gap-3 leading-[normal] [&_[data-slot]]:min-h-11 [&_[data-slot-taken]]:min-h-11".freeze
   STEP_CLASS = "flex min-w-0 flex-col gap-3".freeze
   STEP_LABEL_ROW_CLASS = "flex items-center gap-2.5".freeze
   STEP_NUMBER_CLASS = "grid h-6 w-6 place-items-center rounded-full bg-(--theme-bg-tint) text-[12px] font-extrabold".freeze
@@ -42,7 +42,7 @@ class Components::Client::Bookings::Panel < Components::Base
   SERVICE_PRICE_CLASS = "flex-none rounded-full bg-(--theme-bg) px-3 py-[7px] text-[13px] font-extrabold whitespace-nowrap text-(--theme-on-bg)".freeze
   DAY_PANEL_CLASS = "rounded-2xl bg-(--theme-card) py-3 text-(--theme-on-card)".freeze
   SELECTOR_CLASS = "flex snap-x snap-mandatory gap-1.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-7 sm:overflow-visible".freeze
-  DAY_BASE_CLASS = "flex min-h-[58px] shrink-0 basis-[calc((100%-1.5rem)/5)] snap-start flex-col items-center justify-center gap-0.5 rounded-xl leading-[normal]".freeze
+  DAY_BASE_CLASS = "flex min-h-[58px] shrink-0 basis-[calc((100%-1.5rem)/5)] snap-start flex-col items-center justify-center rounded-xl leading-[normal]".freeze
   DAY_SELECTED_CLASS = "bg-(--theme-accent) text-(--theme-on-accent) ring-2 ring-inset ring-[color:var(--theme-selected-ring,transparent)]".freeze
   DAY_FREE_CLASS = "bg-(--theme-card-chip) text-(--theme-on-card)".freeze
   DAY_DISABLED_CLASS = "border-[1.5px] border-dashed border-(--theme-on-card-muted) bg-(--theme-card) text-(--theme-on-card-muted)".freeze
@@ -111,7 +111,7 @@ class Components::Client::Bookings::Panel < Components::Base
   def render_step(number, title, hidden: false, step_data: {}, &)
     div(class: STEP_CLASS, hidden: hidden, data: step_data) do
       div(class: STEP_LABEL_ROW_CLASS) do
-        span(class: STEP_NUMBER_CLASS) { (@embedded ? number - 1 : number).to_s }
+        span(class: STEP_NUMBER_CLASS) { number.to_s }
         span(class: STEP_TITLE_CLASS) { title }
       end
       yield
@@ -125,7 +125,7 @@ class Components::Client::Bookings::Panel < Components::Base
     }) do
       @embedded ? render_embedded_screens : render_mobile_screens
       input(type: "hidden", name: "starts_at", value: @selected_slot&.iso8601, data: { slot_selector_target: "input" })
-      render_confirmation_bar if @embedded
+      render_embedded_confirmation_bar if @embedded
     end
   end
 
@@ -174,11 +174,11 @@ class Components::Client::Bookings::Panel < Components::Base
 
   def render_schedule_steps
     div(class: "contents", data: { controller: "frame-cache", frame_cache_frame_value: Components::Client::Bookings::Grid::FRAME_ID }) do
-      render_step(2, DAY_STEP) do
+      render_step(1, DAY_STEP) do
         render_day_selector
         render_days_off_hint
       end
-      render_step(3, TIME_STEP) do
+      render_step(2, TIME_STEP) do
         render Components::Client::Bookings::Grid.new(
           slots: @slots, taken_slots: @taken_slots, reason: @reason, selected_slot: @selected_slot
         )
@@ -344,7 +344,7 @@ class Components::Client::Bookings::Panel < Components::Base
   end
 
   def render_data_step
-    render_step(4, DATA_STEP, hidden: @selected_slot.nil?, step_data: { slot_selector_target: "dataStep" }) { render_data_card }
+    render_step(3, DATA_STEP, hidden: @selected_slot.nil?, step_data: { slot_selector_target: "dataStep" }) { render_data_card }
   end
 
   def render_data_card
@@ -380,9 +380,9 @@ class Components::Client::Bookings::Panel < Components::Base
     end
   end
 
-  def render_confirmation_bar
-    div(class: embedded_class(CONFIRM_BAR_CLASS, EMBEDDED_CONFIRM_BAR_CLASS)) do
-      div(class: embedded_class(CONFIRM_SUMMARY_CLASS, EMBEDDED_CONFIRM_SUMMARY_CLASS)) do
+  def render_embedded_confirmation_bar
+    div(class: EMBEDDED_CONFIRM_BAR_CLASS) do
+      div(class: EMBEDDED_CONFIRM_SUMMARY_CLASS) do
         span(class: CONFIRM_NAME_CLASS) { @service.name }
         span(class: CONFIRM_PROMPT_CLASS, hidden: @selected_slot ? true : false,
           data: { summary_prompt: true, slot_selector_target: "prompt" }) { CHOOSE_TIME_PROMPT }
@@ -390,8 +390,8 @@ class Components::Client::Bookings::Panel < Components::Base
           data: { summary: true, slot_selector_target: "summary" }) { render_summary }
       end
       button(type: "submit", disabled: @selected_slot.nil?,
-        class: [ CONFIRM_BUTTON_BASE_CLASS, embedded_class(CONFIRM_BUTTON_CLASS, EMBEDDED_CONFIRM_BUTTON_CLASS) ],
-        data: { confirm_bar: true, slot_selector_target: "submit", submit_lock_target: "button" }) { confirm_label }
+        class: [ CONFIRM_BUTTON_BASE_CLASS, EMBEDDED_CONFIRM_BUTTON_CLASS ],
+        data: { confirm_bar: true, slot_selector_target: "submit", submit_lock_target: "button" }) { CHOOSE_TIME_PROMPT }
     end
   end
 
@@ -409,12 +409,6 @@ class Components::Client::Bookings::Panel < Components::Base
     return "#{Appointment::Labels::WEEKDAY_ABBR[date.wday].capitalize} #{date.strftime("%d")}" if @embedded
 
     Appointment::Labels.day_label(date)
-  end
-
-  def confirm_label
-    return CHOOSE_TIME_PROMPT if @embedded
-
-    @selected_slot ? "#{CONFIRM_LABEL} #{@selected_slot.strftime("%H:%M")}" : CONFIRM_LABEL
   end
 
   def price_label
