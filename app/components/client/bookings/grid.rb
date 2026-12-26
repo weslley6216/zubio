@@ -9,6 +9,8 @@ class Components::Client::Bookings::Grid < Components::Base
 
   WRAPPER_CLASS = "relative rounded-2xl bg-(--theme-card) p-3 text-(--theme-on-card)".freeze
   GRID_CLASS = "grid grid-cols-3 gap-2".freeze
+  SLOTS_CLASS = "lg:grid lg:grid-cols-3 lg:gap-2".freeze
+  PERIOD_CLASS = "#{GRID_CLASS} lg:contents".freeze
   SLOT_BASE_CLASS = "grid min-h-[46px] place-items-center rounded-[10px] text-[15px] font-extrabold tabular-nums".freeze
   SLOT_FREE_CLASS = "bg-(--theme-card-chip) text-(--theme-on-card) aria-pressed:bg-(--theme-accent) aria-pressed:text-(--theme-on-accent) aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-[color:var(--theme-selected-ring,transparent)]".freeze
   SLOT_TAKEN_CLASS = "box-content border-[1.5px] border-dashed border-(--theme-on-card-muted) bg-(--theme-card) text-(--theme-on-card-muted) line-through".freeze
@@ -16,6 +18,11 @@ class Components::Client::Bookings::Grid < Components::Base
   SKELETON_CLASS = "#{GRID_CLASS} absolute inset-3 grid-rows-[repeat(auto-fill,46px)] auto-rows-[0px] overflow-hidden".freeze
   SKELETON_SLOT_CLASS = "rounded-[10px] bg-line-strong motion-safe:animate-pulse".freeze
   SKELETON_PIECES = 8
+
+  TABS_CLASS = "flex gap-1.5 rounded-xl bg-(--theme-bg-tint) p-1 lg:hidden".freeze
+  TAB_BASE_CLASS = "min-h-11 flex-1 rounded-[9px] text-[14px] font-extrabold".freeze
+  TAB_ACTIVE_CLASS = "bg-(--theme-card) text-(--theme-on-card)".freeze
+  TAB_RESTING_CLASS = "bg-transparent text-(--theme-on-bg)".freeze
 
   def initialize(slots:, taken_slots:, reason:, selected_slot:)
     @slots = slots
@@ -25,7 +32,8 @@ class Components::Client::Bookings::Grid < Components::Base
   end
 
   def view_template
-    turbo_frame_tag(FRAME_ID, class: "contents", data: { action: "frame-cache:revalidated->slot-selector#reconcile" }) do
+    turbo_frame_tag(FRAME_ID, class: "contents", data: frame_data) do
+      render_tabs if show_tabs?
       div(class: WRAPPER_CLASS) do
         div(data: { frame_content: true }) { @reason == :bookable ? render_grid : render_reason }
         render_skeleton
@@ -35,6 +43,32 @@ class Components::Client::Bookings::Grid < Components::Base
 
   private
 
+  def day_periods
+    @day_periods ||= Appointment::DayPeriods.new(slots: @slots, taken_slots: @taken_slots)
+  end
+
+  def show_tabs? = @reason == :bookable && day_periods.multiple?
+
+  def frame_data
+    base = { action: "frame-cache:revalidated->slot-selector#reconcile" }
+    return base unless @reason == :bookable
+
+    base.merge(controller: "period-tabs", period_tabs_open_value: day_periods.open_key(@selected_slot).to_s,
+      period_tabs_active_class: TAB_ACTIVE_CLASS, period_tabs_resting_class: TAB_RESTING_CLASS)
+  end
+
+  def render_tabs
+    open_key = day_periods.open_key(@selected_slot)
+    div(class: TABS_CLASS, data: { period_tabs: true }) do
+      day_periods.periods.each { |period| render_tab(period, active: period.key == open_key) }
+    end
+  end
+
+  def render_tab(period, active:)
+    button(type: "button", class: [ TAB_BASE_CLASS, active ? TAB_ACTIVE_CLASS : TAB_RESTING_CLASS ],
+      data: { period_tab: true, period_key: period.key, period_tabs_target: "tab", action: "period-tabs#select" }) { "#{period.label} · #{period.count}" }
+  end
+
   def render_skeleton
     div(aria_hidden: "true", data: { skeleton: true }, class: SKELETON_CLASS) do
       SKELETON_PIECES.times { div(class: SKELETON_SLOT_CLASS) }
@@ -42,8 +76,15 @@ class Components::Client::Bookings::Grid < Components::Base
   end
 
   def render_grid
-    div(class: GRID_CLASS, data: { slots: true }) do
-      (@slots + @taken_slots).sort.each { |slot| @taken_slots.include?(slot) ? render_taken_slot(slot) : render_free_slot(slot) }
+    open_key = day_periods.open_key(@selected_slot)
+    div(class: SLOTS_CLASS, data: { slots: true }) do
+      day_periods.periods.each { |period| render_period(period, hidden: period.key != open_key) }
+    end
+  end
+
+  def render_period(period, hidden:)
+    section(class: PERIOD_CLASS, hidden: hidden, data: { period: true, period_key: period.key, period_tabs_target: "period" }) do
+      (period.free + period.taken).sort.each { |slot| period.taken.include?(slot) ? render_taken_slot(slot) : render_free_slot(slot) }
     end
   end
 
