@@ -99,6 +99,25 @@ RSpec.describe "Public booking on a desktop screen", type: :system, js: true do
     expect(page).to have_css("[data-receipt]")
   end
 
+  it "lays every period out in one grid without tabs and takes an afternoon time" do
+    travel_to Time.zone.local(2026, 9, 8, 7, 0)
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    create(:branding, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "10:00", closes_at: "14:00")
+    create(:service, tenant: tenant, name: "Corte", duration_minutes: 60)
+    emulate_desktop_screen
+    visit "http://#{tenant.subdomain}.zubio.com.br/"
+
+    within("turbo-frame#booking") do
+      expect(page).to have_css("[data-slot]", count: 4)
+      expect(page.all("[data-slot]").map(&:text)).to eq([ "10:00", "11:00", "12:00", "13:00" ])
+      expect(page).to have_css("[data-period-tabs]", visible: :hidden)
+      find("[data-slot][data-time='13:00']").click
+      expect(page).to have_button("Confirmar Ter 08 · 13:00")
+    end
+  end
+
   it "numbers the panel from the day and names the chosen service in its title" do
     travel_to Time.zone.local(2026, 9, 8, 7, 0)
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")

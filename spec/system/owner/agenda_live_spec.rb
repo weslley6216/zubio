@@ -15,6 +15,7 @@ RSpec.describe "Owner agenda live updates", type: :system, js: true, cable: true
     using_session(:client) do
       visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: "2026-09-08")}"
       find("[data-slot][data-time='09:45']").click
+      click_button "Continuar"
       fill_in "name", with: "Ana Paula Ribeiro"
       fill_in "phone", with: "11988771234"
       click_button "Confirmar 09:45"
@@ -79,6 +80,7 @@ RSpec.describe "Owner agenda live updates", type: :system, js: true, cable: true
     using_session(:client) do
       visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: wednesday.iso8601)}"
       find("[data-slot][data-time='09:45']").click
+      click_button "Continuar"
       fill_in "name", with: "Bruna Salles"
       fill_in "phone", with: "11988771234"
       click_button "Confirmar 09:45"

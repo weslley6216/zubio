@@ -150,7 +150,7 @@ RSpec.describe "Public booking day cache", type: :system, js: true do
 
     expect(page).to have_css("[data-slot-taken]", text: "14:00")
     expect(page).to have_css("[data-slot-taken-notice]", visible: :visible, text: "Esse horário acabou de ser ocupado. Escolha outro.")
-    expect(page).to have_css("[data-confirm-bar][disabled]", exact_text: "Confirmar")
+    expect(page).to have_css("[data-confirm-bar][disabled]", exact_text: "Continuar")
     expect(find("input[name='starts_at']", visible: :hidden).value).to eq("")
   end
 
@@ -175,7 +175,7 @@ RSpec.describe "Public booking day cache", type: :system, js: true do
     wait_until { page.driver.network_traffic.count { |exchange| exchange.url&.include?("day=#{wednesday.iso8601}") && exchange.finished? } >= 2 }
 
     expect(page).to have_css("[data-slot][data-time='14:00'][aria-pressed='true']")
-    expect(page).to have_css("[data-confirm-bar]:not([disabled])", text: "Confirmar")
+    expect(page).to have_css("[data-confirm-bar]:not([disabled])", text: "Continuar")
     expect(page).to have_no_css("[data-slot-taken-notice]", visible: :visible)
   end
 
@@ -202,6 +202,6 @@ RSpec.describe "Public booking day cache", type: :system, js: true do
     find("[data-slot][data-time='15:00']").click
 
     expect(page).to have_no_css("[data-slot-taken-notice]", visible: :visible)
-    expect(page).to have_css("[data-confirm-bar]", text: "Confirmar 15:00")
+    expect(page).to have_css("[data-confirm-bar]", text: "Continuar")
   end
 end

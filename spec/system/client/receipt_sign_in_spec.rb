@@ -10,6 +10,7 @@ RSpec.describe "Signing in from the guest receipt", type: :system, js: true do
     create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "18:00")
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: "2026-09-08")}"
     find("[data-slot][data-time='09:45']").click
+    click_button "Continuar"
     fill_in "name", with: "Ana Paula Ribeiro"
     fill_in "phone", with: "11988771234"
     click_button "Confirmar 09:45"

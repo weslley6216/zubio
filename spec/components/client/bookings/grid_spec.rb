@@ -64,4 +64,84 @@ RSpec.describe Components::Client::Bookings::Grid, type: :component do
 
     expect(fragment.at_css("turbo-frame#booking-grid")["data-action"]).to eq("frame-cache:revalidated->slot-selector#reconcile")
   end
+
+  it "draws a tab for each period naming its free count, when the day has more than one" do
+    tenant = create(:tenant)
+    morning = [ Time.zone.local(2026, 12, 16, 9, 0), Time.zone.local(2026, 12, 16, 9, 40), Time.zone.local(2026, 12, 16, 10, 20), Time.zone.local(2026, 12, 16, 11, 0) ]
+    afternoon = (0...7).map { |index| Time.zone.local(2026, 12, 16, 12, 0) + index * 40.minutes }
+
+    html = ActsAsTenant.with_tenant(tenant) { render_phlex(described_class.new(slots: morning + afternoon, taken_slots: [], reason: :bookable, selected_slot: nil)) }
+    fragment = Nokogiri::HTML5.fragment(html)
+
+    tabs = fragment.css("[data-period-tabs] [data-period-tab]")
+    expect(tabs.map(&:text)).to eq([ "Manhã · 4", "Tarde · 7" ])
+  end
+
+  it "keeps the open period's section visible and hides the other" do
+    tenant = create(:tenant)
+    morning = Time.zone.local(2026, 12, 16, 9, 0)
+    afternoon = Time.zone.local(2026, 12, 16, 14, 0)
+
+    html = ActsAsTenant.with_tenant(tenant) { render_phlex(described_class.new(slots: [ morning, afternoon ], taken_slots: [], reason: :bookable, selected_slot: nil)) }
+    fragment = Nokogiri::HTML5.fragment(html)
+
+    expect(fragment.at_css("[data-period][data-period-key='morning']")).not_to have_attribute("hidden")
+    expect(fragment.at_css("[data-period][data-period-key='afternoon']")).to have_attribute("hidden")
+  end
+
+  it "opens the period of the selected slot instead of the first one" do
+    tenant = create(:tenant)
+    morning = Time.zone.local(2026, 12, 16, 9, 0)
+    afternoon = Time.zone.local(2026, 12, 16, 14, 0)
+
+    html = ActsAsTenant.with_tenant(tenant) { render_phlex(described_class.new(slots: [ morning, afternoon ], taken_slots: [], reason: :bookable, selected_slot: afternoon)) }
+    fragment = Nokogiri::HTML5.fragment(html)
+
+    expect(fragment.at_css("[data-period][data-period-key='afternoon']")).not_to have_attribute("hidden")
+    expect(fragment.at_css("[data-period][data-period-key='morning']")).to have_attribute("hidden")
+  end
+
+  it "draws no tabs bar when the day has a single period" do
+    tenant = create(:tenant)
+    slot = Time.zone.local(2026, 12, 16, 9, 0)
+
+    html = ActsAsTenant.with_tenant(tenant) { render_phlex(described_class.new(slots: [ slot ], taken_slots: [], reason: :bookable, selected_slot: nil)) }
+    fragment = Nokogiri::HTML5.fragment(html)
+
+    expect(fragment.at_css("[data-period-tabs]")).to be_nil
+  end
+
+  it "drops a period with no free slot from the grid" do
+    tenant = create(:tenant)
+    morning_free = Time.zone.local(2026, 12, 16, 9, 0)
+    evening_taken = Time.zone.local(2026, 12, 16, 19, 0)
+
+    html = ActsAsTenant.with_tenant(tenant) { render_phlex(described_class.new(slots: [ morning_free ], taken_slots: [ evening_taken ], reason: :bookable, selected_slot: nil)) }
+    fragment = Nokogiri::HTML5.fragment(html)
+
+    expect(fragment.css("[data-period]").map { |node| node["data-period-key"] }).to eq([ "morning" ])
+  end
+
+  it "keeps a period that has at least one free slot, even with a taken slot in it" do
+    tenant = create(:tenant)
+    evening_free = Time.zone.local(2026, 12, 16, 19, 0)
+    evening_taken = Time.zone.local(2026, 12, 16, 20, 0)
+
+    html = ActsAsTenant.with_tenant(tenant) { render_phlex(described_class.new(slots: [ evening_free ], taken_slots: [ evening_taken ], reason: :bookable, selected_slot: nil)) }
+    fragment = Nokogiri::HTML5.fragment(html)
+
+    expect(fragment.css("[data-period]").map { |node| node["data-period-key"] }).to eq([ "evening" ])
+  end
+
+  it "flattens each period into the desktop grid and hides the tabs bar there" do
+    tenant = create(:tenant)
+    morning = Time.zone.local(2026, 12, 16, 9, 0)
+    afternoon = Time.zone.local(2026, 12, 16, 14, 0)
+
+    html = ActsAsTenant.with_tenant(tenant) { render_phlex(described_class.new(slots: [ morning, afternoon ], taken_slots: [], reason: :bookable, selected_slot: nil)) }
+    fragment = Nokogiri::HTML5.fragment(html)
+
+    expect(fragment.at_css("[data-period-tabs]")["class"]).to include("lg:hidden")
+    fragment.css("[data-period]").each { |node| expect(node["class"]).to include("lg:contents") }
+  end
 end

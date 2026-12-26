@@ -1,15 +1,16 @@
 class Components::Client::Bookings::Panel < Components::Base
   include Phlex::Rails::Helpers::FormWith
 
-  SERVICE_STEP = "Serviço".freeze
   DAY_STEP = "Dia".freeze
   TIME_STEP = "Horário".freeze
   DAYS_OFF_HINT = "Dias em cinza: sem horário livre.".freeze
   DAY_OFF_HINT = "%<weekday>s está em cinza: sem horário livre.".freeze
   UNPUBLISHED_MESSAGE = "Este estabelecimento ainda não publicou horários.".freeze
   CONFIRM_LABEL = "Confirmar".freeze
+  CONTINUE_LABEL = "Continuar".freeze
   SUMMARY_SEPARATOR = " · ".freeze
   EMBEDDED_TITLE = "Agendar".freeze
+  SCHEDULE_TITLE = "Escolha o horário".freeze
   DATA_STEP = "Seus dados".freeze
   NAME_LABEL = "Nome".freeze
   NAME_PLACEHOLDER = "Como você se chama".freeze
@@ -21,11 +22,15 @@ class Components::Client::Bookings::Panel < Components::Base
   SLOT_TAKEN_NOTICE_CLASS = "text-[12px] font-bold text-(--theme-danger-on-bg)".freeze
 
   EMBEDDED_TITLE_CLASS = "text-[13px] font-extrabold tracking-[0.08em] text-(--theme-on-bg-muted) uppercase".freeze
+  TITLE_CLASS = "text-[24px] leading-[1.2] font-extrabold tracking-[-0.02em]".freeze
+  DATA_HEADER_CLASS = "flex flex-col gap-1 mb-0.5".freeze
+  DATA_SUBTITLE_CLASS = "text-[14px] leading-[1.45] text-(--theme-on-bg-muted)".freeze
 
   FORM_CLASS = "contents".freeze
   EMBEDDED_FORM_CLASS = "flex h-full flex-col gap-3".freeze
+  SCREEN_CLASS = "flex min-w-0 flex-grow flex-col".freeze
   MAIN_CLASS = "flex min-w-0 flex-grow flex-col gap-3 px-5 pt-2 pb-[120px]".freeze
-  EMBEDDED_MAIN_CLASS = "flex min-w-0 flex-col gap-3 leading-[normal] [&_[data-day]]:gap-0 [&_[data-slot]]:min-h-11 [&_[data-slot-taken]]:min-h-11".freeze
+  EMBEDDED_MAIN_CLASS = "flex min-w-0 flex-col gap-3 leading-[normal] [&_[data-slot]]:min-h-11 [&_[data-slot-taken]]:min-h-11".freeze
   STEP_CLASS = "flex min-w-0 flex-col gap-3".freeze
   STEP_LABEL_ROW_CLASS = "flex items-center gap-2.5".freeze
   STEP_NUMBER_CLASS = "grid h-6 w-6 place-items-center rounded-full bg-(--theme-bg-tint) text-[12px] font-extrabold".freeze
@@ -37,7 +42,7 @@ class Components::Client::Bookings::Panel < Components::Base
   SERVICE_PRICE_CLASS = "flex-none rounded-full bg-(--theme-bg) px-3 py-[7px] text-[13px] font-extrabold whitespace-nowrap text-(--theme-on-bg)".freeze
   DAY_PANEL_CLASS = "rounded-2xl bg-(--theme-card) py-3 text-(--theme-on-card)".freeze
   SELECTOR_CLASS = "flex snap-x snap-mandatory gap-1.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-7 sm:overflow-visible".freeze
-  DAY_BASE_CLASS = "flex min-h-[58px] shrink-0 basis-[calc((100%-1.5rem)/5)] snap-start flex-col items-center justify-center gap-0.5 rounded-xl leading-[normal]".freeze
+  DAY_BASE_CLASS = "flex min-h-[58px] shrink-0 basis-[calc((100%-1.5rem)/5)] snap-start flex-col items-center justify-center rounded-xl leading-[normal]".freeze
   DAY_SELECTED_CLASS = "bg-(--theme-accent) text-(--theme-on-accent) ring-2 ring-inset ring-[color:var(--theme-selected-ring,transparent)]".freeze
   DAY_FREE_CLASS = "bg-(--theme-card-chip) text-(--theme-on-card)".freeze
   DAY_DISABLED_CLASS = "border-[1.5px] border-dashed border-(--theme-on-card-muted) bg-(--theme-card) text-(--theme-on-card-muted)".freeze
@@ -93,28 +98,20 @@ class Components::Client::Bookings::Panel < Components::Base
 
   private
 
-  def render_service
-    return render_service_step unless @embedded
-
-    h2(class: EMBEDDED_TITLE_CLASS, data: { panel_title: true }) { "#{EMBEDDED_TITLE}#{SUMMARY_SEPARATOR}#{@service.name}" }
-  end
-
-  def render_service_step
-    render_step(1, SERVICE_STEP) do
-      div(class: SERVICE_ROW_CLASS) do
-        div(class: SERVICE_TEXT_CLASS) do
-          span(class: SERVICE_NAME_CLASS) { @service.name }
-          span(class: SERVICE_META_CLASS) { ::Service::Duration.compact_label(@service.duration_minutes) }
-        end
-        span(class: SERVICE_PRICE_CLASS, data: { price: true }) { price_label }
+  def render_service_card
+    div(class: SERVICE_ROW_CLASS) do
+      div(class: SERVICE_TEXT_CLASS) do
+        span(class: SERVICE_NAME_CLASS) { @service.name }
+        span(class: SERVICE_META_CLASS) { ::Service::Duration.compact_label(@service.duration_minutes) }
       end
+      span(class: SERVICE_PRICE_CLASS, data: { price: true }) { price_label }
     end
   end
 
   def render_step(number, title, hidden: false, step_data: {}, &)
     div(class: STEP_CLASS, hidden: hidden, data: step_data) do
       div(class: STEP_LABEL_ROW_CLASS) do
-        span(class: STEP_NUMBER_CLASS) { (@embedded ? number - 1 : number).to_s }
+        span(class: STEP_NUMBER_CLASS) { number.to_s }
         span(class: STEP_TITLE_CLASS) { title }
       end
       yield
@@ -124,29 +121,43 @@ class Components::Client::Bookings::Panel < Components::Base
   def render_published
     form_with(url: client_service_booking_path(@service), method: :post, class: embedded_class(FORM_CLASS, EMBEDDED_FORM_CLASS), data: {
       turbo: false, controller: "slot-selector submit-lock", submit_lock_label_value: "Confirmando…",
-      action: Views::Base::SUBMIT_LOCK_ACTIONS, **day_label_data
+      action: Views::Base::SUBMIT_LOCK_ACTIONS, **day_label_data, **mobile_slot_selector_data
     }) do
-      render_main do
-        render_service
-        render_schedule_steps
-      end
+      @embedded ? render_embedded_screens : render_mobile_screens
       input(type: "hidden", name: "starts_at", value: @selected_slot&.iso8601, data: { slot_selector_target: "input" })
-      render_confirmation_bar
+      render_embedded_confirmation_bar if @embedded
     end
+  end
+
+  def render_embedded_screens
+    div(class: EMBEDDED_MAIN_CLASS) do
+      render_embedded_title
+      render_schedule_steps
+    end
+  end
+
+  def render_embedded_title
+    h2(class: EMBEDDED_TITLE_CLASS, data: { panel_title: true }) { "#{EMBEDDED_TITLE}#{SUMMARY_SEPARATOR}#{@service.name}" }
+  end
+
+  def render_mobile_screens
+    render_schedule_screen
+    render_mobile_data_screen unless @signed_in
   end
 
   def render_unpublished_main
-    render_main do
-      render_service
-      render_unpublished
+    if @embedded
+      div(class: EMBEDDED_MAIN_CLASS) { render_embedded_title; render_unpublished }
+    else
+      main(class: MAIN_CLASS) { render_service_card; render_unpublished }
     end
   end
 
-  def render_main(&)
-    @embedded ? div(class: EMBEDDED_MAIN_CLASS, &) : main(class: MAIN_CLASS, &)
-  end
-
   def embedded_class(standalone, embedded) = @embedded ? embedded : standalone
+
+  def start_step
+    !@signed_in && (@name_errors.any? || @phone_errors.any?) ? :data : :schedule
+  end
 
   def day_label_data
     return {} unless @embedded
@@ -155,21 +166,127 @@ class Components::Client::Bookings::Panel < Components::Base
       slot_selector_empty_label_value: CHOOSE_TIME_PROMPT }
   end
 
+  def mobile_slot_selector_data
+    return {} if @embedded || @signed_in
+
+    { slot_selector_append_time_value: false, slot_selector_label_value: CONTINUE_LABEL }
+  end
+
   def render_schedule_steps
     div(class: "contents", data: { controller: "frame-cache", frame_cache_frame_value: Components::Client::Bookings::Grid::FRAME_ID }) do
-      render_step(2, DAY_STEP) do
+      render_step(1, DAY_STEP) do
         render_day_selector
-        p(class: HINT_CLASS, data: { days_off_hint: true }) { days_off_hint } if disabled_days.any?
+        render_days_off_hint
       end
-      render_step(3, TIME_STEP) do
+      render_step(2, TIME_STEP) do
         render Components::Client::Bookings::Grid.new(
           slots: @slots, taken_slots: @taken_slots, reason: @reason, selected_slot: @selected_slot
         )
-        p(class: SLOT_TAKEN_NOTICE_CLASS, hidden: !@slot_taken, role: "status",
-          data: { slot_taken_notice: true, slot_selector_target: "takenNotice" }) { SLOT_TAKEN_NOTICE }
+        render_slot_taken_notice
       end
     end
     render_data_step unless @signed_in
+  end
+
+  def render_schedule_screen
+    main(class: SCREEN_CLASS, hidden: start_step != :schedule, data: { booking_step: "schedule", booking_steps_target: "schedule" }) do
+      div(class: MAIN_CLASS) do
+        h1(class: TITLE_CLASS) { SCHEDULE_TITLE }
+        render_service_card
+        div(class: "contents", data: { controller: "frame-cache", frame_cache_frame_value: Components::Client::Bookings::Grid::FRAME_ID }) do
+          render_day_selector
+          render_days_off_hint
+          render Components::Client::Bookings::Grid.new(slots: @slots, taken_slots: @taken_slots, reason: @reason, selected_slot: @selected_slot)
+        end
+        render_slot_taken_notice
+      end
+      render_schedule_confirmation_bar
+    end
+  end
+
+  def render_mobile_data_screen
+    main(class: SCREEN_CLASS, hidden: start_step != :data, data: { booking_step: "data", booking_steps_target: "data" }) do
+      div(class: MAIN_CLASS) do
+        div(class: DATA_HEADER_CLASS) do
+          h1(class: TITLE_CLASS) { DATA_STEP }
+          render_data_subtitle
+        end
+        render_data_card
+      end
+      render_data_confirmation_bar
+    end
+  end
+
+  def render_data_subtitle
+    span(class: DATA_SUBTITLE_CLASS) do
+      plain "#{@service.name}#{SUMMARY_SEPARATOR}#{mobile_day_label}#{SUMMARY_SEPARATOR}"
+      span(data: { slot_selector_target: "dataTime" }) { @selected_slot&.strftime("%H:%M") }
+    end
+  end
+
+  def mobile_day_label
+    day_label.sub(/\A./) { |char| char.downcase }
+  end
+
+  def render_days_off_hint
+    p(class: HINT_CLASS, data: { days_off_hint: true }) { days_off_hint } if disabled_days.any?
+  end
+
+  def render_slot_taken_notice
+    p(class: SLOT_TAKEN_NOTICE_CLASS, hidden: !@slot_taken, role: "status",
+      data: { slot_taken_notice: true, slot_selector_target: "takenNotice" }) { SLOT_TAKEN_NOTICE }
+  end
+
+  def render_schedule_confirmation_bar
+    div(class: CONFIRM_BAR_CLASS) do
+      div(class: CONFIRM_SUMMARY_CLASS) do
+        span(class: CONFIRM_NAME_CLASS, hidden: @selected_slot ? true : false,
+          data: { summary_service: true, slot_selector_target: "summaryService" }) { @service.name }
+        span(class: CONFIRM_NAME_CLASS, hidden: @selected_slot ? false : true,
+          data: { summary_day: true, slot_selector_target: "summaryDay" }) { day_label }
+        span(class: CONFIRM_PROMPT_CLASS, hidden: @selected_slot ? true : false,
+          data: { summary_prompt: true, slot_selector_target: "prompt" }) { CHOOSE_TIME_PROMPT }
+        span(class: CONFIRM_META_CLASS, hidden: @selected_slot ? false : true,
+          data: { summary_meta: true, slot_selector_target: "summaryMeta" }) { render_schedule_meta }
+      end
+      render_schedule_confirm_button
+    end
+  end
+
+  def render_schedule_meta
+    span(data: { slot_selector_target: "time" }) { "#{@selected_slot.strftime("%H:%M")}#{SUMMARY_SEPARATOR}" if @selected_slot }
+    plain price_label
+  end
+
+  def render_schedule_confirm_button
+    button(type: @signed_in ? "submit" : "button", disabled: @selected_slot.nil?,
+      class: [ CONFIRM_BUTTON_BASE_CLASS, CONFIRM_BUTTON_CLASS ], data: schedule_confirm_button_data) { schedule_confirm_label }
+  end
+
+  def schedule_confirm_button_data
+    base = { confirm_bar: true, slot_selector_target: "submit", submit_lock_target: "button" }
+    return base if @signed_in
+
+    base.merge(action: "booking-steps#next")
+  end
+
+  def schedule_confirm_label
+    @signed_in ? timed_confirm_label : CONTINUE_LABEL
+  end
+
+  def render_data_confirmation_bar
+    div(class: CONFIRM_BAR_CLASS) do
+      div(class: CONFIRM_SUMMARY_CLASS) do
+        span(class: CONFIRM_NAME_CLASS) { @service.name }
+        span(class: CONFIRM_META_CLASS) { "#{day_label}#{SUMMARY_SEPARATOR}#{price_label}" }
+      end
+      button(type: "submit", class: [ CONFIRM_BUTTON_BASE_CLASS, CONFIRM_BUTTON_CLASS ],
+        data: { confirm_bar: true, slot_selector_target: "confirm", submit_lock_target: "button" }) { timed_confirm_label }
+    end
+  end
+
+  def timed_confirm_label
+    @selected_slot ? "#{CONFIRM_LABEL} #{@selected_slot.strftime("%H:%M")}" : CONFIRM_LABEL
   end
 
   def render_day_selector
@@ -227,17 +344,19 @@ class Components::Client::Bookings::Panel < Components::Base
   end
 
   def render_data_step
-    render_step(4, DATA_STEP, hidden: @selected_slot.nil?, step_data: { slot_selector_target: "dataStep" }) do
-      div(class: DATA_CARD_CLASS) do
-        div(class: DATA_COLUMN_CLASS) do
-          render Components::Client::GoogleButton.new(href: google_sign_in_href, variant: :booking)
-          render_data_divider
-          div(class: embedded_class(FIELDS_CLASS, EMBEDDED_FIELDS_CLASS)) do
-            render_field(name: "name", caption: NAME_LABEL, placeholder: NAME_PLACEHOLDER, value: @client_name, errors: @name_errors)
-            render_field(name: "phone", caption: PHONE_LABEL, placeholder: PHONE_PLACEHOLDER, value: @client_phone, errors: @phone_errors,
-              inputmode: "tel", field_class: [ FIELD_CLASS, "autofill-white" ],
-              data: { controller: "phone-format", action: "input->phone-format#format" })
-          end
+    render_step(3, DATA_STEP, hidden: @selected_slot.nil?, step_data: { slot_selector_target: "dataStep" }) { render_data_card }
+  end
+
+  def render_data_card
+    div(class: DATA_CARD_CLASS) do
+      div(class: DATA_COLUMN_CLASS) do
+        render Components::Client::GoogleButton.new(href: google_sign_in_href, variant: :booking)
+        render_data_divider
+        div(class: embedded_class(FIELDS_CLASS, EMBEDDED_FIELDS_CLASS)) do
+          render_field(name: "name", caption: NAME_LABEL, placeholder: NAME_PLACEHOLDER, value: @client_name, errors: @name_errors)
+          render_field(name: "phone", caption: PHONE_LABEL, placeholder: PHONE_PLACEHOLDER, value: @client_phone, errors: @phone_errors,
+            inputmode: "tel", field_class: [ FIELD_CLASS, "autofill-white" ],
+            data: { controller: "phone-format", action: "input->phone-format#format" })
         end
       end
     end
@@ -261,9 +380,9 @@ class Components::Client::Bookings::Panel < Components::Base
     end
   end
 
-  def render_confirmation_bar
-    div(class: embedded_class(CONFIRM_BAR_CLASS, EMBEDDED_CONFIRM_BAR_CLASS)) do
-      div(class: embedded_class(CONFIRM_SUMMARY_CLASS, EMBEDDED_CONFIRM_SUMMARY_CLASS)) do
+  def render_embedded_confirmation_bar
+    div(class: EMBEDDED_CONFIRM_BAR_CLASS) do
+      div(class: EMBEDDED_CONFIRM_SUMMARY_CLASS) do
         span(class: CONFIRM_NAME_CLASS) { @service.name }
         span(class: CONFIRM_PROMPT_CLASS, hidden: @selected_slot ? true : false,
           data: { summary_prompt: true, slot_selector_target: "prompt" }) { CHOOSE_TIME_PROMPT }
@@ -271,8 +390,8 @@ class Components::Client::Bookings::Panel < Components::Base
           data: { summary: true, slot_selector_target: "summary" }) { render_summary }
       end
       button(type: "submit", disabled: @selected_slot.nil?,
-        class: [ CONFIRM_BUTTON_BASE_CLASS, embedded_class(CONFIRM_BUTTON_CLASS, EMBEDDED_CONFIRM_BUTTON_CLASS) ],
-        data: { confirm_bar: true, slot_selector_target: "submit", submit_lock_target: "button" }) { confirm_label }
+        class: [ CONFIRM_BUTTON_BASE_CLASS, EMBEDDED_CONFIRM_BUTTON_CLASS ],
+        data: { confirm_bar: true, slot_selector_target: "submit", submit_lock_target: "button" }) { CHOOSE_TIME_PROMPT }
     end
   end
 
@@ -290,12 +409,6 @@ class Components::Client::Bookings::Panel < Components::Base
     return "#{Appointment::Labels::WEEKDAY_ABBR[date.wday].capitalize} #{date.strftime("%d")}" if @embedded
 
     Appointment::Labels.day_label(date)
-  end
-
-  def confirm_label
-    return CHOOSE_TIME_PROMPT if @embedded
-
-    @selected_slot ? "#{CONFIRM_LABEL} #{@selected_slot.strftime("%H:%M")}" : CONFIRM_LABEL
   end
 
   def price_label

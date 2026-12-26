@@ -1,10 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 
 const SUMMARY_SEPARATOR = " · "
+const CONFIRM_LABEL = "Confirmar"
 
 export default class extends Controller {
-  static targets = ["slot", "input", "submit", "time", "day", "takenNotice", "dataStep", "prompt", "summary"]
-  static values = { label: { type: String, default: "Confirmar" }, includeDay: { type: Boolean, default: false }, day: String, emptyLabel: String, timePrefix: { type: String, default: "às " } }
+  static targets = [
+    "slot", "input", "submit", "time", "day", "takenNotice", "dataStep", "prompt", "summary",
+    "summaryService", "summaryDay", "summaryMeta", "confirm", "dataTime"
+  ]
+  static values = {
+    label: { type: String, default: "Confirmar" }, includeDay: { type: Boolean, default: false }, day: String,
+    emptyLabel: String, timePrefix: { type: String, default: "às " }, appendTime: { type: Boolean, default: true }
+  }
 
   connect() {
     const preselected = this.slotTargets.find((slot) => slot.getAttribute("aria-pressed") === "true")
@@ -45,12 +52,16 @@ export default class extends Controller {
     this.slotTargets.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === slot)))
     this.inputTarget.value = slot.dataset.startsAt
     this.submitTarget.disabled = false
-    this.submitTarget.textContent = `${this.#dayPrefix()} ${this.includeDayValue ? this.timePrefixValue : ""}${slot.dataset.time}`
+    this.submitTarget.textContent = this.appendTimeValue
+      ? `${this.#dayPrefix()} ${this.includeDayValue ? this.timePrefixValue : ""}${slot.dataset.time}`
+      : this.labelValue
     if (this.hasTimeTarget) this.timeTarget.textContent = `${slot.dataset.time}${SUMMARY_SEPARATOR}`
     if (!keepNotice) this.#hideNotice()
     this.#revealData()
     this.#showSummary()
     this.#carryTimeToGoogle(slot)
+    if (this.hasConfirmTarget) this.confirmTarget.textContent = `${CONFIRM_LABEL} ${slot.dataset.time}`
+    if (this.hasDataTimeTarget) this.dataTimeTarget.textContent = slot.dataset.time
   }
 
   #hideNotice() {
@@ -68,11 +79,17 @@ export default class extends Controller {
   #showSummary() {
     if (this.hasPromptTarget) this.promptTarget.hidden = true
     if (this.hasSummaryTarget) this.summaryTarget.hidden = false
+    if (this.hasSummaryServiceTarget) this.summaryServiceTarget.hidden = true
+    if (this.hasSummaryDayTarget) this.summaryDayTarget.hidden = false
+    if (this.hasSummaryMetaTarget) this.summaryMetaTarget.hidden = false
   }
 
   #hideSummary() {
     if (this.hasPromptTarget) this.promptTarget.hidden = false
     if (this.hasSummaryTarget) this.summaryTarget.hidden = true
+    if (this.hasSummaryServiceTarget) this.summaryServiceTarget.hidden = false
+    if (this.hasSummaryDayTarget) this.summaryDayTarget.hidden = true
+    if (this.hasSummaryMetaTarget) this.summaryMetaTarget.hidden = true
   }
 
   #carryTimeToGoogle(slot) {

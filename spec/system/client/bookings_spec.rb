@@ -87,7 +87,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     find("[data-day='2026-09-10']").click
 
     expect(page).to have_css("[data-summary-prompt]", text: "Escolha um horário", visible: :visible)
-    expect(page).to have_css("[data-summary]", visible: :hidden)
+    expect(page).to have_css("[data-summary-meta]", visible: :hidden)
   end
 
   it "pins the confirmation bar to the bottom of a short screen" do
@@ -209,7 +209,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
 
     painted = page.evaluate_script(<<~JS)
       [...document.querySelectorAll("body *")]
-        .filter((element) => getComputedStyle(element).backgroundColor === "rgb(240, 97, 122)")
+        .filter((element) => element.offsetParent !== null && getComputedStyle(element).backgroundColor === "rgb(240, 97, 122)")
         .map((element) => element.matches("[data-day]") ? "day" : element.matches("[data-slot]") ? "slot" : element.matches("[data-confirm-bar]") ? "confirm" : element.outerHTML.slice(0, 80))
     JS
     expect(painted).to contain_exactly("day", "slot", "confirm")
@@ -239,28 +239,23 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     expect(computed("[data-slot][aria-pressed='true']", "boxShadow")).to include("rgba(0, 0, 0, 0) 0px 0px 0px 2px")
   end
 
-  it "reveals the data step with Google and WhatsApp once a slot is picked, and hides it again when the day changes" do
+  it "reveals the data step with Google and WhatsApp once Continuar is tapped" do
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, duration_minutes: 60)
     tuesday = Date.current.next_week(:tuesday)
-    wednesday = tuesday + 1
     create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "11:00")
-    create(:working_hour, tenant: tenant, professional: professional, weekday: 3, opens_at: "14:00", closes_at: "16:00")
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
 
     expect(page).to have_no_text("Continuar com o Google")
 
     find("[data-slot]", match: :first).click
+    click_button "Continuar"
 
     expect(page).to have_link("Continuar com o Google")
     expect(page).to have_text("ou sem conta")
     expect(page).to have_field("name")
     expect(page).to have_field("phone")
-
-    find("[data-day='#{wednesday.iso8601}']").click
-
-    expect(page).to have_no_text("Continuar com o Google")
   end
 
   it "masks the typed WhatsApp in the booking data step" do
@@ -271,29 +266,36 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "11:00")
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
     find("[data-slot]", match: :first).click
+    click_button "Continuar"
 
     fill_in "phone", with: "1198877123"
 
     expect(page).to have_field("phone", with: "(11) 9887-7123")
   end
 
-  it "keeps the typed name and phone across a day change" do
+  it "keeps the chosen time and the typed fields when going back from Seus dados" do
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
     professional = create(:professional, tenant: tenant)
     service = create(:service, tenant: tenant, duration_minutes: 60)
     tuesday = Date.current.next_week(:tuesday)
-    wednesday = tuesday + 1
     create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "11:00")
-    create(:working_hour, tenant: tenant, professional: professional, weekday: 3, opens_at: "14:00", closes_at: "16:00")
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
-    find("[data-slot]", match: :first).click
+    slot = find("[data-slot]", match: :first)
+    slot_time = slot["data-time"]
+    slot.click
+    click_button "Continuar"
     fill_in "name", with: "Ana Paula Ribeiro"
     fill_in "phone", with: "11988771234"
 
-    find("[data-day='#{wednesday.iso8601}']").trigger("click")
+    click_on "Voltar"
 
-    expect(page).to have_field("name", with: "Ana Paula Ribeiro", visible: :all)
-    expect(page).to have_field("phone", with: "(11) 98877-1234", visible: :all)
+    expect(page).to have_css("[data-booking-step='schedule']", visible: :visible)
+    expect(page).to have_css("[data-slot][data-time='#{slot_time}'][aria-pressed='true']")
+
+    click_button "Continuar"
+
+    expect(page).to have_field("name", with: "Ana Paula Ribeiro")
+    expect(page).to have_field("phone", with: "(11) 98877-1234")
   end
 
   it "a day change clears the picked time and the summary" do
@@ -311,7 +313,29 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     expect(page).to have_no_css("[data-slot][aria-pressed='true']")
     expect(page).to have_css("[data-confirm-bar][disabled]")
     expect(page).to have_css("[data-summary-prompt]", text: "Escolha um horário", visible: :visible)
-    expect(page).to have_css("[data-summary]", visible: :hidden)
+    expect(page).to have_css("[data-summary-meta]", visible: :hidden)
+  end
+
+  it "shows morning and afternoon tabs, opens the first with a free slot, and switches on tap" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    professional = create(:professional, tenant: tenant)
+    service = create(:service, tenant: tenant, duration_minutes: 40)
+    tuesday = Date.current.next_week(:tuesday)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "11:00")
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "14:00", closes_at: "16:00")
+    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
+
+    expect(page).to have_css("[data-period-tab]", text: "Manhã · 3")
+    expect(page).to have_css("[data-period-tab]", text: "Tarde · 3")
+    expect(page).to have_no_css("[data-period-tab]", text: "Noite")
+    expect(page).to have_css("[data-period][data-period-key='morning']", visible: :visible)
+    expect(page).to have_css("[data-period][data-period-key='afternoon']", visible: :hidden)
+
+    click_on "Tarde · 3"
+
+    expect(page).to have_css("[data-period][data-period-key='afternoon']", visible: :visible)
+    expect(page).to have_css("[data-period-tab][aria-pressed='true']", exact_text: "Tarde · 3", count: 1)
+    expect(page).to have_css("[data-period][data-period-key='morning']", visible: :hidden)
   end
 
   it "advances the url with the day and restores the previous day on back" do
@@ -386,7 +410,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     expect(computed_hex("[data-confirm-bar]", "backgroundColor")).to eq("#F0617A")
   end
 
-  it "enables the confirm button and names the time once a slot is picked" do
+  it "enables Continuar and shows the day and time once a slot is picked" do
     travel_to Time.zone.local(2026, 9, 8, 7, 0)
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
     professional = create(:professional, tenant: tenant, display_name: "Mary")
@@ -396,8 +420,8 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: "2026-09-08")}"
     find("[data-slot][data-time='09:45']").click
 
-    expect(page).to have_css("[data-confirm-bar]:not([disabled])", text: "Confirmar 09:45")
-    expect(page).to have_css("[data-summary]", text: "09:45", visible: :visible)
+    expect(page).to have_css("[data-confirm-bar]:not([disabled])", exact_text: "Continuar")
+    expect(page).to have_css("[data-summary-meta]", text: "09:45", visible: :visible)
     expect(page).to have_css("[data-summary-prompt]", visible: :hidden)
   end
 
@@ -410,6 +434,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
 
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: "2026-09-08")}"
     find("[data-slot][data-time='09:45']").click
+    click_button "Continuar"
     fill_in "name", with: "Ana Paula Ribeiro"
     fill_in "phone", with: "1198877"
     click_button "Confirmar 09:45"
@@ -417,7 +442,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     expect(page).to have_css("[data-field='phone'] .text-danger")
     expect(page).to have_field("name", with: "Ana Paula Ribeiro")
     expect(page).to have_field("phone", with: "(11) 9887-7")
-    expect(page).to have_css("[data-slot][data-time='09:45'][aria-pressed='true']")
+    expect(page).to have_css("[data-slot][data-time='09:45'][aria-pressed='true']", visible: :all)
   end
 
   it "loses the race, strikes the taken slot, keeps the data and marks the nearest free" do
@@ -430,6 +455,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
 
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: "2026-09-08")}"
     find("[data-slot][data-time='09:45']").click
+    click_button "Continuar"
     fill_in "name", with: "Ana Paula Ribeiro"
     fill_in "phone", with: "11988771234"
     create(:appointment, tenant: tenant, professional: professional, service: service, starts_at: Time.zone.local(2026, 9, 8, 9, 45))
@@ -473,6 +499,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     click_on "Corte feminino"
     find("[data-day='2026-09-09']").click
     find("[data-slot][data-starts-at^='2026-09-09'][data-time='10:30']").click
+    click_button "Continuar"
     click_on "Continuar com o Google"
     fill_in "phone", with: "11988771234"
     click_on "Continuar"
@@ -496,6 +523,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     ActsAsTenant.with_tenant(tenant) { Client.link_google!(uid: "g-1", email: "ana@gmail.com", name: "Ana Paula Ribeiro", phone: "11988771234") }
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service)}"
     find("[data-slot][data-time='10:30']").click
+    click_button "Continuar"
 
     click_on "Continuar com o Google"
 
@@ -533,6 +561,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: "2026-09-08")}"
     find("[data-slot][data-time='09:45']").click
+    click_button "Continuar"
     fill_in "name", with: "Ana Paula Ribeiro"
     fill_in "phone", with: "11988771234"
 
@@ -555,6 +584,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
       emulate_color_scheme(scheme)
       visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: "2026-09-08")}"
       find("[data-slot][data-time='09:00']").click
+      click_button "Continuar"
       fill_in "name", with: "Ana Paula Ribeiro"
       fill_in "phone", with: "11988771234"
 
@@ -598,6 +628,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
       emulate_color_scheme(scheme)
       visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: "2026-09-08")}"
       find("[data-slot][data-time='09:45']").click
+      click_button "Continuar"
       fill_in "name", with: "Ana"
       fill_in "phone", with: "11988771234"
       create(:appointment, tenant: tenant, professional: professional, service: service, starts_at: Time.zone.local(2026, 9, 8, 9, 45))
@@ -618,6 +649,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
 
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: "2026-09-08")}"
     find("[data-slot][data-time='09:00']").click
+    click_button "Continuar"
     fill_in "name", with: "Ana"
     fill_in "phone", with: "11988771234"
     create(:appointment, tenant: tenant, professional: professional, service: service, starts_at: Time.zone.local(2026, 9, 8, 9, 0))
@@ -727,6 +759,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
 
     find("[data-slot]", match: :first).click
+    click_button "Continuar"
 
     expect(computed("[data-google-button]", "height")).to eq("48px")
     expect(computed("[data-google-button]", "borderRadius")).to eq("12px")
@@ -734,7 +767,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     expect(computed("[data-google-button]", "fontWeight")).to eq("800")
     expect(computed_hex("input[name='name']", "backgroundColor")).to eq("#FFFFFF")
     expect(computed_hex("input[name='phone']", "backgroundColor")).to eq("#FFFFFF")
-    expect(computed("[data-confirm-bar]", "height")).to eq("50px")
+    expect(computed("[data-booking-step='data'] [data-confirm-bar]", "height")).to eq("50px")
   end
 
   it "keeps what the client types readable over a dark establishment background" do
@@ -759,6 +792,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "11:00")
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
     find("[data-slot]", match: :first).click
+    click_button "Continuar"
 
     fill_in "phone", with: "11988771234"
 
