@@ -189,7 +189,7 @@ class Components::Client::Bookings::Panel < Components::Base
   end
 
   def render_schedule_screen
-    section(class: SCREEN_CLASS, hidden: start_step != :schedule, data: { booking_step: "schedule", booking_steps_target: "schedule" }) do
+    main(class: SCREEN_CLASS, hidden: start_step != :schedule, data: { booking_step: "schedule", booking_steps_target: "schedule" }) do
       div(class: MAIN_CLASS) do
         h1(class: TITLE_CLASS) { SCHEDULE_TITLE }
         render_service_card
@@ -205,7 +205,7 @@ class Components::Client::Bookings::Panel < Components::Base
   end
 
   def render_mobile_data_screen
-    section(class: SCREEN_CLASS, hidden: start_step != :data, data: { booking_step: "data", booking_steps_target: "data" }) do
+    main(class: SCREEN_CLASS, hidden: start_step != :data, data: { booking_step: "data", booking_steps_target: "data" }) do
       div(class: MAIN_CLASS) do
         div(class: DATA_HEADER_CLASS) do
           h1(class: TITLE_CLASS) { DATA_STEP }
