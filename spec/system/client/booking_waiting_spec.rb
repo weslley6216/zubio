@@ -42,10 +42,11 @@ RSpec.describe "Client booking submit lock", type: :system, js: true do
   it "locks on Enter submit too" do
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: day.iso8601)}"
     find("[data-slot]", match: :first).click
+    click_button "Continuar"
     fill_in "name", with: "Ana Paula Ribeiro"
     fill_in "phone", with: "11988771234"
 
-    state = submit_lock_state("[data-confirm-bar]", 'document.querySelector("form").requestSubmit();')
+    state = submit_lock_state("[data-booking-step='data'] [data-confirm-bar]", 'document.querySelector("form").requestSubmit();')
 
     expect(state["disabled"]).to be(true)
     expect(state["label"]).to eq("Confirmando…")
@@ -76,7 +77,7 @@ RSpec.describe "Client booking submit lock", type: :system, js: true do
   it "does not restore on a normal load" do
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: day.iso8601)}"
 
-    expect(page).to have_css("[data-confirm-bar][disabled]", exact_text: "Confirmar")
+    expect(page).to have_css("[data-confirm-bar][disabled]", exact_text: "Continuar")
   end
 end
 

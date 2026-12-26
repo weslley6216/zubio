@@ -73,7 +73,7 @@ RSpec.describe "Public booking day and time selection", type: :request do
     expect(document.at_css("[data-price]").text).to eq("R$ 60")
     expect(response.body).to include("45 min")
     expect(document.at_css("[data-summary-prompt]").text).to eq("Escolha um horário")
-    expect(document.at_css("[data-summary]")).to have_attribute("hidden")
+    expect(document.at_css("[data-summary-meta]")).to have_attribute("hidden")
     expect(document.at_css("[data-day='2026-09-08'] span:last-child").text).to eq("08")
   end
 
@@ -258,7 +258,7 @@ RSpec.describe "Public booking day and time selection", type: :request do
 
     get new_client_service_booking_path(service, day: tuesday.iso8601)
 
-    button = Nokogiri::HTML5(response.body).css("button").find { |candidate| candidate.text.strip == Components::Client::Bookings::Panel::CONFIRM_LABEL }
+    button = Nokogiri::HTML5(response.body).css("button").find { |candidate| candidate.text.strip == Components::Client::Bookings::Panel::CONTINUE_LABEL }
     expect(button).to be_present
     expect(button.key?("disabled")).to be(true)
   end
@@ -492,7 +492,7 @@ RSpec.describe "Public booking day and time selection", type: :request do
 
     document = Nokogiri::HTML5(response.body)
     expect(response.body).to include(Components::Client::Bookings::Panel::DATA_STEP)
-    expect(document.at_css("[data-slot-selector-target='dataStep']")).to have_attribute("hidden")
+    expect(document.at_css("[data-booking-step='data']")).to have_attribute("hidden")
     expect(document.at_css("[data-google-button]")).not_to be_nil
     expect(response.body).to include("ou sem conta")
     expect(document.at_css("input[name='phone']")["inputmode"]).to eq("tel")
@@ -529,7 +529,7 @@ RSpec.describe "Public booking day and time selection", type: :request do
   end
 
   describe "GET new with a chosen time" do
-    it "preselects a free chosen time and opens the data step" do
+    it "preselects a free chosen time and starts on the schedule screen" do
       travel_to Time.zone.local(2026, 9, 8, 7, 0)
       professional = create(:professional, tenant: tenant)
       service = create(:service, tenant: tenant, duration_minutes: 45)
@@ -542,7 +542,8 @@ RSpec.describe "Public booking day and time selection", type: :request do
       document = Nokogiri::HTML5(response.body)
       expect(document.at_css("[data-slot][data-time='09:45']")["aria-pressed"]).to eq("true")
       expect(document.at_css("input[name='starts_at']")["value"]).to eq(starts_at.iso8601)
-      expect(document.at_css("[data-slot-selector-target='dataStep']")).not_to have_attribute("hidden")
+      expect(document.at_css("[data-booking-step='schedule']")).not_to have_attribute("hidden")
+      expect(document.at_css("[data-booking-step='data']")).to have_attribute("hidden")
       expect(document.at_css("[data-slot-taken-notice]")).to have_attribute("hidden")
     end
 
@@ -577,7 +578,7 @@ RSpec.describe "Public booking day and time selection", type: :request do
       document = Nokogiri::HTML5(response.body)
       expect(document.at_css("[data-slot][aria-pressed='true']")).to be_nil
       expect(document.at_css("[data-slot-taken-notice]")).to have_attribute("hidden")
-      expect(document.at_css("[data-slot-selector-target='dataStep']")).to have_attribute("hidden")
+      expect(document.at_css("[data-booking-step='data']")).to have_attribute("hidden")
     end
 
     it "answers not found for another establishment's service even with a chosen time" do

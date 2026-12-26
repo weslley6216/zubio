@@ -9,6 +9,7 @@ RSpec.describe "Client booking receipt on reload", type: :system, js: true do
     create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "11:00")
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
     find("[data-slot][data-time='10:00']").click
+    click_button "Continuar"
     fill_in "name", with: "Ana Paula Ribeiro"
     fill_in "phone", with: "11988771234"
     click_button "Confirmar 10:00"
@@ -28,6 +29,7 @@ RSpec.describe "Client booking receipt on reload", type: :system, js: true do
     create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "11:00")
     visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
     find("[data-slot][data-time='10:00']").click
+    click_button "Continuar"
     fill_in "phone", with: "11988771234"
     click_button "Confirmar 10:00"
     find("[data-confirm-bar]")
