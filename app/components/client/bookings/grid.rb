@@ -59,7 +59,7 @@ class Components::Client::Bookings::Grid < Components::Base
 
   def render_tabs
     open_key = day_periods.open_key(@selected_slot)
-    div(class: TABS_CLASS, data: { period_tabs: true }) do
+    nav(class: TABS_CLASS, data: { period_tabs: true }) do
       day_periods.periods.each { |period| render_tab(period, active: period.key == open_key) }
     end
   end

@@ -30,7 +30,7 @@ class Views::Client::Bookings::New < Views::Base
 
   def view_template
     render Views::Layouts::Application.new(title: @tenant.name, branding: @branding, theme_bg: true) do
-      div(class: PAGE_CLASS, data: { page: true }) do
+      div(class: PAGE_CLASS, data: { page: true, controller: "booking-steps", booking_steps_start_value: start_step }) do
         render_header
         render Components::Client::Bookings::Panel.new(
           service: @service, published: @published,
@@ -44,9 +44,13 @@ class Views::Client::Bookings::New < Views::Base
 
   private
 
+  def start_step
+    @published && !@signed_in && (@name_errors.any? || @phone_errors.any?) ? "data" : "schedule"
+  end
+
   def render_header
     header(class: HEADER_CLASS) do
-      a(href: establishment_path, class: BACK_CLASS, aria_label: BACK_LABEL) { render_back_icon }
+      a(href: establishment_path, class: BACK_CLASS, aria_label: BACK_LABEL, data: { action: "booking-steps#back" }) { render_back_icon }
       h1(class: NAME_CLASS) { @tenant.name }
     end
   end
