@@ -334,6 +334,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     click_on "Tarde · 3"
 
     expect(page).to have_css("[data-period][data-period-key='afternoon']", visible: :visible)
+    expect(page).to have_css("[data-period-tab][aria-pressed='true']", exact_text: "Tarde · 3", count: 1)
     expect(page).to have_css("[data-period][data-period-key='morning']", visible: :hidden)
   end
 

@@ -30,6 +30,7 @@ export default class extends Controller {
   }
 
   #paint(tab, active) {
+    tab.setAttribute("aria-pressed", String(active))
     tab.classList.remove(...(active ? this.restingClasses : this.activeClasses))
     tab.classList.add(...(active ? this.activeClasses : this.restingClasses))
   }

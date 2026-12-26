@@ -65,7 +65,7 @@ class Components::Client::Bookings::Grid < Components::Base
   end
 
   def render_tab(period, active:)
-    button(type: "button", class: [ TAB_BASE_CLASS, active ? TAB_ACTIVE_CLASS : TAB_RESTING_CLASS ],
+    button(type: "button", aria_pressed: active.to_s, class: [ TAB_BASE_CLASS, active ? TAB_ACTIVE_CLASS : TAB_RESTING_CLASS ],
       data: { period_tab: true, period_key: period.key, period_tabs_target: "tab", action: "period-tabs#select" }) { "#{period.label} · #{period.count}" }
   end
 
