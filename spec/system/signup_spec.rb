@@ -52,6 +52,28 @@ RSpec.describe "Signup", type: :system, js: true do
     expect(page).to have_button("Enviar o link de acesso")
   end
 
+  it "gives the sign-in entrance a touch target of at least 44px" do
+    visit new_signup_url(host: Tenant::PLATFORM_HOST)
+
+    edges_hit = find_link("Entrar").evaluate_script(<<~JS)
+      (() => {
+        const box = this.getBoundingClientRect();
+        const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        return [-21, 21].map((offset) => document.elementFromPoint(middle.x, middle.y + offset) === this);
+      })()
+    JS
+
+    expect(edges_hit).to eq([ true, true ])
+  end
+
+  it "gives the password field a touch target of at least 44px" do
+    visit new_signup_url(host: Tenant::PLATFORM_HOST)
+
+    height = find_field("Senha").evaluate_script("this.getBoundingClientRect().height")
+
+    expect(height).to be >= 44
+  end
+
   it "keeps the show-password toggle legible on a light phone" do
     emulate_color_scheme("light")
     visit new_signup_url(host: Tenant::PLATFORM_HOST)

@@ -5,7 +5,7 @@ class Views::Signups::New < Views::Base
   ENTER_LEAD = "Já tem conta? ".freeze
   ENTER_LABEL = "Entrar".freeze
   ENTER_CLASS = "text-center text-[13px] leading-[normal] text-ink-muted".freeze
-  ENTER_LINK_CLASS = Components::Owner::AuthFrame::FOOTER_LINK_CLASS
+  ENTER_LINK_CLASS = "#{Components::Owner::AuthFrame::FOOTER_LINK_CLASS} relative after:absolute after:-inset-x-2 after:-inset-y-3.5".freeze
 
   def initialize(user:, branding:)
     @user = user
