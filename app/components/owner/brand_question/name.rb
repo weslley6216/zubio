@@ -49,7 +49,7 @@ class Components::Owner::BrandQuestion::Name < Components::Base
   end
 
   def render_brand_name_error
-    p(id: "tenant_name-error", class: "mt-1 text-sm text-danger", hidden: true, role: "alert",
+    p(id: "tenant_name-error", class: Components::Form::Errors::LINE_CLASS, hidden: true, role: "alert",
       data: { onboarding_target: "brandNameError" }) { Tenant::NAME_REQUIRED_MESSAGE }
   end
 
