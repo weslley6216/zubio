@@ -1,7 +1,10 @@
 class Views::Signups::New < Views::Base
-  include Components::Form::Styles
+  include Components::Owner::AuthStyles
 
-  TOGGLE_CLASS = "mt-1 text-xs font-medium text-zubio-ink".freeze
+  SUBTITLE = "Depois você escolhe as cores, o nome e os serviços da sua página.".freeze
+  ENTER_LEAD = "Já tem conta? ".freeze
+  ENTER_LABEL = "Entrar".freeze
+  ENTER_LINK_CLASS = "font-bold text-ink".freeze
 
   def initialize(user:, branding:)
     @user = user
@@ -9,57 +12,45 @@ class Views::Signups::New < Views::Base
   end
 
   def view_template
-    render Views::Layouts::Application.new(title: "Criar conta · Zubio", branding: @branding) do
-      div(class: "flex min-h-dvh flex-col") do
-        render Components::Platform::Header.new
-        div(class: "flex-grow") do
-          render Components::Panel.new(title: "Criar sua conta") do
-            form_with(url: signup_path, method: :post, class: "space-y-4", data: {
-              turbo: false, controller: "submit-lock", submit_lock_label_value: "Criando sua página…",
-              action: SUBMIT_LOCK_ACTIONS
-            }) do |form|
-              render_owner_name_field(form)
-              render_email_field(form)
-              render_password_field(form)
-              form.submit "Criar conta", class: SUBMIT, data: { submit_lock_target: "button" }
-            end
+    render Views::Layouts::Application.new(title: "Criar conta · Zubio", branding: @branding, flash_in_content: true) do
+      render Components::Owner::AuthFrame.new(tenant: nil, branding: @branding, title: "Criar sua conta", subtitle: SUBTITLE, platform: true, emblem: :none) do
+        div(class: CARD_CLASS, data: { surface: true }) do
+          form_with(url: signup_path, method: :post, class: "contents", data: {
+            turbo: false, controller: "submit-lock", submit_lock_label_value: "Criando sua página…",
+            action: SUBMIT_LOCK_ACTIONS
+          }) do |form|
+            render_name_field(form)
+            render_email_field(form)
+            render Components::Owner::PasswordField.new(
+              label: "Senha", name: "user[password]", minlength: User::MINIMUM_PASSWORD_LENGTH,
+              hint: "Mínimo de #{User::MINIMUM_PASSWORD_LENGTH} caracteres", errors: @user.errors[:password]
+            )
+            form.button "Criar conta", class: SUBMIT_CLASS, data: { submit_lock_target: "button" }
           end
         end
-        render Components::Platform::Footer.new
+        p(class: HINT_CLASS) do
+          plain ENTER_LEAD
+          a(href: new_login_link_path, class: ENTER_LINK_CLASS) { ENTER_LABEL }
+        end
       end
     end
   end
 
   private
 
-  def render_owner_name_field(form)
-    div do
-      form.label :user_name, "Seu nome", class: LABEL
-      form.text_field :user_name, name: "user[name]", value: @user.name, required: true, class: CONTROL
+  def render_name_field(form)
+    div(class: FIELD_CLASS) do
+      form.label :user_name, "Seu nome", class: LABEL_CLASS
+      form.text_field :user_name, name: "user[name]", value: @user.name, required: true, class: EMAIL_CONTROL_CLASS
       render Components::Form::Errors.new(messages: @user.errors[:name])
     end
   end
 
   def render_email_field(form)
-    div do
-      form.label :user_email, "E-mail", class: LABEL
-      form.email_field :user_email, name: "user[email]", value: @user.email, required: true, class: [ CONTROL, "autofill-surface" ]
+    div(class: FIELD_CLASS) do
+      form.label :user_email, "E-mail", class: LABEL_CLASS
+      form.email_field :user_email, name: "user[email]", value: @user.email, required: true, class: [ EMAIL_CONTROL_CLASS, "autofill-surface" ]
       render Components::Form::Errors.new(messages: @user.errors[:email])
-    end
-  end
-
-  def render_password_field(form)
-    div(data: { controller: "password-visibility" }) do
-      form.label :user_password, "Senha", class: LABEL
-      form.password_field :user_password, name: "user[password]", required: true,
-        minlength: User::MINIMUM_PASSWORD_LENGTH, class: CONTROL,
-        data: { "password-visibility-target": "input" }
-      p(class: HINT) { "Mínimo de #{User::MINIMUM_PASSWORD_LENGTH} caracteres" }
-      button(type: "button", class: TOGGLE_CLASS, data: { action: "password-visibility#toggle" }) do
-        span(data: { "password-visibility-target": "hidden" }) { "Mostrar senha" }
-        span(data: { "password-visibility-target": "shown" }, hidden: true) { "Ocultar senha" }
-      end
-      render Components::Form::Errors.new(messages: @user.errors[:password])
     end
   end
 end

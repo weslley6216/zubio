@@ -13,7 +13,7 @@ RSpec.describe "Signup", type: :system, js: true do
     visit new_signup_url(host: Tenant::PLATFORM_HOST)
     fill_in "Senha", with: "s3cr3t123"
 
-    click_on "Mostrar senha"
+    click_on "Mostrar"
 
     expect(find_field("Senha")[:type]).to eq("text")
   end
@@ -39,7 +39,7 @@ RSpec.describe "Signup", type: :system, js: true do
     emulate_color_scheme("light")
     visit new_signup_url(host: Tenant::PLATFORM_HOST)
 
-    expect(contrast_against("button[data-action='password-visibility#toggle']", "[data-panel]"))
+    expect(contrast_against("button[data-action='password-visibility#toggle']", "[data-surface]"))
       .to be >= Branding::ColorScale::MIN_CONTRAST
   end
 
@@ -47,7 +47,7 @@ RSpec.describe "Signup", type: :system, js: true do
     emulate_color_scheme("dark")
     visit new_signup_url(host: Tenant::PLATFORM_HOST)
 
-    expect(contrast_against("button[data-action='password-visibility#toggle']", "[data-panel]"))
+    expect(contrast_against("button[data-action='password-visibility#toggle']", "[data-surface]"))
       .to be >= Branding::ColorScale::MIN_CONTRAST
   end
 end
