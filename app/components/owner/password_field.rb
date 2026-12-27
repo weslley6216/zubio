@@ -7,8 +7,9 @@ class Components::Owner::PasswordField < Components::Base
   TOGGLE_LABEL_CLASS = "flex items-center px-2.5".freeze
   HINT_CLASS = "text-[12px] leading-[normal] text-ink-muted".freeze
 
-  def initialize(label:, minlength: nil, hint: nil, errors: [])
+  def initialize(label:, name: "password", minlength: nil, hint: nil, errors: [])
     @label = label
+    @name = name
     @minlength = minlength
     @hint = hint
     @errors = errors
@@ -18,7 +19,7 @@ class Components::Owner::PasswordField < Components::Base
     div(class: FIELD_CLASS) do
       label(for: "password", class: LABEL_CLASS) { @label }
       div(class: BOX_CLASS, data: { controller: "password-visibility" }) do
-        input(type: "password", name: "password", id: "password", required: true, minlength: @minlength,
+        input(type: "password", name: @name, id: "password", required: true, minlength: @minlength,
           class: CONTROL_CLASS, data: { "password-visibility-target": "input" })
         button(type: "button", class: TOGGLE_CLASS, hidden: true,
           data: { "password-visibility-target": "toggle", action: "password-visibility#toggle" }) do
