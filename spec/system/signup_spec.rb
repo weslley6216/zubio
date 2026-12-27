@@ -67,4 +67,15 @@ RSpec.describe "Signup", type: :system, js: true do
     expect(contrast_against("button[data-action='password-visibility#toggle']", "[data-surface]"))
       .to be >= Branding::ColorScale::MIN_CONTRAST
   end
+
+  it "stretches the platform bar across a desktop screen, lined up with the platform header" do
+    emulate_desktop_screen
+
+    visit new_signup_url(host: Tenant::PLATFORM_HOST)
+
+    expect(page).to have_button("Criar conta")
+    expect(find("header").evaluate_script("this.getBoundingClientRect().width")).to eq(1280)
+    expect(find("header span", text: "Zubio").evaluate_script("this.parentElement.firstElementChild.getBoundingClientRect().left")).to eq(88)
+    expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
+  end
 end
