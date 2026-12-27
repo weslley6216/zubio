@@ -454,4 +454,54 @@ RSpec.describe "Onboarding weekday chips and lunch break", type: :system, js: tr
 
     expect(hits).to eq([ true, true ])
   end
+
+  it "focuses and marks the break it refused, then clears the mark on edit" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Continuar"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
+    click_on "Adicionar à lista"
+    click_on "Continuar com 1 serviço"
+    click_on "Seg a Sex"
+    find("label:has([data-onboarding-target='breakToggle'])").click
+    fill_in "working_hours_break_starts_at", with: "14:00"
+    fill_in "working_hours_break_ends_at", with: "12:00"
+    click_on "Publicar minha página"
+    find("#working_hours_break_starts_at:focus[aria-invalid='true'][aria-describedby='working_hours_break_inverted_error']")
+
+    fill_in "working_hours_break_ends_at", with: "15:00"
+
+    expect(page).to have_css("#working_hours_break_ends_at:not([aria-invalid])")
+    expect(page).to have_css("#working_hours_break_starts_at:not([aria-invalid])")
+  end
+
+  it "focuses the opening time when the server refuses the working range" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Continuar"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
+    click_on "Adicionar à lista"
+    click_on "Continuar com 1 serviço"
+    click_on "Seg a Sex"
+    fill_in "working_hours_opens_at", with: "18:00"
+    fill_in "working_hours_closes_at", with: "09:00"
+
+    click_on "Publicar minha página"
+
+    expect(page).to have_css("#working_hours_opens_at:focus[aria-invalid='true'][aria-describedby='working_hours_range_error']")
+    expect(page).to have_css("#working_hours_range_error")
+    expect(page).to fit_the_phone_width
+  end
 end

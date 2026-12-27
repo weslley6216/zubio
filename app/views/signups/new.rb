@@ -44,7 +44,7 @@ class Views::Signups::New < Views::Base
       form.label :user_name, "Seu nome", class: LABEL_CLASS
       form.text_field :user_name, name: "user[name]", value: @user.name, required: true, class: EMAIL_CONTROL_CLASS,
         aria: { invalid: ("true" if @user.errors[:name].any?), describedby: ("user_name_error" if @user.errors[:name].any?) }
-      render Components::Form::Errors.new(messages: @user.errors[:name], id: "user_name_error")
+      render Components::Form::Errors.new(messages: @user.errors[:name], id: "user_name_error", stacked: true)
     end
   end
 
@@ -53,7 +53,7 @@ class Views::Signups::New < Views::Base
       form.label :user_email, "E-mail", class: LABEL_CLASS
       form.email_field :user_email, name: "user[email]", value: @user.email, required: true, class: [ EMAIL_CONTROL_CLASS, "autofill-surface" ],
         aria: { invalid: ("true" if @user.errors[:email].any?), describedby: ("user_email_error" if @user.errors[:email].any?) }
-      render Components::Form::Errors.new(messages: @user.errors[:email], id: "user_email_error")
+      render Components::Form::Errors.new(messages: @user.errors[:email], id: "user_email_error", stacked: true)
     end
   end
 end

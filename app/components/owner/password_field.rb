@@ -29,7 +29,7 @@ class Components::Owner::PasswordField < Components::Base
         end
       end
       p(class: HINT_CLASS) { @hint } if @hint
-      render Components::Form::Errors.new(messages: @errors, id: "password_error") if @errors.any?
+      render Components::Form::Errors.new(messages: @errors, id: "password_error", stacked: true) if @errors.any?
     end
   end
 end

@@ -155,4 +155,24 @@ RSpec.describe Components::Owner::Service::Fields, type: :component do
     expect(html).not_to include(described_class::SHOW_PRICE_LABEL)
     expect(html).not_to include(%(name="service[show_price]"))
   end
+
+  it "points a refused description at its own error" do
+    service = ActsAsTenant.with_tenant(Tenant.new) { Service.new(description: "a" * (Service::DESCRIPTION_MAX_LENGTH + 1)).tap(&:valid?) }
+
+    document = Nokogiri::HTML5.fragment(described_class.new(service: service).call)
+
+    field = document.at_css("#service_description")
+    expect(field["aria-invalid"]).to eq("true")
+    expect(document.at_css("##{field["aria-describedby"]}").text).to eq(Service::DESCRIPTION_TOO_LONG_MESSAGE)
+  end
+
+  it "never repeats an id when the onboarding variant carries refused fields" do
+    service = ActsAsTenant.with_tenant(Tenant.new) { Service.new.tap(&:valid?) }
+
+    document = Nokogiri::HTML5.fragment(described_class.new(service: service, onboarding: true).call)
+
+    ids = document.css("[id]").map { |element| element["id"] }
+    expect(ids).to include("service_name", "service_name_error")
+    expect(ids).to eq(ids.uniq)
+  end
 end

@@ -30,7 +30,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   DIVIDER_CLASS = "hidden h-7 w-px flex-none bg-line min-[1080px]:block".freeze
   CLOSED_DAY_CLASS = "hidden text-[14px] font-semibold leading-[normal] text-ink-subtle lg:block lg:group-has-checked:hidden".freeze
   ROW_CLASS = "flex min-w-0 items-center gap-2 lg:gap-2.5".freeze
-  FIELD_CLASS = "min-h-[46px] min-w-0 grow rounded-lg bg-surface px-3 text-base leading-[normal] font-bold tabular-nums text-ink [&::-webkit-calendar-picker-indicator]:hidden lg:w-[122px] lg:flex-none lg:grow-0 lg:text-center lg:[&::-webkit-datetime-edit]:mx-auto lg:[&::-webkit-datetime-edit]:flex-none border border-line-strong aria-invalid:border-2 aria-invalid:border-danger".freeze
+  FIELD_CLASS = "min-h-[46px] min-w-0 grow rounded-lg bg-surface px-3 text-base leading-[normal] font-bold tabular-nums text-ink [&::-webkit-calendar-picker-indicator]:hidden lg:w-[122px] lg:flex-none lg:grow-0 lg:text-center lg:[&::-webkit-datetime-edit]:mx-auto lg:[&::-webkit-datetime-edit]:flex-none border border-line-strong #{Components::Form::Styles::REFUSED}".freeze
   JOINER_CLASS = "text-[13px] leading-[normal] text-ink-muted".freeze
   SPACER_CLASS = "w-11 flex-none lg:hidden".freeze
   BREAK_CLASS = "grid min-w-0 gap-1.5 lg:[&:not(.hidden)]:flex lg:items-center lg:gap-2.5".freeze

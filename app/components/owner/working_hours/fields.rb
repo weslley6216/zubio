@@ -29,7 +29,8 @@ class Components::Owner::WorkingHours::Fields < Components::Base
   RANGE_LABEL_CLASS = "#{SECTION_LABEL} leading-[normal] text-ink-subtle".freeze
   RANGE_ROW_CLASS = "flex items-center gap-2.5".freeze
   RANGE_JOINER_CLASS = "text-[14px] leading-[normal] text-ink".freeze
-  RANGE_FIELD_CLASS = "min-h-12 min-w-0 flex-1 justify-center rounded-[10px] border border-line-strong bg-surface text-center text-base font-bold".freeze
+  RANGE_ERROR_ID = "working_hours_range_error".freeze
+  RANGE_FIELD_CLASS = "min-h-12 min-w-0 flex-1 justify-center rounded-[10px] border border-line-strong bg-surface text-center text-base font-bold #{REFUSED}".freeze
 
   DIVIDER_CLASS = "h-px bg-line".freeze
   BREAK_TEXT_CLASS = "flex-1 text-[15px] leading-[normal] font-bold text-ink".freeze
@@ -74,8 +75,8 @@ class Components::Owner::WorkingHours::Fields < Components::Base
   def render_schedule_card
     div(class: RANGE_CARD_CLASS, data: { schedule_card: true, action: "input->onboarding#hideBreakErrors" }) do
       span(class: RANGE_LABEL_CLASS) { RANGE_LABEL }
-      render_time_range([ :opens_at, OPENS_LABEL ], [ :closes_at, CLOSES_LABEL ], action: "input->onboarding#hideRangeError")
-      render_range_error(errors_for(:opens_at) + errors_for(:closes_at))
+      render_time_range([ :opens_at, OPENS_LABEL ], [ :closes_at, CLOSES_LABEL ], error_id: (RANGE_ERROR_ID if range_errors.any?), action: "input->onboarding#hideRangeError")
+      render_range_error
       div(class: DIVIDER_CLASS)
       render_break
     end
@@ -87,32 +88,45 @@ class Components::Owner::WorkingHours::Fields < Components::Base
       render Components::Toggle.new(size: :large, data: { action: "change->onboarding#toggleBreak", onboarding_target: "breakToggle" })
     end
     div(class: BREAK_FIELDS_CLASS, data: { onboarding_target: "break" }, hidden: value_for(:break_starts_at).blank?) do
-      render_time_range([ :break_starts_at, BREAK_STARTS_LABEL ], [ :break_ends_at, BREAK_ENDS_LABEL ])
+      render_time_range([ :break_starts_at, BREAK_STARTS_LABEL ], [ :break_ends_at, BREAK_ENDS_LABEL ], error_id: break_error_id)
       span(class: BREAK_LEGEND_CLASS) { BREAK_LEGEND }
     end
     render_error("breakInvertedError", :break_ends_at, Onboarding::Schedule::BREAK_INVERTED_MESSAGE)
     render_error("breakBoundsError", :break_ends_at, Onboarding::Schedule::BREAK_OUT_OF_BOUNDS_MESSAGE)
   end
 
-  def render_range_error(messages)
-    div(hidden: messages.empty?, data: { onboarding_target: "rangeError" }) { render Components::Form::Errors.new(messages: messages) }
+  def render_range_error
+    div(hidden: range_errors.empty?, data: { onboarding_target: "rangeError" }) do
+      render Components::Form::Errors.new(messages: range_errors, id: RANGE_ERROR_ID, stacked: true)
+    end
   end
 
-  def render_time_range(starting, ending, action: nil)
+  def range_errors = errors_for(:opens_at) + errors_for(:closes_at)
+
+  def break_error_id
+    return error_id("breakInvertedError") if errors_for(:break_ends_at).include?(Onboarding::Schedule::BREAK_INVERTED_MESSAGE)
+
+    error_id("breakBoundsError") if errors_for(:break_ends_at).include?(Onboarding::Schedule::BREAK_OUT_OF_BOUNDS_MESSAGE)
+  end
+
+  def error_id(target) = "working_hours_#{target.underscore}"
+
+  def render_time_range(starting, ending, error_id: nil, action: nil)
     div(class: RANGE_ROW_CLASS, data: { action: action }) do
-      render_time_field(*starting)
+      render_time_field(*starting, error_id)
       span(class: RANGE_JOINER_CLASS) { RANGE_JOINER }
-      render_time_field(*ending)
+      render_time_field(*ending, error_id)
     end
   end
 
   def render_error(target, attribute, message)
-    p(class: ERROR_CLASS, hidden: errors_for(attribute).exclude?(message), role: "alert", data: { onboarding_target: target }) { message }
+    p(id: error_id(target), class: ERROR_CLASS, hidden: errors_for(attribute).exclude?(message), role: "alert", data: { onboarding_target: target }) { message }
   end
 
-  def render_time_field(name, label_text)
+  def render_time_field(name, label_text, error_id)
     input(type: "time", id: "working_hours_#{name}", aria_label: label_text, name: "working_hours[#{name}]",
-      step: WorkingHour::MINUTE_STEP * 60, value: value_for(name), class: RANGE_FIELD_CLASS)
+      step: WorkingHour::MINUTE_STEP * 60, value: value_for(name),
+      aria_invalid: ("true" if error_id), aria_describedby: error_id, class: RANGE_FIELD_CLASS)
   end
 
   def marked?(weekday) = @schedule ? @schedule.marked?(weekday) : false

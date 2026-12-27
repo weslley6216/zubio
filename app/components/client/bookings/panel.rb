@@ -70,7 +70,7 @@ class Components::Client::Bookings::Panel < Components::Base
   EMBEDDED_FIELDS_CLASS = "grid grid-cols-2 gap-2.5".freeze
   FIELD_WRAPPER_CLASS = "flex min-w-0 flex-col gap-1.5".freeze
   FIELD_LABEL_CLASS = "text-[12px] font-bold text-(--theme-on-card-muted)".freeze
-  FIELD_CLASS = "min-h-[48px] w-full rounded-[10px] border border-(--theme-field-line) bg-white px-3.5 text-base font-medium text-(--theme-on-card) placeholder:text-(--theme-on-card-muted) focus:outline-none focus:ring-2 focus:ring-(--theme-focus) aria-invalid:border-2 aria-invalid:border-(--theme-danger-on-card) aria-invalid:focus:ring-[3px] aria-invalid:focus:ring-(--theme-danger-on-card)/20".freeze
+  FIELD_CLASS = "min-h-[48px] w-full rounded-[10px] border border-(--theme-field-line) bg-white px-3.5 text-base font-medium text-(--theme-on-card) placeholder:text-(--theme-on-card-muted) focus:outline-none focus:ring-2 focus:ring-(--theme-focus) #{Components::Form::Styles::REFUSED_ON_CARD}".freeze
 
   def initialize(service:, published:, days: [], reasons: {}, selected_day: nil, slots: [], taken_slots: [], reason: nil,
     selected_slot: nil, slot_taken: false, client_name: nil, client_phone: nil, name_errors: [], phone_errors: [], signed_in: false, embedded: false)
@@ -375,10 +375,10 @@ class Components::Client::Bookings::Panel < Components::Base
   def render_field(name:, caption:, placeholder:, value:, errors:, inputmode: nil, field_class: FIELD_CLASS, data: {})
     error_id = "#{name}_error"
     div(class: FIELD_WRAPPER_CLASS, data: { field: name }) do
-      label(class: FIELD_LABEL_CLASS) { caption }
+      label(for: name, class: FIELD_LABEL_CLASS) { caption }
       input(type: "text", id: name, name: name, value: value, placeholder: placeholder, inputmode: inputmode,
         aria_invalid: ("true" if errors.any?), aria_describedby: (error_id if errors.any?), class: field_class, data: data)
-      render Components::Form::Errors.new(messages: errors, id: error_id, tone: :on_card)
+      render Components::Form::Errors.new(messages: errors, id: error_id, tone: :on_card, stacked: true)
     end
   end
 

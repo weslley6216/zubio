@@ -14,7 +14,7 @@ class Components::Owner::Service::Fields < Components::Base
   ONBOARDING_LABEL = "block mb-1.5 text-[12px] leading-[normal] font-bold text-ink-muted".freeze
   ONBOARDING_DURATION_LABEL = "Duração".freeze
   ONBOARDING_PRICE_LABEL = "Preço".freeze
-  ONBOARDING_CONTROL = "h-12 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-base font-bold text-ink placeholder:font-normal placeholder:text-ink-subtle aria-invalid:border-2 aria-invalid:border-danger".freeze
+  ONBOARDING_CONTROL = "h-12 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-base font-bold text-ink placeholder:font-normal placeholder:text-ink-subtle #{REFUSED}".freeze
   ONBOARDING_FIELD_BOX = "flex min-h-12 items-center rounded-[10px] border border-line-strong bg-surface px-3.5 text-base font-bold text-ink".freeze
   ONBOARDING_BOX_INPUT = "min-w-0 flex-1 bg-transparent focus:outline-none".freeze
   ONBOARDING_AFFIX = "text-[16px] leading-[normal] font-semibold text-ink-muted".freeze
@@ -66,9 +66,9 @@ class Components::Owner::Service::Fields < Components::Base
   end
 
   def render_description_field
-    render_field(:description, DESCRIPTION_LABEL) do |id|
-      textarea(id: id, name: field_name(:description), rows: DESCRIPTION_ROWS,
-        maxlength: ::Service::DESCRIPTION_MAX_LENGTH, class: TEXTAREA) { @service.description }
+    render_field(:description, DESCRIPTION_LABEL) do |id, described_by, invalid|
+      textarea(id: id, name: field_name(:description), rows: DESCRIPTION_ROWS, maxlength: ::Service::DESCRIPTION_MAX_LENGTH,
+        aria_invalid: ("true" if invalid), **described_by_attrs(described_by), class: TEXTAREA) { @service.description }
     end
   end
 
@@ -152,7 +152,7 @@ class Components::Owner::Service::Fields < Components::Base
   def render_field(attribute, label_text, hint: nil, hint_id: nil, error_attribute: attribute, wrapper_class: nil)
     div(class: wrapper_class, data: { field: attribute.to_s }) do
       field_id = "service_#{attribute}"
-      error_id = "service_#{attribute}-error"
+      error_id = "service_#{attribute}_error"
       errors = @service.errors[error_attribute]
       label(for: field_id, class: label_class) { label_text }
       yield(field_id, described_by_ids(hint ? hint_id : nil, errors.any? ? error_id : nil), errors.any?)

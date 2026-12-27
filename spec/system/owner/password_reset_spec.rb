@@ -120,4 +120,18 @@ RSpec.describe "Owner password reset", type: :system, js: true do
     expect(find_link("Voltar para entrar").evaluate_script("this.firstElementChild.getBoundingClientRect().left")).to eq(88)
     expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
   end
+
+  it "focuses the new password the server refused" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    owner = create(:user, tenant: tenant, email: "mary@gmail.com", password: "s3cr3t123", role: "owner")
+    token = ActsAsTenant.with_tenant(tenant) { owner.issue_password_reset_token! }
+    visit edit_owner_password_reset_url(host: "#{tenant.subdomain}.zubio.com.br", token: token)
+    fill_in "Nova senha", with: "abc"
+
+    click_button "Salvar nova senha"
+
+    expect(page).to have_css("#password:focus[aria-invalid='true'][aria-describedby='password_error']")
+    expect(page).to have_css("#password_error")
+    expect(page).to fit_the_phone_width
+  end
 end

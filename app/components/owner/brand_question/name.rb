@@ -12,7 +12,7 @@ class Components::Owner::BrandQuestion::Name < Components::Base
   SUBTITLE_CLASS = "mt-4 text-sm leading-[1.55] text-ink-muted".freeze
   FIELD_CLASS = "mt-4".freeze
   COUNTER_CLASS = "mt-4 text-xs text-ink-subtle".freeze
-  NAME_FIELD_CLASS = "h-[58px] w-full rounded-[14px] border-2 bg-surface px-4 text-[20px] font-bold tracking-[-0.01em] text-ink shadow-[0_2px_8px_rgba(44,108,176,0.12)] focus-visible:outline-none".freeze
+  NAME_FIELD_CLASS = "h-[58px] w-full rounded-[14px] border-2 bg-surface px-4 text-[20px] font-bold tracking-[-0.01em] text-ink aria-invalid:border-danger shadow-[0_2px_8px_rgba(44,108,176,0.12)] focus-visible:outline-none".freeze
   ADDRESS_CARD_CLASS = "mt-2 grid gap-2 rounded-[14px] border border-line bg-surface p-3".freeze
   ADDRESS_LABEL_CLASS = "#{SECTION_LABEL} text-ink-subtle".freeze
   ADDRESS_ROW_CLASS = "flex items-center gap-3".freeze
@@ -38,13 +38,15 @@ class Components::Owner::BrandQuestion::Name < Components::Base
   private
 
   def render_field
+    errors = @tenant.errors[:name]
     div(class: FIELD_CLASS) do
       label(for: "tenant_name", class: "sr-only") { NAME_LABEL }
       input(type: "text", id: "tenant_name", name: "tenant[name]", value: @tenant.name, required: !@deriving, autocomplete: "off",
-        maxlength: Tenant::NAME_MAX_LENGTH, class: "#{NAME_FIELD_CLASS} #{@deriving ? "border-zubio" : "border-(--theme-accent)"}", data: field_data)
+        maxlength: Tenant::NAME_MAX_LENGTH, aria_invalid: ("true" if errors.any?), aria_describedby: ("tenant_name_error" if errors.any?),
+        class: "#{NAME_FIELD_CLASS} #{@deriving ? "border-zubio" : "border-(--theme-accent)"}", data: field_data)
       p(class: COUNTER_CLASS, data: { "name-counter-target": "readout", max: Tenant::NAME_MAX_LENGTH }) { counter_text }
       render_brand_name_error if @deriving
-      render Components::Form::Errors.new(messages: @tenant.errors[:name])
+      render Components::Form::Errors.new(messages: errors, id: "tenant_name_error")
     end
   end
 

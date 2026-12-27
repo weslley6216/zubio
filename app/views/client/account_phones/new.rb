@@ -23,7 +23,7 @@ class Views::Client::AccountPhones::New < Views::Base
   DIVIDER_CLASS = "h-px bg-(--theme-card-line)".freeze
   FIELD_WRAPPER_CLASS = "flex flex-col gap-1.5".freeze
   FIELD_LABEL_CLASS = "text-[11px] font-bold uppercase tracking-[0.06em] text-(--theme-on-card-muted)".freeze
-  FIELD_CLASS = "flex min-h-[48px] items-center rounded-lg border-2 border-(--theme-field-line) bg-(--theme-card) px-3 text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-(--theme-focus)".freeze
+  FIELD_CLASS = "flex min-h-[48px] items-center rounded-lg border-2 border-(--theme-field-line) bg-(--theme-card) px-3 text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-(--theme-focus) #{Components::Form::Styles::REFUSED_ON_CARD}".freeze
   SUBMIT_CLASS = "flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-(--theme-accent) text-[15px] font-extrabold text-(--theme-on-accent)".freeze
 
   def initialize(tenant:, branding:, name:, token:, client: nil)
@@ -67,8 +67,9 @@ class Views::Client::AccountPhones::New < Views::Base
   end
 
   def render_form
-    form_with(url: client_account_phone_path, method: :post, class: "contents") do
-      div(class: CARD_CLASS) do
+    errors = @client ? @client.errors[:phone] : []
+    form_with(url: client_account_phone_path, method: :post, class: "contents", data: { controller: "field-errors" }) do
+      div(class: CARD_CLASS, data: { phone_card: true }) do
         div(class: NAME_ROW_CLASS) do
           span(class: NAME_ROW_LABEL_CLASS) { NAME_LABEL }
           span(class: NAME_ROW_VALUE_CLASS) { @name }
@@ -76,9 +77,10 @@ class Views::Client::AccountPhones::New < Views::Base
         div(class: DIVIDER_CLASS)
         div(class: FIELD_WRAPPER_CLASS) do
           label(for: "phone", class: FIELD_LABEL_CLASS) { PHONE_LABEL }
-          input(type: "tel", name: "phone", id: "phone", placeholder: PHONE_PLACEHOLDER, class: [ FIELD_CLASS, "autofill-card" ],
+          input(type: "tel", name: "phone", id: "phone", value: @client&.phone, placeholder: PHONE_PLACEHOLDER,
+            aria_invalid: ("true" if errors.any?), aria_describedby: ("phone_error" if errors.any?), class: [ FIELD_CLASS, "autofill-card" ],
             data: { controller: "phone-format", action: "input->phone-format#format" })
-          render Components::Form::Errors.new(messages: @client ? @client.errors[:phone] : [])
+          render Components::Form::Errors.new(messages: errors, id: "phone_error", tone: :on_card, stacked: true)
         end
       end
       input(type: "hidden", name: "token", value: @token)

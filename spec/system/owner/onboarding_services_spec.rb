@@ -52,6 +52,7 @@ RSpec.describe "Onboarding services", type: :system, js: true do
 
     expect(page).to have_no_css("[data-service-row]")
     expect(page).to have_content(Service::DURATION_GUIDANCE_MESSAGE)
+    expect(page).to have_css("#service_duration_minutes:focus[aria-invalid='true'][aria-describedby='service_duration-error']")
 
     fill_in "Duração", with: "40"
     click_on "Adicionar à lista"

@@ -32,7 +32,7 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
   CARD_TITLE_CLASS = "hidden text-[17px] leading-[normal] font-extrabold text-ink lg:block".freeze
   FORM_CLASS = "grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(14,26,36,0.04)] lg:gap-4 lg:rounded-2xl lg:p-6".freeze
   FIELD_CLASS = "grid gap-1.5".freeze
-  CONTROL_CLASS = "h-[46px] w-full min-w-0 rounded-lg border border-line-strong bg-surface px-3 text-base leading-[normal] font-bold tabular-nums text-ink placeholder:font-normal placeholder:text-ink-subtle lg:rounded-[10px] lg:px-3.5".freeze
+  CONTROL_CLASS = "h-[46px] w-full min-w-0 rounded-lg border border-line-strong bg-surface px-3 text-base leading-[normal] font-bold tabular-nums text-ink placeholder:font-normal placeholder:text-ink-subtle lg:rounded-[10px] lg:px-3.5 #{REFUSED}".freeze
   SUBMIT_CLASS = "h-12 w-full cursor-pointer rounded-[10px] bg-(--theme-accent) text-[15px] leading-[normal] font-extrabold text-(--theme-on-accent) lg:h-11 lg:text-[14px] lg:font-bold".freeze
   FIELD_LABEL_CLASS = "text-[11px] leading-[normal] font-bold uppercase tracking-[0.06em] text-ink-muted lg:tracking-[0.08em]".freeze
   ATTENDS_ROW_CLASS = "flex items-center justify-between gap-3 rounded-lg border border-line bg-surface-2 px-3.5 py-3 lg:rounded-[10px]".freeze
@@ -101,7 +101,7 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
   end
 
   def render_form
-    form_with(url: owner_schedule_exceptions_path, class: FORM_CLASS) do |form|
+    form_with(url: owner_schedule_exceptions_path, class: FORM_CLASS, data: { controller: "field-errors" }) do |form|
       span(class: CARD_TITLE_CLASS, data: { card_title: true }) { CARD_TITLE }
       render_date_field
       render_attendance
@@ -111,11 +111,13 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
   end
 
   def render_date_field
+    errors = @exception.errors[:occurs_on]
     div(class: FIELD_CLASS) do
       label(for: "schedule_exception_occurs_on", class: FIELD_LABEL_CLASS) { DATE_LABEL }
       input(type: "date", id: "schedule_exception_occurs_on", name: "schedule_exception[occurs_on]",
-        value: @exception.occurs_on&.iso8601, min: Date.current.iso8601, class: CONTROL_CLASS)
-      render Components::Form::Errors.new(messages: @exception.errors[:occurs_on])
+        value: @exception.occurs_on&.iso8601, min: Date.current.iso8601,
+        aria_invalid: ("true" if errors.any?), aria_describedby: ("schedule_exception_occurs_on_error" if errors.any?), class: CONTROL_CLASS)
+      render Components::Form::Errors.new(messages: errors, id: "schedule_exception_occurs_on_error", stacked: true)
     end
   end
 
@@ -130,13 +132,16 @@ class Views::Owner::ScheduleExceptions::Index < Views::Base
         render_time_field("opens_at", OPENS_LABEL, @exception.opens_at)
         render_time_field("closes_at", CLOSES_LABEL, @exception.closes_at)
       end
-      render Components::Form::Errors.new(messages: @exception.errors[:opens_at] + @exception.errors[:closes_at])
+      render Components::Form::Errors.new(messages: window_errors, id: "schedule_exception_window_error", stacked: true)
     end
   end
 
+  def window_errors = @exception.errors[:opens_at] + @exception.errors[:closes_at]
+
   def render_time_field(key, label_text, value)
     input(type: "time", name: "schedule_exception[#{key}]", value: value&.strftime("%H:%M"),
-      aria_label: label_text, step: HourWindow::MINUTE_STEP * 60, class: CONTROL_CLASS)
+      aria_label: label_text, step: HourWindow::MINUTE_STEP * 60,
+      aria_invalid: ("true" if window_errors.any?), aria_describedby: ("schedule_exception_window_error" if window_errors.any?), class: CONTROL_CLASS)
   end
 
   def render_reason_field

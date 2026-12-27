@@ -462,6 +462,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     click_button "Confirmar #{slot_time}"
 
     expect(page).to have_css("#name_error", text: "Informe seu nome.")
+    expect(page.evaluate_script("document.querySelector('#name_error').getBoundingClientRect().top - document.querySelector('#name').getBoundingClientRect().bottom")).to eq(7)
     expect(page).to have_css("#phone_error", text: "Informe seu WhatsApp com DDD.")
     expect(page.evaluate_script("document.activeElement.id")).to eq("name")
     expect(page.evaluate_script(<<~JS)).to be(true)
@@ -485,8 +486,8 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     slot_time = slot["data-time"]
     slot.click
     click_button "Continuar"
-    fill_in "name", with: "Ana Paula Ribeiro"
-    fill_in "phone", with: "1198877"
+    fill_in "Nome", with: "Ana Paula Ribeiro"
+    fill_in "WhatsApp", with: "1198877"
 
     click_button "Confirmar #{slot_time}"
 

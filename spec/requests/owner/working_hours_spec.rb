@@ -347,7 +347,8 @@ RSpec.describe "Owner working hours", type: :request do
       expect(fields.element_children.last.name).to eq("p")
       expect(rejected_day["class"].split).to include("border-danger-line", "lg:bg-danger-soft")
       expect(valid_day["class"].split).not_to include("border-danger-line", "lg:bg-danger-soft")
-      expect(rejected_day.at_css("input[name='working_hours[4][break_starts_at]']")["class"].split).to include("border-danger")
+      expect(rejected_day.css("input[aria-invalid='true']").map { |field| field["name"] }).to eq(%w[working_hours[4][break_starts_at] working_hours[4][break_ends_at]])
+      expect(rejected_day.css("input[aria-invalid='true']").map { |field| field["aria-describedby"] }.uniq).to eq([ fields.element_children.last["id"] ])
     end
 
     it "keeps a rejected blank closing empty on re-render instead of showing the default" do

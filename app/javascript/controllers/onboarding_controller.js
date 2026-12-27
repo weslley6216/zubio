@@ -77,9 +77,13 @@ export default class extends Controller {
   hideBreakErrors() {
     this.breakInvertedErrorTarget.hidden = true
     this.breakBoundsErrorTarget.hidden = true
+    this.#acceptFields(this.#breakFields())
   }
 
-  hideRangeError() { this.rangeErrorTarget.hidden = true }
+  hideRangeError() {
+    this.rangeErrorTarget.hidden = true
+    this.#acceptFields(this.#rangeFields())
+  }
 
   paintIdentity() {
     const name = this.element.querySelector("#tenant_name").value.trim()
@@ -143,8 +147,7 @@ export default class extends Controller {
 
     const violation = this.#breakViolation()
     if (violation) {
-      if (violation === "inverted") this.breakInvertedErrorTarget.hidden = false
-      if (violation === "bounds") this.breakBoundsErrorTarget.hidden = false
+      this.#refuseFields(this.#breakFields(), violation === "inverted" ? this.breakInvertedErrorTarget : this.breakBoundsErrorTarget)
       event.preventDefault()
       return
     }
@@ -261,6 +264,26 @@ export default class extends Controller {
 
   #breakFields() {
     return [ ...this.breakTarget.querySelectorAll("input") ]
+  }
+
+  #rangeFields() {
+    return [ ...this.element.querySelectorAll("#working_hours_opens_at, #working_hours_closes_at") ]
+  }
+
+  #refuseFields(fields, error) {
+    error.hidden = false
+    fields.forEach((field) => {
+      field.setAttribute("aria-invalid", "true")
+      field.setAttribute("aria-describedby", error.id)
+    })
+    fields[0].focus()
+  }
+
+  #acceptFields(fields) {
+    fields.forEach((field) => {
+      field.removeAttribute("aria-invalid")
+      field.removeAttribute("aria-describedby")
+    })
   }
 
   #syncBreak() {
@@ -540,6 +563,7 @@ export default class extends Controller {
     this.serviceDurationErrorTarget.hidden = false
     this.serviceDurationBoxTarget.classList.remove("border-line-strong")
     this.serviceDurationBoxTarget.classList.add("border-danger", "border-2")
+    this.serviceDurationTarget.focus()
   }
 
   #clearDurationError() {
