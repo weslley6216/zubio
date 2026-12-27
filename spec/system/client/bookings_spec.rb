@@ -439,10 +439,81 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     fill_in "phone", with: "1198877"
     click_button "Confirmar 09:45"
 
-    expect(page).to have_css("[data-field='phone'] .text-danger")
+    expect(page).to have_css("#phone_error")
+    expect(page).to have_css("[name='phone'][aria-invalid='true']")
     expect(page).to have_field("name", with: "Ana Paula Ribeiro")
     expect(page).to have_field("phone", with: "(11) 9887-7")
     expect(page).to have_css("[data-slot][data-time='09:45'][aria-pressed='true']", visible: :all)
+  end
+
+  it "shows both actionable messages, focuses the name and keeps the time when confirming with no data" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, :with_background, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    service = create(:service, tenant: tenant, name: "Corte social", duration_minutes: 45)
+    tuesday = Date.current.next_week(:tuesday)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
+    slot = find("[data-slot]", match: :first)
+    slot_time = slot["data-time"]
+    slot.click
+    click_button "Continuar"
+
+    click_button "Confirmar #{slot_time}"
+
+    expect(page).to have_css("#name_error", text: "Informe seu nome.")
+    expect(page).to have_css("#phone_error", text: "Informe seu WhatsApp com DDD.")
+    expect(page.evaluate_script("document.activeElement.id")).to eq("name")
+    expect(page.evaluate_script(<<~JS)).to be(true)
+      (() => {
+        const box = document.querySelector("#name").getBoundingClientRect()
+        return box.top >= 0 && box.bottom <= window.innerHeight
+      })()
+    JS
+    expect(page).to have_css("[data-slot][data-time='#{slot_time}'][aria-pressed='true']", visible: :all)
+  end
+
+  it "focuses the WhatsApp and keeps the typed name when only the phone is wrong" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, :with_background, tenant: tenant)
+    professional = create(:professional, tenant: tenant)
+    service = create(:service, tenant: tenant, name: "Corte social", duration_minutes: 45)
+    tuesday = Date.current.next_week(:tuesday)
+    create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+    visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
+    slot = find("[data-slot]", match: :first)
+    slot_time = slot["data-time"]
+    slot.click
+    click_button "Continuar"
+    fill_in "name", with: "Ana Paula Ribeiro"
+    fill_in "phone", with: "1198877"
+
+    click_button "Confirmar #{slot_time}"
+
+    expect(page.evaluate_script("document.activeElement.id")).to eq("phone")
+    expect(page).to have_field("name", with: "Ana Paula Ribeiro")
+    expect(page).to have_no_css("#name_error")
+  end
+
+  %w[light dark].each do |scheme|
+    it "keeps the data error legible over the card in #{scheme}" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      create(:branding, :with_background, tenant: tenant)
+      professional = create(:professional, tenant: tenant)
+      service = create(:service, tenant: tenant, name: "Corte social", duration_minutes: 45)
+      tuesday = Date.current.next_week(:tuesday)
+      create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+      emulate_color_scheme(scheme)
+
+      visit "http://#{tenant.subdomain}.zubio.com.br#{new_client_service_booking_path(service, day: tuesday.iso8601)}"
+      slot = find("[data-slot]", match: :first)
+      slot_time = slot["data-time"]
+      slot.click
+      click_button "Continuar"
+      click_button "Confirmar #{slot_time}"
+
+      expect(contrast_against("#name_error", "[data-booking-data-card]")).to be >= Branding::ColorScale::MIN_CONTRAST
+    end
   end
 
   it "loses the race, strikes the taken slot, keeps the data and marks the nearest free" do

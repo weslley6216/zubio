@@ -70,7 +70,7 @@ class Components::Client::Bookings::Panel < Components::Base
   EMBEDDED_FIELDS_CLASS = "grid grid-cols-2 gap-2.5".freeze
   FIELD_WRAPPER_CLASS = "flex min-w-0 flex-col gap-1.5".freeze
   FIELD_LABEL_CLASS = "text-[12px] font-bold text-(--theme-on-card-muted)".freeze
-  FIELD_CLASS = "min-h-[48px] w-full rounded-[10px] border border-(--theme-field-line) bg-white px-3.5 text-base font-medium text-(--theme-on-card) placeholder:text-(--theme-on-card-muted) focus:outline-none focus:ring-2 focus:ring-(--theme-focus)".freeze
+  FIELD_CLASS = "min-h-[48px] w-full rounded-[10px] border border-(--theme-field-line) bg-white px-3.5 text-base font-medium text-(--theme-on-card) placeholder:text-(--theme-on-card-muted) focus:outline-none focus:ring-2 focus:ring-(--theme-focus) aria-invalid:border-2 aria-invalid:border-(--theme-danger-on-card) aria-invalid:focus:ring-[3px] aria-invalid:focus:ring-(--theme-danger-on-card)/20".freeze
 
   def initialize(service:, published:, days: [], reasons: {}, selected_day: nil, slots: [], taken_slots: [], reason: nil,
     selected_slot: nil, slot_taken: false, client_name: nil, client_phone: nil, name_errors: [], phone_errors: [], signed_in: false, embedded: false)
@@ -120,7 +120,7 @@ class Components::Client::Bookings::Panel < Components::Base
 
   def render_published
     form_with(url: client_service_booking_path(@service), method: :post, class: embedded_class(FORM_CLASS, EMBEDDED_FORM_CLASS), data: {
-      turbo: false, controller: "slot-selector submit-lock", submit_lock_label_value: "Confirmando…",
+      turbo: false, controller: "slot-selector submit-lock field-errors", submit_lock_label_value: "Confirmando…",
       action: Views::Base::SUBMIT_LOCK_ACTIONS, **day_label_data, **mobile_slot_selector_data
     }) do
       @embedded ? render_embedded_screens : render_mobile_screens
@@ -348,7 +348,7 @@ class Components::Client::Bookings::Panel < Components::Base
   end
 
   def render_data_card
-    div(class: DATA_CARD_CLASS) do
+    div(class: DATA_CARD_CLASS, data: { booking_data_card: true }) do
       div(class: DATA_COLUMN_CLASS) do
         render Components::Client::GoogleButton.new(href: google_sign_in_href, variant: :booking)
         render_data_divider
@@ -373,10 +373,12 @@ class Components::Client::Bookings::Panel < Components::Base
   def google_sign_in_href = client_google_sign_in_path(service: @service.id, starts_at: @selected_slot&.iso8601)
 
   def render_field(name:, caption:, placeholder:, value:, errors:, inputmode: nil, field_class: FIELD_CLASS, data: {})
+    error_id = "#{name}_error"
     div(class: FIELD_WRAPPER_CLASS, data: { field: name }) do
       label(class: FIELD_LABEL_CLASS) { caption }
-      input(type: "text", name: name, value: value, placeholder: placeholder, inputmode: inputmode, class: field_class, data: data)
-      render Components::Form::Errors.new(messages: errors)
+      input(type: "text", id: name, name: name, value: value, placeholder: placeholder, inputmode: inputmode,
+        aria_invalid: ("true" if errors.any?), aria_describedby: (error_id if errors.any?), class: field_class, data: data)
+      render Components::Form::Errors.new(messages: errors, id: error_id, tone: :on_card)
     end
   end
 
