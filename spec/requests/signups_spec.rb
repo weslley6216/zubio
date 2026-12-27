@@ -125,7 +125,7 @@ RSpec.describe "Signup", type: :request do
       post signup_path, params: { user: { name: "Ana Lima", email: "ana@example.com", password: "123" } }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("é muito curto (mínimo: 8 caracteres)")
+      expect(response.body).to include("Crie uma senha com pelo menos 8 caracteres.")
       expect(User.unscoped.count).to eq(0)
       expect(Tenant.count).to eq(0)
     end
@@ -142,7 +142,7 @@ RSpec.describe "Signup", type: :request do
       post signup_path, params: { user: { name: "", email: "", password: "" } }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("não pode ficar em branco")
+      expect(response.body).to include("Informe seu nome.", "Informe seu e-mail.", "Crie uma senha.")
       expect(response.body).not_to include("can't be blank")
     end
 
@@ -150,7 +150,7 @@ RSpec.describe "Signup", type: :request do
       post signup_path, params: { user: { name: "Ana Lima", email: "not-an-email", password: "s3cr3t123" } }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("não é válido")
+      expect(response.body).to include("Informe um e-mail completo, como nome@exemplo.com.")
       expect(response.body).not_to include("is invalid")
     end
 

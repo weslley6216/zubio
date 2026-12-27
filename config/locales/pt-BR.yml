@@ -9,9 +9,25 @@ pt-BR:
       models:
         working_hour:
           overlaps: "as faixas deste dia se sobrepõem"
+          attributes:
+            opens_at:
+              blank: "informe o horário de abertura"
+            closes_at:
+              blank: "informe o horário de fechamento"
+        user:
+          attributes:
+            name:
+              blank: "Informe seu nome."
+            email:
+              blank: "Informe seu e-mail."
+              invalid: "Informe um e-mail completo, como nome@exemplo.com."
+            password:
+              blank: "Crie uma senha."
+              too_short: "Crie uma senha com pelo menos %{count} caracteres."
         schedule_exception:
           window_on_closed_day: "um dia fechado não tem horário de atendimento"
           window_required: "informe o horário de atendimento"
           attributes:
             occurs_on:
+              blank: "informe a data"
               taken: "você já registrou uma folga nesta data"

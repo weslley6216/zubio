@@ -28,7 +28,7 @@ RSpec.describe Onboarding::Schedule, type: :model do
       described_class.new(professional: professional, weekdays: [ 2 ], opens_at: "09:00", closes_at: "").tap(&:valid?)
     end
 
-    expect(schedule.errors[:closes_at]).to include("não pode ficar em branco")
+    expect(schedule.errors[:closes_at]).to include("informe o horário de fechamento")
   end
 
   it "flags the break when it runs past the working day" do

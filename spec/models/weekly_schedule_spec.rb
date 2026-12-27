@@ -149,7 +149,7 @@ RSpec.describe WeeklySchedule do
       saved = ActsAsTenant.with_tenant(tenant) { schedule.save }
 
       expect(saved).to be(false)
-      expect(schedule.errors_for(2)).to include("não pode ficar em branco")
+      expect(schedule.errors_for(2)).to include("informe o horário de fechamento")
     end
   end
 

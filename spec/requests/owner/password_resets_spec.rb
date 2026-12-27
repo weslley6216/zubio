@@ -339,7 +339,7 @@ RSpec.describe "Owner password reset", type: :request do
       patch owner_password_reset_path, params: { token: token, password: "short" }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("é muito curto (mínimo: 8 caracteres)")
+      expect(response.body).to include("Crie uma senha com pelo menos 8 caracteres.")
       expect(response.body).to include(%(value="#{token}"))
     end
 
