@@ -1,5 +1,5 @@
 class Components::Platform::Footer < Components::Base
-  def initialize(links: [])
+  def initialize(links:)
     @links = links
   end
 
@@ -10,7 +10,7 @@ class Components::Platform::Footer < Components::Base
           span(class: "grid h-7 w-7 place-items-center rounded-lg bg-zubio text-xs font-extrabold text-on-zubio") { "z" }
           span { "Zubio · agendamento online para o seu negócio" }
         end
-        render_nav if @links.any?
+        render_nav
       end
     end
   end

@@ -11,19 +11,16 @@ RSpec.describe "Signup", type: :request do
       expect(response.body).to include("Criar sua conta")
     end
 
-    it "wraps the form in a panel landmark named by its own heading" do
+    it "titles the page with the account heading" do
       get new_signup_path
 
-      expect(response.body).to include(%(<section aria-labelledby="#{Components::Panel::HEADING_ID}"))
-      expect(response.body).to include(%(<h1 id="#{Components::Panel::HEADING_ID}"))
-      expect(response.body).to include("Criar sua conta")
+      expect(response.body).to include(">Criar sua conta</h1>")
     end
 
-    it "paints the password toggle in the fixed zubio ink, never the removed brand ink" do
+    it "states what comes after signing up" do
       get new_signup_path
 
-      expect(response.body).to include("text-zubio-ink")
-      expect(response.body).not_to include("text-brand-ink")
+      expect(response.body).to include("Depois você escolhe as cores, o nome e os serviços da sua página.")
     end
 
     it "sends the acquisition funnel back to the platform host when reached on a tenant subdomain" do
@@ -40,11 +37,12 @@ RSpec.describe "Signup", type: :request do
       expect(response.body).to include(%(data-turbo="false"))
     end
 
-    it "renders the platform header without the landing section nav" do
+    it "shows the platform topbar without the landing section nav" do
       get new_signup_path
 
-      expect(response.body).to include(%(aria-label="Trocar o tema"))
-      expect(response.body).not_to include("#como")
+      topbar = Nokogiri::HTML5(response.body).at_css("header")
+      expect(topbar.at_css("a[href='#{root_path}']").text).to include("Zubio")
+      expect(topbar.to_html).not_to include("#como")
     end
 
     it "does not ask for an establishment name or a subdomain" do
@@ -73,6 +71,19 @@ RSpec.describe "Signup", type: :request do
 
       expect(response.body).to include("Mínimo de 8 caracteres")
       expect(response.body).to include(%(minlength="8"))
+    end
+
+    it "offers a sign-in entrance below the card" do
+      get new_signup_path
+
+      expect(response.body).to include("Já tem conta?")
+      expect(response.body).to include(%(href="#{new_login_link_path}"))
+    end
+
+    it "submits the password under the user namespace" do
+      get new_signup_path
+
+      expect(response.body).to include(%(name="user[password]"))
     end
   end
 

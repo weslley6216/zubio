@@ -7,7 +7,7 @@ RSpec.describe "Signup submit lock", type: :system, js: true do
     fill_in "E-mail", with: "ana@example.com"
     fill_in "Senha", with: "s3cr3t123"
 
-    state = submit_lock_state("input[type=submit]", "button.click(); button.click();")
+    state = submit_lock_state("button[type=submit]", "button.click(); button.click();")
 
     expect(state["disabled"]).to be(true)
     expect(state["label"]).to eq("Criando sua página…")

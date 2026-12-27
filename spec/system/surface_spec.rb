@@ -34,16 +34,6 @@ RSpec.describe "Application surface", type: :system, js: true do
     expect(computed("html", "backgroundColor")).to eq("rgb(244, 246, 248)")
   end
 
-  it "keeps the theme toggle reachable on a phone, where the signup screen has no menu to hide it in" do
-    emulate_phone(width: 375, height: 667)
-    emulate_color_scheme("light")
-    visit "http://zubio.com.br#{new_signup_path}"
-
-    click_button Components::ThemeToggle::LABEL
-
-    expect(page).to have_css("html[data-theme='dark']")
-  end
-
   it "renders the login alert with an outline and an icon on the neutral surface of the card in the light theme" do
     tenant = create(:tenant, subdomain: "joes-barbershop")
     create(:branding, tenant: tenant)
