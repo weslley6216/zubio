@@ -4,7 +4,8 @@ class Views::Signups::New < Views::Base
   SUBTITLE = "Depois você escolhe as cores, o nome e os serviços da sua página.".freeze
   ENTER_LEAD = "Já tem conta? ".freeze
   ENTER_LABEL = "Entrar".freeze
-  ENTER_LINK_CLASS = "font-bold text-ink".freeze
+  ENTER_CLASS = "text-center text-[13px] leading-[normal] text-ink-muted".freeze
+  ENTER_LINK_CLASS = Components::Owner::AuthFrame::FOOTER_LINK_CLASS
 
   def initialize(user:, branding:)
     @user = user
@@ -28,7 +29,7 @@ class Views::Signups::New < Views::Base
             form.button "Criar conta", class: SUBMIT_CLASS, data: { submit_lock_target: "button" }
           end
         end
-        p(class: HINT_CLASS) do
+        p(class: ENTER_CLASS) do
           plain ENTER_LEAD
           a(href: new_login_link_path, class: ENTER_LINK_CLASS) { ENTER_LABEL }
         end

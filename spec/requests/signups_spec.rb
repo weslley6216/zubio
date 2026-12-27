@@ -40,8 +40,9 @@ RSpec.describe "Signup", type: :request do
     it "shows the platform topbar without the landing section nav" do
       get new_signup_path
 
-      expect(response.body).to include("Zubio")
-      expect(response.body).not_to include("#como")
+      topbar = Nokogiri::HTML5(response.body).at_css("header")
+      expect(topbar.at_css("a[href='#{root_path}']").text).to include("Zubio")
+      expect(topbar.to_html).not_to include("#como")
     end
 
     it "does not ask for an establishment name or a subdomain" do

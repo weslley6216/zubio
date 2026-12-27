@@ -35,6 +35,23 @@ RSpec.describe "Signup", type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it "rests on a phone with no scroll below it" do
+    emulate_phone(width: 390, height: 800)
+
+    visit new_signup_url(host: Tenant::PLATFORM_HOST)
+
+    expect(page).to have_button("Criar conta")
+    expect(page.evaluate_script("document.documentElement.scrollHeight > window.innerHeight")).to be(false)
+  end
+
+  it "takes a visitor who already has an account to the platform entrance" do
+    visit new_signup_url(host: Tenant::PLATFORM_HOST)
+
+    click_on "Entrar"
+
+    expect(page).to have_button("Enviar o link de acesso")
+  end
+
   it "keeps the show-password toggle legible on a light phone" do
     emulate_color_scheme("light")
     visit new_signup_url(host: Tenant::PLATFORM_HOST)

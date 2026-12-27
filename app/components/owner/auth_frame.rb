@@ -5,7 +5,8 @@ class Components::Owner::AuthFrame < Components::Base
   CONTENT_PLAIN_CLASS = "flex grow flex-col gap-[22px] px-6 pt-10 pb-6".freeze
   TOPBAR_CLASS = "border-b border-line bg-surface".freeze
   BACK_LINK_CLASS = "mx-auto flex w-full max-w-6xl items-center gap-3 px-5 py-3.5 sm:px-6".freeze
-  PLATFORM_LOCKUP_CLASS = "mx-auto flex w-full max-w-6xl items-center gap-2.5 px-6 py-4".freeze
+  PLATFORM_BAR_CLASS = "mx-auto flex w-full max-w-6xl px-6 py-2.5".freeze
+  PLATFORM_LOCKUP_CLASS = "flex min-h-11 items-center gap-2.5".freeze
   PLATFORM_WORDMARK_CLASS = "text-[16px] leading-[normal] font-extrabold tracking-[-0.01em] text-ink".freeze
   BACK_BUTTON_CLASS = "grid h-11 w-11 flex-none place-items-center rounded-full border border-line bg-surface text-ink".freeze
   BACK_LABEL_CLASS = "text-[16px] leading-[normal] font-extrabold tracking-[-0.01em] text-ink".freeze
@@ -94,9 +95,11 @@ class Components::Owner::AuthFrame < Components::Base
 
   def render_platform_topbar
     header(class: TOPBAR_CLASS) do
-      div(class: PLATFORM_LOCKUP_CLASS) do
-        render Components::Platform::Emblem.new(size: :header)
-        span(class: PLATFORM_WORDMARK_CLASS) { "Zubio" }
+      div(class: PLATFORM_BAR_CLASS) do
+        a(href: root_path, class: PLATFORM_LOCKUP_CLASS) do
+          render Components::Platform::Emblem.new(size: :header)
+          span(class: PLATFORM_WORDMARK_CLASS) { "Zubio" }
+        end
       end
     end
   end
