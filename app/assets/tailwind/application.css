@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant aria-invalid (&[aria-invalid="true"]);
+
 @font-face {
   font-family: "Plus Jakarta Sans";
   src: url("plus-jakarta-sans.woff2") format("woff2-variations");

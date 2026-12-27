@@ -1,7 +1,9 @@
 module Components::Form::Styles
   LABEL = "block text-sm font-medium text-ink".freeze
-  CONTROL = "mt-1 h-11 w-full rounded-md border border-line bg-surface px-3 text-ink".freeze
-  TEXTAREA = "mt-1 w-full rounded-md border border-line bg-surface px-3 py-2 text-ink".freeze
+  REFUSED = "aria-invalid:border-2 aria-invalid:border-danger".freeze
+  REFUSED_ON_CARD = "aria-invalid:border-2 aria-invalid:border-(--theme-danger-on-card) aria-invalid:focus:ring-[3px] aria-invalid:focus:ring-(--theme-danger-on-card)/20".freeze
+  CONTROL = "mt-1 h-11 w-full rounded-md border border-line bg-surface px-3 text-ink #{REFUSED}".freeze
+  TEXTAREA = "mt-1 w-full rounded-md border border-line bg-surface px-3 py-2 text-ink #{REFUSED}".freeze
   HINT = "mt-1 text-xs leading-snug text-ink-muted".freeze
   CHECKBOX = "rounded border-line".freeze
   SUBMIT = "h-12 w-full cursor-pointer rounded-md bg-(--theme-accent) px-4 font-extrabold text-(--theme-on-accent)".freeze

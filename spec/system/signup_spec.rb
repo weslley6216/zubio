@@ -90,6 +90,18 @@ RSpec.describe "Signup", type: :system, js: true do
       .to be >= Branding::ColorScale::MIN_CONTRAST
   end
 
+  it "focuses the first field the server refused after a failed signup" do
+    visit new_signup_url(host: Tenant::PLATFORM_HOST)
+    fill_in "Seu nome", with: "Ana Lima"
+    fill_in "E-mail", with: "not-an-email"
+    fill_in "Senha", with: "s3cr3t123"
+
+    click_on "Criar conta"
+
+    expect(page.evaluate_script("document.activeElement.id")).to eq("user_email")
+    expect(page).to have_css("[name='user[email]'][aria-invalid='true']")
+  end
+
   it "stretches the platform bar across a desktop screen, lined up with the platform header" do
     emulate_desktop_screen
 

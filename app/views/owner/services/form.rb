@@ -33,7 +33,8 @@ class Views::Owner::Services::Form < Views::Base
   def submit_label = @service.persisted? ? UPDATE_LABEL : CREATE_LABEL
 
   def render_form
-    form_with(model: [ :owner, @service ], class: Components::Owner::FormCard::FORM_CLASS) do |form|
+    form_with(model: [ :owner, @service ], class: Components::Owner::FormCard::FORM_CLASS, html: { novalidate: true },
+      data: { controller: "field-errors" }) do |form|
       render Components::Owner::Service::Fields.new(service: @service)
       form.submit submit_label, class: SUBMIT
     end

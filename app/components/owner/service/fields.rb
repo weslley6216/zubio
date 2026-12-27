@@ -14,7 +14,7 @@ class Components::Owner::Service::Fields < Components::Base
   ONBOARDING_LABEL = "block mb-1.5 text-[12px] leading-[normal] font-bold text-ink-muted".freeze
   ONBOARDING_DURATION_LABEL = "Duração".freeze
   ONBOARDING_PRICE_LABEL = "Preço".freeze
-  ONBOARDING_CONTROL = "h-12 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-base font-bold text-ink placeholder:font-normal placeholder:text-ink-subtle".freeze
+  ONBOARDING_CONTROL = "h-12 w-full rounded-[10px] border border-line-strong bg-surface px-3.5 text-base font-bold text-ink placeholder:font-normal placeholder:text-ink-subtle #{REFUSED}".freeze
   ONBOARDING_FIELD_BOX = "flex min-h-12 items-center rounded-[10px] border border-line-strong bg-surface px-3.5 text-base font-bold text-ink".freeze
   ONBOARDING_BOX_INPUT = "min-w-0 flex-1 bg-transparent focus:outline-none".freeze
   ONBOARDING_AFFIX = "text-[16px] leading-[normal] font-semibold text-ink-muted".freeze
@@ -47,37 +47,37 @@ class Components::Owner::Service::Fields < Components::Base
   private
 
   def render_name_field
-    render_field(:name, NAME_LABEL) do |id, described_by|
+    render_field(:name, NAME_LABEL) do |id, described_by, invalid|
       input(type: "text", id: id, name: field_name(:name), value: @service.name, required: !@onboarding,
-        maxlength: ::Service::NAME_MAX_LENGTH, autocomplete: name_autocomplete,
+        maxlength: ::Service::NAME_MAX_LENGTH, autocomplete: name_autocomplete, aria_invalid: ("true" if invalid),
         **described_by_attrs(described_by), **target_attrs("serviceName"), class: name_control)
       render_onboarding_name_error if @onboarding
     end
   end
 
   def render_onboarding_name_error
-    p(id: NAME_ERROR_ID, class: "mt-1 text-sm text-danger", hidden: true, role: "alert",
+    p(id: NAME_ERROR_ID, class: Components::Form::Errors::LINE_CLASS, hidden: true, role: "alert",
       data: { onboarding_target: "serviceNameError" }) { ::Service::NAME_REQUIRED_MESSAGE }
   end
 
   def render_onboarding_duration_error
-    p(id: DURATION_ERROR_ID, class: "text-[13px] font-bold leading-[1.4] text-danger", hidden: true, role: "alert",
+    p(id: DURATION_ERROR_ID, class: Components::Form::Errors::LINE_CLASS, hidden: true, role: "alert",
       data: { onboarding_target: "serviceDurationError" }) { ::Service::DURATION_GUIDANCE_MESSAGE }
   end
 
   def render_description_field
-    render_field(:description, DESCRIPTION_LABEL) do |id|
-      textarea(id: id, name: field_name(:description), rows: DESCRIPTION_ROWS,
-        maxlength: ::Service::DESCRIPTION_MAX_LENGTH, class: TEXTAREA) { @service.description }
+    render_field(:description, DESCRIPTION_LABEL) do |id, described_by, invalid|
+      textarea(id: id, name: field_name(:description), rows: DESCRIPTION_ROWS, maxlength: ::Service::DESCRIPTION_MAX_LENGTH,
+        aria_invalid: ("true" if invalid), **described_by_attrs(described_by), class: TEXTAREA) { @service.description }
     end
   end
 
   def render_duration_field
-    render_field(:duration_minutes, duration_label, hint: duration_hint, hint_id: DURATION_HINT_ID, wrapper_class: row_field_class) do |id, described_by|
+    render_field(:duration_minutes, duration_label, hint: duration_hint, hint_id: DURATION_HINT_ID, wrapper_class: row_field_class) do |id, described_by, invalid|
       if @onboarding
         render_onboarding_duration_input(id, described_by)
       else
-        render_catalog_duration_input(id, described_by)
+        render_catalog_duration_input(id, described_by, invalid)
       end
     end
   end
@@ -90,18 +90,18 @@ class Components::Owner::Service::Fields < Components::Base
     end
   end
 
-  def render_catalog_duration_input(id, described_by)
+  def render_catalog_duration_input(id, described_by, invalid)
     input(type: "number", id: id, name: field_name(:duration_minutes), value: @service.duration_minutes,
       required: true, min: ::Service::MIN_DURATION_MINUTES, max: ::Service::MAX_DURATION_MINUTES, step: ::Service::DURATION_STEP_MINUTES,
-      **described_by_attrs(described_by), class: CONTROL)
+      aria_invalid: ("true" if invalid), **described_by_attrs(described_by), class: CONTROL)
   end
 
   def render_price_field
-    render_field(:price, price_label, hint: price_hint, hint_id: PRICE_HINT_ID, error_attribute: :price_cents, wrapper_class: row_field_class) do |id, described_by|
+    render_field(:price, price_label, hint: price_hint, hint_id: PRICE_HINT_ID, error_attribute: :price_cents, wrapper_class: row_field_class) do |id, described_by, invalid|
       if @onboarding
         render_onboarding_price_input(id, described_by)
       else
-        render_catalog_price_input(id, described_by)
+        render_catalog_price_input(id, described_by, invalid)
       end
     end
   end
@@ -114,9 +114,9 @@ class Components::Owner::Service::Fields < Components::Base
     end
   end
 
-  def render_catalog_price_input(id, described_by)
+  def render_catalog_price_input(id, described_by, invalid)
     input(type: "text", id: id, name: field_name(:price), value: @service.price,
-      inputmode: "decimal", **described_by_attrs(described_by), class: CONTROL)
+      inputmode: "decimal", aria_invalid: ("true" if invalid), **described_by_attrs(described_by), class: CONTROL)
   end
 
   def render_show_price_field
@@ -152,12 +152,16 @@ class Components::Owner::Service::Fields < Components::Base
   def render_field(attribute, label_text, hint: nil, hint_id: nil, error_attribute: attribute, wrapper_class: nil)
     div(class: wrapper_class, data: { field: attribute.to_s }) do
       field_id = "service_#{attribute}"
+      error_id = "service_#{attribute}_error"
+      errors = @service.errors[error_attribute]
       label(for: field_id, class: label_class) { label_text }
-      yield(field_id, hint ? hint_id : nil)
+      yield(field_id, described_by_ids(hint ? hint_id : nil, errors.any? ? error_id : nil), errors.any?)
       p(id: hint_id, class: HINT) { hint } if hint
-      render Components::Form::Errors.new(messages: @service.errors[error_attribute])
+      render Components::Form::Errors.new(messages: errors, id: error_id)
     end
   end
+
+  def described_by_ids(*ids) = ids.compact.join(" ").presence
 
   def described_by_attrs(described_by) = described_by ? { aria: { describedby: described_by } } : {}
 

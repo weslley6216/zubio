@@ -319,7 +319,7 @@ RSpec.describe "Owner onboarding", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(%(data-onboarding-open-value="working_hours"))
-      expect(response.body).to include("não pode ficar em branco")
+      expect(response.body).to include("informe o horário de fechamento")
       expect(tenant.reload.onboarding_completed?).to be(false)
     end
 

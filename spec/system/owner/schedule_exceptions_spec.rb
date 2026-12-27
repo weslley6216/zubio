@@ -249,4 +249,34 @@ RSpec.describe "Owner schedule exceptions", type: :system, js: true do
       })()
     JS
   end
+
+  it "focuses the date the server refused" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    owner = create(:user, tenant: tenant)
+    create(:professional, tenant: tenant, user: owner)
+    sign_in_owner(owner)
+    visit "http://estudio-aurora.zubio.com.br#{owner_schedule_exceptions_path}"
+
+    click_button "Registrar"
+
+    expect(page).to have_css("#schedule_exception_occurs_on:focus[aria-invalid='true'][aria-describedby='schedule_exception_occurs_on_error']")
+    expect(page).to have_css("#schedule_exception_occurs_on_error", text: "informe a data")
+    expect(page).to fit_the_phone_width
+  end
+
+  it "focuses the opening time when the attended day comes back without a window" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    owner = create(:user, tenant: tenant)
+    create(:professional, tenant: tenant, user: owner)
+    sign_in_owner(owner)
+    visit "http://estudio-aurora.zubio.com.br#{owner_schedule_exceptions_path}"
+    fill_in "Data", with: Date.current.next_week(:saturday)
+    find("#schedule_exception_attends", visible: :all).ancestor("label").click
+
+    click_button "Registrar"
+
+    expect(page).to have_css("[name='schedule_exception[opens_at]']:focus[aria-invalid='true'][aria-describedby='schedule_exception_window_error']")
+    expect(page).to have_css("[name='schedule_exception[closes_at]'][aria-invalid='true']")
+    expect(page).to have_css("#schedule_exception_window_error")
+  end
 end

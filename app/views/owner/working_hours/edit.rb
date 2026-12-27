@@ -30,9 +30,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   DIVIDER_CLASS = "hidden h-7 w-px flex-none bg-line min-[1080px]:block".freeze
   CLOSED_DAY_CLASS = "hidden text-[14px] font-semibold leading-[normal] text-ink-subtle lg:block lg:group-has-checked:hidden".freeze
   ROW_CLASS = "flex min-w-0 items-center gap-2 lg:gap-2.5".freeze
-  FIELD_CLASS = "min-h-[46px] min-w-0 grow rounded-lg bg-surface px-3 text-base leading-[normal] font-bold tabular-nums text-ink [&::-webkit-calendar-picker-indicator]:hidden lg:w-[122px] lg:flex-none lg:grow-0 lg:text-center lg:[&::-webkit-datetime-edit]:mx-auto lg:[&::-webkit-datetime-edit]:flex-none".freeze
-  FIELD_BORDER = "border border-line-strong".freeze
-  FIELD_GUILTY_BORDER = "border border-danger".freeze
+  FIELD_CLASS = "min-h-[46px] min-w-0 grow rounded-lg bg-surface px-3 text-base leading-[normal] font-bold tabular-nums text-ink [&::-webkit-calendar-picker-indicator]:hidden lg:w-[122px] lg:flex-none lg:grow-0 lg:text-center lg:[&::-webkit-datetime-edit]:mx-auto lg:[&::-webkit-datetime-edit]:flex-none border border-line-strong #{Components::Form::Styles::REFUSED}".freeze
   JOINER_CLASS = "text-[13px] leading-[normal] text-ink-muted".freeze
   SPACER_CLASS = "w-11 flex-none lg:hidden".freeze
   BREAK_CLASS = "grid min-w-0 gap-1.5 lg:[&:not(.hidden)]:flex lg:items-center lg:gap-2.5".freeze
@@ -40,7 +38,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   REMOVE_CLASS = "grid h-11 w-11 flex-none place-items-center rounded-lg border border-line bg-surface lg:h-10 lg:w-10".freeze
   ADD_CLASS = "hidden min-h-10 items-center gap-1.5 self-start justify-self-start rounded-lg border border-dashed border-(--theme-accent) bg-surface px-3 text-[13px] leading-[normal] font-bold text-(--theme-accent-ink) lg:self-center".freeze
   COPY_CLASS = "hidden min-h-10 items-center gap-1.5 self-start justify-self-start px-1 text-[13px] leading-[normal] font-bold text-(--theme-accent-ink) lg:ml-auto".freeze
-  ERROR_CLASS = "text-[12px] font-semibold leading-[normal] text-danger lg:basis-full lg:text-[13px]".freeze
+  ERROR_CLASS = "flex items-center gap-1.5 text-[12px] font-semibold leading-[normal] text-danger lg:basis-full lg:text-[13px]".freeze
   GROUP_CLASS = "w-full min-w-0 rounded-xl border border-line bg-surface lg:contents lg:[&::details-content]:contents".freeze
   SUMMARY_CLASS = "flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden lg:hidden".freeze
   SUMMARY_NAMES_CLASS = "grow text-[14px] font-bold leading-[normal] text-ink-subtle".freeze
@@ -70,7 +68,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
         render_heading
         render_notice if @conflicts.any?
         render_invite unless @schedule.any_marked?
-        form_with(url: owner_working_hours_path, method: :patch, class: "mt-3.5 grid min-w-0 gap-2.5 lg:mt-0 lg:gap-6", data: { controller: "working-week" }) do |form|
+        form_with(url: owner_working_hours_path, method: :patch, class: "mt-3.5 grid min-w-0 gap-2.5 lg:mt-0 lg:gap-6", data: { controller: "working-week field-errors" }) do |form|
           div(class: DAYS_CLASS, data: { working_week_target: "week" }) do
             render_closed_group
             open_weekdays.each_with_index { |weekday, position| render_day(weekday, first_open: position.zero?) }
@@ -139,7 +137,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
         div(class: DIVIDER_CLASS)
         render_break_block(weekday)
         render_copy_button if first_open
-        render Components::Form::Errors.new(messages: @schedule.errors_for(weekday), class_name: ERROR_CLASS)
+        render Components::Form::Errors.new(messages: @schedule.errors_for(weekday), id: error_id(weekday), class_name: ERROR_CLASS)
       end
       span(class: CLOSED_DAY_CLASS, data: { closed_label: true }) { CLOSED_SUFFIX }
     end
@@ -186,8 +184,10 @@ class Views::Owner::WorkingHours::Edit < Views::Base
   def render_time_field(weekday, key, value, label_text, guilty)
     input(type: "time", name: "working_hours[#{weekday}][#{key}]", value: value, aria_label: label_text,
       step: WorkingHour::MINUTE_STEP * 60, data: { field: key },
-      class: "#{FIELD_CLASS} #{guilty ? FIELD_GUILTY_BORDER : FIELD_BORDER}")
+      aria_invalid: ("true" if guilty), aria_describedby: (error_id(weekday) if guilty), class: FIELD_CLASS)
   end
+
+  def error_id(weekday) = "working_hours_#{weekday}_error"
 
   def render_remove_break_button
     button(type: "button", aria_label: REMOVE_BREAK_LABEL, class: REMOVE_CLASS, data: { action: "working-week#removeBreak" }) do

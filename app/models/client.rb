@@ -2,6 +2,8 @@ class Client < ApplicationRecord
   PHONE_DIGITS = (10..11)
   COUNTRY_CODE = "55"
   PHONE_TAKEN_MESSAGE = "Este WhatsApp já está vinculado a outra conta Google.".freeze
+  NAME_REQUIRED_MESSAGE = "Informe seu nome.".freeze
+  PHONE_INVALID_MESSAGE = "Informe seu WhatsApp com DDD.".freeze
   HANDOFF_PURPOSE = :client_handoff
   HANDOFF_WINDOW = 2.minutes
 
@@ -11,8 +13,8 @@ class Client < ApplicationRecord
 
   before_validation :normalize_phone
 
-  validates :name, presence: true
-  validates :phone, length: { in: PHONE_DIGITS }
+  validates :name, presence: { message: NAME_REQUIRED_MESSAGE }
+  validates :phone, length: { in: PHONE_DIGITS, message: PHONE_INVALID_MESSAGE }
   validates_uniqueness_to_tenant :phone
   validates_uniqueness_to_tenant :google_uid, allow_nil: true
 

@@ -75,7 +75,7 @@ class Views::Owner::Onboarding::Document < Views::Base
       main(class: MAIN_CLASS) do
         div(class: CONTROLLER_CLASS, data: root_data) do
           form_with(url: owner_onboarding_path, method: :post, class: CONTROLLER_CLASS, data: {
-            turbo: false, controller: "submit-lock", submit_lock_label_value: SUBMIT_LOCK_LABEL,
+            turbo: false, controller: "submit-lock field-errors", submit_lock_label_value: SUBMIT_LOCK_LABEL,
             action: "input->onboarding#save change->onboarding#save logo:settled->onboarding#save logo:restored->onboarding#syncLogo color-swatch:connected->onboarding#syncLogo submit->onboarding#submit #{SUBMIT_LOCK_ACTIONS}"
           }) do
             render_welcome

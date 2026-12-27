@@ -829,7 +829,8 @@ RSpec.describe "Public booking day and time selection", type: :request do
 
       document = Nokogiri::HTML5(response.body)
       expect(response).to have_http_status(:unprocessable_content)
-      expect(document.at_css("[data-field='name'] .text-danger")).to be_present
+      expect(document.at_css("#name_error")).to be_present
+      expect(document.at_css("input[name='name']")["aria-invalid"]).to eq("true")
       expect(document.at_css("input[name='phone']")["value"]).to eq("11988771234")
       expect(ActsAsTenant.with_tenant(tenant) { Appointment.count }).to eq(0)
     end
@@ -846,8 +847,28 @@ RSpec.describe "Public booking day and time selection", type: :request do
 
       document = Nokogiri::HTML5(response.body)
       expect(response).to have_http_status(:unprocessable_content)
-      expect(document.at_css("[data-field='phone'] .text-danger")).to be_present
+      expect(document.at_css("#phone_error")).to be_present
+      expect(document.at_css("input[name='phone']")["aria-invalid"]).to eq("true")
       expect(ActsAsTenant.with_tenant(tenant) { Appointment.count }).to eq(0)
+    end
+
+    it "dresses the guest data error with aria and the on-card danger role" do
+      travel_to Time.zone.local(2026, 9, 8, 7, 0)
+      professional = create(:professional, tenant: tenant, display_name: "Mary")
+      service = create(:service, tenant: tenant, duration_minutes: 45)
+      create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+      host! "#{tenant.subdomain}.zubio.com.br"
+      starts_at = Date.new(2026, 9, 8).in_time_zone.change(hour: 9)
+
+      post client_service_booking_path(service), params: { name: "", phone: "", starts_at: starts_at.iso8601 }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('aria-invalid="true"')
+      expect(response.body).to include('aria-describedby="name_error"')
+      expect(response.body).to include('id="name_error"')
+      expect(response.body).to include("text-(--theme-danger-on-card)")
+      expect(response.body).to include("Informe seu nome.")
+      expect(response.body).to include("Informe seu WhatsApp com DDD.")
     end
 
     it "refuses a time outside the hours and re-shows the grid without a race message" do

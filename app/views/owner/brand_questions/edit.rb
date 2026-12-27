@@ -20,7 +20,7 @@ class Views::Owner::BrandQuestions::Edit < Views::Base
       main(class: page_class) do
         render Components::Owner::SettingsBackLink.new
         section(aria_labelledby: @body::HEADING_ID, data: preview_data, class: card_class) do
-          form_with(url: @url, method: :patch, multipart: true, class: form_class) do |form|
+          form_with(url: @url, method: :patch, multipart: true, class: form_class, data: { controller: "field-errors" }) do |form|
             render @body.new(tenant: @tenant, branding: @branding)
             form.submit(SUBMIT_LABEL, class: submit_class, data: { turbo_submits_with: "Enviando…" })
           end

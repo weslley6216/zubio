@@ -165,7 +165,7 @@ RSpec.describe "Owner working hours", type: :system, js: true do
       (() => {
         const box = (selector) => document.querySelector(selector).getBoundingClientRect();
         const warning = box("[data-outside-hours]");
-        return [ warning.top - box("main h1 + p").bottom, box("main form[data-controller='working-week']").top - warning.bottom ].map(Math.round);
+        return [ warning.top - box("main h1 + p").bottom, box("main form[data-controller~='working-week']").top - warning.bottom ].map(Math.round);
       })()
     JS
   end
@@ -338,6 +338,26 @@ RSpec.describe "Owner working hours", type: :system, js: true do
       expect(computed_hex("[data-day='4'] [data-field='opens_at']", "backgroundColor")).to eq("#FFFFFF")
       saved_hours = ActsAsTenant.with_tenant(tenant) { professional.working_hours.for_weekday(4).ordered.to_a }
       expect(saved_hours.map { |working_hour| [ working_hour.opens_at.strftime("%H:%M"), working_hour.closes_at.strftime("%H:%M") ] }).to eq([ [ "09:00", "18:00" ] ])
+    end
+
+    it "focuses the first day the server refused in the week form" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant)
+      professional = create(:professional, tenant: tenant, user: owner)
+      ActsAsTenant.with_tenant(tenant) { professional.replace_working_hours!(2 => [ [ "09:00", "18:00" ] ], 4 => [ [ "09:00", "18:00" ] ]) }
+      sign_in_owner(owner)
+      emulate_desktop_screen(width: 1280)
+
+      visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+      within("[data-day='4']") do
+        find("[data-add-break]").click
+        fill_in "Início do intervalo", with: "17:30"
+        fill_in "Fim do intervalo", with: "18:30"
+      end
+      click_button Views::Owner::WorkingHours::Edit::SUBMIT_LABEL
+
+      expect(page.evaluate_script("document.activeElement.getAttribute('aria-invalid')")).to eq("true")
+      expect(page.evaluate_script("document.activeElement.closest('[data-day]').getAttribute('data-day')")).to eq("4")
     end
 
     it "reaches the days off through the tab" do

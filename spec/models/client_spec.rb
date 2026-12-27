@@ -73,6 +73,30 @@ RSpec.describe Client, type: :model do
 
       expect(client.errors[:name]).to be_present
     end
+
+    it "points a blank name at the actionable message" do
+      client = build(:client, name: nil)
+
+      client.valid?
+
+      expect(client.errors[:name]).to include("Informe seu nome.")
+    end
+
+    it "points a blank WhatsApp at the actionable message" do
+      client = build(:client, phone: "")
+
+      client.valid?
+
+      expect(client.errors[:phone]).to include("Informe seu WhatsApp com DDD.")
+    end
+
+    it "points an incomplete WhatsApp at the actionable message" do
+      client = build(:client, phone: "1198877")
+
+      client.valid?
+
+      expect(client.errors[:phone]).to include("Informe seu WhatsApp com DDD.")
+    end
   end
 
   describe ".register" do

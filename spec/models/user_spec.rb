@@ -40,6 +40,14 @@ RSpec.describe User, type: :model do
       expect(user).to be_valid
     end
 
+    it "asks for a blank email once, without also calling it malformed" do
+      user = build(:user, email: "")
+
+      user.valid?
+
+      expect(user.errors[:email]).to eq([ "Informe seu e-mail." ])
+    end
+
     it "is invalid without a role" do
       user = build(:user, role: nil)
 
@@ -55,7 +63,7 @@ RSpec.describe User, type: :model do
 
       user.valid?
 
-      expect(user.errors[:password]).to include("é muito curto (mínimo: 8 caracteres)")
+      expect(user.errors[:password]).to include("Crie uma senha com pelo menos 8 caracteres.")
     end
 
     it "accepts a password of the minimum length" do

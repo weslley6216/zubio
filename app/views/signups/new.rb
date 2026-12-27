@@ -16,8 +16,8 @@ class Views::Signups::New < Views::Base
     render Views::Layouts::Application.new(title: "Criar conta · Zubio", branding: @branding, flash_in_content: true) do
       render Components::Owner::AuthFrame.new(tenant: nil, branding: @branding, title: "Criar sua conta", subtitle: SUBTITLE, platform: true, emblem: :none) do
         div(class: CARD_CLASS, data: { surface: true }) do
-          form_with(url: signup_path, method: :post, class: "contents", data: {
-            turbo: false, controller: "submit-lock", submit_lock_label_value: "Criando sua página…",
+          form_with(url: signup_path, method: :post, class: "contents", html: { novalidate: true }, data: {
+            turbo: false, controller: "submit-lock field-errors", submit_lock_label_value: "Criando sua página…",
             action: SUBMIT_LOCK_ACTIONS
           }) do |form|
             render_name_field(form)
@@ -42,16 +42,18 @@ class Views::Signups::New < Views::Base
   def render_name_field(form)
     div(class: FIELD_CLASS) do
       form.label :user_name, "Seu nome", class: LABEL_CLASS
-      form.text_field :user_name, name: "user[name]", value: @user.name, required: true, class: EMAIL_CONTROL_CLASS
-      render Components::Form::Errors.new(messages: @user.errors[:name])
+      form.text_field :user_name, name: "user[name]", value: @user.name, required: true, class: EMAIL_CONTROL_CLASS,
+        aria: { invalid: ("true" if @user.errors[:name].any?), describedby: ("user_name_error" if @user.errors[:name].any?) }
+      render Components::Form::Errors.new(messages: @user.errors[:name], id: "user_name_error", stacked: true)
     end
   end
 
   def render_email_field(form)
     div(class: FIELD_CLASS) do
       form.label :user_email, "E-mail", class: LABEL_CLASS
-      form.email_field :user_email, name: "user[email]", value: @user.email, required: true, class: [ EMAIL_CONTROL_CLASS, "autofill-surface" ]
-      render Components::Form::Errors.new(messages: @user.errors[:email])
+      form.email_field :user_email, name: "user[email]", value: @user.email, required: true, class: [ EMAIL_CONTROL_CLASS, "autofill-surface" ],
+        aria: { invalid: ("true" if @user.errors[:email].any?), describedby: ("user_email_error" if @user.errors[:email].any?) }
+      render Components::Form::Errors.new(messages: @user.errors[:email], id: "user_email_error", stacked: true)
     end
   end
 end
