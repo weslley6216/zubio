@@ -35,16 +35,22 @@ class Views::Owner::Onboarding::Document < Views::Base
   MAIN_CLASS = "mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas".freeze
   CONTROLLER_CLASS = "flex min-h-0 flex-grow flex-col".freeze
 
-  WELCOME_CLASS = "flex flex-grow flex-col justify-between px-6 pt-8 pb-6".freeze
-  WELCOME_STACK_CLASS = "flex flex-col gap-3.5".freeze
-  WELCOME_HEADING_CLASS = "text-[26px] leading-[1.15] font-extrabold tracking-tight text-balance text-ink".freeze
-  WELCOME_SUBTITLE_CLASS = "text-[15px] leading-[1.55] text-ink-muted".freeze
-  WELCOME_GROUPS_CLASS = "mt-0.5 flex flex-col gap-2".freeze
-  WELCOME_GROUP_ROW_CLASS = "flex items-center gap-2.5 text-sm text-ink-muted".freeze
-  WELCOME_MARKER_CLASS = "grid h-5.5 w-5.5 flex-none place-items-center rounded-full bg-[#E6E1FD] text-[11px] font-extrabold text-[#4830C4]".freeze
-  WELCOME_FOOTER_CLASS = "flex flex-col gap-3".freeze
-  WELCOME_BUTTON_CLASS = "min-h-13 w-full rounded-xl bg-zubio text-base font-extrabold text-on-zubio".freeze
-  WELCOME_NOTE_CLASS = "text-center text-xs text-ink-subtle".freeze
+  WELCOME_SECTION_CLASS = "flex min-h-0 flex-grow flex-col".freeze
+  WELCOME_TOP_CLASS = "hidden lg:flex lg:h-18 lg:flex-none lg:items-center lg:justify-between lg:border-b lg:border-line lg:bg-surface lg:px-10".freeze
+  WELCOME_BRAND_CLASS = "lg:flex lg:items-center lg:gap-2.5".freeze
+  WELCOME_BRAND_LABEL_CLASS = "text-[16px] leading-[normal] font-extrabold tracking-tight text-ink".freeze
+  WELCOME_LOGOUT_LABEL = "Salvar e continuar depois".freeze
+  WELCOME_LOGOUT_CLASS = "text-[14px] leading-[normal] font-bold text-ink-muted".freeze
+  WELCOME_CLASS = "flex flex-grow flex-col justify-between px-6 pt-8 pb-6 lg:flex-none lg:items-center lg:justify-center lg:gap-10 lg:px-0 lg:py-0".freeze
+  WELCOME_STACK_CLASS = "flex flex-col gap-3.5 lg:w-[560px] lg:gap-4.5".freeze
+  WELCOME_HEADING_CLASS = "text-[26px] leading-[1.15] font-extrabold tracking-tight text-balance text-ink lg:text-[40px] lg:leading-[1.12] lg:tracking-[-0.03em]".freeze
+  WELCOME_SUBTITLE_CLASS = "text-[15px] leading-[1.55] text-ink-muted lg:text-[17px]".freeze
+  WELCOME_GROUPS_CLASS = "mt-0.5 flex flex-col gap-2 lg:mt-1.5 lg:grid lg:grid-cols-3 lg:gap-2.5".freeze
+  WELCOME_GROUP_ROW_CLASS = "flex items-center gap-2.5 text-sm text-ink-muted lg:flex-col lg:items-start lg:gap-2.5 lg:rounded-[14px] lg:border lg:border-line lg:bg-surface lg:p-4 lg:font-bold lg:leading-[1.35] lg:text-ink".freeze
+  WELCOME_MARKER_CLASS = "grid h-5.5 w-5.5 flex-none place-items-center rounded-full bg-[#E6E1FD] text-[11px] font-extrabold text-[#4830C4] lg:h-6.5 lg:w-6.5 lg:text-[12px]".freeze
+  WELCOME_FOOTER_CLASS = "flex flex-col gap-3 lg:w-[560px] lg:flex-row lg:items-center lg:gap-4".freeze
+  WELCOME_BUTTON_CLASS = "min-h-13 w-full rounded-xl bg-zubio text-base font-extrabold text-on-zubio lg:w-auto lg:min-w-[220px] lg:px-7".freeze
+  WELCOME_NOTE_CLASS = "text-center text-xs text-ink-subtle lg:text-left lg:text-[13px]".freeze
 
   QUESTION_TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink".freeze
   QUESTION_SUBTITLE_CLASS = "-mt-1.5 text-[14px] leading-[1.5] text-ink-muted".freeze
@@ -124,17 +130,30 @@ class Views::Owner::Onboarding::Document < Views::Base
   end
 
   def render_welcome
-    section(class: WELCOME_CLASS, hidden: @open_section != "welcome", data: { onboarding_target: "section", onboarding_section: "welcome" }) do
-      div(class: WELCOME_STACK_CLASS) do
-        render Components::Platform::Emblem.new(size: :onboarding)
-        h1(class: WELCOME_HEADING_CLASS) { WELCOME_TITLE }
-        p(class: WELCOME_SUBTITLE_CLASS) { WELCOME_SUBTITLE }
-        div(class: WELCOME_GROUPS_CLASS) { WELCOME_GROUPS.each_with_index { |text, index| render_welcome_group(text, index) } }
+    section(class: WELCOME_SECTION_CLASS, hidden: @open_section != "welcome", data: { onboarding_target: "section", onboarding_section: "welcome" }) do
+      render_welcome_top
+      div(class: WELCOME_CLASS) do
+        div(class: WELCOME_STACK_CLASS) do
+          render Components::Platform::Emblem.new(size: :onboarding)
+          h1(class: WELCOME_HEADING_CLASS) { WELCOME_TITLE }
+          p(class: WELCOME_SUBTITLE_CLASS) { WELCOME_SUBTITLE }
+          div(class: WELCOME_GROUPS_CLASS) { WELCOME_GROUPS.each_with_index { |text, index| render_welcome_group(text, index) } }
+        end
+        div(class: WELCOME_FOOTER_CLASS) do
+          button(type: "button", class: WELCOME_BUTTON_CLASS, data: { action: "onboarding#next" }) { START_LABEL }
+          p(class: WELCOME_NOTE_CLASS) { WELCOME_NOTE }
+        end
       end
-      div(class: WELCOME_FOOTER_CLASS) do
-        button(type: "button", class: WELCOME_BUTTON_CLASS, data: { action: "onboarding#next" }) { START_LABEL }
-        p(class: WELCOME_NOTE_CLASS) { WELCOME_NOTE }
+    end
+  end
+
+  def render_welcome_top
+    div(class: WELCOME_TOP_CLASS) do
+      div(class: WELCOME_BRAND_CLASS) do
+        render Components::Platform::Emblem.new(size: :header)
+        span(class: WELCOME_BRAND_LABEL_CLASS) { "Zubio" }
       end
+      a(href: owner_session_path, class: WELCOME_LOGOUT_CLASS, data: { turbo_method: :delete }) { WELCOME_LOGOUT_LABEL }
     end
   end
 
