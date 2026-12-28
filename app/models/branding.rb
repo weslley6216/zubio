@@ -45,6 +45,7 @@ class Branding < ApplicationRecord
   LOGO_MAX_BYTES = 5.megabytes
   LOGO_MAX_PIXELS = 4096
   INVALID_IMAGE_MESSAGE = "não é uma imagem válida".freeze
+  FOREIGN_BLOB_MESSAGE = "não pôde ser usada (envie o arquivo de novo)".freeze
   OVERSIZED_IMAGE_MESSAGE = "excede as dimensões máximas de #{LOGO_MAX_PIXELS}×#{LOGO_MAX_PIXELS} pixels".freeze
   CONTRAST_MESSAGE = "deixa o texto difícil de ler".freeze
   STANDS_OUT_MESSAGE = "não aparece sobre o fundo escolhido".freeze
@@ -114,6 +115,10 @@ class Branding < ApplicationRecord
     square_logo_variant(SOCIAL_IMAGE_SIZE)
   end
 
+  def logo_stored?
+    logo.attached? && logo.blob.persisted? && errors[:logo].empty?
+  end
+
   def header_logo
     return unless logo_stored?
 
@@ -167,10 +172,6 @@ class Branding < ApplicationRecord
   end
 
   private
-
-  def logo_stored?
-    logo.attached? && logo.blob.persisted?
-  end
 
   def artwork_digest(*drawn)
     logo_key = logo.blob.key if logo_stored?
@@ -355,6 +356,12 @@ class Branding < ApplicationRecord
 
   def logo_meets_upload_constraints
     return unless logo.attached?
+
+    change = attachment_changes["logo"]
+    if change&.attachable.is_a?(String) && change.blob.attachments.where.not(record: self).exists?
+      errors.add(:logo, FOREIGN_BLOB_MESSAGE)
+      return
+    end
 
     supported_type = logo.blob.content_type.in?(LOGO_CONTENT_TYPES)
     within_size = logo.blob.byte_size <= LOGO_MAX_BYTES

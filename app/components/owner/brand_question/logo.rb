@@ -207,7 +207,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
     end
   end
 
-  def attached? = @branding.logo.attached? && @branding.logo.blob&.persisted?
+  def attached? = @branding.logo_stored?
 
   def signed_id_value = attached? ? @branding.logo.blob.signed_id : nil
 
