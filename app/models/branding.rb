@@ -38,7 +38,7 @@ class Branding < ApplicationRecord
     { width: 375, height: 667, ratio: 2 }
   ].freeze
   STARTUP_LOGO_RADIUS_RATIO = 31 / 132.0
-  ARTWORK_VERSION = 2
+  ARTWORK_VERSION = 3
   SOCIAL_IMAGE_SIZE = 512
   EMBLEM_LOGO_SIZE = 128
   LOGO_CONTENT_TYPES = %w[image/png image/jpeg image/webp].freeze
@@ -162,7 +162,7 @@ class Branding < ApplicationRecord
   end
 
   def client_startup_image(**device)
-    startup_image(**device, title: tenant&.name)
+    startup_image(**device, title: (tenant&.name unless logo_stored?))
   end
 
   def owner_startup_image(**device)
