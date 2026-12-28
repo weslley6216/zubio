@@ -52,8 +52,8 @@ class Views::Owner::Onboarding::Document < Views::Base
   WELCOME_BUTTON_CLASS = "min-h-13 w-full rounded-xl bg-zubio text-base font-extrabold text-on-zubio lg:w-auto lg:min-w-[220px] lg:px-7".freeze
   WELCOME_NOTE_CLASS = "text-center text-xs text-ink-subtle lg:text-left lg:text-[13px]".freeze
 
-  QUESTION_TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink".freeze
-  QUESTION_SUBTITLE_CLASS = "-mt-1.5 text-[14px] leading-[1.5] text-ink-muted".freeze
+  QUESTION_TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink lg:text-[36px]".freeze
+  QUESTION_SUBTITLE_CLASS = "-mt-1.5 text-[14px] leading-[1.5] text-ink-muted lg:text-[16px]".freeze
   SERVICES_LIST_CLASS = "flex flex-col gap-3.5".freeze
   SERVICE_ROW_CLASS = "flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3".freeze
   SERVICE_TEXT_CLASS = "min-w-0 flex-grow".freeze
@@ -61,10 +61,10 @@ class Views::Owner::Onboarding::Document < Views::Base
   SERVICE_META_CLASS = "mt-0.5 block text-[12px] leading-[normal] text-ink-muted".freeze
   SERVICE_ACTION_CLASS = "grid h-10 w-10 flex-none place-items-center rounded-[9px] border border-line bg-surface".freeze
   SERVICE_ICON_CLASS = "h-4 w-4".freeze
-  NEW_SERVICE_CARD_CLASS = "grid gap-3 rounded-2xl border-2 border-(--theme-accent) bg-surface p-4 shadow-[0_2px_8px_rgba(44,108,176,0.12)]".freeze
-  NEW_SERVICE_LABEL_CLASS = "#{SECTION_LABEL} leading-[normal] text-ink-subtle".freeze
-  ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-xl border-[1.5px] border-(--theme-accent) bg-(--theme-accent-soft) text-[15px] leading-[normal] font-extrabold text-(--theme-accent-soft-ink)".freeze
-  SERVICES_HELP_CLASS = "text-[12px] leading-[1.45] text-ink-muted".freeze
+  NEW_SERVICE_CARD_CLASS = "grid gap-3 rounded-2xl border-2 border-(--theme-accent) bg-surface p-4 shadow-[0_2px_8px_rgba(44,108,176,0.12)] lg:grid-cols-[auto_1fr] lg:items-end lg:gap-x-2.5".freeze
+  NEW_SERVICE_LABEL_CLASS = "#{SECTION_LABEL} leading-[normal] text-ink-subtle lg:order-1 lg:col-span-2".freeze
+  ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-xl border-[1.5px] border-(--theme-accent) bg-(--theme-accent-soft) text-[15px] leading-[normal] font-extrabold text-(--theme-accent-soft-ink) lg:order-3".freeze
+  SERVICES_HELP_CLASS = "text-[12px] leading-[1.45] text-ink-muted lg:order-5 lg:col-span-2".freeze
 
   def initialize(tenant:, branding:, services:, schedule:, open_section:, page_stylesheet:, direct_upload_url:)
     @tenant = tenant
@@ -94,7 +94,7 @@ class Views::Owner::Onboarding::Document < Views::Base
             render Components::Owner::Onboarding::Screen.new(section: "colors", group: BRAND_GROUP, position: 3, primary: CONTINUE_LABEL, platform_primary: true, gutter: :journey, hidden: @open_section != "colors") do
               render Components::Owner::BrandQuestion::Colors.new(tenant: @tenant, branding: @branding, suggest_combos: true)
             end
-            render Components::Owner::Onboarding::Screen.new(section: "services", group: CHARGE_GROUP, position: 4, primary: CONTINUE_LABEL, count: true, gutter: :journey, hidden: @open_section != "services") do
+            render Components::Owner::Onboarding::Screen.new(section: "services", group: CHARGE_GROUP, position: 4, primary: CONTINUE_LABEL, count: true, gutter: :journey, hidden: @open_section != "services", preview: Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding)) do
               render_services
             end
             render Components::Owner::Onboarding::Screen.new(section: "working_hours", group: ATTEND_GROUP, position: 5, primary: SUBMIT_LABEL, submit: true, gutter: :journey, hidden: @open_section != "working_hours") do

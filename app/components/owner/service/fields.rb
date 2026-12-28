@@ -10,7 +10,7 @@ class Components::Owner::Service::Fields < Components::Base
   DURATION_HINT_ID = "service-duration-hint".freeze
   PRICE_HINT_ID = "service-price-hint".freeze
   DESCRIPTION_ROWS = 3
-  ROW_CLASS = "flex min-w-0 gap-2.5".freeze
+  ROW_CLASS = "flex min-w-0 gap-2.5 lg:order-3".freeze
   ONBOARDING_LABEL = "block mb-1.5 text-[12px] leading-[normal] font-bold text-ink-muted".freeze
   ONBOARDING_DURATION_LABEL = "Duração".freeze
   ONBOARDING_PRICE_LABEL = "Preço".freeze
@@ -47,7 +47,7 @@ class Components::Owner::Service::Fields < Components::Base
   private
 
   def render_name_field
-    render_field(:name, NAME_LABEL) do |id, described_by, invalid|
+    render_field(:name, NAME_LABEL, wrapper_class: name_wrapper_class) do |id, described_by, invalid|
       input(type: "text", id: id, name: field_name(:name), value: @service.name, required: !@onboarding,
         maxlength: ::Service::NAME_MAX_LENGTH, autocomplete: name_autocomplete, aria_invalid: ("true" if invalid),
         **described_by_attrs(described_by), **target_attrs("serviceName"), class: name_control)
@@ -61,7 +61,7 @@ class Components::Owner::Service::Fields < Components::Base
   end
 
   def render_onboarding_duration_error
-    p(id: DURATION_ERROR_ID, class: Components::Form::Errors::LINE_CLASS, hidden: true, role: "alert",
+    p(id: DURATION_ERROR_ID, class: "#{Components::Form::Errors::LINE_CLASS} lg:order-4 lg:col-span-2", hidden: true, role: "alert",
       data: { onboarding_target: "serviceDurationError" }) { ::Service::DURATION_GUIDANCE_MESSAGE }
   end
 
@@ -73,7 +73,7 @@ class Components::Owner::Service::Fields < Components::Base
   end
 
   def render_duration_field
-    render_field(:duration_minutes, duration_label, hint: duration_hint, hint_id: DURATION_HINT_ID, wrapper_class: row_field_class) do |id, described_by, invalid|
+    render_field(:duration_minutes, duration_label, hint: duration_hint, hint_id: DURATION_HINT_ID, wrapper_class: row_field_class(:duration_minutes)) do |id, described_by, invalid|
       if @onboarding
         render_onboarding_duration_input(id, described_by)
       else
@@ -97,7 +97,7 @@ class Components::Owner::Service::Fields < Components::Base
   end
 
   def render_price_field
-    render_field(:price, price_label, hint: price_hint, hint_id: PRICE_HINT_ID, error_attribute: :price_cents, wrapper_class: row_field_class) do |id, described_by, invalid|
+    render_field(:price, price_label, hint: price_hint, hint_id: PRICE_HINT_ID, error_attribute: :price_cents, wrapper_class: row_field_class(:price)) do |id, described_by, invalid|
       if @onboarding
         render_onboarding_price_input(id, described_by)
       else
@@ -129,8 +129,15 @@ class Components::Owner::Service::Fields < Components::Base
     end
   end
 
-  def row_field_class
-    "min-w-0 flex-1" if @onboarding
+  def row_field_class(attribute)
+    return unless @onboarding
+
+    width = attribute == :duration_minutes ? "lg:w-[140px]" : "lg:w-[150px]"
+    "min-w-0 flex-1 lg:flex-none #{width}"
+  end
+
+  def name_wrapper_class
+    "lg:order-2 lg:col-span-2" if @onboarding
   end
 
   def label_class = @onboarding ? ONBOARDING_LABEL : LABEL
