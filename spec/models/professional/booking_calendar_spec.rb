@@ -6,12 +6,13 @@ RSpec.describe Professional::BookingCalendar, type: :model do
       tenant = create(:tenant)
       professional = create(:professional, tenant: tenant)
       service = create(:service, tenant: tenant, duration_minutes: 45)
-      tuesday = Date.current.next_week(:tuesday)
+      monday = Date.current.next_week(:monday)
+      second_tuesday = monday + 8
       create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
 
-      chosen = ActsAsTenant.with_tenant(tenant) { described_class.new(professional: professional, service: service, day: tuesday.iso8601).chosen_day }
+      chosen = travel_to(monday) { ActsAsTenant.with_tenant(tenant) { described_class.new(professional: professional, service: service, day: second_tuesday.iso8601).chosen_day } }
 
-      expect(chosen).to eq(tuesday)
+      expect(chosen).to eq(second_tuesday)
     end
 
     it "falls back to the first bookable day in the window when the requested day does not parse" do
@@ -31,12 +32,13 @@ RSpec.describe Professional::BookingCalendar, type: :model do
       tenant = create(:tenant)
       professional = create(:professional, tenant: tenant)
       service = create(:service, tenant: tenant, duration_minutes: 45)
-      tuesday = Date.current.next_week(:tuesday)
+      monday = Date.current.next_week(:monday)
+      second_tuesday = monday + 8
       create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
 
-      chosen = ActsAsTenant.with_tenant(tenant) { described_class.new(professional: professional, service: service, day: tuesday).chosen_day }
+      chosen = travel_to(monday) { ActsAsTenant.with_tenant(tenant) { described_class.new(professional: professional, service: service, day: second_tuesday).chosen_day } }
 
-      expect(chosen).to eq(tuesday)
+      expect(chosen).to eq(second_tuesday)
     end
 
     it "treats a blank requested day as no day at all" do
@@ -47,7 +49,7 @@ RSpec.describe Professional::BookingCalendar, type: :model do
       tuesday = monday + 1
       create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
 
-      chosen = travel_to(monday) { ActsAsTenant.with_tenant(tenant) { described_class.new(professional: professional, service: service, day: nil).chosen_day } }
+      chosen = travel_to(monday) { ActsAsTenant.with_tenant(tenant) { described_class.new(professional: professional, service: service, day: "").chosen_day } }
 
       expect(chosen).to eq(tuesday)
     end
@@ -224,6 +226,7 @@ RSpec.describe Professional::BookingCalendar, type: :model do
       attributes = ActsAsTenant.with_tenant(tenant) { described_class.new(professional: professional, service: service).race_attributes(nine) }
 
       expect(attributes[:selected_day]).to eq(tuesday)
+      expect(attributes[:slots]).to eq([ nine + 45.minutes, nine + 90.minutes, nine + 135.minutes ])
       expect(attributes[:taken_slots]).to include(nine)
       expect(attributes[:nearest]).to eq(nine + 45.minutes)
       expect(attributes[:lost_time]).to eq(nine)

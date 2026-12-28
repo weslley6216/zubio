@@ -75,20 +75,10 @@ class Professional::BookingCalendar
   end
 
   def full_slot
-    @full_slot ||= begin
-      resolved = resolved_simple
-      taken = false
+    return [ resolved_simple, false ] unless @requested_slot && @requested_slot.to_date == chosen_day
+    return [ @requested_slot, false ] if slots.fetch(chosen_day).include?(@requested_slot)
+    return [ availability.nearest_free(@requested_slot), true ] if taken_slots.fetch(chosen_day).include?(@requested_slot)
 
-      if @requested_slot && @requested_slot.to_date == chosen_day
-        if slots.fetch(chosen_day).include?(@requested_slot)
-          resolved = @requested_slot
-        elsif taken_slots.fetch(chosen_day).include?(@requested_slot)
-          resolved = availability.nearest_free(@requested_slot)
-          taken = true
-        end
-      end
-
-      [ resolved, taken ]
-    end
+    [ resolved_simple, false ]
   end
 end
