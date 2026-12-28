@@ -13,11 +13,11 @@ class Components::Owner::Onboarding::Screen < Components::Base
   SEGMENT_EMPTY_CLASS = "bg-line".freeze
 
   TOP_CLASS = "lg:flex lg:h-[72px] lg:items-center lg:gap-8 lg:border-b lg:border-line lg:bg-surface lg:px-10".freeze
-  BRAND_CLASS = "hidden lg:flex lg:w-65 lg:items-center lg:gap-2.5".freeze
+  BRAND_CLASS = "hidden lg:flex lg:w-75 lg:items-center lg:gap-2.5".freeze
   BRAND_LABEL_CLASS = "text-[16px] leading-[normal] font-extrabold tracking-tight text-ink".freeze
   DESKTOP_PROGRESS_CLASS = "hidden lg:flex lg:flex-grow lg:justify-center".freeze
   DESKTOP_SEGMENTS_CLASS = "lg:flex lg:w-[420px] lg:gap-1.5".freeze
-  LOGOUT_WRAP_CLASS = "hidden lg:flex lg:w-65 lg:justify-end".freeze
+  LOGOUT_WRAP_CLASS = "hidden lg:flex lg:w-75 lg:justify-end".freeze
   LOGOUT_CLASS = "text-[14px] leading-[normal] font-bold text-ink-muted".freeze
   LOGOUT_LABEL = "Salvar e continuar depois".freeze
 
