@@ -88,7 +88,7 @@ class Views::Owner::Onboarding::Document < Views::Base
             render Components::Owner::Onboarding::Screen.new(section: "name", group: BRAND_GROUP, position: 1, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, hidden: @open_section != "name", preview: Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding)) do
               render Components::Owner::BrandQuestion::Name.new(tenant: @tenant, branding: @branding, deriving: true)
             end
-            render Components::Owner::Onboarding::Screen.new(section: "logo", group: BRAND_GROUP, position: 2, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, secondary: SKIP_LABEL, secondary_class: SKIP_CLASS, gutter: :journey, hidden: @open_section != "logo") do
+            render Components::Owner::Onboarding::Screen.new(section: "logo", group: BRAND_GROUP, position: 2, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, secondary: SKIP_LABEL, secondary_class: SKIP_CLASS, gutter: :journey, hidden: @open_section != "logo", preview: Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding)) do
               render Components::Owner::BrandQuestion::Logo.new(tenant: @tenant, branding: @branding, direct_upload_url: @direct_upload_url, onboarding: true)
             end
             render Components::Owner::Onboarding::Screen.new(section: "colors", group: BRAND_GROUP, position: 3, primary: CONTINUE_LABEL, platform_primary: true, gutter: :journey, hidden: @open_section != "colors") do

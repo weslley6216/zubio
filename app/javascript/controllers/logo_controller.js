@@ -19,6 +19,20 @@ export default class extends Controller {
 
   choose(event) {
     const [ file ] = event.target.files
+    this.#handle(file)
+  }
+
+  dragover(event) {
+    event.preventDefault()
+  }
+
+  drop(event) {
+    event.preventDefault()
+    const [ file ] = event.dataTransfer.files
+    this.#handle(file)
+  }
+
+  #handle(file) {
     if (!file) return
 
     this.generation++
