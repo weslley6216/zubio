@@ -358,7 +358,7 @@ class Branding < ApplicationRecord
     return unless logo.attached?
 
     change = attachment_changes["logo"]
-    if change&.attachable.is_a?(String) && change.blob.attachments.exists?
+    if change&.attachable.is_a?(String) && change.blob.attachments.where.not(record: self).exists?
       errors.add(:logo, FOREIGN_BLOB_MESSAGE)
       return
     end

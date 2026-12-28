@@ -241,6 +241,21 @@ RSpec.describe "Owner onboarding", type: :request do
       expect(response.body).not_to include(Components::Owner::BrandQuestion::Logo::NO_LOGO_TEXT)
     end
 
+    it "refuses a logo that reuses another establishment's blob, reopening logo and leaving that blob attached only to its own tenant" do
+      tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
+      sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
+      other_tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+      foreign_blob = create(:branding, :with_logo, tenant: other_tenant).logo.blob
+
+      post owner_onboarding_path, params: answers.merge(branding: { accent_hex: "#2F6FED", logo: foreign_blob.signed_id })
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(%(data-onboarding-open-value="logo"))
+      expect(response.body).to include(Branding::FOREIGN_BLOB_MESSAGE)
+      expect(ActiveStorage::Attachment.where(blob: foreign_blob).count).to eq(1)
+      ActsAsTenant.with_tenant(other_tenant) { expect(other_tenant.branding.logo.blob).to eq(foreign_blob) }
+    end
+
     it "opens the first failing section and still carries a later section's error" do
       tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
