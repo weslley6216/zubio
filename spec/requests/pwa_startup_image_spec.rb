@@ -67,6 +67,22 @@ RSpec.describe "PWA startup image", type: :request do
       expect(response.body.b == other_image).to be(false)
     end
 
+    it "serves the tenant's own logo on the startup image, never another tenant's" do
+      other = create(:tenant, subdomain: "other", name: "Studio")
+      own = create(:tenant, subdomain: "own", name: "Studio")
+      device = { width: 390, height: 844, ratio: 3 }
+      other_image = ActsAsTenant.with_tenant(other) { create(:branding, :with_background, :with_logo, tenant: other).client_startup_image(**device)[:data] }
+      own_branding = ActsAsTenant.with_tenant(own) { create(:branding, :with_background, tenant: own) }
+      ActsAsTenant.with_tenant(own) { own_branding.update!(logo: { io: file_fixture("logo-blue.png").open, filename: "logo-blue.png", content_type: "image/png" }) }
+      own_image = ActsAsTenant.with_tenant(own) { own_branding.client_startup_image(**device)[:data] }
+      host! "own.zubio.com.br"
+
+      get "/startup-image", params: { w: 390, h: 844, r: 3 }
+
+      expect(response.body.b == own_image).to be(true)
+      expect(response.body.b == other_image).to be(false)
+    end
+
     it "serves the owner's own startup image bytes, never another tenant's" do
       other = create(:tenant, subdomain: "other")
       own = create(:tenant, subdomain: "own")

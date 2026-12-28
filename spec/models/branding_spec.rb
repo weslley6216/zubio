@@ -847,7 +847,7 @@ RSpec.describe Branding, type: :model do
       expect(left).to be_within(2).of(321)
       expect(width).to be_within(4).of(528)
       top = (0...2532).find { |line| (image.getpoint(585, line)[0] - image.getpoint(5, line)[0]).abs > 10 }
-      expect((image.getpoint(left + 8, top + 8)[0] - image.getpoint(5, top + 8)[0]).abs).to be < 20
+      expect((image.getpoint(left + 8, top + 8)[2] - image.getpoint(5, top + 8)[2]).abs).to be < 20
     end
 
     it "draws the initial on a tile in the accent colour when there is no logo" do
@@ -884,7 +884,7 @@ RSpec.describe Branding, type: :model do
       image = Vips::Image.new_from_buffer(branding.client_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
 
       logo_top = (0...2532).find { |line| (image.getpoint(585, line)[0] - image.getpoint(5, line)[0]).abs > 10 }
-      expect(logo_top).to be_within(30).of(1001)
+      expect(logo_top).to be_within(2).of(1001)
       expect(image.crop(100, 1550, 970, 600).max).to be < 255
     end
 
@@ -942,6 +942,17 @@ RSpec.describe Branding, type: :model do
       expect(height).to be_within(8).of(184)
       expect(left + width).to be_between(849, 880)
       expect(top).to be > 1100
+    end
+
+    it "keeps the app name and the business name beneath the logo" do
+      branding = create(:branding, :with_background, :with_logo)
+
+      image = Vips::Image.new_from_buffer(branding.owner_startup_image(width: 390, height: 844, ratio: 3)[:data], "")
+
+      colors = Branding::StartupPalette.new(Branding::ColorScale.new("#16324A")).colors
+      app_name, business_name = colors.values_at(:ink, :muted).map { |hex| hex.delete("#").scan(/../).map(&:hex) }
+      expect((image.crop(100, 1450, 970, 170) == app_name).bandand.max).to eq(255)
+      expect((image.crop(100, 1620, 970, 200) == business_name).bandand.max).to eq(255)
     end
   end
 
