@@ -464,7 +464,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
     expect(page).to have_css("#name_error", text: "Informe seu nome.")
     expect(page.evaluate_script("document.querySelector('#name_error').getBoundingClientRect().top - document.querySelector('#name').getBoundingClientRect().bottom")).to eq(7)
     expect(page).to have_css("#phone_error", text: "Informe seu WhatsApp com DDD.")
-    expect(page.evaluate_script("document.activeElement.id")).to eq("name")
+    expect(page).to have_css("#name:focus")
     expect(page.evaluate_script(<<~JS)).to be(true)
       (() => {
         const box = document.querySelector("#name").getBoundingClientRect()
@@ -491,7 +491,7 @@ RSpec.describe "Public booking interaction", type: :system, js: true do
 
     click_button "Confirmar #{slot_time}"
 
-    expect(page.evaluate_script("document.activeElement.id")).to eq("phone")
+    expect(page).to have_css("#phone:focus")
     expect(page).to have_field("name", with: "Ana Paula Ribeiro")
     expect(page).to have_no_css("#name_error")
   end

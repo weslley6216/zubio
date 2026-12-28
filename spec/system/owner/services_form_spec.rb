@@ -28,7 +28,7 @@ RSpec.describe "Owner service form", type: :system, js: true do
 
     click_button "Cadastrar serviço"
 
-    expect(page.evaluate_script("document.activeElement.id")).to eq("service_name")
+    expect(page).to have_css("#service_name:focus")
     expect(page).to have_css("#service_name[aria-invalid='true']")
   end
 end

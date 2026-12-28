@@ -356,8 +356,7 @@ RSpec.describe "Owner working hours", type: :system, js: true do
       end
       click_button Views::Owner::WorkingHours::Edit::SUBMIT_LABEL
 
-      expect(page.evaluate_script("document.activeElement.getAttribute('aria-invalid')")).to eq("true")
-      expect(page.evaluate_script("document.activeElement.closest('[data-day]').getAttribute('data-day')")).to eq("4")
+      expect(page).to have_css("[data-day='4'] [aria-invalid='true']:focus")
     end
 
     it "reaches the days off through the tab" do
