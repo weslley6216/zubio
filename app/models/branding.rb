@@ -115,6 +115,10 @@ class Branding < ApplicationRecord
     square_logo_variant(SOCIAL_IMAGE_SIZE)
   end
 
+  def logo_stored?
+    logo.attached? && logo.blob.persisted? && errors[:logo].empty?
+  end
+
   def header_logo
     return unless logo_stored?
 
@@ -168,10 +172,6 @@ class Branding < ApplicationRecord
   end
 
   private
-
-  def logo_stored?
-    logo.attached? && logo.blob.persisted?
-  end
 
   def artwork_digest(*drawn)
     logo_key = logo.blob.key if logo_stored?

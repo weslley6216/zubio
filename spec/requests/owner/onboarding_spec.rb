@@ -256,6 +256,22 @@ RSpec.describe "Owner onboarding", type: :request do
       ActsAsTenant.with_tenant(other_tenant) { expect(other_tenant.branding.logo.blob).to eq(foreign_blob) }
     end
 
+    it "drops the refused logo from the reopened page, back to the no-logo state" do
+      tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
+      sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
+      other_tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+      foreign_blob = create(:branding, :with_logo, tenant: other_tenant).logo.blob
+
+      post owner_onboarding_path, params: answers.merge(branding: { accent_hex: "#2F6FED", logo: foreign_blob.signed_id })
+
+      document = Nokogiri::HTML5(response.body)
+      expect(document.at_css(%(input[name="branding[logo]"]))["value"]).to be_blank
+      expect(document.at_css(%(img[data-logo-target="preview"]))["src"]).to be_blank
+      expect(document.css("img[data-brand-logo][src*='active_storage']")).to be_empty
+      expect(response.body).to include(Components::Owner::BrandQuestion::Logo::NO_LOGO_TEXT)
+      expect(response.body).not_to include(foreign_blob.signed_id)
+    end
+
     it "opens the first failing section and still carries a later section's error" do
       tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))
