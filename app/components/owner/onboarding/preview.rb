@@ -24,15 +24,16 @@ class Components::Owner::Onboarding::Preview < Components::Base
   PREVIEW_BOOK_CLASS = "flex min-h-11 items-center justify-center rounded-xl bg-(--theme-accent) text-[14px] font-extrabold text-(--theme-on-accent)".freeze
   PREVIEW_LOGO_CLASS = "#{Components::Owner::Emblem::SIZES.fetch(:preview)} #{Components::Owner::Emblem::IMAGE_CLASS}".freeze
 
-  def initialize(tenant:, branding:)
+  def initialize(tenant:, branding:, live: false)
     @tenant = tenant
     @branding = branding
+    @live = live
   end
 
   def view_template
     div(class: PREVIEW_CLASS) do
       p(class: PREVIEW_LABEL_CLASS) { PREVIEW_LABEL }
-      div(class: PREVIEW_PANEL_CLASS, data: { "color-swatch-target": "preview", preview_bg: preview_bg, preview_accent: @branding.accent_hex }) do
+      div(class: PREVIEW_PANEL_CLASS, data: panel_data) do
         div(class: IDENTITY_ROW_CLASS) do
           render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :preview, tone: :card)
           img(alt: "", hidden: true, class: PREVIEW_LOGO_CLASS, data: { brand_logo_slot: true })
@@ -48,6 +49,12 @@ class Components::Owner::Onboarding::Preview < Components::Base
   end
 
   private
+
+  def panel_data
+    return {} unless @live
+
+    { "color-swatch-target": "preview", preview_bg: preview_bg, preview_accent: @branding.accent_hex }
+  end
 
   def render_service_card
     div(class: SERVICE_CARD_CLASS) do

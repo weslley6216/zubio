@@ -40,7 +40,7 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
       else
         render_detail_groups(hidden: false)
       end
-      render Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding)
+      render Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding, live: true)
     end
   end
 
