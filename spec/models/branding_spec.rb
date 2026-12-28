@@ -247,6 +247,18 @@ RSpec.describe Branding, type: :model do
       expect(branding.errors[:logo]).to eq([ Branding::INVALID_IMAGE_MESSAGE ])
     end
 
+    it "is invalid when the signed id points to a blob already attached to another tenant" do
+      other_tenant = create(:tenant)
+      other_branding = create(:branding, :with_logo, tenant: other_tenant)
+      foreign_blob = other_branding.logo.blob
+      branding = build(:branding)
+
+      branding.logo = foreign_blob.signed_id
+
+      expect(branding).not_to be_valid
+      expect(branding.errors[:logo]).to eq([ Branding::FOREIGN_BLOB_MESSAGE ])
+    end
+
     it "does not re-check an already stored logo when another field changes" do
       branding = create(:branding, :with_logo)
       branding.reload
