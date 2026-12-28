@@ -656,6 +656,21 @@ RSpec.describe "Public booking day and time selection", type: :request do
       expect(ActsAsTenant.with_tenant(tenant) { Appointment.count }).to eq(0)
     end
 
+    it "refuses a valid time with the unpublished notice when the only professional went inactive" do
+      travel_to Time.zone.local(2026, 9, 8, 7, 0)
+      professional = create(:professional, tenant: tenant, active: false)
+      service = create(:service, tenant: tenant, duration_minutes: 45)
+      create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+      host! "#{tenant.subdomain}.zubio.com.br"
+      starts_at = Date.new(2026, 9, 8).in_time_zone.change(hour: 9)
+
+      post client_service_booking_path(service), params: { name: "Ana Paula Ribeiro", phone: "(11) 98877-1234", starts_at: starts_at.iso8601 }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(Components::Client::Bookings::Panel::UNPUBLISHED_MESSAGE)
+      expect(ActsAsTenant.with_tenant(tenant) { Appointment.count }).to eq(0)
+    end
+
     it "answers a confirm without a time with the unpublished notice when no professional is active" do
       service = create(:service, tenant: tenant, duration_minutes: 45)
       host! "#{tenant.subdomain}.zubio.com.br"
