@@ -57,7 +57,7 @@ class Views::Owner::Onboarding::Document < Views::Base
   SERVICE_ICON_CLASS = "h-4 w-4".freeze
   NEW_SERVICE_CARD_CLASS = "grid gap-3 rounded-2xl border-2 border-(--theme-accent) bg-surface p-4 shadow-[0_2px_8px_rgba(44,108,176,0.12)]".freeze
   NEW_SERVICE_LABEL_CLASS = "#{SECTION_LABEL} leading-[normal] text-ink-subtle".freeze
-  ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-xl border-[1.5px] border-line-strong bg-surface text-[15px] leading-[normal] font-extrabold text-ink".freeze
+  ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-xl border-[1.5px] border-(--theme-accent) bg-(--theme-accent-soft) text-[15px] leading-[normal] font-extrabold text-(--theme-accent-soft-ink)".freeze
   SERVICES_HELP_CLASS = "text-[12px] leading-[1.45] text-ink-muted".freeze
 
   def initialize(tenant:, branding:, services:, schedule:, open_section:, page_stylesheet:, direct_upload_url:)

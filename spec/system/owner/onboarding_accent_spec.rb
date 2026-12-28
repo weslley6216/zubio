@@ -175,6 +175,47 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     expect(readings.fetch(:welcome)).not_to eq([])
   end
 
+  it "dresses the add-service button in the accent's soft pair, with Continuar as the only full color" do
+    emulate_color_scheme("light")
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Continuar"
+
+    add_button = "button[data-action='onboarding#addService']"
+    continue_button = "[data-onboarding-section='services'] button[data-action='onboarding#next']"
+    expect(computed_hex(add_button, "backgroundColor")).to eq("#FEF1F3")
+    expect(computed_hex(add_button, "borderTopColor")).to eq("#F0617A")
+    expect(computed_hex(add_button, "color")).to eq("#C41332")
+    expect(computed_hex(continue_button, "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex(add_button, "backgroundColor")).not_to eq(computed_hex(continue_button, "backgroundColor"))
+  end
+
+  it "keeps the edit commit button in the same accent soft pair" do
+    owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Continuar"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração", with: "45"
+    fill_in "Preço", with: "90,00"
+    click_on "Adicionar à lista"
+
+    click_on "Editar"
+
+    commit = "button[data-action='onboarding#addService']"
+    expect(page).to have_css("#{commit} [data-onboarding-target='commitLabel']", text: "Salvar alterações")
+    expect(computed_hex(commit, "backgroundColor")).to eq("#FEF1F3")
+    expect(computed_hex(commit, "borderTopColor")).to eq("#F0617A")
+    expect(computed_hex(commit, "color")).to eq("#C41332")
+  end
+
   it "closes on the saved accent" do
     tenant = create(:tenant)
     create(:branding, tenant: tenant, background_hex: "#16324A", accent_hex: "#F0617A")
