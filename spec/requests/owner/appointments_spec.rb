@@ -862,5 +862,20 @@ RSpec.describe "Owner appointments", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(ActsAsTenant.with_tenant(tenant) { Appointment.count }).to eq(0)
     end
+
+    it "refuses a time outside the hours and re-renders the published schedule" do
+      travel_to Time.zone.local(2026, 9, 8, 7, 0)
+      service = create(:service, tenant: tenant, duration_minutes: 60)
+      create(:working_hour, tenant: tenant, professional: professional, weekday: 2, opens_at: "09:00", closes_at: "12:00")
+      sign_in_owner(owner)
+      dawn = Date.new(2026, 9, 8).in_time_zone.change(hour: 3)
+
+      post owner_appointments_path, params: { service_id: service.id, name: "Juliana Prado", phone: "(11) 99123-4455", starts_at: dawn.iso8601 }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(Nokogiri::HTML5(response.body).css("[data-slots] [data-slot]").map { |slot| slot.text.strip }).to eq([ "09:00", "10:00", "11:00" ])
+      expect(response.body).not_to include("Alguém marcou")
+      expect(ActsAsTenant.with_tenant(tenant) { Appointment.count }).to eq(0)
+    end
   end
 end

@@ -98,7 +98,7 @@ RSpec.describe "Signup", type: :system, js: true do
 
     click_on "Criar conta"
 
-    expect(page.evaluate_script("document.activeElement.id")).to eq("user_email")
+    expect(page).to have_css("#user_email:focus")
     expect(page).to have_css("[name='user[email]'][aria-invalid='true']")
   end
 
