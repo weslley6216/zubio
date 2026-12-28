@@ -85,7 +85,7 @@ class Views::Owner::Onboarding::Document < Views::Base
             action: "input->onboarding#save change->onboarding#save logo:settled->onboarding#save logo:restored->onboarding#syncLogo color-swatch:connected->onboarding#syncLogo submit->onboarding#submit #{SUBMIT_LOCK_ACTIONS}"
           }) do
             render_welcome
-            render Components::Owner::Onboarding::Screen.new(section: "name", group: BRAND_GROUP, position: 1, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, hidden: @open_section != "name") do
+            render Components::Owner::Onboarding::Screen.new(section: "name", group: BRAND_GROUP, position: 1, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, hidden: @open_section != "name", preview: Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding)) do
               render Components::Owner::BrandQuestion::Name.new(tenant: @tenant, branding: @branding, deriving: true)
             end
             render Components::Owner::Onboarding::Screen.new(section: "logo", group: BRAND_GROUP, position: 2, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, secondary: SKIP_LABEL, secondary_class: SKIP_CLASS, gutter: :journey, hidden: @open_section != "logo") do
