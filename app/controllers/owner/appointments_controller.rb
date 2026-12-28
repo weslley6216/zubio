@@ -58,7 +58,7 @@ class Owner::AppointmentsController < Owner::BaseController
     tenant = ActsAsTenant.current_tenant
     services = Service.active.ordered.to_a
 
-    unless calendar&.published?
+    unless calendar.published?
       return render Views::Owner::Appointments::New.new(
         tenant: tenant, branding: current_branding, professional: professional, services: services, service: service, published: false
       ), status: :unprocessable_content

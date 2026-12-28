@@ -58,7 +58,7 @@ class Client::BookingsController < Client::BaseController
       return redirect_to client_receipt_path(result.value.cancel_token), status: :see_other
     end
 
-    calendar = Professional::BookingCalendar.new(
+    calendar = professional && Professional::BookingCalendar.new(
       professional: professional, service: service, day: starts_at&.to_date,
       selected_slot: (starts_at if result.reason == :invalid_client)
     )
@@ -70,6 +70,11 @@ class Client::BookingsController < Client::BaseController
         client_phone: current_client&.phone_display || Client.phone_display(params[:phone]),
         **calendar.race_attributes(starts_at)
       ), status: :unprocessable_content
+    end
+
+    unless calendar&.published?
+      return render Views::Client::Bookings::New.new(service: service, tenant: tenant, branding: current_branding, published: false),
+        status: :unprocessable_content
     end
 
     render Views::Client::Bookings::New.new(
@@ -89,10 +94,18 @@ class Client::BookingsController < Client::BaseController
     flash.now[:alert] = STALE_FORM_ALERT
     service = Service.active.find(params[:service_id])
     starts_at = parsed_starts_at
-    calendar = Professional::BookingCalendar.new(professional: current_professional, service: service, day: starts_at&.to_date, selected_slot: starts_at)
+    tenant = ActsAsTenant.current_tenant
+    calendar = current_professional && Professional::BookingCalendar.new(
+      professional: current_professional, service: service, day: starts_at&.to_date, selected_slot: starts_at
+    )
+
+    unless calendar&.published?
+      return render Views::Client::Bookings::New.new(service: service, tenant: tenant, branding: current_branding, published: false),
+        status: :unprocessable_content
+    end
 
     render Views::Client::Bookings::New.new(
-      service: service, tenant: ActsAsTenant.current_tenant, branding: current_branding, published: true,
+      service: service, tenant: tenant, branding: current_branding, published: true,
       client_name: params[:name], client_phone: params[:phone], name_errors: [], phone_errors: [],
       signed_in: current_client.present?, **calendar.screen_attributes
     ), status: :unprocessable_content
