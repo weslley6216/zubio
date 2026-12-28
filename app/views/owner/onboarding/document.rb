@@ -32,7 +32,7 @@ class Views::Owner::Onboarding::Document < Views::Base
   HOURS_TITLE = "Em quais dias você atende?".freeze
   HOURS_SUBTITLE = "Depois você ajusta cada dia separadamente.".freeze
 
-  MAIN_CLASS = "mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas".freeze
+  MAIN_CLASS = "mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas lg:max-w-none".freeze
   CONTROLLER_CLASS = "flex min-h-0 flex-grow flex-col".freeze
 
   WELCOME_SECTION_CLASS = "flex min-h-0 flex-grow flex-col".freeze
@@ -153,7 +153,7 @@ class Views::Owner::Onboarding::Document < Views::Base
         render Components::Platform::Emblem.new(size: :header)
         span(class: WELCOME_BRAND_LABEL_CLASS) { "Zubio" }
       end
-      a(href: owner_session_path, class: WELCOME_LOGOUT_CLASS, data: { turbo_method: :delete }) { WELCOME_LOGOUT_LABEL }
+      a(href: owner_session_path, class: WELCOME_LOGOUT_CLASS, data: { turbo: true, turbo_method: :delete }) { WELCOME_LOGOUT_LABEL }
     end
   end
 

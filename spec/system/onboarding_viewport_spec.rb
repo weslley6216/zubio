@@ -137,4 +137,17 @@ RSpec.describe "Onboarding viewport", type: :system, js: true do
 
     expect(page).to keep_fields_zoom_safe
   end
+
+  it "nao mostra a barra superior de desktop no celular" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    emulate_phone(width: 390, height: 800)
+    sign_in_owner(owner)
+    click_on "Começar"
+
+    expect(page).to have_no_css("a", text: "Salvar e continuar depois", visible: :visible)
+
+    emulate_desktop_screen(width: 1440, height: 900)
+
+    expect(page).to have_css("a", text: "Salvar e continuar depois", visible: :visible)
+  end
 end

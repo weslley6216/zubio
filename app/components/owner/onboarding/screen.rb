@@ -108,7 +108,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
 
   def render_desktop_progress
     div(class: DESKTOP_PROGRESS_CLASS) do
-      div(class: DESKTOP_SEGMENTS_CLASS) { render_segments }
+      div(class: DESKTOP_SEGMENTS_CLASS, data: { desktop_progress_bar: true }) { render_segments }
     end
   end
 
@@ -122,7 +122,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
 
   def render_logout
     div(class: LOGOUT_WRAP_CLASS) do
-      a(href: owner_session_path, class: LOGOUT_CLASS, data: { turbo_method: :delete }) { LOGOUT_LABEL }
+      a(href: owner_session_path, class: LOGOUT_CLASS, data: { turbo: true, turbo_method: :delete }) { LOGOUT_LABEL }
     end
   end
 
