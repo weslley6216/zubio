@@ -97,7 +97,7 @@ class Views::Owner::Onboarding::Document < Views::Base
             render Components::Owner::Onboarding::Screen.new(section: "services", group: CHARGE_GROUP, position: 4, primary: CONTINUE_LABEL, count: true, gutter: :journey, hidden: @open_section != "services", preview: Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding)) do
               render_services
             end
-            render Components::Owner::Onboarding::Screen.new(section: "working_hours", group: ATTEND_GROUP, position: 5, primary: SUBMIT_LABEL, submit: true, gutter: :journey, hidden: @open_section != "working_hours") do
+            render Components::Owner::Onboarding::Screen.new(section: "working_hours", group: ATTEND_GROUP, position: 5, primary: SUBMIT_LABEL, submit: true, gutter: :journey, hidden: @open_section != "working_hours", preview: Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding)) do
               render_working_hours
             end
           end
