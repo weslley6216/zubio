@@ -76,7 +76,7 @@ class Appointment < ApplicationRecord
   def past? = starts_at < Time.current
 
   def self.offered?(professional, service, starts_at)
-    return false unless starts_at
+    return false unless professional && starts_at
 
     Professional::Availability.new(professional: professional, service: service, dates: starts_at.to_date..starts_at.to_date).offers?(starts_at)
   end
