@@ -305,7 +305,6 @@ RSpec.describe Branding::Theme do
         )
         expect(roles).not_to include("--theme-accent-mark")
       end
-
     end
 
     { "light" => "#F2B33D", "intermediate" => "#4F46E5", "dark" => "#8E4B6B" }.each do |kind, accent|
