@@ -305,15 +305,19 @@ RSpec.describe Branding::Theme do
         )
         expect(roles).not_to include("--theme-accent-mark")
       end
+    end
 
-      it "derives a soft-ink accent role that reads against its own soft background, in #{surface_theme}" do
-        scale = Branding::ColorScale.new("#8E4B6B")
+    { "light" => "#F2B33D", "intermediate" => "#4F46E5", "dark" => "#8E4B6B" }.each do |kind, accent|
+      %i[light dark].each do |surface_theme|
+        it "reads the #{kind} accent's soft-ink over its own soft background, in #{surface_theme}" do
+          scale = Branding::ColorScale.new(accent)
 
-        roles = described_class.accent_role_variables(scale, surface_theme: surface_theme)
-        soft = Branding::ColorScale.new(roles[/--theme-accent-soft:(#\h{6});/, 1])
-        soft_ink = Branding::ColorScale.new(roles[/--theme-accent-soft-ink:(#\h{6});/, 1])
+          roles = described_class.accent_role_variables(scale, surface_theme: surface_theme)
+          soft = Branding::ColorScale.new(roles[/--theme-accent-soft:(#\h{6});/, 1])
+          soft_ink = Branding::ColorScale.new(roles[/--theme-accent-soft-ink:(#\h{6});/, 1])
 
-        expect(soft_ink.contrast_against(soft)).to be >= Branding::ColorScale::MIN_CONTRAST
+          expect(soft_ink.contrast_against(soft)).to be >= Branding::ColorScale::MIN_CONTRAST
+        end
       end
     end
 
