@@ -206,7 +206,13 @@ export default class extends Controller {
 
   #arriveTones(frame) {
     const tone = frame.querySelector("[data-tone]:checked")
-    if (tone) this.#takeTone(tone)
+    if (!tone) return
+
+    const fieldset = tone.closest("fieldset")
+    const custom = fieldset.querySelector('input[value="custom"]')
+    if (custom.checked) { this.#takeTone(tone); return }
+
+    fieldset.querySelector("[data-code]").value = tone.value
   }
 
   #arriveAccent(frame) {
