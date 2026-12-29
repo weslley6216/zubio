@@ -28,7 +28,8 @@ class Components::Form::ColorSwatches < Components::Base
   STEP_HEADER_CLASS = "flex flex-col gap-0.5".freeze
   CODE_ROW_CLASS = "-mt-1 flex-1".freeze
 
-  def initialize(label:, hint:, attribute:, selected:, fallback: Branding::DEFAULT_ACCENT, background: nil, role: attribute, label_class: LABEL_CLASS)
+  def initialize(label:, hint:, attribute:, selected:, fallback: Branding::DEFAULT_ACCENT, background: nil, role: attribute, label_class: LABEL_CLASS,
+    one_at_a_time: false)
     @label = label
     @hint = hint
     @attribute = attribute
@@ -37,6 +38,7 @@ class Components::Form::ColorSwatches < Components::Base
     @background = background
     @role = role
     @label_class = label_class
+    @one_at_a_time = one_at_a_time
   end
 
   def view_template
@@ -58,16 +60,33 @@ class Components::Form::ColorSwatches < Components::Base
   private
 
   def render_suggestions
-    return render Components::Form::AccentSwatches.new(tones: suggestions, selected: custom? ? nil : selected) if @attribute == :accent_hex
+    return render_accent_suggestions if @attribute == :accent_hex
 
-    suggestions.each { |hex| render_row_option(hex) }
+    prepended_suggestions.each { |hex| render_row_option(hex) }
+  end
+
+  def render_accent_suggestions
+    render Components::Form::AccentSwatches.new(tones: suggestions, selected: @one_at_a_time ? selected_in_use : (custom? ? nil : selected),
+      in_use: @one_at_a_time ? resolved : nil)
+  end
+
+  def prepended_suggestions
+    return suggestions unless @one_at_a_time && selected_in_use.present?
+
+    [ selected_in_use ] + (suggestions - [ selected_in_use ])
   end
 
   def render_row_option(hex)
     label(class: ROW_OPTION_CLASS, data: { row_option: true }) do
-      input(type: "radio", name: field_name, value: hex, checked: !custom? && hex == selected, class: "peer sr-only", aria_label: hex)
+      input(type: "radio", name: field_name, value: hex, checked: checked_option?(hex), class: "peer sr-only", aria_label: hex)
       span(class: @role == :panel ? PANEL_SWATCH_CLASS : SWATCH_CLASS, data: { swatch: hex })
     end
+  end
+
+  def checked_option?(hex)
+    return hex == selected_in_use if @one_at_a_time
+
+    !custom? && hex == selected
   end
 
   def render_more_toggle
@@ -162,9 +181,15 @@ class Components::Form::ColorSwatches < Components::Base
 
   def selected = normalized(@selected).to_s
 
+  def selected_in_use = normalized(@selected).presence
+
   def resolved = normalized(@selected) || normalized(@fallback) || Branding::DEFAULT_ACCENT
 
-  def custom? = normalized(@selected).present? && !suggestions.include?(normalized(@selected))
+  def custom?
+    return false if @one_at_a_time
+
+    normalized(@selected).present? && !suggestions.include?(normalized(@selected))
+  end
 
   def tones = @tones ||= Branding::Tones.new(role: @role, background: @background)
 
