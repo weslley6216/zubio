@@ -32,6 +32,13 @@ export default class extends Controller {
     this.#handle(file)
   }
 
+  refuseOutside(event) {
+    if (event.defaultPrevented || !event.dataTransfer?.types.includes("Files")) return
+
+    event.preventDefault()
+    event.dataTransfer.dropEffect = "none"
+  }
+
   #handle(file) {
     if (!file) return
 
@@ -93,7 +100,7 @@ export default class extends Controller {
       if (error) {
         this.#forget()
         this.element.dataset.uploadState = "failed"
-        this.#state("Não deu para enviar a logo. Toque na galeria para tentar de novo.", true)
+        this.#state("Não deu para enviar a logo. Escolha a imagem de novo.", true)
       } else {
         this.signedIdTarget.value = blob.signed_id
         this.element.dataset.uploadState = "done"

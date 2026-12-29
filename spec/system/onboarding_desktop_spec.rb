@@ -169,6 +169,40 @@ RSpec.describe "Onboarding journey at 1440px", type: :system, js: true do
     expect(cancelled).to be(true)
   end
 
+  it "keeps a file dropped outside the upload area from leaving the onboarding" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    emulate_desktop_screen(width: 1440, height: 900)
+    click_on "Começar"
+
+    outcomes = page.evaluate_script(<<~JS)
+      (() => {
+        const file = new DataTransfer()
+        file.items.add(new File([ "x" ], "logo.png", { type: "image/png" }))
+        const text = new DataTransfer()
+        text.setData("text/plain", "Barbearia")
+        return [ file, text ].map((dataTransfer) => !document.body.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer })))
+      })()
+    JS
+
+    expect(outcomes).to eq([ true, false ])
+  end
+
+  it "asks for the image again, in words that fit the computer, when the upload fails" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    emulate_desktop_screen(width: 1440, height: 900)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    find("[data-onboarding-section='logo']")
+    page.execute_script("document.querySelector('[data-controller~=logo]').dataset.logoUrlValue = '/nowhere'")
+
+    drop_file(%([data-action*="logo#drop"]), Rails.root.join("spec/fixtures/files/logo-blue.png"), content_type: "image/png")
+
+    expect(page).to have_css("[data-logo-target='state']", text: "Não deu para enviar a logo. Escolha a imagem de novo.")
+  end
+
   it "never visits the server between questions and publishes what was filled in" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)

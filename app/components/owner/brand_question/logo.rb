@@ -22,6 +22,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   DROPZONE_CHOOSE_LABEL = "Escolher do computador".freeze
   DROPZONE_AGAIN_NOTE = "Ou arraste outra para cá.".freeze
   DROPZONE_ACTIONS = "dragover->logo#dragover drop->logo#drop".freeze
+  OUTSIDE_ACTION = "dragover@window->logo#refuseOutside".freeze
   MOBILE_ONLY_CLASS = "lg:hidden".freeze
   DESKTOP_ONLY_CLASS = "hidden lg:inline".freeze
 
@@ -117,6 +118,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
       logo_max_bytes_value: Branding::LOGO_MAX_BYTES,
       logo_content_types_value: Branding::LOGO_CONTENT_TYPES.to_json
     }
+    data[:action] = OUTSIDE_ACTION if @onboarding
     data[:logo_url_value] = @direct_upload_url if direct_upload?
     data[:logo_blob_path_value] = rails_service_blob_proxy_path("SIGNEDID", "FILENAME", only_path: true) if @onboarding && direct_upload?
     data

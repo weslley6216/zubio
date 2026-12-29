@@ -30,7 +30,7 @@ class Components::Owner::WorkingHours::Fields < Components::Base
   RANGE_ROW_CLASS = "flex items-center gap-2.5".freeze
   RANGE_JOINER_CLASS = "text-[14px] leading-[normal] text-ink journey:text-[15px]".freeze
   RANGE_ERROR_ID = "working_hours_range_error".freeze
-  RANGE_FIELD_CLASS = "min-h-12 min-w-0 flex-1 justify-center rounded-[10px] border border-line-strong bg-surface text-center text-base font-bold #{REFUSED}".freeze
+  RANGE_FIELD_CLASS = "min-h-12 min-w-0 flex-1 justify-center rounded-[10px] border border-line-strong bg-surface text-center text-base font-bold journey:[&::-webkit-calendar-picker-indicator]:hidden journey:[&::-webkit-datetime-edit]:mx-auto journey:[&::-webkit-datetime-edit]:flex-none #{REFUSED}".freeze
 
   DIVIDER_CLASS = "h-px bg-line".freeze
   BREAK_TEXT_CLASS = "flex-1 text-[15px] leading-[normal] font-bold text-ink".freeze

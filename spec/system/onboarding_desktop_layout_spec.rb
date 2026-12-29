@@ -237,6 +237,33 @@ RSpec.describe "Onboarding layout on a computer", type: :system, js: true do
     expect(page).to have_css("[data-controller='clipboard']", text: /seu link/i)
   end
 
+  it "centers the hours in their fields without the browser clock" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    emulate_desktop_screen(width: 1440, height: 900)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Continuar"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração", with: "45"
+    click_on "Adicionar à lista"
+    click_on "Continuar com 1 serviço"
+    find("[data-weekday-chips]")
+
+    browser = page.driver.browser.page
+    browser.command("DOM.getDocument", depth: 0)
+    search = browser.command("DOM.performSearch", query: "[pseudo='-webkit-datetime-edit']", includeUserAgentShadowDOM: true)
+    texts = browser.command("DOM.getSearchResults", searchId: search["searchId"], fromIndex: 0, toIndex: 2)["nodeIds"]
+    lefts, rights = texts.map { |node| browser.command("DOM.getBoxModel", nodeId: node)["model"]["content"].values_at(0, 2) }.transpose
+    fields = page.evaluate_script("['opens_at', 'closes_at'].map((name) => document.querySelector('#working_hours_' + name).getBoundingClientRect()).map((box) => [ box.left, box.right ])")
+
+    gaps = fields.each_with_index.map { |(left, right), index| [ lefts[index] - left, right - rights[index] ] }
+    expect(gaps.map(&:min)).to all(be > 40)
+    expect(gaps.map { |before, after| (before - after).abs }).to all(be <= 2)
+  end
+
   it "leaves the color settings page in a single column" do
     tenant = create(:tenant, name: "Barbearia do Zé")
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: tenant)
