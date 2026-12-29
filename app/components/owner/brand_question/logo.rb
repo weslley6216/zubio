@@ -23,8 +23,8 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   DROPZONE_AGAIN_NOTE = "Ou arraste outra para cá.".freeze
   DROPZONE_ACTIONS = "dragover->logo#dragover drop->logo#drop".freeze
   OUTSIDE_ACTION = "dragover@window->logo#refuseOutside".freeze
-  MOBILE_ONLY_CLASS = "lg:hidden".freeze
-  DESKTOP_ONLY_CLASS = "hidden lg:inline".freeze
+  MOBILE_ONLY_CLASS = "journey:hidden".freeze
+  DESKTOP_ONLY_CLASS = "hidden journey:inline".freeze
 
   TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink journey:text-[36px] journey:tracking-[-0.025em]".freeze
   SUBTITLE_CLASS = "mt-4 text-sm leading-[1.5] text-ink-muted".freeze
@@ -47,7 +47,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
     "group-has-[[data-logo-target=preview]:not([hidden])]:flex".freeze
   CHANGE_PICKER_CLASS = "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-transparent px-4 text-[14px] font-extrabold text-ink journey:min-h-11.5 journey:text-[15px] journey:leading-[normal] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-zubio".freeze
   FULL_UPLOAD_ACTIONS_CLASS = "contents journey:flex journey:flex-col journey:items-start journey:gap-3".freeze
-  DROPZONE_NOTE_CLASS = "hidden text-[14px] leading-[normal] text-ink-muted lg:block".freeze
+  DROPZONE_NOTE_CLASS = "hidden text-[14px] leading-[normal] text-ink-muted journey:block".freeze
   PAGE_CARD_CLASS = "mt-3.5 hidden gap-3 rounded-2xl border border-line bg-surface p-4 group-has-[[data-logo-target=preview]:not([hidden])]:grid journey:hidden!".freeze
   PAGE_CARD_LABEL_CLASS = "#{SECTION_LABEL} leading-[normal] text-ink-subtle".freeze
   PAGE_CARD_ROW_CLASS = "flex items-center gap-3".freeze
@@ -164,7 +164,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
       end
       div(class: ONBOARDING_ACTIONS_CLASS) do
         render_picker(GALLERY_LABEL, PRIMARY_PICKER_CLASS, {}, desktop_text: DROPZONE_CHOOSE_LABEL)
-        render_picker(CAMERA_LABEL, "#{SECONDARY_PICKER_CLASS} lg:hidden", { capture: "environment" })
+        render_picker(CAMERA_LABEL, "#{SECONDARY_PICKER_CLASS} journey:hidden", { capture: "environment" })
       end
       p(class: HINT_CLASS) { hint }
     end
