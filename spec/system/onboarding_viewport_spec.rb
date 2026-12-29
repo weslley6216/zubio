@@ -137,4 +137,47 @@ RSpec.describe "Onboarding viewport", type: :system, js: true do
 
     expect(page).to keep_fields_zoom_safe
   end
+
+  it "hides the desktop top bar on a phone" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    emulate_phone(width: 390, height: 800)
+    sign_in_owner(owner)
+    click_on "Começar"
+
+    expect(page).to have_no_css("a", text: "Salvar e continuar depois", visible: :visible)
+
+    emulate_desktop_screen(width: 1440, height: 900)
+
+    expect(page).to have_css("a", text: "Salvar e continuar depois", visible: :visible)
+  end
+
+  it "keeps the 14px rhythm between the blocks of services and working hours on a phone" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    emulate_phone(width: 390, height: 844)
+    gaps = <<~JS
+      (() => {
+        const heading = [...document.querySelectorAll("h1")].find((element) => element.offsetParent !== null)
+        const blocks = [...heading.parentElement.children].filter((element) => element.offsetHeight > 0).map((element) => element.getBoundingClientRect())
+        return blocks.slice(1).map((block, index) => Math.round(block.top - blocks[index].bottom))
+      })()
+    JS
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    click_on "Pular por enquanto"
+    click_on "Continuar"
+    fill_in "Nome", with: "Corte"
+    fill_in "Duração", with: "45"
+    click_on "Adicionar à lista"
+    find("[data-service-row]")
+
+    services = page.evaluate_script(gaps)
+    click_on "Continuar com 1 serviço"
+    find("[data-weekday-chips]")
+    working_hours = page.evaluate_script(gaps)
+
+    expect(services).to eq([ 8, 14, 14 ])
+    expect(working_hours).to eq([ 8, 14, 14, 10, 14 ])
+  end
 end

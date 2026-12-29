@@ -164,9 +164,9 @@ RSpec.describe "Owner onboarding final", type: :request do
 
       document = Nokogiri::HTML5(response.body)
       expect(document.at_css("main")["class"].split).not_to include("max-w-md")
-      expect(document.at_css("main > :first-child")["class"].split).not_to include("max-w-md")
-      expect(document.at_css("main > :first-child > :first-child")["class"].split).to include("max-w-md")
-      expect(document.at_css("main > :nth-child(2)")["class"].split).to include("max-w-md")
+      expect(document.at_css("main > :nth-child(2)")["class"].split).not_to include("max-w-md")
+      expect(document.at_css("div:has(> [data-final-badge])")["class"].split).to include("max-w-md")
+      expect(document.at_css("main > :nth-child(3)")["class"].split).to include("max-w-md")
     end
 
     it "bands the service durations from the shortest to the longest, like the canvas" do

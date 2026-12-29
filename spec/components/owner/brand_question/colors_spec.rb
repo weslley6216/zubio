@@ -73,10 +73,10 @@ RSpec.describe Components::Owner::BrandQuestion::Colors, type: :component do
   it "mirrors the public page in the preview: emblem, name, prompt, two generic service cards and the book button" do
     html = render_phlex(described_class.new(tenant: tenant, branding: build(:branding, :with_background, tenant: tenant), suggest_combos: true))
 
-    expect(html).to include(described_class::PREVIEW_PROMPT)
+    expect(html).to include(Components::Owner::Onboarding::Preview::PREVIEW_PROMPT)
     expect(html).to include(tenant.name)
-    expect(html.scan(described_class::PREVIEW_SERVICE_NAME).size).to eq(2)
-    expect(html).to include(described_class::PREVIEW_BOOK)
+    expect(html.scan(Components::Owner::Onboarding::Preview::PREVIEW_SERVICE_NAME).size).to eq(4)
+    expect(html).to include(Components::Owner::Onboarding::Preview::PREVIEW_BOOK)
     expect(html).not_to include("Corte + barba")
   end
 
@@ -92,9 +92,9 @@ RSpec.describe Components::Owner::BrandQuestion::Colors, type: :component do
   it "labels the preview above the panel" do
     document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, :with_background, tenant: tenant), suggest_combos: true)))
 
-    label = document.at_xpath(".//*[normalize-space(text())='#{described_class::PREVIEW_LABEL}']")
+    label = document.at_xpath(".//*[normalize-space(text())='#{Components::Owner::Onboarding::Preview::PREVIEW_LABEL}']")
     expect(label).to be_present
-    expect(label.at_xpath("following::*[contains(text(), '#{described_class::PREVIEW_PROMPT}')]")).to be_present
+    expect(label.at_xpath("following::*[contains(text(), '#{Components::Owner::Onboarding::Preview::PREVIEW_PROMPT}')]")).to be_present
   end
 
   it "drives the live preview from the color controller" do

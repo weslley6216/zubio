@@ -224,7 +224,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
 
     visit "http://#{tenant.subdomain}.zubio.com.br#{owner_onboarding_final_path}"
 
-    expect(computed_hex("main > div:first-child", "backgroundColor")).to eq("#F0617A")
+    expect(computed_hex("main > div:has([data-final-badge])", "backgroundColor")).to eq("#F0617A")
     expect(computed_hex("main [data-share-open]", "backgroundColor")).to eq("#F0617A")
     expect(computed_hex("main", "backgroundColor")).to eq("#F4F6F8")
     expect(page).to fit_the_phone_width
@@ -248,7 +248,7 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
 
     sign_in_owner(create(:user, :with_professional, tenant: create(:tenant, :onboarding)))
 
-    expect(computed_hex("[data-onboarding-section='welcome'] > div:first-child > span", "backgroundColor")).to eq("#4F46E5")
+    expect(computed_hex("[data-welcome-stack] > span", "backgroundColor")).to eq("#4F46E5")
   end
 
   it "writes the services question in the onboarding greys" do

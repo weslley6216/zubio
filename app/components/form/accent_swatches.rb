@@ -5,7 +5,7 @@ class Components::Form::AccentSwatches < Components::Base
   FRAME_ID = "accent-swatches".freeze
   OPTION_CLASS = "block".freeze
   FIELD_NAME = "branding[accent_hex]".freeze
-  ADVICE_CLASS = "order-last basis-full text-[12px] font-semibold text-ink-muted".freeze
+  ADVICE_CLASS = "order-last basis-full text-[12px] font-semibold text-ink-muted journey:text-[14px]".freeze
   ADVICE_MESSAGE = "Ajustamos os tons para aparecerem bem neste fundo.".freeze
 
   def initialize(tones:, selected:, advise: false)

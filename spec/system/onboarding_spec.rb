@@ -498,7 +498,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#{chosen}']", visible: :all)
     expect(computed_hex("[data-onboarding-section='colors'] [data-progress-bar] > div:first-child", "backgroundColor")).to eq(chosen)
-    expect(computed_hex("[data-preview-role='book']", "backgroundColor")).to eq(chosen)
+    expect(computed_hex("[data-onboarding-section='colors'] [data-preview-role='book']", "backgroundColor")).to eq(chosen)
     expect(computed_hex("[data-onboarding-section='colors'] button[data-action='onboarding#next']", "backgroundColor")).to eq("#4F46E5")
   end
 
@@ -1181,9 +1181,9 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     preview = find("[data-color-swatch-target='preview']")
 
     expect(preview).to have_content("Barbearia do Zé")
-    expect(preview).to have_content(Components::Owner::BrandQuestion::Colors::PREVIEW_PROMPT)
-    expect(preview).to have_content(Components::Owner::BrandQuestion::Colors::PREVIEW_SERVICE_NAME, count: 2)
-    expect(preview).to have_content(Components::Owner::BrandQuestion::Colors::PREVIEW_BOOK)
+    expect(preview).to have_content(Components::Owner::Onboarding::Preview::PREVIEW_PROMPT)
+    expect(preview).to have_content(Components::Owner::Onboarding::Preview::PREVIEW_SERVICE_NAME, count: 2)
+    expect(preview).to have_content(Components::Owner::Onboarding::Preview::PREVIEW_BOOK)
     expect(preview).to have_css("[data-brand-initial]", text: "B")
     expect(page).to fit_the_phone_width
   end

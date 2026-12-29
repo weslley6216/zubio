@@ -7,9 +7,10 @@ class Components::Owner::ShareLink < Components::Base
   OPEN_LABEL = "Abrir minha página".freeze
   OPEN_SHORT_LABEL = "Abrir".freeze
 
-  CARD_CLASS = "grid gap-3 rounded-2xl border border-line bg-surface p-4".freeze
+  CARD_CLASS = "grid gap-3 rounded-2xl border border-line bg-surface p-4 journey:gap-3.5 journey:p-6.5 journey:shadow-[0_14px_40px_rgba(14,26,36,0.12)]".freeze
+  DESKTOP_LABEL_CLASS = "hidden text-[11px] leading-[normal] font-bold uppercase tracking-[0.08em] text-ink-subtle journey:block".freeze
   LABEL_CLASS = "text-[11px] leading-[normal] font-bold uppercase tracking-[0.08em] text-ink-muted".freeze
-  ADDRESS_CLASS = "flex min-h-12 items-center break-all rounded-[10px] border border-line-strong bg-surface-2 px-3.5 text-sm leading-[normal] font-bold text-ink".freeze
+  ADDRESS_CLASS = "flex min-h-12 items-center break-all rounded-[10px] border border-line-strong bg-surface-2 px-3.5 text-sm leading-[normal] font-bold text-ink journey:text-[16px]".freeze
   HELPER_CLASS = "text-sm leading-relaxed text-ink-muted".freeze
   ACTIONS_CLASS = "flex gap-2.5".freeze
   ICON_CLASS = "h-4.5 w-4.5".freeze
@@ -18,7 +19,7 @@ class Components::Owner::ShareLink < Components::Base
   OPEN_CLASS = "flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-(--theme-accent) px-4 text-base leading-[normal] font-extrabold text-(--theme-on-accent)".freeze
   ACTION_CLASS = "flex min-h-[46px] items-center justify-center gap-2 rounded-xl whitespace-nowrap leading-[normal] font-extrabold".freeze
   OUTLINE_CLASS = "border-[1.5px] border-line-strong text-ink".freeze
-  FINAL_TEXT_CLASS = "text-sm max-[374px]:text-[13px]".freeze
+  FINAL_TEXT_CLASS = "text-sm max-[374px]:text-[13px] journey:min-h-12 journey:text-[15px]".freeze
   PANEL_TEXT_CLASS = "text-[13px]".freeze
   OPEN_SHORT_CLASS = "#{ACTION_CLASS} #{OUTLINE_CLASS} #{PANEL_TEXT_CLASS} px-3 max-[374px]:px-2".freeze
   WHATSAPP_OUTLINE_CLASS = "#{ACTION_CLASS} #{OUTLINE_CLASS} #{FINAL_TEXT_CLASS} flex-1 px-2".freeze
@@ -40,10 +41,11 @@ class Components::Owner::ShareLink < Components::Base
   PANEL_COPY_CLASS = "#{PANEL_BUTTON_CLASS} flex-none gap-1.5 border border-line-strong px-3.5 text-ink lg:gap-2 lg:px-4".freeze
   PANEL_BUTTON_ICON_CLASS = ICON_CLASS
 
-  def initialize(host:, name:, label: nil, helper: nil, variant: :standard)
+  def initialize(host:, name:, label: nil, desktop_label: nil, helper: nil, variant: :standard)
     @host = host
     @name = name
     @label = label
+    @desktop_label = desktop_label
     @helper = helper
     @variant = variant
   end
@@ -61,6 +63,7 @@ class Components::Owner::ShareLink < Components::Base
       clipboard_copied_value: COPIED_LABEL
     }) do
       render_label if @label
+      render_desktop_label if @desktop_label
       span(class: ADDRESS_CLASS, data: { share_address: true }) { @host }
       render_helper if @helper
       render_open_button unless @label
@@ -162,6 +165,10 @@ class Components::Owner::ShareLink < Components::Base
 
   def render_label
     span(class: LABEL_CLASS) { @label }
+  end
+
+  def render_desktop_label
+    span(class: DESKTOP_LABEL_CLASS) { @desktop_label }
   end
 
   def render_helper

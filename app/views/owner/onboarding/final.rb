@@ -11,16 +11,18 @@ class Views::Owner::Onboarding::Final < Views::Base
   NO_DAYS = "Nenhum dia definido ainda.".freeze
 
   MAIN_CLASS = "flex min-h-dvh w-full flex-col bg-canvas".freeze
-  BANNER_CLASS = "bg-(--theme-accent) pt-8 pb-10.5 text-(--theme-on-accent)".freeze
-  BANNER_COLUMN_CLASS = "mx-auto flex w-full max-w-md flex-col px-6".freeze
-  BADGE_CLASS = "mb-3.5 grid h-13 w-13 place-items-center rounded-full bg-white/33".freeze
-  BADGE_ICON_CLASS = "h-7 w-7".freeze
-  HEADING_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-[-0.025em] text-balance".freeze
-  SUBTITLE_CLASS = "mt-2 text-sm leading-[normal] font-medium".freeze
+  BANNER_CLASS = "bg-(--theme-accent) pt-8 pb-10.5 text-(--theme-on-accent) lg:pt-12 lg:pb-23".freeze
+  BANNER_COLUMN_CLASS = "mx-auto flex w-full max-w-md flex-col px-6 lg:max-w-none lg:flex-row lg:items-center lg:gap-6 lg:px-10 xl:px-50".freeze
+  BADGE_CLASS = "mb-3.5 grid h-13 w-13 flex-none place-items-center rounded-full bg-white/33 lg:mb-0 lg:h-16 lg:w-16".freeze
+  BADGE_ICON_CLASS = "h-7 w-7 lg:h-8.5 lg:w-8.5".freeze
+  HEADING_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-[-0.025em] text-balance lg:text-[36px]".freeze
+  SUBTITLE_CLASS = "mt-2 text-sm leading-[normal] font-medium lg:mt-1.5 lg:text-[16px]".freeze
 
-  BODY_CLASS = "-mt-5 mx-auto flex w-full max-w-md flex-grow flex-col gap-3.5 px-6".freeze
+  BODY_CLASS = "-mt-5 lg:mt-0 mx-auto flex w-full max-w-md flex-grow flex-col gap-3.5 px-6 lg:max-w-none lg:grid lg:grid-cols-[540px_minmax(0,1fr)] lg:items-start lg:gap-7 lg:px-10 xl:px-50".freeze
+  LINK_COLUMN_CLASS = "lg:-mt-14".freeze
+  SUMMARY_COLUMN_CLASS = "flex flex-col gap-3.5 lg:gap-3 lg:pt-7".freeze
   CONFIGURED_LABEL_CLASS = "text-[11px] leading-[normal] font-bold uppercase tracking-[0.08em] text-ink-subtle".freeze
-  ROWS_CLASS = "grid gap-3.5".freeze
+  ROWS_CLASS = "grid gap-3.5 lg:gap-3".freeze
   ROW_CLASS = "flex min-h-14 items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3".freeze
   ROW_TEXT_CLASS = "min-w-0 flex-grow".freeze
   ROW_COLUMN_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5".freeze
@@ -29,8 +31,8 @@ class Views::Owner::Onboarding::Final < Views::Base
   ROW_EDIT_CLASS = "relative text-[13px] leading-[normal] font-extrabold text-(--theme-accent-ink) after:absolute after:-inset-3.5".freeze
   LOGO_NOTICE_CLASS = "flex items-center gap-3 rounded-xl border border-dashed border-line-strong bg-surface px-4 py-2.5 text-[13px] leading-normal text-ink-muted".freeze
   LOGO_NOTICE_ICON_CLASS = "h-5 w-5 flex-none text-ink-muted".freeze
-  FOOTER_CLASS = "mx-auto flex w-full max-w-md flex-col gap-2 px-6 pt-4 pb-6".freeze
-  DASHBOARD_LINK_CLASS = "grid min-h-[50px] place-items-center rounded-xl border-[1.5px] border-line-strong text-base leading-[normal] font-extrabold text-ink".freeze
+  FOOTER_CLASS = "mx-auto flex w-full max-w-md flex-col gap-2 px-6 pt-4 pb-6 lg:max-w-none lg:flex-row lg:items-center lg:justify-end lg:gap-4 lg:border-t lg:border-line lg:bg-surface lg:px-10 lg:py-4.25".freeze
+  DASHBOARD_LINK_CLASS = "grid min-h-[50px] place-items-center rounded-xl border-[1.5px] border-line-strong text-base leading-[normal] font-extrabold text-ink lg:min-w-[220px] lg:px-6".freeze
   ADD_SERVICE_CLASS = "flex min-h-11 items-center text-[13px] font-bold text-(--theme-accent-ink)".freeze
 
   def initialize(tenant:, branding:, owner_name:, services:, working_hours:, logo_attached:)
@@ -45,6 +47,7 @@ class Views::Owner::Onboarding::Final < Views::Base
   def view_template
     render Views::Layouts::Application.new(title: TITLE, branding: @branding, view_transition: true, owner_app: true) do
       main(class: MAIN_CLASS, data: { onboarding_ink: true }) do
+        render Components::Owner::Onboarding::TopBar.new(logout: false)
         render_banner
         render_body
         render_footer
@@ -57,9 +60,11 @@ class Views::Owner::Onboarding::Final < Views::Base
   def render_banner
     div(class: BANNER_CLASS) do
       div(class: BANNER_COLUMN_CLASS) do
-        div(class: BADGE_CLASS) { render_check_icon }
-        h1(class: HEADING_CLASS) { "#{TITLE}, #{first_name}" }
-        p(class: SUBTITLE_CLASS) { SUBTITLE }
+        div(class: BADGE_CLASS, data: { final_badge: true }) { render_check_icon }
+        div do
+          h1(class: HEADING_CLASS) { "#{TITLE}, #{first_name}" }
+          p(class: SUBTITLE_CLASS) { SUBTITLE }
+        end
       end
     end
   end
@@ -70,14 +75,16 @@ class Views::Owner::Onboarding::Final < Views::Base
 
   def render_body
     div(class: BODY_CLASS) do
-      render Components::Owner::ShareLink.new(host: @tenant.canonical_host, name: @tenant.name)
-      span(class: CONFIGURED_LABEL_CLASS, data: { configured_label: true }) { CONFIGURED_LABEL }
-      div(class: ROWS_CLASS) do
-        render_brand_row
-        render_services_row
-        render_schedule_row
+      div(class: LINK_COLUMN_CLASS) { render Components::Owner::ShareLink.new(host: @tenant.canonical_host, name: @tenant.name, desktop_label: Components::Owner::ShareLink::LABEL) }
+      div(class: SUMMARY_COLUMN_CLASS) do
+        span(class: CONFIGURED_LABEL_CLASS, data: { configured_label: true }) { CONFIGURED_LABEL }
+        div(class: ROWS_CLASS) do
+          render_brand_row
+          render_services_row
+          render_schedule_row
+        end
+        render_logo_notice unless @logo_attached
       end
-      render_logo_notice unless @logo_attached
     end
   end
 

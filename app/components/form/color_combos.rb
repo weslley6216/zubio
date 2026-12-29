@@ -4,12 +4,12 @@ class Components::Form::ColorCombos < Components::Base
 
   FRAME_ID = "color-combos".freeze
   FIELD_NAME = "combo".freeze
-  ROW_CLASS = "flex items-center gap-1.5 -mx-[5px]".freeze
+  ROW_CLASS = "flex items-center gap-1.5 -mx-[5px] journey:mx-0 journey:gap-3".freeze
   LABEL_CLASS = "flex flex-1".freeze
   WRAPPER_CLASS = "flex-1 rounded-[14px] border-[2.5px] border-transparent p-[3px] peer-checked:border-ink".freeze
-  CARD_CLASS = "flex h-26 flex-col gap-2 rounded-[10px] border border-[#0e1a2420] p-2.5".freeze
+  CARD_CLASS = "flex h-26 flex-col gap-2 rounded-[10px] border border-[#0e1a2420] p-2.5 journey:h-33".freeze
   CHIP_CLASS = "flex-1 rounded-[7px]".freeze
-  ACCENT_CLASS = "h-6 rounded-[7px]".freeze
+  ACCENT_CLASS = "h-6 rounded-[7px] journey:h-7.5".freeze
 
   def initialize(combos:)
     @combos = combos

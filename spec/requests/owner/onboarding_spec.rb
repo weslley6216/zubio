@@ -158,7 +158,7 @@ RSpec.describe "Owner onboarding", type: :request do
       document = Nokogiri::HTML5(response.body)
       services_title = document.css("h1").find { |node| node.text.include?(Views::Owner::Onboarding::Document::SERVICES_TITLE) }
       hours_title = document.css("h1").find { |node| node.text.include?(Views::Owner::Onboarding::Document::HOURS_TITLE) }
-      welcome_stack = document.at_css("section[data-onboarding-section='welcome'] > div")
+      welcome_stack = document.at_css("[data-welcome-stack]")
       expect(services_title["class"]).to include("text-[26px]")
       expect(hours_title["class"]).to include("text-[26px]")
       expect(welcome_stack["class"]).to include("gap-3.5")

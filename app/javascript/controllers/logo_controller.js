@@ -19,6 +19,27 @@ export default class extends Controller {
 
   choose(event) {
     const [ file ] = event.target.files
+    this.#handle(file)
+  }
+
+  dragover(event) {
+    event.preventDefault()
+  }
+
+  drop(event) {
+    event.preventDefault()
+    const [ file ] = event.dataTransfer.files
+    this.#handle(file)
+  }
+
+  refuseOutside(event) {
+    if (event.defaultPrevented || !event.dataTransfer?.types.includes("Files")) return
+
+    event.preventDefault()
+    event.dataTransfer.dropEffect = "none"
+  }
+
+  #handle(file) {
     if (!file) return
 
     this.generation++
@@ -50,6 +71,7 @@ export default class extends Controller {
     this.previewTarget.hidden = true
     this.placeholderTarget.hidden = false
     if (this.hasNoLogoTarget) this.noLogoTarget.hidden = false
+    this.dispatch("changed")
   }
 
   #releasePreview() {
@@ -62,6 +84,7 @@ export default class extends Controller {
     this.previewTarget.hidden = false
     this.placeholderTarget.hidden = true
     if (this.hasNoLogoTarget) this.noLogoTarget.hidden = true
+    this.dispatch("changed")
     this.#state("")
   }
 
@@ -77,7 +100,7 @@ export default class extends Controller {
       if (error) {
         this.#forget()
         this.element.dataset.uploadState = "failed"
-        this.#state("Não deu para enviar a logo. Toque na galeria para tentar de novo.", true)
+        this.#state("Não deu para enviar a logo. Escolha a imagem de novo.", true)
       } else {
         this.signedIdTarget.value = blob.signed_id
         this.element.dataset.uploadState = "done"
@@ -105,6 +128,7 @@ export default class extends Controller {
     this.previewTarget.hidden = false
     this.placeholderTarget.hidden = true
     if (this.hasNoLogoTarget) this.noLogoTarget.hidden = true
+    this.dispatch("changed")
     this.element.dataset.uploadState = "done"
     this.#state("Logo enviada.")
     this.dispatch("restored")
