@@ -45,7 +45,7 @@ class Components::Form::ColorSwatches < Components::Base
       div(class: "group contents") do
         div(class: ROW_CLASS, data: { swatch_row: true }) do
           render_suggestions
-          render_more_toggle
+          render_more_toggle unless @one_at_a_time
         end
         render_disclosure
       end

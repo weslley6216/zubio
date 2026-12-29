@@ -45,7 +45,11 @@ export default class extends Controller {
     this.#go(this.index + 1)
   }
 
-  back() { this.#go(this.index - 1) }
+  back() {
+    if (this.#currentSectionName() === "colors" && this.#cancelColorCustomizer()) return
+
+    this.#go(this.index - 1)
+  }
 
   applyShortcut(event) {
     const weekdays = event.currentTarget.dataset.weekdays.split(",")
@@ -263,6 +267,15 @@ export default class extends Controller {
 
   #currentSectionName() {
     return this.sectionTargets[this.index]?.dataset.onboardingSection
+  }
+
+  #cancelColorCustomizer() {
+    const colorSwatch = this.element.querySelector('[data-controller~="color-swatch"]')
+    const screen = colorSwatch?.querySelector("[data-color-screen]:not([hidden])")
+    if (!screen) return false
+
+    this.application.getControllerForElementAndIdentifier(colorSwatch, "color-swatch")?.cancelCustomizer()
+    return true
   }
 
   #breakFields() {

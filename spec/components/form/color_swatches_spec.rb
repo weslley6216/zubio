@@ -347,5 +347,17 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
       expect(document.at_css(%(input[value="custom"])).key?("checked")).to be(true)
       expect(document.css("[data-swatch-row] [data-swatch]").size).to eq(Branding::Palette::BACKGROUNDS.size)
     end
+
+    it "renders no more-colors toggle in the row under the flag, since the row is the only disclosure" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: "#123456", one_at_a_time: true)))
+
+      expect(document.at_css("[data-more-toggle]")).to be_nil
+    end
+
+    it "keeps the more-colors toggle in the row without the flag" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: "#123456")))
+
+      expect(document.at_css("[data-more-toggle]")).to be_present
+    end
   end
 end
