@@ -3,7 +3,6 @@ class Components::Form::ColorTones < Components::Base
   include Components::Form::Styles
 
   ADVICE_MESSAGE = "Ajustamos os tons para aparecerem bem neste fundo.".freeze
-  ROW_CLASS = "flex flex-wrap gap-2.5".freeze
   OPTION_CLASS = "block".freeze
   ADVICE_CLASS = "text-[12px] text-ink-muted".freeze
 
@@ -27,7 +26,7 @@ class Components::Form::ColorTones < Components::Base
   def frame_id = "tones-#{@role}"
 
   def render_group(hue, tones)
-    div(class: ROW_CLASS, data: { tone_group: hue }, hidden: hue != @board.active_hue) do
+    div(class: TOUCH_ROW_CLASS, data: { tone_group: hue }, hidden: hue != @board.active_hue) do
       tones.each { |hex, step| render_tone(hex, step) }
     end
   end

@@ -33,8 +33,47 @@ RSpec.describe "Owner brand colors tones selector", type: :system, js: true do
       expect(page).to have_text(Components::Form::ColorSwatches::COR_LABEL)
       expect(page).to have_text(Components::Form::ColorSwatches::TOM_LABEL)
       expect(page).to have_field("branding[accent_hex_custom]", with: "#F0617A")
+      expect(find("[data-tone-group='0'] [data-tone]:checked", visible: :all).value).to eq("#F0617A")
+      expect(page).to have_css("[data-tone-group='0'] [data-swatch='#F0617A']")
     end
     expect(computed_hex("[data-preview-role='book']", "backgroundColor")).to eq(preview_before)
+  end
+
+  it "opens Cor and Tom on a ready color touched just before, without changing the preview (AC1)" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, tenant: tenant, background_hex: "#16324A", accent_hex: "#F0617A")
+    sign_in_owner(create(:user, tenant: tenant))
+    visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_brand_colors_path}"
+
+    within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"])) { choose(option: "#F2B33D", allow_label_click: true) }
+    within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"])) do
+      find("[data-more-toggle]", visible: :all).ancestor("label").click
+      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
+    end
+
+    expect(page).to have_css(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"] [data-tone-group="45"] input[value="#F2B33D"]:checked), visible: :all)
+    expect(page).to have_css(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"] input[name="hue-accent_hex"][value="45"]:checked), visible: :all)
+    expect(page).to have_field("branding[accent_hex_custom]", with: "#F2B33D")
+    expect(page).to have_css(%([data-color-swatch-target="preview"][data-preview-accent="#F2B33D"]))
+  end
+
+  it "never leaves the accent in the color of the background it was changed to (AC6, bug)" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, tenant: tenant, background_hex: "#F27D7D", accent_hex: "#380606")
+    sign_in_owner(create(:user, tenant: tenant))
+    visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_brand_colors_path}"
+    within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"])) { choose(option: Branding::Palette.accent_suggestions(background: "#F27D7D").first, allow_label_click: true) }
+    within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::BACKGROUND_LABEL}"])) { fill_in "branding[background_hex_custom]", with: "#380606" }
+    find(%(turbo-frame#tones-accent_hex[src*="380606"][complete]), visible: :all)
+
+    within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"])) do
+      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
+    end
+
+    tones = Branding::Tones.new(role: :accent_hex, background: "#380606")
+    accent = find_field("branding[accent_hex_custom]").value
+    expect(tones.valid?(accent)).to be(true)
+    expect(page).to have_css(%([data-color-swatch-target="preview"][data-preview-bg="#380606"][data-preview-accent="#{accent}"]))
   end
 
   it "reveals the green hue's tones and repaints the preview on one touch (AC2)" do
@@ -167,13 +206,12 @@ RSpec.describe "Owner brand colors tones selector", type: :system, js: true do
     within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"])) do
       find("[data-more-toggle]", visible: :all).ancestor("label").click
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
-      fill_in "branding[accent_hex_custom]", with: "#F0617A"
+      fill_in "branding[accent_hex_custom]", with: "#C9A227"
     end
 
-    active_hue = Branding::Tones.hue_of("#F0617A")
-    first_tone = find(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"] [data-tone-group="#{active_hue}"] input[data-tone]), visible: :all, match: :first)
-    expect(first_tone.value).to eq("#F0617A")
-    expect(first_tone.checked?).to be(true)
+    expect(page).to have_css(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"] [data-tone-group="45"] label:first-child input[value="#C9A227"]:checked), visible: :all)
+    expect(page).to have_css(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"] input[name="hue-accent_hex"][value="45"]:checked), visible: :all)
+    expect(computed_hex(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"] [data-tone-group="45"] [data-swatch="#C9A227"]), "backgroundColor")).to eq("#C9A227")
   end
 
   it "flags an incomplete typed code and keeps the previous preview, without a request (AC9)" do
@@ -190,10 +228,42 @@ RSpec.describe "Owner brand colors tones selector", type: :system, js: true do
       fill_in "branding[accent_hex_custom]", with: "#F06"
     end
 
-    expect(page).to have_css("[data-color-error]", text: Components::Form::ColorSwatches::INVALID_HEX_MESSAGE, visible: :all)
+    expect(page).to have_css("[data-color-error]", text: Components::Form::ColorSwatches::INVALID_HEX_MESSAGE)
     expect(computed_hex("[data-preview-role='book']", "backgroundColor")).to eq(preview_before)
     network = page.driver.network_traffic
     expect(network.count { |exchange| %w[/owner/brand_color_tones /swatches.css /preview.css].any? { |path| exchange.url&.include?(path) } }).to eq(0)
+  end
+
+  it "wraps the Cor row on a narrower phone instead of shrinking the swatches (AC10)" do
+    emulate_phone(width: 320)
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, tenant: tenant, background_hex: "#16324A", accent_hex: "#C9A227")
+    sign_in_owner(create(:user, tenant: tenant))
+
+    visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_brand_colors_path}"
+
+    swatches = page.evaluate_script(%([...document.querySelectorAll('input[name="hue-accent_hex"] + span')].map((swatch) => swatch.getBoundingClientRect().toJSON())))
+    expect(swatches.map { |swatch| swatch["width"] }.min).to be >= 44
+    expect(swatches.map { |swatch| swatch["top"] }.uniq.size).to be > 2
+    expect(page).to fit_the_phone_width
+  end
+
+  it "keeps what the owner is typing when an earlier answer arrives late" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, tenant: tenant, background_hex: "#16324A", accent_hex: "#C9A227")
+    sign_in_owner(create(:user, tenant: tenant))
+    visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_brand_colors_path}"
+
+    page.execute_script(<<~JS)
+      const code = document.querySelector('[name="branding[accent_hex_custom]"]')
+      const type = (value) => { code.value = value; code.dispatchEvent(new Event("input", { bubbles: true })) }
+      type("#F2B33D")
+      type("#F2B")
+    JS
+    find("turbo-frame#tones-accent_hex[src*='F2B33D'][complete] [data-tone='#F2B33D']", visible: :all)
+
+    expect(page).to have_field("branding[accent_hex_custom]", with: "#F2B")
+    expect(page).to have_css(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"] [data-color-error]), text: Components::Form::ColorSwatches::INVALID_HEX_MESSAGE)
   end
 
   it "has no hue range or neutral button; every Cor/Tom swatch is at least 44px; Cor wraps at six per row (AC10)" do
@@ -276,7 +346,6 @@ RSpec.describe "Owner brand colors tones selector", type: :system, js: true do
     within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::BACKGROUND_LABEL}"])) do
       expect(page).to have_no_css(%(turbo-frame#tones-background_hex input[type=radio]:checked), visible: :all)
       expect(page).to have_field("branding[background_hex_custom]", with: "#FFFFFF")
-      find(%(input[value="neutral"]), visible: :all).ancestor("label").click
       find(%([data-tone-group="neutral"] input[value="#{valid_tone}"]), visible: :all).ancestor("label").click
     end
 

@@ -35,7 +35,7 @@ RSpec.describe "Owner brand color tones", type: :request do
     it "returns all twelve hue groups as a tones turbo frame" do
       sign_in_owner(owner)
 
-      get owner_brand_color_tones_path(role: "accent_hex", bg: "#0000FF", hex: "#FF0000")
+      get owner_brand_color_tones_path(role: "accent_hex", bg: "#0000FF", hex: "#F0617A")
 
       document = Nokogiri::HTML5.fragment(response.body)
       expect(document.at_css(%(turbo-frame#tones-accent_hex))).to be_present
@@ -88,7 +88,7 @@ RSpec.describe "Owner brand color tones", type: :request do
       get owner_brand_color_tones_path(role: "accent_hex", bg: "#16324A", hex: "#F0617A")
 
       document = Nokogiri::HTML5.fragment(response.body)
-      active_hue = Branding::Tones.hue_of("#F0617A")
+      active_hue = Branding::Tones.nearest_hue("#F0617A")
       first_tone = document.at_css(%([data-tone-group="#{active_hue}"] [data-tone]))
       expect(first_tone["value"]).to eq("#F0617A")
       expect(first_tone.key?("checked")).to be(true)
@@ -173,7 +173,7 @@ RSpec.describe "Owner brand color tones", type: :request do
     it "leaves out the pale yellow background the card would vanish on" do
       sign_in_owner(owner)
 
-      get owner_brand_color_tones_path(role: "background_hex", hex: "#FFFF00")
+      get owner_brand_color_tones_path(role: "background_hex", hex: "#FFFFF0")
 
       expect(response.body).to include(%(value="#F3F3E2"))
       expect(response.body).not_to include(%(value="#FBFBDA"))

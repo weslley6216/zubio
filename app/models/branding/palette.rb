@@ -11,7 +11,7 @@ class Branding::Palette
   COR_SATURATION = 0.75
   COR_LIGHTNESS = 0.55
   NEUTRAL_SWATCH = "NEUTRAL".freeze
-  NEUTRAL_GRADIENT = "linear-gradient(135deg,#CFCFCF,#6B6B6B)".freeze
+  NEUTRAL_GRADIENT = "linear-gradient(135deg,#FFFFFF,#999999 55%,#222222)".freeze
 
   def self.swatches
     @swatches ||= (BACKGROUNDS + ACCENTS).uniq.freeze

@@ -139,7 +139,7 @@ RSpec.describe Branding::Palette do
     end
 
     it "paints the neutral swatch with the gradient measured off the approved mockup" do
-      expect(described_class::NEUTRAL_GRADIENT).to eq("linear-gradient(135deg,#CFCFCF,#6B6B6B)")
+      expect(described_class::NEUTRAL_GRADIENT).to eq("linear-gradient(135deg,#FFFFFF,#999999 55%,#222222)")
       expect(described_class.stylesheet).to include(%([data-swatch="#{described_class::NEUTRAL_SWATCH}"]{background:#{described_class::NEUTRAL_GRADIENT}}))
     end
 

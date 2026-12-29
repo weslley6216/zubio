@@ -67,7 +67,7 @@ RSpec.describe Components::Owner::BrandQuestion::Colors, type: :component do
     document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant, background_hex: nil, accent_hex: "#F2B33D"))))
 
     background_fieldset = document.css("fieldset").find { |node| node["aria-label"] == described_class::BACKGROUND_LABEL }
-    expect(background_fieldset.css("input[type=radio][checked]")).to be_empty
+    expect(background_fieldset.css(%(input[name="branding[background_hex]"][checked]))).to be_empty
   end
 
   it "mirrors the public page in the preview: emblem, name, prompt, two generic service cards and the book button" do

@@ -14,6 +14,13 @@ class Branding::Tones
     scale.saturation.zero? ? NEUTRAL : scale.hue.round
   end
 
+  def self.nearest_hue(hex)
+    own = hue_of(hex)
+    return own if own == NEUTRAL
+
+    HUES.min_by { |hue| [ (hue - own).abs, 360 - (hue - own).abs ].min }
+  end
+
   def initialize(role:, background: nil)
     @role = role
     @background = background
@@ -32,17 +39,15 @@ class Branding::Tones
     LIGHTNESSES.each_index.min_by { |step| (LIGHTNESSES[step] - lightness).abs }
   end
 
-  def board(reference = nil)
-    sets = options_by_hue.transform_values { |hexes| hexes.map { |hex| [ hex, step_of(hex) ] } }
-    return Board.new(sets, nil, nil, false, nil) unless reference.present? && reference.match?(Branding::ColorScale::HEX)
+  def board(reference = nil, adjust: true)
+    sets = options_by_hue.transform_values { |hexes| hexes.map { |hex| with_step(hex) } }
+    return Board.new(sets, nil, nil, false, nil) unless reference.to_s.match?(Branding::ColorScale::HEX)
 
-    active_hue = self.class.hue_of(reference)
-    selected = nearest_valid(reference)
-    advise = selected != reference.upcase
-    sets[active_hue] ||= options(active_hue).map { |hex| [ hex, step_of(hex) ] }
-    sets[active_hue] = [ [ selected, step_of(selected) ] ] + sets[active_hue] if !advise && sets[active_hue].none? { |hex, _| hex == selected }
+    active_hue = self.class.nearest_hue(reference)
+    selected = nearest_valid(reference) if adjust || valid?(reference)
+    sets[active_hue] = [ with_step(selected), *sets[active_hue] ] if selected && sets[active_hue].exclude?(with_step(selected))
 
-    Board.new(sets, active_hue, selected, advise, step_of(reference))
+    Board.new(sets, active_hue, selected, selected.present? && selected != reference.upcase, step_of(reference))
   end
 
   def nearest_valid(hex)
@@ -75,6 +80,8 @@ class Branding::Tones
   private
 
   attr_reader :role, :background
+
+  def with_step(hex) = [ hex, step_of(hex) ]
 
   def gap(target, candidate)
     return target.distance_to(candidate) if role == :background_hex

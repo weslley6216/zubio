@@ -101,10 +101,12 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
   end
 
   it "paints an off-palette stored color through the chosen-accent token, never through the palette sheet" do
-    html = render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: "#123456"))
+    document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: "#123456")))
 
-    expect(html).to include("bg-(--theme-page-accent)")
-    expect(html).not_to include(%(data-swatch="#123456"))
+    chip = document.at_css("[data-custom-chip]")
+    expect(chip.to_html).to include("bg-(--theme-page-accent)")
+    expect(chip.key?("hidden")).to be(false)
+    expect(document.at_css(%([data-swatch-row] [data-swatch="#123456"]))).to be_nil
   end
 
   it "opens the disclosure with the customize card selected when the stored color is off the palette" do
@@ -164,7 +166,7 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
     document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: Branding::Palette::ACCENTS.first)))
 
     expect(document.at_css(%(input[value="custom"])).parent.text).to include(described_class::CUSTOMIZE_LABEL)
-    expect(document.at_css(%(input[value="custom"])).parent.at_css("[data-swatch]")).to be_nil
+    expect(document.at_css("[data-custom-chip]").key?("hidden")).to be(true)
   end
 
   it "sizes each swatch to 44 by 44 with the inset hairline and the double selected ring" do
@@ -208,14 +210,13 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
       expect(swatches.map { |swatch| swatch["data-swatch"] }).to eq(Branding::Palette.cor_hues + [ Branding::Palette::NEUTRAL_SWATCH ])
     end
 
-    it "marks the Cor swatch of the hue the color in use belongs to" do
-      tones = Branding::Tones.new(role: :accent_hex, background: "#16324A")
-      grid_tone = tones.options(200).first
+    it "opens on the hue of the color in use, with that exact color as the first tone, marked" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: "#F0617A", background: "#16324A")))
 
-      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: grid_tone, background: "#16324A")))
-
-      checked = document.at_css(%(input[name="hue-accent_hex"][checked]))
-      expect(checked["value"]).to eq("200")
+      expect(document.at_css(%(input[name="hue-accent_hex"][checked]))["value"]).to eq("0")
+      expect(document.css("[data-tone-group]:not([hidden])").map { |group| group["data-tone-group"] }).to eq([ "0" ])
+      expect(document.at_css(%([data-tone-group="0"] [data-tone]))["value"]).to eq("#F0617A")
+      expect(document.at_css(%([data-tone-group="0"] [data-tone])).key?("checked")).to be(true)
     end
 
     it "renders a tones turbo frame scoped to the role with all twelve groups" do
@@ -282,6 +283,7 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
       document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: "#FFFFFF")))
 
       expect(document.css("turbo-frame#tones-background_hex input[type=radio][checked]")).to be_empty
+      expect(document.css("turbo-frame#tones-background_hex [data-tone-group]:not([hidden])").size).to eq(1)
       expect(document.at_css(%(input[name="branding[background_hex_custom]"]))["value"]).to eq("#FFFFFF")
     end
 

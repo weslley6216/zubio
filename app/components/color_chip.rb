@@ -10,13 +10,14 @@ class Components::ColorChip < Components::Base
     row: "h-8 w-8 rounded-[10px]"
   }.freeze
 
-  def initialize(attribute:, size:, data: nil)
+  def initialize(attribute:, size:, data: nil, hidden: false)
     @attribute = attribute
     @size = size
     @data = data
+    @hidden = hidden
   end
 
   def view_template
-    span(class: "flex-none #{SIZES.fetch(@size)} #{FILLS.fetch(@attribute)}", data: @data)
+    span(class: "flex-none #{SIZES.fetch(@size)} #{FILLS.fetch(@attribute)}", data: @data, hidden: @hidden)
   end
 end
