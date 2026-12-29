@@ -25,11 +25,12 @@ class OwnerMailer < ApplicationMailer
     end
   end
 
-  def password_reset(tenant_id, user_id, token)
+  def password_reset(tenant_id, user_id)
     tenant = Tenant.find(tenant_id)
 
     ActsAsTenant.with_tenant(tenant) do
       owner = User.find(user_id)
+      token = owner.issue_password_reset_token!
 
       mail(from: owner_from, to: owner.email, subject: "Recuperação de senha no Zubio") do |format|
         format.text { render plain: password_reset_body(tenant, owner, token) }
@@ -88,7 +89,7 @@ class OwnerMailer < ApplicationMailer
     tenant = target.tenant
     label = tenant.name.presence || tenant.canonical_host
 
-    "- #{label}: #{new_owner_session_url(host: tenant.canonical_host, email: target.email)}"
+    "- #{label}: #{owner_login_url(host: tenant.canonical_host, token: target.login_link_token, email: target.email)}"
   end
 
   def welcome_body(owner)

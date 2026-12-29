@@ -2,7 +2,7 @@ class Views::LoginLinks::Sent < Views::Base
   include Components::Owner::AuthStyles
 
   CONFIRMATION = "Se houver uma conta com esse e-mail, enviamos os links de acesso.".freeze
-  HINT = "Cada link abre a tela de entrar do estabelecimento, com o e-mail já preenchido.".freeze
+  HINT = "Cada link entra direto no painel do estabelecimento e vale por 30 minutos.".freeze
 
   def initialize(branding:, email:)
     @branding = branding
