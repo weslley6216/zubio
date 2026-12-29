@@ -1,4 +1,8 @@
 class Branding::PreviewSheet
+  def self.bg_rule(hex)
+    %([data-preview-bg="#{hex}"]{#{Branding::Theme.background_variables(hex)}})
+  end
+
   def self.accent_rule(hex)
     scale = Branding::ColorScale.new(hex)
     selector = %([data-preview-accent="#{hex}"])
@@ -49,7 +53,7 @@ class Branding::PreviewSheet
   def bg_rule
     return "" if @bg.blank?
 
-    %([data-preview-bg="#{@bg}"]{#{Branding::Theme.background_variables(@bg)}})
+    self.class.bg_rule(@bg)
   end
 
   def accent_rule

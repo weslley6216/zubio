@@ -8,6 +8,11 @@ class Branding::Palette
   SUGGESTIONS = { background_hex: BACKGROUNDS, accent_hex: ACCENTS, panel_color: PANEL }.freeze
   STARTING = { background_hex: "#16324A", accent_hex: "#F0617A" }.freeze
 
+  COR_SATURATION = 0.75
+  COR_LIGHTNESS = 0.55
+  NEUTRAL_SWATCH = "NEUTRAL".freeze
+  NEUTRAL_GRADIENT = "linear-gradient(135deg,#FFFFFF,#999999 55%,#222222)".freeze
+
   def self.swatches
     @swatches ||= (BACKGROUNDS + ACCENTS).uniq.freeze
   end
@@ -19,8 +24,17 @@ class Branding::Palette
     ACCENTS.map { |hex| tones.nearest_valid(hex) }
   end
 
+  def self.cor_hues
+    Branding::Tones::HUES.map { |hue| Branding::ColorScale.from_hsl(hue, COR_SATURATION, COR_LIGHTNESS) }
+  end
+
   def self.stylesheet
-    @stylesheet ||= (swatches + PANEL).uniq.map { |hex| %([data-swatch="#{hex}"]{background:#{hex};color:#{hex}}) }.join + preview_rules
+    @stylesheet ||= (swatches + PANEL).uniq.map { |hex| %([data-swatch="#{hex}"]{background:#{hex};color:#{hex}}) }.join + preview_rules + cor_row_rules
+  end
+
+  def self.cor_row_rules
+    cor_hues.map { |hex| %([data-swatch="#{hex}"]{background:#{hex};color:#{hex}}) }.join +
+      %([data-swatch="#{NEUTRAL_SWATCH}"]{background:#{NEUTRAL_GRADIENT}})
   end
 
   def self.preview_rules

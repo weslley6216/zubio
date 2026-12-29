@@ -25,8 +25,8 @@ class StylesheetsController < ApplicationController
   end
 
   def swatches
-    sheet = Branding::SwatchSheet.new(params[:colors])
-    return head :not_found if sheet.stylesheet.empty?
+    sheet = params[:role].present? ? Branding::SwatchSheet.for_role(role: params[:role], background: params[:bg], extra: params[:hex]) : Branding::SwatchSheet.new(params[:colors])
+    return head :not_found if sheet.nil? || sheet.stylesheet.empty?
 
     expires_in(CACHE_WINDOW, public: true)
     render plain: sheet.stylesheet, content_type: "text/css"

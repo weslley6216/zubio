@@ -3,22 +3,20 @@ class Components::Form::ColorTones < Components::Base
   include Components::Form::Styles
 
   ADVICE_MESSAGE = "Ajustamos os tons para aparecerem bem neste fundo.".freeze
-  ROW_CLASS = "flex flex-wrap gap-2.5".freeze
   OPTION_CLASS = "block".freeze
   ADVICE_CLASS = "text-[12px] text-ink-muted".freeze
 
-  def initialize(role:, tones:, selected:, advise: false, hue: nil)
+  def initialize(role:, background:, board:, advise: board.advise?)
     @role = role
-    @hue = hue
-    @tones = tones
-    @selected = selected&.upcase
+    @background = background
+    @board = board
     @advise = advise
   end
 
   def view_template
-    turbo_frame_tag(frame_id) do
-      link(rel: "stylesheet", href: swatch_stylesheet_path(colors: Branding::SwatchSheet.param(@tones))) if @tones.any?
-      div(class: ROW_CLASS, data: { tone_row: true, tone_hue: @hue }) { @tones.each { |hex| render_tone(hex) } }
+    turbo_frame_tag(frame_id, data: { current_step: @board.current_step }) do
+      link(rel: "stylesheet", href: swatch_stylesheet_path(role: @role, bg: @background.presence, hex: @board.selected))
+      @board.sets.each { |hue, tones| render_group(hue, tones) }
       p(class: ADVICE_CLASS, data: { tone_advice: true }) { ADVICE_MESSAGE } if @advise
     end
   end
@@ -27,10 +25,16 @@ class Components::Form::ColorTones < Components::Base
 
   def frame_id = "tones-#{@role}"
 
-  def render_tone(hex)
+  def render_group(hue, tones)
+    div(class: TOUCH_ROW_CLASS, data: { tone_group: hue }, hidden: hue != @board.active_hue) do
+      tones.each { |hex, step| render_tone(hex, step) }
+    end
+  end
+
+  def render_tone(hex, step)
     label(class: OPTION_CLASS, data: { row_option: true }) do
-      input(type: "radio", name: "tone-#{@role}", value: hex, checked: hex == @selected, class: "peer sr-only", aria_label: hex,
-        data: { tone: hex })
+      input(type: "radio", name: "tone-#{@role}", value: hex, checked: hex == @board.selected, class: "peer sr-only", aria_label: hex,
+        data: { tone: hex, step: step })
       span(class: SWATCH_CLASS, data: { swatch: hex })
     end
   end

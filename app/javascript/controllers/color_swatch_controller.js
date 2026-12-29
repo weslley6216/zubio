@@ -15,8 +15,8 @@ const TONES_PATH = "/owner/brand_color_tones"
 const ACCENT_PATH = "/owner/brand_accent_swatches"
 const COMBOS_PATH = "/owner/brand_color_combos"
 const COMBOS_FRAME_ID = "color-combos"
-const HUE_DELAY = 150
 const SHEET_VERSION = 2
+const TONES_VERSION = 2
 const SAMPLE_SIZE = 32
 
 export default class extends Controller {
@@ -29,22 +29,23 @@ export default class extends Controller {
     this.dispatch("connected")
   }
 
-  disconnect() {
-    clearTimeout(this.hueTimer)
-  }
-
   choose(event) {
     const radio = event.target
     if (radio.name === COMBO) { this.#applyCombo(radio); return }
     if (radio.dataset.tone) { this.#takeTone(radio); return }
 
     this.#applyRadio(radio)
+    this.#openOn(radio)
     if (radio.name === BACKGROUND && radio.checked && radio.value !== "custom") this.#refreshAccent()
   }
 
   reveal() {
     this.element.querySelectorAll("[data-combos]").forEach((element) => { element.hidden = true })
     this.element.querySelector("[data-color-detail]")?.classList.remove("hidden")
+    ;[ BACKGROUND, ACCENT ].forEach((name) => {
+      const color = this.#currentColor(name)
+      if (color) this.#loadTones(this.element.querySelector(`input[name="${name}"]`).closest("fieldset"), color)
+    })
   }
 
   suggestFrom(logo) {
@@ -59,15 +60,16 @@ export default class extends Controller {
     })
   }
 
-  dragHue(event) {
-    const fieldset = event.target.closest("fieldset")
-    const hue = event.target.value
-    clearTimeout(this.hueTimer)
-    this.hueTimer = setTimeout(() => this.#loadTones(fieldset, { hue }), HUE_DELAY)
-  }
+  chooseHue(event) {
+    const radio = event.target
+    const frame = radio.closest("fieldset").querySelector('turbo-frame[id^="tones-"]')
+    const step = frame.querySelector("[data-tone]:checked")?.dataset.step ?? frame.dataset.currentStep
+    const group = frame.querySelector(`[data-tone-group="${radio.value}"]`)
+    frame.querySelectorAll("[data-tone-group]").forEach((candidate) => { candidate.hidden = candidate !== group })
 
-  chooseNeutral(event) {
-    this.#loadTones(event.target.closest("fieldset"), { hue: "neutral" })
+    const tone = this.#closestTone(group, Number(step))
+    tone.checked = true
+    this.#takeTone(tone)
   }
 
   syncFromText(event) {
@@ -75,7 +77,7 @@ export default class extends Controller {
     const code = event.target
     if (event.detail?.restored || !HEX.test(code.value)) return
 
-    this.#loadTones(code.closest("fieldset"), { hex: code.value.toUpperCase() })
+    this.#loadTones(code.closest("fieldset"), code.value.toUpperCase())
     if (code.name === BACKGROUND_CODE) this.#refreshAccent()
   }
 
@@ -87,13 +89,15 @@ export default class extends Controller {
   }
 
   preloadSwatches(event) {
-    if (event.target.id !== "accent-swatches") return
+    const { id } = event.target
+    if (id === COMBOS_FRAME_ID) return
+    if (id.startsWith("tones-") && this.#supersedingColor(event.target)) { event.detail.render = () => {}; return }
     const link = event.detail.newFrame.querySelector('link[rel="stylesheet"]')
     if (!link) return
 
     const href = link.getAttribute("href")
     event.preventDefault()
-    this.#loadStylesheet("swatch-sheet", href).then(() => event.detail.resume())
+    this.#loadStylesheet(`swatch-sheet-${id}`, href).then(() => event.detail.resume())
   }
 
   #suggest(brand) {
@@ -206,11 +210,21 @@ export default class extends Controller {
   }
 
   #arriveTones(frame) {
-    const hue = frame.querySelector("[data-tone-row]")?.dataset.toneHue
-    if (hue && hue !== "neutral") frame.closest("fieldset").querySelector("input[data-hue]").value = hue
-
     const tone = frame.querySelector("[data-tone]:checked")
-    if (tone) this.#takeTone(tone)
+    if (!tone) return
+
+    const fieldset = tone.closest("fieldset")
+    const code = fieldset.querySelector("[data-code]")
+    if (!HEX.test(code.value)) return
+
+    const superseding = this.#supersedingColor(frame)
+    if (superseding) { this.#loadTones(fieldset, superseding); return }
+
+    const hue = tone.closest("[data-tone-group]").dataset.toneGroup
+    fieldset.querySelector(`input[name^="hue-"][value="${hue}"]`).checked = true
+    if (fieldset.querySelector('input[value="custom"]').checked) { this.#takeTone(tone); return }
+
+    code.value = tone.value
   }
 
   #arriveAccent(frame) {
@@ -218,21 +232,50 @@ export default class extends Controller {
     if (radio) this.#applyRadio(radio)
   }
 
+  #closestTone(group, step) {
+    const distance = (tone) => Math.abs(Number(tone.dataset.step) - step)
+    return [ ...group.querySelectorAll("[data-tone]") ].reduce((closest, tone) => (distance(tone) < distance(closest) ? tone : closest))
+  }
+
+  #openOn(radio) {
+    if (!ROLE[radio.name] || !HEX.test(radio.value)) return
+
+    const fieldset = radio.closest("fieldset")
+    this.#flag(fieldset.querySelector("[data-code]"), fieldset.querySelector("[data-color-error]"), false)
+    this.#loadTones(fieldset, radio.value.toUpperCase())
+  }
+
+  #showChip(fieldset, hex) {
+    const chip = fieldset.querySelector("[data-custom-chip]")
+    chip.dataset.swatch = hex
+    chip.hidden = false
+  }
+
   #takeTone(tone) {
     const fieldset = tone.closest("fieldset")
     const custom = fieldset.querySelector('input[value="custom"]')
-    fieldset.querySelector("[data-code]").value = tone.value
+    const code = fieldset.querySelector("[data-code]")
+    code.value = tone.value
     custom.checked = true
-    this.#applyCustom(fieldset)
+    this.#flag(code, fieldset.querySelector("[data-color-error]"), false)
+    this.#showChip(fieldset, tone.value)
+    this.#paint(ROLE[custom.name], tone.value)
     if (custom.name === BACKGROUND) this.#refreshAccent()
   }
 
-  #loadTones(fieldset, query) {
+  #loadTones(fieldset, hex) {
+    fieldset.querySelector("[data-code]").value = hex
     const frame = fieldset.querySelector('turbo-frame[id^="tones-"]')
-    const params = new URLSearchParams({ role: frame.id.replace("tones-", ""), ...query })
+    const params = new URLSearchParams({ v: TONES_VERSION, role: frame.id.replace("tones-", ""), hex })
     const background = this.#currentBackground()
     if (background) params.set("bg", background)
     frame.src = `${TONES_PATH}?${params}`
+  }
+
+  #supersedingColor(frame) {
+    const color = frame.closest("fieldset").querySelector("[data-code]").value.toUpperCase()
+    const requested = new URL(frame.src, window.location.origin).searchParams.get("hex")
+    return HEX.test(color) && color !== requested ? color : null
   }
 
   #refreshAccent() {
@@ -240,11 +283,9 @@ export default class extends Controller {
       const background = this.#currentBackground()
       if (!background) return
 
-      const accentCustom = this.element.querySelector(`input[name="${ACCENT}"][value="custom"]`)
-      if (accentCustom?.checked) {
-        const code = accentCustom.closest("fieldset").querySelector("[data-code]")
-        if (HEX.test(code.value)) this.#loadTones(accentCustom.closest("fieldset"), { hex: code.value.toUpperCase() })
-      }
+      const accentField = this.element.querySelector(`input[name="${ACCENT}"]`)
+      const accent = accentField && this.#currentColor(ACCENT)
+      if (accent) this.#loadTones(accentField.closest("fieldset"), accent)
 
       const frame = this.element.querySelector("turbo-frame#accent-swatches")
       if (!frame) return

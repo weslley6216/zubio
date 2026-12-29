@@ -5,8 +5,6 @@ class Components::Form::ColorSwatches < Components::Base
   CUSTOM_SUMMARY = "+".freeze
   MORE_LABEL = "Mais cores".freeze
   CUSTOMIZE_LABEL = "Personalizar".freeze
-  NEUTRAL_LABEL = "Neutro".freeze
-  HUE_LABEL = "Matiz".freeze
   INVALID_HEX_MESSAGE = "não é uma cor válida".freeze
 
   FIELDSET_CLASS = "flex min-w-0 flex-col gap-2.5".freeze
@@ -21,13 +19,14 @@ class Components::Form::ColorSwatches < Components::Base
   CUSTOMIZE_OPTION_CLASS = "block".freeze
   CUSTOMIZE_CLASS = "flex h-11 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong bg-surface px-2 text-xs font-bold text-ink-muted peer-checked:border-solid peer-checked:text-ink peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-offset-canvas peer-checked:ring-ink".freeze
   DISCLOSURE_CLASS = "hidden group-has-[[data-more-toggle]:checked]:block group-has-[input[value='custom']:checked]:block".freeze
-  PANEL_CLASS = "mt-2 hidden w-full flex-col gap-2 group-has-[input[value='custom']:checked]:flex".freeze
+  PANEL_CLASS = "mt-3 hidden w-full flex-col gap-3 group-has-[input[value='custom']:checked]:flex".freeze
   ERROR_CLASS = "mt-1 text-sm text-danger".freeze
-  HUE_ROW_CLASS = "flex items-center gap-2".freeze
-  HUE_RANGE_CLASS = "h-11 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent " \
-    "[&::-webkit-slider-runnable-track]:h-2 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,red,yellow,lime,cyan,blue,magenta,red)] " \
-    "[&::-moz-range-track]:h-2 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,red,yellow,lime,cyan,blue,magenta,red)]".freeze
-  NEUTRAL_BUTTON_CLASS = "h-11 min-w-11 shrink-0 px-2 text-xs font-bold text-ink-muted".freeze
+  COR_LABEL = "Cor".freeze
+  COR_HINT = "A que mais combina com a sua marca".freeze
+  TOM_LABEL = "Tom".freeze
+  TOM_HINT = "Mais claro ou mais escuro".freeze
+  STEP_HEADER_CLASS = "flex flex-col gap-0.5".freeze
+  CODE_ROW_CLASS = "-mt-1 flex-1".freeze
 
   def initialize(label:, hint:, attribute:, selected:, fallback: Branding::DEFAULT_ACCENT, background: nil, role: attribute, label_class: LABEL_CLASS)
     @label = label
@@ -97,7 +96,7 @@ class Components::Form::ColorSwatches < Components::Base
       input(type: "radio", name: field_name, value: Branding::CUSTOM_COLOR_CHOICE, checked: custom?, class: "peer sr-only",
         aria_label: "#{@label}: #{CUSTOMIZE_LABEL}")
       span(class: CUSTOMIZE_CLASS) do
-        render Components::ColorChip.new(attribute: @attribute, size: :small) if custom?
+        render Components::ColorChip.new(attribute: @attribute, size: :small, data: { custom_chip: true }, hidden: !custom?)
         span { CUSTOMIZE_LABEL }
       end
     end
@@ -105,22 +104,37 @@ class Components::Form::ColorSwatches < Components::Base
 
   def render_custom_panel
     div(class: PANEL_CLASS, data: { custom: true }) do
-      render_hue_row
-      render_code_row
+      render_cor_row
       render_tones_frame
+      render_code_row
     end
   end
 
-  def render_hue_row
-    div(class: HUE_ROW_CLASS) do
-      input(type: "range", min: 0, max: 359, value: hue_value, class: HUE_RANGE_CLASS, aria_label: HUE_LABEL,
-        data: { hue: true, action: "input->color-swatch#dragHue" })
-      button(type: "button", class: NEUTRAL_BUTTON_CLASS, data: { neutral_point: true, action: "click->color-swatch#chooseNeutral" }) { NEUTRAL_LABEL }
+  def render_cor_row
+    render_step_header(COR_LABEL, COR_HINT)
+    div(class: TOUCH_ROW_CLASS) do
+      Branding::Tones::HUES.zip(Branding::Palette.cor_hues) { |hue, hex| render_cor_option(hue, hex) }
+      render_cor_option(Branding::Tones::NEUTRAL, Branding::Palette::NEUTRAL_SWATCH)
+    end
+  end
+
+  def render_step_header(label, hint)
+    div(class: STEP_HEADER_CLASS) do
+      span(class: LABEL_CLASS) { label }
+      span(class: HINT_CLASS) { hint }
+    end
+  end
+
+  def render_cor_option(hue, swatch_hex)
+    label(class: ROW_OPTION_CLASS, data: { row_option: true }) do
+      input(type: "radio", name: "hue-#{@role}", value: hue, checked: hue == board.active_hue, class: "peer sr-only", aria_label: swatch_hex,
+        data: { action: "change->color-swatch#chooseHue" })
+      span(class: SWATCH_CLASS, data: { swatch: swatch_hex })
     end
   end
 
   def render_code_row
-    div(class: "flex-1") do
+    div(class: CODE_ROW_CLASS) do
       input(type: "text", name: custom_field_name, value: resolved, class: CONTROL, aria_label: CODE_LABEL,
         data: { code: true, action: "input->color-swatch#syncFromText" })
       p(id: error_id, class: ERROR_CLASS, hidden: true, role: "alert", data: { color_error: true }) { INVALID_HEX_MESSAGE }
@@ -128,7 +142,8 @@ class Components::Form::ColorSwatches < Components::Base
   end
 
   def render_tones_frame
-    render Components::Form::ColorTones.new(role: @role, tones: initial_tones, selected: initial_selected, advise: false)
+    render_step_header(TOM_LABEL, TOM_HINT)
+    render Components::Form::ColorTones.new(role: @role, background: @background, board: board)
   end
 
   def error_id = "#{@attribute}-color-error"
@@ -151,19 +166,7 @@ class Components::Form::ColorSwatches < Components::Base
 
   def custom? = normalized(@selected).present? && !suggestions.include?(normalized(@selected))
 
-  def hex?(value) = value.to_s.match?(Branding::ColorScale::HEX)
-
   def tones = @tones ||= Branding::Tones.new(role: @role, background: @background)
 
-  def hue_source = hex?(resolved) ? resolved : normalized(@fallback) || Branding::DEFAULT_ACCENT
-
-  def hue_or_neutral = @hue_or_neutral ||= Branding::Tones.hue_of(hue_source)
-
-  def hue_value = hue_or_neutral == Branding::Tones::NEUTRAL ? 0 : hue_or_neutral
-
-  def initial_tones = tones.options(hue_or_neutral)
-
-  def initial_selected
-    resolved if hex?(resolved) && tones.valid?(resolved)
-  end
+  def board = @board ||= tones.board(resolved, adjust: false)
 end

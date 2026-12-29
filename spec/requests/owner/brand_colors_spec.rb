@@ -47,7 +47,7 @@ RSpec.describe "Owner brand colors", type: :request do
       Branding::Palette::SUGGESTIONS.fetch(:accent_hex).each { |hex| expect(response.body).to include(%(data-swatch="#{hex}")) }
       expect(response.body).to include(Components::Form::ColorSwatches::CUSTOM_SUMMARY)
       expect(response.body).to include("bg-(--theme-accent)")
-      expect(response.body).not_to include(%(data-swatch="#2C6CB0"))
+      expect(Nokogiri::HTML5(response.body).at_css(%([data-swatch-row] [data-swatch="#2C6CB0"]))).to be_nil
       expect(response.body).to include(%(value="custom" checked))
     end
 
@@ -59,7 +59,7 @@ RSpec.describe "Owner brand colors", type: :request do
 
       document = Nokogiri::HTML5(response.body)
       background_fieldset = document.css("fieldset").find { |node| node["aria-label"] == Components::Owner::BrandQuestion::Colors::BACKGROUND_LABEL }
-      expect(background_fieldset.css("input[type=radio][checked]")).to be_empty
+      expect(background_fieldset.css(%(input[name="branding[background_hex]"][checked]))).to be_empty
     end
   end
 
