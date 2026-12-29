@@ -30,7 +30,7 @@ class Components::Owner::Onboarding::Preview < Components::Base
   PROMPT_CLASS = "text-[12px] journey:text-[13px]".freeze
   THEMED_PROMPT_CLASS = "#{PROMPT_CLASS} text-(--theme-on-bg-muted)".freeze
   BLANK_PROMPT_CLASS = "#{PROMPT_CLASS} text-ink-muted".freeze
-  CARDS_ROW_CLASS = "flex items-center gap-2.5 journey:grid journey:grid-cols-2 journey:items-stretch journey:gap-3".freeze
+  CARDS_ROW_CLASS = "flex items-center gap-2.5 in-data-customizing:hidden journey:grid journey:grid-cols-2 journey:items-stretch journey:gap-3".freeze
   SERVICE_CARD_CLASS = "min-h-21 in-data-panel:min-h-0 flex-1 flex-col justify-between rounded-xl bg-(--theme-card) p-3 text-(--theme-on-card) journey:min-h-24 journey:rounded-[13px] journey:gap-2.5 journey:p-3.5".freeze
   PHONE_CARD_CLASS = "flex #{SERVICE_CARD_CLASS}".freeze
   DESKTOP_CARD_CLASS = "hidden journey:flex #{SERVICE_CARD_CLASS}".freeze
