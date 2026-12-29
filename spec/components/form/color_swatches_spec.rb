@@ -193,6 +193,12 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
       expect(html).not_to include(%(type="range"))
     end
 
+    it "labels Cor and Tom with the hints from the approved mockup" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: "#4F46E5")))
+
+      expect(document.to_html).to include("Cor", "A que mais combina com a sua marca", "Tom", "Mais claro ou mais escuro")
+    end
+
     it "renders a Cor row of twelve options, the derived hues then the neutral" do
       document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: "#4F46E5")))
 

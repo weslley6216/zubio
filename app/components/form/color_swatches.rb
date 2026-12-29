@@ -23,6 +23,8 @@ class Components::Form::ColorSwatches < Components::Base
   ERROR_CLASS = "mt-1 text-sm text-danger".freeze
   COR_LABEL = "Cor".freeze
   COR_HINT = "A que mais combina com a sua marca".freeze
+  TOM_LABEL = "Tom".freeze
+  TOM_HINT = "Mais claro ou mais escuro".freeze
   COR_HEADER_CLASS = "flex flex-col gap-0.5".freeze
 
   def initialize(label:, hint:, attribute:, selected:, fallback: Branding::DEFAULT_ACCENT, background: nil, role: attribute, label_class: LABEL_CLASS)
@@ -135,6 +137,10 @@ class Components::Form::ColorSwatches < Components::Base
   end
 
   def render_tones_frame
+    div(class: COR_HEADER_CLASS) do
+      span(class: LABEL_CLASS) { TOM_LABEL }
+      span(class: HINT_CLASS) { TOM_HINT }
+    end
     render Components::Form::ColorTones.new(role: @role, background: @background, board: board)
   end
 
