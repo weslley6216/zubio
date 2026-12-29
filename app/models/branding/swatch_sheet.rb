@@ -2,7 +2,6 @@ class Branding::SwatchSheet
   MAX_COLORS = 24
   SEPARATOR = "-".freeze
   DIGITS = /\A\h{6}\z/
-  ROLES = %w[accent_hex background_hex panel].freeze
   PREVIEW_RULE = {
     "accent_hex" => Branding::PreviewSheet.method(:accent_rule),
     "background_hex" => Branding::PreviewSheet.method(:bg_rule),
@@ -12,7 +11,7 @@ class Branding::SwatchSheet
   def self.param(hexes) = hexes.map { |hex| hex.delete_prefix("#").upcase }.join(SEPARATOR)
 
   def self.for_role(role:, background: nil, extra: nil)
-    return nil unless ROLES.include?(role) && (background.blank? || background.match?(Branding::ColorScale::HEX)) &&
+    return nil unless Branding::Tones::ROLES.include?(role) && (background.blank? || background.match?(Branding::ColorScale::HEX)) &&
       (extra.blank? || extra.match?(Branding::ColorScale::HEX))
 
     new(role: role, background: background, extra: extra&.upcase)

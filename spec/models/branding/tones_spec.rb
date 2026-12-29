@@ -217,6 +217,21 @@ RSpec.describe Branding::Tones do
       expect(by_hue.keys).to eq(described_class::HUES + [ described_class::NEUTRAL ])
       expect(by_hue[90]).to eq(tones.options(90))
     end
+
+    it "leaves no hue without an accent tone, whatever the background" do
+      levels = (0..255).step(51).to_a
+      backgrounds = levels.product(levels, levels).map { |channels| format("#%02X%02X%02X", *channels) }
+
+      emptiest = backgrounds.map { |background| described_class.new(role: :accent_hex, background: background).options_by_hue.values.map(&:size).min }.min
+
+      expect(emptiest).to be >= 1
+    end
+
+    it "leaves no hue without a background or panel tone" do
+      emptiest = %i[background_hex panel].map { |role| described_class.new(role: role).options_by_hue.values.map(&:size).min }
+
+      expect(emptiest).to all(be >= 1)
+    end
   end
 
   describe "#board" do

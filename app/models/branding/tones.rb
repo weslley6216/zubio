@@ -1,4 +1,5 @@
 class Branding::Tones
+  ROLES = %w[accent_hex background_hex panel].freeze
   LIGHTNESSES = [ 0.12, 0.22, 0.32, 0.42, 0.52, 0.62, 0.72, 0.82, 0.92 ].freeze
   SATURATIONS = [ 0.82, 0.42 ].freeze
   HUES = [ 0, 25, 45, 90, 145, 175, 200, 220, 260, 290, 325 ].freeze
