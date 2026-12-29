@@ -78,7 +78,8 @@ RSpec.describe "Owner brand color tones", type: :request do
       get owner_brand_color_tones_path(role: "accent_hex", bg: "#0000FF", hex: "#F0617A")
 
       document = Nokogiri::HTML5.fragment(response.body)
-      expect(document.at_css("turbo-frame#tones-accent_hex link[rel=stylesheet]")["href"]).to eq("/swatches.css?bg=%230000FF&role=accent_hex")
+      selected = Branding::Tones.new(role: :accent_hex, background: "#0000FF").nearest_valid("#F0617A")
+      expect(document.at_css("turbo-frame#tones-accent_hex link[rel=stylesheet]")["href"]).to eq("/swatches.css?bg=%230000FF&hex=%23#{selected.delete_prefix('#')}&role=accent_hex")
     end
 
     it "prepends the exact hex as the first, checked tone of its own hue, with no advice, when it is already valid" do

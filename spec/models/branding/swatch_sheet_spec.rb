@@ -73,5 +73,28 @@ RSpec.describe Branding::SwatchSheet do
 
       tones.options_by_hue.values.flatten.uniq.each { |hex| expect(sheet.stylesheet).to include(Branding::PreviewSheet.panel_rule(hex)) }
     end
+
+    it "pairs an extra hex outside the generated grid with its own swatch and preview rule too" do
+      tones = Branding::Tones.new(role: :accent_hex, background: "#16324A")
+
+      sheet = described_class.for_role(role: "accent_hex", background: "#16324A", extra: "#F0617A")
+
+      expect(tones.options_by_hue.values.flatten.uniq).not_to include("#F0617A")
+      expect(sheet.stylesheet).to include(%([data-swatch="#F0617A"]{background:#F0617A;color:#F0617A}))
+      expect(sheet.stylesheet).to include(Branding::PreviewSheet.accent_rule("#F0617A"))
+    end
+
+    it "never duplicates the extra hex when it is already part of the generated grid" do
+      tones = Branding::Tones.new(role: :accent_hex, background: "#16324A")
+      already_offered = tones.options_by_hue.values.flatten.uniq.first
+
+      sheet = described_class.for_role(role: "accent_hex", background: "#16324A", extra: already_offered)
+
+      expect(sheet.stylesheet.scan(%([data-swatch="#{already_offered}"])).size).to eq(1)
+    end
+
+    it "returns nil when the extra hex is given but outside the hex format" do
+      expect(described_class.for_role(role: "accent_hex", background: "#16324A", extra: "not-a-hex")).to be_nil
+    end
   end
 end

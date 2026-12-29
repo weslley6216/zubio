@@ -71,6 +71,6 @@ RSpec.describe Components::Form::ColorTones, type: :component do
     html = render_phlex(described_class.new(role: :accent_hex, background: "#16324A", board: board))
 
     href = Nokogiri::HTML5.fragment(html).at_css("link[rel=stylesheet]")["href"]
-    expect(href).to eq("/swatches.css?bg=%2316324A&role=accent_hex")
+    expect(href).to eq("/swatches.css?bg=%2316324A&hex=%23F0617A&role=accent_hex")
   end
 end

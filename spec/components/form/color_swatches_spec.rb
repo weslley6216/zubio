@@ -67,11 +67,11 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
 
     document = Nokogiri::HTML5.fragment(html)
     accent_sheet = document.at_css("turbo-frame#accent-swatches link[rel=stylesheet]")["href"]
-    tones = document.css("turbo-frame#tones-accent_hex [data-tone]").map { |radio| radio["value"] }
     tones_sheet = document.at_css("turbo-frame#tones-accent_hex link[rel=stylesheet]")["href"]
 
     expect(accent_sheet).to eq("/swatches.css?colors=#{Branding::SwatchSheet.param(Branding::Palette.accent_suggestions(background: "#0000FF"))}")
-    expect(tones_sheet).to eq("/swatches.css?colors=#{Branding::SwatchSheet.param(tones)}")
+    expect(tones_sheet).to start_with("/swatches.css?bg=%230000FF")
+    expect(tones_sheet).to include("role=accent_hex")
   end
 
   it "marks a saved reajusted suggestion in the row instead of reopening the customize card" do
@@ -185,35 +185,54 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
     expect(plus.text).to eq(described_class::CUSTOM_SUMMARY)
   end
 
-  describe "the native color picker is replaced by a hue bar and a tones frame (AC1)" do
-    it "renders no native color input" do
+  describe "the native color picker is replaced by a Cor row and a Tom frame (AC1)" do
+    it "renders no native color input and no hue range" do
       html = render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: "#4F46E5"))
 
       expect(html).not_to include(%(type="color"))
+      expect(html).not_to include(%(type="range"))
     end
 
-    it "renders a hue range from 0 to 359" do
+    it "renders a Cor row of twelve options, the derived hues then the neutral" do
       document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: "#4F46E5")))
 
-      range = document.at_css(%(input[type="range"]))
-      expect(range["min"]).to eq("0")
-      expect(range["max"]).to eq("359")
+      radios = document.css(%(input[name="hue-accent_hex"]))
+      expect(radios.map { |radio| radio["value"] }).to eq(Branding::Tones::HUES.map(&:to_s) + [ "neutral" ])
+      swatches = document.css(%(input[name="hue-accent_hex"] ~ span[data-swatch]))
+      expect(swatches.map { |swatch| swatch["data-swatch"] }).to eq(Branding::Palette.cor_hues + [ Branding::Palette::NEUTRAL_SWATCH ])
     end
 
-    it "renders a tones turbo frame scoped to the attribute" do
+    it "marks the Cor swatch of the hue the color in use belongs to" do
+      tones = Branding::Tones.new(role: :accent_hex, background: "#16324A")
+      grid_tone = tones.options(200).first
+
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: grid_tone, background: "#16324A")))
+
+      checked = document.at_css(%(input[name="hue-accent_hex"][checked]))
+      expect(checked["value"]).to eq("200")
+    end
+
+    it "renders a tones turbo frame scoped to the role with all twelve groups" do
       document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: "#4F46E5")))
 
-      expect(document.at_css("turbo-frame#tones-accent_hex")).to be_present
+      frame = document.at_css("turbo-frame#tones-accent_hex")
+      expect(frame).to be_present
+      expect(frame.css("[data-tone-group]").size).to eq(12)
     end
 
     it "renders without raising when the stored selection is not a well-formed hex" do
       expect { render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: "AZUL")) }.not_to raise_error
     end
 
-    it "keeps the custom hex field alongside the hue bar" do
-      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: "#4F46E5")))
+    it "keeps the custom hex field after the tones frame, in Cor, Tom, Código order" do
+      html = render_phlex(described_class.new(label: "Destaque", hint: "hint", attribute: :accent_hex, selected: "#4F46E5"))
 
-      expect(document.at_css(%(input[name="branding[accent_hex_custom]"]))).to be_present
+      cor_position = html.index(%(name="hue-accent_hex"))
+      frame_position = html.index(%(id="tones-accent_hex"))
+      code_position = html.index(%(name="branding[accent_hex_custom]"))
+
+      expect(cor_position).to be < frame_position
+      expect(frame_position).to be < code_position
     end
   end
 

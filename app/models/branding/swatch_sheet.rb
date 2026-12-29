@@ -11,14 +11,16 @@ class Branding::SwatchSheet
 
   def self.param(hexes) = hexes.map { |hex| hex.delete_prefix("#").upcase }.join(SEPARATOR)
 
-  def self.for_role(role:, background: nil)
-    return nil unless ROLES.include?(role) && (background.blank? || background.match?(Branding::ColorScale::HEX))
+  def self.for_role(role:, background: nil, extra: nil)
+    return nil unless ROLES.include?(role) && (background.blank? || background.match?(Branding::ColorScale::HEX)) &&
+      (extra.blank? || extra.match?(Branding::ColorScale::HEX))
 
-    new(role: role, background: background)
+    new(role: role, background: background, extra: extra&.upcase)
   end
 
-  def initialize(colors = nil, role: nil, background: nil)
+  def initialize(colors = nil, role: nil, background: nil, extra: nil)
     @role = role
+    @extra = extra
     @colors = colors.to_s.split(SEPARATOR).first(MAX_COLORS) unless role
     @tones = Branding::Tones.new(role: role.to_sym, background: background) if role
   end
@@ -32,7 +34,9 @@ class Branding::SwatchSheet
   private
 
   def role_stylesheet
-    @tones.options_by_hue.values.flatten.uniq.map { |hex| rule(hex) + PREVIEW_RULE.fetch(@role).call(hex) }.join
+    hexes = @tones.options_by_hue.values.flatten.uniq
+    hexes << @extra if @extra && !hexes.include?(@extra)
+    hexes.map { |hex| rule(hex) + PREVIEW_RULE.fetch(@role).call(hex) }.join
   end
 
   def rule(hex) = %([data-swatch="#{hex}"]{background:#{hex};color:#{hex}})

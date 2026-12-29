@@ -5,8 +5,6 @@ class Components::Form::ColorSwatches < Components::Base
   CUSTOM_SUMMARY = "+".freeze
   MORE_LABEL = "Mais cores".freeze
   CUSTOMIZE_LABEL = "Personalizar".freeze
-  NEUTRAL_LABEL = "Neutro".freeze
-  HUE_LABEL = "Matiz".freeze
   INVALID_HEX_MESSAGE = "não é uma cor válida".freeze
 
   FIELDSET_CLASS = "flex min-w-0 flex-col gap-2.5".freeze
@@ -23,11 +21,9 @@ class Components::Form::ColorSwatches < Components::Base
   DISCLOSURE_CLASS = "hidden group-has-[[data-more-toggle]:checked]:block group-has-[input[value='custom']:checked]:block".freeze
   PANEL_CLASS = "mt-2 hidden w-full flex-col gap-2 group-has-[input[value='custom']:checked]:flex".freeze
   ERROR_CLASS = "mt-1 text-sm text-danger".freeze
-  HUE_ROW_CLASS = "flex items-center gap-2".freeze
-  HUE_RANGE_CLASS = "h-11 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent " \
-    "[&::-webkit-slider-runnable-track]:h-2 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,red,yellow,lime,cyan,blue,magenta,red)] " \
-    "[&::-moz-range-track]:h-2 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,red,yellow,lime,cyan,blue,magenta,red)]".freeze
-  NEUTRAL_BUTTON_CLASS = "h-11 min-w-11 shrink-0 px-2 text-xs font-bold text-ink-muted".freeze
+  COR_LABEL = "Cor".freeze
+  COR_HINT = "A que mais combina com a sua marca".freeze
+  COR_HEADER_CLASS = "flex flex-col gap-0.5".freeze
 
   def initialize(label:, hint:, attribute:, selected:, fallback: Branding::DEFAULT_ACCENT, background: nil, role: attribute, label_class: LABEL_CLASS)
     @label = label
@@ -105,17 +101,28 @@ class Components::Form::ColorSwatches < Components::Base
 
   def render_custom_panel
     div(class: PANEL_CLASS, data: { custom: true }) do
-      render_hue_row
-      render_code_row
+      render_cor_row
       render_tones_frame
+      render_code_row
     end
   end
 
-  def render_hue_row
-    div(class: HUE_ROW_CLASS) do
-      input(type: "range", min: 0, max: 359, value: hue_value, class: HUE_RANGE_CLASS, aria_label: HUE_LABEL,
-        data: { hue: true, action: "input->color-swatch#dragHue" })
-      button(type: "button", class: NEUTRAL_BUTTON_CLASS, data: { neutral_point: true, action: "click->color-swatch#chooseNeutral" }) { NEUTRAL_LABEL }
+  def render_cor_row
+    div(class: COR_HEADER_CLASS) do
+      span(class: LABEL_CLASS) { COR_LABEL }
+      span(class: HINT_CLASS) { COR_HINT }
+    end
+    div(class: ROW_CLASS, data: { cor_row: true }) do
+      Branding::Tones::HUES.each_with_index { |hue, index| render_cor_option(hue, Branding::Palette.cor_hues[index]) }
+      render_cor_option(Branding::Tones::NEUTRAL, Branding::Palette::NEUTRAL_SWATCH)
+    end
+  end
+
+  def render_cor_option(hue, swatch_hex)
+    label(class: ROW_OPTION_CLASS, data: { row_option: true }) do
+      input(type: "radio", name: "hue-#{@role}", value: hue, checked: hue == board.active_hue, class: "peer sr-only", aria_label: swatch_hex,
+        data: { hue: hue, action: "change->color-swatch#chooseHue" })
+      span(class: SWATCH_CLASS, data: { swatch: swatch_hex })
     end
   end
 
@@ -128,7 +135,7 @@ class Components::Form::ColorSwatches < Components::Base
   end
 
   def render_tones_frame
-    render Components::Form::ColorTones.new(role: @role, tones: initial_tones, selected: initial_selected, advise: false)
+    render Components::Form::ColorTones.new(role: @role, background: @background, board: board)
   end
 
   def error_id = "#{@attribute}-color-error"
@@ -155,15 +162,9 @@ class Components::Form::ColorSwatches < Components::Base
 
   def tones = @tones ||= Branding::Tones.new(role: @role, background: @background)
 
-  def hue_source = hex?(resolved) ? resolved : normalized(@fallback) || Branding::DEFAULT_ACCENT
+  def board = @board ||= tones.board(reference)
 
-  def hue_or_neutral = @hue_or_neutral ||= Branding::Tones.hue_of(hue_source)
-
-  def hue_value = hue_or_neutral == Branding::Tones::NEUTRAL ? 0 : hue_or_neutral
-
-  def initial_tones = tones.options(hue_or_neutral)
-
-  def initial_selected
-    resolved if hex?(resolved) && tones.valid?(resolved)
+  def reference
+    resolved if hex?(resolved) && tones.options_by_hue.values.flatten.include?(resolved)
   end
 end

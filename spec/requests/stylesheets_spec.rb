@@ -258,6 +258,14 @@ RSpec.describe "Generated stylesheets", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
+    it "styles an extra hex outside the generated grid, so a typed exact color still paints" do
+      host! "zubio.com.br"
+
+      get "/swatches.css", params: { role: "accent_hex", bg: "#16324A", hex: "#F0617A" }
+
+      expect(response.body).to include(%([data-swatch="#F0617A"]{background:#F0617A;color:#F0617A}))
+    end
+
     it "carries no establishment data and is identical on any host" do
       host! "estudio-aurora.zubio.com.br"
       get "/swatches.css", params: { role: "accent_hex", bg: "#16324A" }
