@@ -158,6 +158,10 @@ RSpec.describe OwnerMailer, type: :mailer do
 
       expect(mail.text_part.decoded).to include("barbearia-do-ze.zubio.com.br/owner/password_reset/edit?token=")
       expect(mail.html_part.decoded).to include("barbearia-do-ze.zubio.com.br/owner/password_reset/edit?token=")
+    end
+
+    it "mints a reset token that resolves back to the owner" do
+      mail = described_class.password_reset(tenant.id, owner.id)
 
       token = CGI.unescape(mail.text_part.decoded[/token=([^&\s]+)/, 1])
 
@@ -313,9 +317,9 @@ RSpec.describe OwnerMailer, type: :mailer do
       expect(mail.to).to eq([ "ze@example.com" ])
     end
 
-    it "carries a working login link on the establishment's host, with the e-mail prefilled, in both parts" do
+    it "carries the login link on the establishment's host, with the e-mail prefilled, in both parts" do
       tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
-      owner = create(:user, tenant: tenant, email: "ze@example.com", role: "owner")
+      create(:user, tenant: tenant, email: "ze@example.com", role: "owner")
 
       mail = described_class.login_links("ze@example.com")
 
@@ -323,6 +327,12 @@ RSpec.describe OwnerMailer, type: :mailer do
       expect(mail.text_part.decoded).to include("email=ze%40example.com")
       expect(mail.html_part.decoded).to include("barbearia-do-ze.zubio.com.br/owner/login?")
       expect(mail.html_part.decoded).to include("email=ze%40example.com")
+    end
+
+    it "mints a login token that resolves back to the owner" do
+      tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+      owner = create(:user, tenant: tenant, email: "ze@example.com", role: "owner")
+      mail = described_class.login_links("ze@example.com")
 
       token = CGI.unescape(mail.text_part.decoded[/token=([^&\s]+)/, 1])
 

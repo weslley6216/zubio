@@ -131,6 +131,18 @@ RSpec.describe "Owner login link", type: :request do
       expect(request.filtered_path).to include("[FILTERED]")
     end
 
+    it "sends a token that arrives as a list back to the login form" do
+      get owner_login_path, params: { token: [ owner.login_link_token ] }
+
+      expect(response).to redirect_to(new_owner_session_path)
+    end
+
+    it "drops an email that arrives as a list from the login prefill" do
+      get owner_login_path, params: { token: "not-a-real-token", email: { a: "ze@example.com" } }
+
+      expect(response).to redirect_to(new_owner_session_path)
+    end
+
     it "sends a malformed token back to the login form" do
       get owner_login_path(token: "not-a-real-token")
 
