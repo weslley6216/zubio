@@ -46,7 +46,7 @@ RSpec.describe Components::Owner::Onboarding::Screen, type: :component do
     html = render_phlex(described_class.new(section: "name", group: "Sua marca", position: 2, total: 5, primary: "Continuar")) { "corpo" }
 
     document = Nokogiri::HTML5.fragment(html)
-    expect(document.at_css("section > div:nth-child(3)")["class"].split).to include("px-6")
+    expect(document.at_css("section > div:nth-child(4)")["class"].split).to include("px-6")
     expect(document.at_css("button[data-action='onboarding#next']").parent["class"].split).to include("px-6", "pt-3", "pb-5")
   end
 
@@ -100,7 +100,7 @@ RSpec.describe Components::Owner::Onboarding::Screen, type: :component do
     expect(Nokogiri::HTML5.fragment(html).at_css(%([data-onboarding-target="back"]))["aria-label"]).to eq("Voltar")
   end
 
-  it "veste a barra superior de desktop com a marca, o progresso e Salvar e continuar depois no lg" do
+  it "dresses the desktop top bar with the brand, the progress and the logout link" do
     html = render_phlex(described_class.new(section: "name", group: "Sua marca", position: 2, total: 5, primary: "Continuar")) { "corpo" }
 
     document = Nokogiri::HTML5.fragment(html)
@@ -114,7 +114,7 @@ RSpec.describe Components::Owner::Onboarding::Screen, type: :component do
     expect(html).not_to include("<form")
   end
 
-  it "ancora o rodapé de acao com Voltar a esquerda e o primario com largura minima no lg" do
+  it "anchors the desktop footer with the back button and a minimum-width primary" do
     html = render_phlex(described_class.new(section: "name", group: "Sua marca", position: 2, total: 5, primary: "Continuar")) { "corpo" }
 
     document = Nokogiri::HTML5.fragment(html)
@@ -125,17 +125,18 @@ RSpec.describe Components::Owner::Onboarding::Screen, type: :component do
     expect(primary["class"].split).to include("lg:min-w-[220px]")
   end
 
-  it "parte o corpo em conteudo e previa quando recebe uma previa" do
+  it "splits the body into content and preview when given a preview" do
     with_preview = render_phlex(described_class.new(section: "name", group: "Sua marca", position: 2, total: 5, primary: "Continuar", preview: "Prévia da marca")) { "corpo" }
     without_preview = render_phlex(described_class.new(section: "name", group: "Sua marca", position: 2, total: 5, primary: "Continuar")) { "corpo" }
 
-    expect(with_preview).to include("lg:max-w-[560px]")
-    expect(with_preview).to include("lg:w-[620px]")
+    expect(Nokogiri::HTML5.fragment(with_preview).at_css("[data-content-column]").text).to eq("corpo")
+    expect(Nokogiri::HTML5.fragment(with_preview).at_css("[data-preview-column]")["class"].split).to include("hidden", "journey:block")
     expect(with_preview).to include("Prévia da marca")
-    expect(without_preview).not_to include("lg:w-[620px]")
+    expect(without_preview).to include("corpo")
+    expect(without_preview).not_to include("data-preview-column")
   end
 
-  it "mantem o topo de celular com voltar, grupo e contador" do
+  it "keeps the phone header with back, group and counter" do
     html = render_phlex(described_class.new(section: "logo", group: "Sua marca", position: 3, total: 5, primary: "Continuar")) { "corpo" }
 
     expect(html).to include(Components::Owner::Onboarding::Screen::GROUP_CLASS)

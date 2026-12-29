@@ -26,6 +26,7 @@ class Views::Owner::Onboarding::Document < Views::Base
   EDITING_LABEL = "Editando".freeze
   SAVE_SERVICE_LABEL = "Salvar alterações".freeze
   SERVICES_HELP = "Sem preço fixo? Deixe em branco: o cliente vê “sob consulta”.".freeze
+  SERVICES_COUNT_SUFFIX = "na lista".freeze
   EDIT_LABEL = "Editar".freeze
   REMOVE_LABEL = "Remover".freeze
 
@@ -36,12 +37,7 @@ class Views::Owner::Onboarding::Document < Views::Base
   CONTROLLER_CLASS = "flex min-h-0 flex-grow flex-col".freeze
 
   WELCOME_SECTION_CLASS = "flex min-h-0 flex-grow flex-col".freeze
-  WELCOME_TOP_CLASS = "hidden lg:flex lg:h-18 lg:flex-none lg:items-center lg:justify-between lg:border-b lg:border-line lg:bg-surface lg:px-10".freeze
-  WELCOME_BRAND_CLASS = "lg:flex lg:items-center lg:gap-2.5".freeze
-  WELCOME_BRAND_LABEL_CLASS = "text-[16px] leading-[normal] font-extrabold tracking-tight text-ink".freeze
-  WELCOME_LOGOUT_LABEL = "Salvar e continuar depois".freeze
-  WELCOME_LOGOUT_CLASS = "text-[14px] leading-[normal] font-bold text-ink-muted".freeze
-  WELCOME_CLASS = "flex flex-grow flex-col justify-between px-6 pt-8 pb-6 lg:flex-none lg:items-center lg:justify-center lg:gap-10 lg:px-0 lg:py-0".freeze
+  WELCOME_CLASS = "flex flex-grow flex-col justify-between px-6 pt-8 pb-6 lg:items-center lg:justify-center lg:gap-7 lg:px-0 lg:py-0".freeze
   WELCOME_STACK_CLASS = "flex flex-col gap-3.5 lg:w-[560px] lg:gap-4.5".freeze
   WELCOME_HEADING_CLASS = "text-[26px] leading-[1.15] font-extrabold tracking-tight text-balance text-ink lg:text-[40px] lg:leading-[1.12] lg:tracking-[-0.03em]".freeze
   WELCOME_SUBTITLE_CLASS = "text-[15px] leading-[1.55] text-ink-muted lg:text-[17px]".freeze
@@ -52,19 +48,20 @@ class Views::Owner::Onboarding::Document < Views::Base
   WELCOME_BUTTON_CLASS = "min-h-13 w-full rounded-xl bg-zubio text-base font-extrabold text-on-zubio lg:w-auto lg:min-w-[220px] lg:px-7".freeze
   WELCOME_NOTE_CLASS = "text-center text-xs text-ink-subtle lg:text-left lg:text-[13px]".freeze
 
-  QUESTION_TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink lg:text-[36px]".freeze
-  QUESTION_SUBTITLE_CLASS = "-mt-1.5 text-[14px] leading-[1.5] text-ink-muted lg:text-[16px]".freeze
-  SERVICES_LIST_CLASS = "flex flex-col gap-3.5".freeze
-  SERVICE_ROW_CLASS = "flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3".freeze
+  QUESTION_TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink journey:text-[36px] journey:tracking-[-0.025em]".freeze
+  QUESTION_SUBTITLE_CLASS = "-mt-1.5 text-[14px] leading-[1.5] text-ink-muted journey:mt-0 journey:text-[16px]".freeze
+  SERVICES_LIST_CLASS = "peer flex flex-col gap-3.5 [counter-reset:services] journey:order-3 journey:gap-4".freeze
+  SERVICES_COUNT_CLASS = "hidden #{SECTION_LABEL} leading-[normal] text-ink-subtle before:content-[counter(services)_'_'] journey:order-2 journey:peer-has-[[data-service-row]]:block".freeze
+  SERVICE_ROW_CLASS = "[counter-increment:services] flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3".freeze
   SERVICE_TEXT_CLASS = "min-w-0 flex-grow".freeze
   SERVICE_NAME_CLASS = "block truncate text-[14px] leading-[normal] font-bold text-ink".freeze
   SERVICE_META_CLASS = "mt-0.5 block text-[12px] leading-[normal] text-ink-muted".freeze
   SERVICE_ACTION_CLASS = "grid h-10 w-10 flex-none place-items-center rounded-[9px] border border-line bg-surface".freeze
   SERVICE_ICON_CLASS = "h-4 w-4".freeze
-  NEW_SERVICE_CARD_CLASS = "grid gap-3 rounded-2xl border-2 border-(--theme-accent) bg-surface p-4 shadow-[0_2px_8px_rgba(44,108,176,0.12)] lg:grid-cols-[auto_1fr] lg:items-end lg:gap-x-2.5".freeze
+  NEW_SERVICE_CARD_CLASS = "grid gap-3 rounded-2xl border-2 border-(--theme-accent) bg-surface p-4 shadow-[0_2px_8px_rgba(44,108,176,0.12)] lg:grid-cols-[auto_1fr] lg:items-end lg:gap-x-2.5 journey:order-1 journey:p-5 journey:shadow-none".freeze
   NEW_SERVICE_LABEL_CLASS = "#{SECTION_LABEL} leading-[normal] text-ink-subtle lg:order-1 lg:col-span-2".freeze
-  ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-xl border-[1.5px] border-(--theme-accent) bg-(--theme-accent-soft) text-[15px] leading-[normal] font-extrabold text-(--theme-accent-soft-ink) lg:order-3".freeze
-  SERVICES_HELP_CLASS = "text-[12px] leading-[1.45] text-ink-muted lg:order-5 lg:col-span-2".freeze
+  ADD_SERVICE_BUTTON_CLASS = "flex min-h-11.5 items-center justify-center gap-2 rounded-xl border-[1.5px] border-(--theme-accent) bg-(--theme-accent-soft) text-[15px] leading-[normal] font-extrabold text-(--theme-accent-soft-ink) lg:order-3 journey:min-h-12".freeze
+  SERVICES_HELP_CLASS = "text-[12px] leading-[1.45] text-ink-muted lg:order-5 lg:col-span-2 journey:text-[13px] journey:leading-[normal]".freeze
 
   def initialize(tenant:, branding:, services:, schedule:, open_section:, page_stylesheet:, direct_upload_url:)
     @tenant = tenant
@@ -85,19 +82,19 @@ class Views::Owner::Onboarding::Document < Views::Base
             action: "input->onboarding#save change->onboarding#save logo:settled->onboarding#save logo:restored->onboarding#syncLogo color-swatch:connected->onboarding#syncLogo submit->onboarding#submit #{SUBMIT_LOCK_ACTIONS}"
           }) do
             render_welcome
-            render Components::Owner::Onboarding::Screen.new(section: "name", group: BRAND_GROUP, position: 1, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, hidden: @open_section != "name", preview: Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding)) do
+            render Components::Owner::Onboarding::Screen.new(section: "name", group: BRAND_GROUP, position: 1, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, hidden: @open_section != "name", preview: page_preview(blank: true)) do
               render Components::Owner::BrandQuestion::Name.new(tenant: @tenant, branding: @branding, deriving: true)
             end
-            render Components::Owner::Onboarding::Screen.new(section: "logo", group: BRAND_GROUP, position: 2, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, secondary: SKIP_LABEL, secondary_class: SKIP_CLASS, gutter: :journey, hidden: @open_section != "logo", preview: Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding)) do
+            render Components::Owner::Onboarding::Screen.new(section: "logo", group: BRAND_GROUP, position: 2, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, secondary: SKIP_LABEL, secondary_class: SKIP_CLASS, gutter: :journey, hidden: @open_section != "logo", preview: page_preview(blank: true)) do
               render Components::Owner::BrandQuestion::Logo.new(tenant: @tenant, branding: @branding, direct_upload_url: @direct_upload_url, onboarding: true)
             end
             render Components::Owner::Onboarding::Screen.new(section: "colors", group: BRAND_GROUP, position: 3, primary: CONTINUE_LABEL, platform_primary: true, gutter: :journey, hidden: @open_section != "colors") do
               render Components::Owner::BrandQuestion::Colors.new(tenant: @tenant, branding: @branding, suggest_combos: true)
             end
-            render Components::Owner::Onboarding::Screen.new(section: "services", group: CHARGE_GROUP, position: 4, primary: CONTINUE_LABEL, count: true, gutter: :journey, hidden: @open_section != "services", preview: Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding)) do
+            render Components::Owner::Onboarding::Screen.new(section: "services", group: CHARGE_GROUP, position: 4, primary: CONTINUE_LABEL, count: true, gutter: :journey, hidden: @open_section != "services", preview: page_preview) do
               render_services
             end
-            render Components::Owner::Onboarding::Screen.new(section: "working_hours", group: ATTEND_GROUP, position: 5, primary: SUBMIT_LABEL, submit: true, gutter: :journey, hidden: @open_section != "working_hours", preview: Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding)) do
+            render Components::Owner::Onboarding::Screen.new(section: "working_hours", group: ATTEND_GROUP, position: 5, primary: SUBMIT_LABEL, submit: true, gutter: :journey, hidden: @open_section != "working_hours", preview: page_preview) do
               render_working_hours
             end
           end
@@ -129,11 +126,13 @@ class Views::Owner::Onboarding::Document < Views::Base
     }
   end
 
+  def page_preview(blank: false) = Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding, blank: blank)
+
   def render_welcome
     section(class: WELCOME_SECTION_CLASS, hidden: @open_section != "welcome", data: { onboarding_target: "section", onboarding_section: "welcome" }) do
-      render_welcome_top
+      render Components::Owner::Onboarding::TopBar.new
       div(class: WELCOME_CLASS) do
-        div(class: WELCOME_STACK_CLASS) do
+        div(class: WELCOME_STACK_CLASS, data: { welcome_stack: true }) do
           render Components::Platform::Emblem.new(size: :onboarding)
           h1(class: WELCOME_HEADING_CLASS) { WELCOME_TITLE }
           p(class: WELCOME_SUBTITLE_CLASS) { WELCOME_SUBTITLE }
@@ -144,16 +143,6 @@ class Views::Owner::Onboarding::Document < Views::Base
           p(class: WELCOME_NOTE_CLASS) { WELCOME_NOTE }
         end
       end
-    end
-  end
-
-  def render_welcome_top
-    div(class: WELCOME_TOP_CLASS) do
-      div(class: WELCOME_BRAND_CLASS) do
-        render Components::Platform::Emblem.new(size: :header)
-        span(class: WELCOME_BRAND_LABEL_CLASS) { "Zubio" }
-      end
-      a(href: owner_session_path, class: WELCOME_LOGOUT_CLASS, data: { turbo: true, turbo_method: :delete }) { WELCOME_LOGOUT_LABEL }
     end
   end
 
@@ -169,6 +158,7 @@ class Views::Owner::Onboarding::Document < Views::Base
     p(class: QUESTION_SUBTITLE_CLASS) { SERVICES_SUBTITLE }
     div(class: SERVICES_LIST_CLASS, data: services_list_data) { @services.each { |service| render_service_row(service) } }
     template(data: { onboarding_target: "serviceRowTemplate" }) { render_service_row(::Service.new) }
+    span(class: SERVICES_COUNT_CLASS, data: { services_count: true }) { SERVICES_COUNT_SUFFIX }
     render_new_service_card
   end
 
@@ -212,7 +202,7 @@ class Views::Owner::Onboarding::Document < Views::Base
   end
 
   def render_new_service_card
-    div(class: NEW_SERVICE_CARD_CLASS) do
+    div(class: NEW_SERVICE_CARD_CLASS, data: { new_service_card: true }) do
       span(class: NEW_SERVICE_LABEL_CLASS, data: { onboarding_target: "cardLabel" }) { NEW_SERVICE_LABEL }
       render Components::Owner::Service::Fields.new(service: ::Service.new, onboarding: true)
       button(type: "button", class: ADD_SERVICE_BUTTON_CLASS, data: { action: "onboarding#addService" }) do

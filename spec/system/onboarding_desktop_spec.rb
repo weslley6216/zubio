@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Onboarding journey at 1440px", type: :system, js: true do
-  it "aceita a logo arrastada para a area de upload no desktop" do
+  it "accepts a logo dropped on the upload area" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     emulate_desktop_screen(width: 1440, height: 900)
@@ -14,7 +14,7 @@ RSpec.describe "Onboarding journey at 1440px", type: :system, js: true do
     expect(page).to have_css("[data-logo-target='preview']", visible: :visible)
   end
 
-  it "recusa no drop uma imagem fora da allowlist" do
+  it "refuses a dropped file outside the allowed types" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     emulate_desktop_screen(width: 1440, height: 900)
@@ -28,7 +28,7 @@ RSpec.describe "Onboarding journey at 1440px", type: :system, js: true do
     expect(page).to have_css("[data-logo-target='preview']", visible: :hidden)
   end
 
-  it "poe os sete dias numa linha no desktop, nada marcado ao chegar" do
+  it "puts the seven weekdays on one line with none checked on arrival" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     emulate_desktop_screen(width: 1440, height: 900)
@@ -51,7 +51,7 @@ RSpec.describe "Onboarding journey at 1440px", type: :system, js: true do
     expect(page).to have_css(%(input[name="working_hours[weekdays][]"]:checked), count: 0, visible: :all)
   end
 
-  it "faz cada atalho marcar so os seus dias no desktop" do
+  it "makes a shortcut check only its own days" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     emulate_desktop_screen(width: 1440, height: 900)
@@ -71,7 +71,7 @@ RSpec.describe "Onboarding journey at 1440px", type: :system, js: true do
     expect(page.all(%(input[name="working_hours[weekdays][]"]:checked), visible: :all).map(&:value)).to contain_exactly("1", "2", "3", "4", "5")
   end
 
-  it "traz a barra superior com o progresso e o rodape de acao em cada passo no 1440" do
+  it "carries the top bar and the action footer on every step" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     emulate_desktop_screen(width: 1440, height: 900)
@@ -112,40 +112,7 @@ RSpec.describe "Onboarding journey at 1440px", type: :system, js: true do
     expect(page).to have_css("button", text: "Voltar", visible: :visible)
   end
 
-  it "mostra a previa da marca na coluna da direita nos passos com marca" do
-    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
-    sign_in_owner(owner)
-    emulate_desktop_screen(width: 1440, height: 900)
-    preview_right_of_title = <<~JS
-      (() => {
-        const title = [...document.querySelectorAll('h1')].find((el) => el.offsetParent !== null);
-        const preview = [...document.querySelectorAll('p')].find((el) => el.textContent.trim() === "Sua página fica assim" && el.offsetParent !== null);
-        return preview.getBoundingClientRect().left > title.getBoundingClientRect().left;
-      })()
-    JS
-    click_on "Começar"
-
-    expect(page.evaluate_script(preview_right_of_title)).to be(true)
-    fill_in "Nome da marca", with: "Barbearia do Zé"
-    click_on "Continuar"
-
-    expect(page.evaluate_script(preview_right_of_title)).to be(true)
-    click_on "Pular por enquanto"
-
-    expect(page.evaluate_script(preview_right_of_title)).to be(true)
-    click_on "Continuar"
-
-    expect(page.evaluate_script(preview_right_of_title)).to be(true)
-    fill_in "Nome", with: "Corte"
-    fill_in "Duração", with: "45"
-    fill_in "Preço", with: "90,00"
-    click_on "Adicionar à lista"
-    click_on "Continuar com 1 serviço"
-
-    expect(page.evaluate_script(preview_right_of_title)).to be(true)
-  end
-
-  it "sai da conta ao clicar Salvar e continuar depois" do
+  it "signs out from a question through the top bar" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     emulate_desktop_screen(width: 1440, height: 900)
@@ -156,7 +123,53 @@ RSpec.describe "Onboarding journey at 1440px", type: :system, js: true do
     expect(page).to have_content("Entrar no painel")
   end
 
-  it "nao vai ao servidor entre as perguntas e publica o mesmo que o celular" do
+  it "signs out from the welcome through the top bar" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    emulate_desktop_screen(width: 1440, height: 900)
+    find("button", text: "Começar")
+
+    click_on "Salvar e continuar depois"
+
+    expect(page).to have_content("Entrar no painel")
+  end
+
+  it "refuses a dropped image above the size limit" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    emulate_desktop_screen(width: 1440, height: 900)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    find("[data-onboarding-section='logo']")
+
+    page.execute_script(<<~JS, Branding::LOGO_MAX_BYTES + 1)
+      const transfer = new DataTransfer()
+      transfer.items.add(new File([ new Uint8Array(arguments[0]) ], "huge.png", { type: "image/png" }))
+      document.querySelector('[data-action*="logo#drop"]').dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer }))
+    JS
+
+    expect(page).to have_css("[data-logo-target='state']", text: "Essa imagem não foi aceita")
+    expect(page).to have_css("[data-logo-target='preview']", visible: :hidden)
+  end
+
+  it "lets the browser drop on the upload area by cancelling the dragover" do
+    owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
+    sign_in_owner(owner)
+    emulate_desktop_screen(width: 1440, height: 900)
+    click_on "Começar"
+    fill_in "Nome da marca", with: "Barbearia do Zé"
+    click_on "Continuar"
+    find("[data-onboarding-section='logo']")
+
+    cancelled = page.evaluate_script(<<~JS)
+      !document.querySelector('[data-action*="logo#drop"]').dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true }))
+    JS
+
+    expect(cancelled).to be(true)
+  end
+
+  it "never visits the server between questions and publishes what was filled in" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     emulate_desktop_screen(width: 1440, height: 900)
@@ -183,5 +196,13 @@ RSpec.describe "Onboarding journey at 1440px", type: :system, js: true do
     expect(page).to have_content("Sua página está no ar, Ana")
     expect(page).to have_content("barbearia-do-ze.zubio.com.br")
     expect(page).to have_content("1 serviço")
+    tenant = owner.tenant.reload
+    ActsAsTenant.with_tenant(tenant) do
+      expect(tenant.name).to eq("Barbearia do Zé")
+      expect(Service.pluck(:name, :duration_minutes, :price_cents)).to eq([ [ "Corte", 45, 9000 ] ])
+      expect(WorkingHour.distinct.order(:weekday).pluck(:weekday)).to eq([ 2, 3, 4, 5, 6 ])
+      expect(WorkingHour.all.map { |hour| [ hour.opens_at.strftime("%H:%M"), hour.closes_at.strftime("%H:%M") ] }.uniq).to eq([ [ "09:00", "18:00" ] ])
+      expect(tenant.branding.attributes.values_at("background_hex", "accent_hex")).to all(match(/\A#\h{6}\z/))
+    end
   end
 end

@@ -28,7 +28,7 @@ class Components::Owner::WorkingHours::Fields < Components::Base
   RANGE_CARD_CLASS = "flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4".freeze
   RANGE_LABEL_CLASS = "#{SECTION_LABEL} leading-[normal] text-ink-subtle".freeze
   RANGE_ROW_CLASS = "flex items-center gap-2.5".freeze
-  RANGE_JOINER_CLASS = "text-[14px] leading-[normal] text-ink".freeze
+  RANGE_JOINER_CLASS = "text-[14px] leading-[normal] text-ink journey:text-[15px]".freeze
   RANGE_ERROR_ID = "working_hours_range_error".freeze
   RANGE_FIELD_CLASS = "min-h-12 min-w-0 flex-1 justify-center rounded-[10px] border border-line-strong bg-surface text-center text-base font-bold #{REFUSED}".freeze
 

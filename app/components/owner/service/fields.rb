@@ -132,7 +132,7 @@ class Components::Owner::Service::Fields < Components::Base
   def row_field_class(attribute)
     return unless @onboarding
 
-    width = attribute == :duration_minutes ? "lg:w-[140px]" : "lg:w-[150px]"
+    width = attribute == :duration_minutes ? "lg:w-[110px] xl:w-[140px]" : "lg:w-[110px] xl:w-[150px]"
     "min-w-0 flex-1 lg:flex-none #{width}"
   end
 

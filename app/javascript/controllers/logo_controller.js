@@ -64,6 +64,7 @@ export default class extends Controller {
     this.previewTarget.hidden = true
     this.placeholderTarget.hidden = false
     if (this.hasNoLogoTarget) this.noLogoTarget.hidden = false
+    this.dispatch("changed")
   }
 
   #releasePreview() {
@@ -76,6 +77,7 @@ export default class extends Controller {
     this.previewTarget.hidden = false
     this.placeholderTarget.hidden = true
     if (this.hasNoLogoTarget) this.noLogoTarget.hidden = true
+    this.dispatch("changed")
     this.#state("")
   }
 
@@ -119,6 +121,7 @@ export default class extends Controller {
     this.previewTarget.hidden = false
     this.placeholderTarget.hidden = true
     if (this.hasNoLogoTarget) this.noLogoTarget.hidden = true
+    this.dispatch("changed")
     this.element.dataset.uploadState = "done"
     this.#state("Logo enviada.")
     this.dispatch("restored")

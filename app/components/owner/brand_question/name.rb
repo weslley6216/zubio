@@ -8,17 +8,17 @@ class Components::Owner::BrandQuestion::Name < Components::Base
   COUNTER_SUFFIX = "de #{Tenant::NAME_MAX_LENGTH} caracteres".freeze
   ADDRESS_LABEL = "Seu endereço fica assim".freeze
 
-  TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink".freeze
-  SUBTITLE_CLASS = "mt-4 text-sm leading-[1.55] text-ink-muted".freeze
-  FIELD_CLASS = "mt-4".freeze
-  COUNTER_CLASS = "mt-4 text-xs text-ink-subtle".freeze
-  NAME_FIELD_CLASS = "h-[58px] w-full rounded-[14px] border-2 bg-surface px-4 text-[20px] font-bold tracking-[-0.01em] text-ink aria-invalid:border-danger shadow-[0_2px_8px_rgba(44,108,176,0.12)] focus-visible:outline-none".freeze
-  ADDRESS_CARD_CLASS = "mt-2 grid gap-2 rounded-[14px] border border-line bg-surface p-3".freeze
+  TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink journey:text-[36px] journey:leading-[1.15] journey:tracking-[-0.03em]".freeze
+  SUBTITLE_CLASS = "mt-4 text-sm leading-[1.55] text-ink-muted journey:mt-5 journey:text-[16px] journey:leading-[1.55]".freeze
+  FIELD_CLASS = "mt-4 journey:mt-7".freeze
+  COUNTER_CLASS = "mt-4 text-xs text-ink-subtle journey:mt-2 journey:text-[13px] journey:leading-[normal]".freeze
+  NAME_FIELD_CLASS = "h-[58px] w-full rounded-[14px] border-2 bg-surface px-4 text-[20px] font-bold tracking-[-0.01em] text-ink aria-invalid:border-danger shadow-[0_2px_8px_rgba(44,108,176,0.12)] focus-visible:outline-none journey:h-16 journey:px-4.5 journey:text-[22px]".freeze
+  ADDRESS_CARD_CLASS = "mt-2 grid gap-2 rounded-[14px] border border-line bg-surface p-3 journey:mt-5 journey:flex journey:items-center journey:gap-3.5 journey:px-4.5 journey:py-4 journey:leading-[normal]".freeze
   ADDRESS_LABEL_CLASS = "#{SECTION_LABEL} text-ink-subtle".freeze
-  ADDRESS_ROW_CLASS = "flex items-center gap-3".freeze
+  ADDRESS_ROW_CLASS = "flex items-center gap-3 journey:min-w-0 journey:flex-1 journey:justify-end journey:[&>:first-child]:hidden".freeze
   ADDRESS_TEXT_CLASS = "grid min-w-0".freeze
-  ADDRESS_NAME_CLASS = "truncate text-[15px] font-extrabold text-ink".freeze
-  ADDRESS_HOST_CLASS = "truncate text-xs text-ink-muted".freeze
+  ADDRESS_NAME_CLASS = "truncate text-[15px] font-extrabold text-ink journey:hidden".freeze
+  ADDRESS_HOST_CLASS = "truncate text-xs text-ink-muted journey:text-[15px] journey:leading-[normal] journey:font-bold journey:text-ink".freeze
 
   def initialize(tenant:, branding:, deriving: false)
     @tenant = tenant

@@ -11,18 +11,15 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
   ACCENT_HINT = "Botão principal e o que está selecionado".freeze
   REVEAL_LABEL = "Escolher outras cores".freeze
 
-  ROOT_CLASS = "leading-[normal]".freeze
-  SPLIT_CLASS = "flex flex-col gap-3.5 lg:grid lg:grid-cols-[minmax(0,1fr)_620px] lg:items-start lg:gap-0".freeze
-  CONTENT_CLASS = "flex flex-col gap-3.5 lg:max-w-[560px]".freeze
-  PREVIEW_COLUMN_CLASS = "lg:w-[620px]".freeze
-  HEADING_BLOCK_CLASS = "flex flex-col gap-2".freeze
-  TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink lg:text-[36px]".freeze
-  SUBTITLE_CLASS = "text-[14px] leading-[1.5] text-ink-muted lg:text-[16px]".freeze
-  COMBOS_BLOCK_CLASS = "flex flex-col gap-3.5 pb-1".freeze
-  REVEAL_BUTTON_CLASS = "flex min-h-11 items-center justify-center rounded-xl border-[1.5px] border-line-strong text-[14px] font-extrabold text-ink".freeze
+  ROOT_CLASS = "flex flex-grow flex-col leading-[normal]".freeze
+  HEADING_BLOCK_CLASS = "flex flex-col gap-2 journey:gap-4".freeze
+  TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink journey:text-[36px] journey:tracking-[-0.025em]".freeze
+  SUBTITLE_CLASS = "text-[14px] leading-[1.5] text-ink-muted journey:text-[16px]".freeze
+  COMBOS_BLOCK_CLASS = "flex flex-col gap-3.5 pb-1 journey:gap-4 journey:pb-0".freeze
+  REVEAL_BUTTON_CLASS = "flex min-h-11 items-center justify-center rounded-xl border-[1.5px] border-line-strong text-[14px] font-extrabold text-ink journey:min-h-12 journey:text-[15px]".freeze
   GROUP_CARD_CLASS = "rounded-2xl border border-line bg-surface p-4 in-data-panel:rounded-none in-data-panel:border-0 in-data-panel:p-0".freeze
   DETAIL_WRAPPER_CLASS = "hidden".freeze
-  DETAIL_GROUP_CLASS = "flex flex-col gap-3.5".freeze
+  DETAIL_GROUP_CLASS = "flex flex-col gap-3.5 journey:gap-4".freeze
 
   def initialize(tenant:, branding:, suggest_combos: false)
     @tenant = tenant
@@ -33,25 +30,20 @@ class Components::Owner::BrandQuestion::Colors < Components::Base
   def view_template
     div(class: ROOT_CLASS, data: { controller: "color-swatch",
       action: "turbo:frame-load->color-swatch#arrive turbo:before-frame-render->color-swatch#preloadSwatches" }) do
-      div(class: SPLIT_CLASS) do
-        div(class: CONTENT_CLASS) do
-          div(class: HEADING_BLOCK_CLASS) do
-            h1(id: HEADING_ID, class: TITLE_CLASS) { TITLE }
-            render_subtitle
-          end
-          if @suggest_combos
-            render_combos_block
-            render_detail_groups(hidden: true)
-          else
-            render_detail_groups(hidden: false)
-          end
+      render Components::Owner::Onboarding::Split.new(preview: live_preview, preview_on_phone: true) do
+        div(class: HEADING_BLOCK_CLASS) do
+          h1(id: HEADING_ID, class: TITLE_CLASS) { TITLE }
+          render_subtitle
         end
-        div(class: PREVIEW_COLUMN_CLASS) { render Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding, live: true) }
+        render_combos_block if @suggest_combos
+        render_detail_groups(hidden: @suggest_combos)
       end
     end
   end
 
   private
+
+  def live_preview = Components::Owner::Onboarding::Preview.new(tenant: @tenant, branding: @branding, live: true)
 
   def render_subtitle
     return p(class: SUBTITLE_CLASS) { SUBTITLE } unless @suggest_combos

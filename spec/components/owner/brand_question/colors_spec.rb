@@ -75,7 +75,7 @@ RSpec.describe Components::Owner::BrandQuestion::Colors, type: :component do
 
     expect(html).to include(Components::Owner::Onboarding::Preview::PREVIEW_PROMPT)
     expect(html).to include(tenant.name)
-    expect(html.scan(Components::Owner::Onboarding::Preview::PREVIEW_SERVICE_NAME).size).to eq(2)
+    expect(html.scan(Components::Owner::Onboarding::Preview::PREVIEW_SERVICE_NAME).size).to eq(4)
     expect(html).to include(Components::Owner::Onboarding::Preview::PREVIEW_BOOK)
     expect(html).not_to include("Corte + barba")
   end

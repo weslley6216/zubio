@@ -12,17 +12,17 @@ class Views::Owner::Onboarding::Final < Views::Base
 
   MAIN_CLASS = "flex min-h-dvh w-full flex-col bg-canvas".freeze
   BANNER_CLASS = "bg-(--theme-accent) pt-8 pb-10.5 text-(--theme-on-accent) lg:pt-12 lg:pb-23".freeze
-  BANNER_COLUMN_CLASS = "mx-auto flex w-full max-w-md flex-col px-6 lg:max-w-none lg:px-50".freeze
-  BADGE_CLASS = "mb-3.5 grid h-13 w-13 place-items-center rounded-full bg-white/33".freeze
-  BADGE_ICON_CLASS = "h-7 w-7".freeze
+  BANNER_COLUMN_CLASS = "mx-auto flex w-full max-w-md flex-col px-6 lg:max-w-none lg:flex-row lg:items-center lg:gap-6 lg:px-10 xl:px-50".freeze
+  BADGE_CLASS = "mb-3.5 grid h-13 w-13 flex-none place-items-center rounded-full bg-white/33 lg:mb-0 lg:h-16 lg:w-16".freeze
+  BADGE_ICON_CLASS = "h-7 w-7 lg:h-8.5 lg:w-8.5".freeze
   HEADING_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-[-0.025em] text-balance lg:text-[36px]".freeze
-  SUBTITLE_CLASS = "mt-2 text-sm leading-[normal] font-medium lg:text-[16px]".freeze
+  SUBTITLE_CLASS = "mt-2 text-sm leading-[normal] font-medium lg:mt-1.5 lg:text-[16px]".freeze
 
-  BODY_CLASS = "-mt-5 lg:mt-0 mx-auto flex w-full max-w-md flex-grow flex-col gap-3.5 px-6 lg:max-w-none lg:grid lg:grid-cols-[540px_1fr] lg:items-start lg:gap-7 lg:px-50".freeze
-  LINK_COLUMN_CLASS = "lg:-mt-14 lg:w-[540px] lg:rounded-2xl lg:border lg:border-line lg:bg-surface lg:p-6.5 lg:shadow-[0_14px_40px_rgba(14,26,36,0.12)]".freeze
+  BODY_CLASS = "-mt-5 lg:mt-0 mx-auto flex w-full max-w-md flex-grow flex-col gap-3.5 px-6 lg:max-w-none lg:grid lg:grid-cols-[540px_minmax(0,1fr)] lg:items-start lg:gap-7 lg:px-10 xl:px-50".freeze
+  LINK_COLUMN_CLASS = "lg:-mt-14".freeze
   SUMMARY_COLUMN_CLASS = "flex flex-col gap-3.5 lg:gap-3 lg:pt-7".freeze
   CONFIGURED_LABEL_CLASS = "text-[11px] leading-[normal] font-bold uppercase tracking-[0.08em] text-ink-subtle".freeze
-  ROWS_CLASS = "grid gap-3.5".freeze
+  ROWS_CLASS = "grid gap-3.5 lg:gap-3".freeze
   ROW_CLASS = "flex min-h-14 items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3".freeze
   ROW_TEXT_CLASS = "min-w-0 flex-grow".freeze
   ROW_COLUMN_CLASS = "flex min-w-0 flex-grow flex-col gap-0.5".freeze
@@ -47,6 +47,7 @@ class Views::Owner::Onboarding::Final < Views::Base
   def view_template
     render Views::Layouts::Application.new(title: TITLE, branding: @branding, view_transition: true, owner_app: true) do
       main(class: MAIN_CLASS, data: { onboarding_ink: true }) do
+        render Components::Owner::Onboarding::TopBar.new(logout: false)
         render_banner
         render_body
         render_footer
@@ -59,9 +60,11 @@ class Views::Owner::Onboarding::Final < Views::Base
   def render_banner
     div(class: BANNER_CLASS) do
       div(class: BANNER_COLUMN_CLASS) do
-        div(class: BADGE_CLASS) { render_check_icon }
-        h1(class: HEADING_CLASS) { "#{TITLE}, #{first_name}" }
-        p(class: SUBTITLE_CLASS) { SUBTITLE }
+        div(class: BADGE_CLASS, data: { final_badge: true }) { render_check_icon }
+        div do
+          h1(class: HEADING_CLASS) { "#{TITLE}, #{first_name}" }
+          p(class: SUBTITLE_CLASS) { SUBTITLE }
+        end
       end
     end
   end
@@ -72,7 +75,7 @@ class Views::Owner::Onboarding::Final < Views::Base
 
   def render_body
     div(class: BODY_CLASS) do
-      div(class: LINK_COLUMN_CLASS) { render Components::Owner::ShareLink.new(host: @tenant.canonical_host, name: @tenant.name) }
+      div(class: LINK_COLUMN_CLASS) { render Components::Owner::ShareLink.new(host: @tenant.canonical_host, name: @tenant.name, desktop_label: Components::Owner::ShareLink::LABEL) }
       div(class: SUMMARY_COLUMN_CLASS) do
         span(class: CONFIGURED_LABEL_CLASS, data: { configured_label: true }) { CONFIGURED_LABEL }
         div(class: ROWS_CLASS) do

@@ -12,19 +12,13 @@ class Components::Owner::Onboarding::Screen < Components::Base
   SEGMENT_PLATFORM_CLASS = "bg-zubio".freeze
   SEGMENT_EMPTY_CLASS = "bg-line".freeze
 
-  TOP_CLASS = "lg:flex lg:h-[72px] lg:items-center lg:gap-8 lg:border-b lg:border-line lg:bg-surface lg:px-10".freeze
-  BRAND_CLASS = "hidden lg:flex lg:w-75 lg:items-center lg:gap-2.5".freeze
-  BRAND_LABEL_CLASS = "text-[16px] leading-[normal] font-extrabold tracking-tight text-ink".freeze
-  DESKTOP_PROGRESS_CLASS = "hidden lg:flex lg:flex-grow lg:justify-center".freeze
-  DESKTOP_SEGMENTS_CLASS = "lg:flex lg:w-[420px] lg:gap-1.5".freeze
-  LOGOUT_WRAP_CLASS = "hidden lg:flex lg:w-75 lg:justify-end".freeze
-  LOGOUT_CLASS = "text-[14px] leading-[normal] font-bold text-ink-muted".freeze
-  LOGOUT_LABEL = "Salvar e continuar depois".freeze
+  DESKTOP_PROGRESS_CLASS = "flex w-[420px] flex-col gap-2".freeze
+  DESKTOP_POSITION_CLASS = "flex items-center justify-between text-[13px] leading-[normal] font-bold".freeze
+  DESKTOP_GROUP_CLASS = "text-ink-muted".freeze
+  DESKTOP_COUNTER_CLASS = "text-ink-subtle".freeze
+  DESKTOP_SEGMENTS_CLASS = "flex gap-1.5".freeze
 
-  BODY_CLASS = "flex flex-grow flex-col gap-3.5 overflow-y-auto".freeze
-  BODY_SPLIT_CLASS = "lg:grid lg:grid-cols-[minmax(0,1fr)_620px] lg:items-start lg:gap-0 lg:overflow-visible".freeze
-  CONTENT_CLASS = "lg:max-w-[560px]".freeze
-  PREVIEW_CLASS = "hidden lg:block lg:w-[620px]".freeze
+  BODY_CLASS = "flex flex-grow flex-col gap-3.5 overflow-y-auto lg:overflow-visible lg:px-0".freeze
 
   GUTTERS = {
     regular: { bar: "pb-6", body: "px-6", footer: "px-6 pt-3 pb-5" },
@@ -34,11 +28,12 @@ class Components::Owner::Onboarding::Screen < Components::Base
   PRIMARY_CLASS = "min-h-13 w-full rounded-xl bg-(--theme-accent) text-base font-extrabold text-(--theme-on-accent)".freeze
   PLATFORM_PRIMARY_CLASS = "min-h-12.5 w-full rounded-xl bg-zubio text-[16px] leading-[normal] font-extrabold text-on-zubio".freeze
   SECONDARY_CLASS = "mt-2 min-h-11 w-full bg-none text-sm font-bold text-ink-muted".freeze
-  LG_PRIMARY_CLASS = "lg:order-2 lg:mt-0 lg:w-auto lg:min-w-[220px]".freeze
+  LG_PRIMARY_CLASS = "lg:order-2 lg:mt-0 lg:w-auto lg:min-w-[220px] lg:px-4".freeze
   LG_SECONDARY_CLASS = "lg:order-1 lg:mt-0 lg:w-auto".freeze
 
-  FOOTER_DESKTOP_CLASS = "lg:flex lg:h-[84px] lg:items-center lg:gap-3 lg:border-t lg:border-line lg:bg-surface lg:px-10 lg:py-0".freeze
-  DESKTOP_BACK_CLASS = "hidden lg:inline-flex lg:min-h-12 lg:items-center lg:gap-2 lg:rounded-xl lg:border lg:border-line-strong lg:px-5 lg:text-[15px] lg:font-bold lg:text-ink".freeze
+  FOOTER_DESKTOP_CLASS = "lg:flex lg:items-center lg:gap-2.5 lg:border-t lg:border-line lg:bg-surface lg:px-10 lg:py-[17px]".freeze
+  DESKTOP_BACK_CLASS = "hidden lg:inline-flex lg:min-h-12 lg:items-center lg:gap-2 lg:rounded-xl lg:border-[1.5px] lg:border-line-strong lg:px-4 lg:text-[15px] lg:leading-[normal] lg:font-extrabold lg:text-ink".freeze
+  DESKTOP_BACK_ICON_CLASS = "h-[17px] w-[17px]".freeze
   SPACER_CLASS = "hidden lg:block lg:flex-grow".freeze
 
   def initialize(section:, group:, position:, primary:, total: 5, submit: false, secondary: nil, secondary_class: nil, count: false, hidden: false, platform_primary: false, platform_bar: false, gutter: :regular, preview: nil)
@@ -61,7 +56,9 @@ class Components::Owner::Onboarding::Screen < Components::Base
 
   def view_template(&block)
     section(class: "group/screen flex min-h-0 flex-grow flex-col", hidden: @hidden, data: section_data) do
-      render_top
+      render_top_bar
+      render_header
+      render_bar
       render_body(&block)
       render_footer
     end
@@ -73,20 +70,15 @@ class Components::Owner::Onboarding::Screen < Components::Base
     { onboarding_target: "section", onboarding_section: @section, onboarding_ink: true }
   end
 
-  def render_top
-    div(class: TOP_CLASS) do
-      render_brand
-      render_header
-      render_bar
-      render_desktop_progress
-      render_logout
-    end
-  end
-
-  def render_brand
-    div(class: BRAND_CLASS) do
-      render Components::Platform::Emblem.new(size: :header)
-      span(class: BRAND_LABEL_CLASS) { "Zubio" }
+  def render_top_bar
+    render Components::Owner::Onboarding::TopBar.new do
+      div(class: DESKTOP_PROGRESS_CLASS, data: { desktop_progress: true }) do
+        div(class: DESKTOP_POSITION_CLASS) do
+          span(class: DESKTOP_GROUP_CLASS) { @group }
+          span(class: DESKTOP_COUNTER_CLASS) { position_label }
+        end
+        div(class: DESKTOP_SEGMENTS_CLASS, data: { desktop_progress_bar: true }) { render_segments }
+      end
     end
   end
 
@@ -94,7 +86,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
     div(class: HEADER_CLASS) do
       button(type: "button", class: BACK_CLASS, aria_label: BACK_LABEL, data: { onboarding_target: "back", action: "onboarding#back" }) { render_back_icon }
       span(class: GROUP_CLASS) { @group }
-      span(class: COUNTER_CLASS) { "#{@position} de #{@total}" }
+      span(class: COUNTER_CLASS) { position_label }
     end
   end
 
@@ -106,12 +98,6 @@ class Components::Owner::Onboarding::Screen < Components::Base
     div(class: "#{BAR_CLASS} #{@gutter.fetch(:bar)}", data: { progress_bar: true }) { render_segments }
   end
 
-  def render_desktop_progress
-    div(class: DESKTOP_PROGRESS_CLASS) do
-      div(class: DESKTOP_SEGMENTS_CLASS, data: { desktop_progress_bar: true }) { render_segments }
-    end
-  end
-
   def render_segments
     @total.times { |index| div(class: "#{SEGMENT_CLASS} #{index < @position ? segment_filled_class : SEGMENT_EMPTY_CLASS}") }
   end
@@ -120,25 +106,20 @@ class Components::Owner::Onboarding::Screen < Components::Base
     @platform_bar ? SEGMENT_PLATFORM_CLASS : SEGMENT_FILLED_CLASS
   end
 
-  def render_logout
-    div(class: LOGOUT_WRAP_CLASS) do
-      a(href: owner_session_path, class: LOGOUT_CLASS, data: { turbo: true, turbo_method: :delete }) { LOGOUT_LABEL }
-    end
-  end
+  def position_label = "#{@position} de #{@total}"
 
   def render_body(&block)
-    if @preview
-      div(class: "#{BODY_CLASS} #{@gutter.fetch(:body)} #{BODY_SPLIT_CLASS}") do
-        div(class: CONTENT_CLASS) { block&.call }
-        div(class: PREVIEW_CLASS) { render @preview }
+    div(class: "#{BODY_CLASS} #{@gutter.fetch(:body)}") do
+      if @preview
+        render Components::Owner::Onboarding::Split.new(preview: @preview), &block
+      else
+        yield
       end
-    else
-      div(class: "#{BODY_CLASS} #{@gutter.fetch(:body)}") { block&.call }
     end
   end
 
   def render_footer
-    div(class: "#{@gutter.fetch(:footer)} #{FOOTER_DESKTOP_CLASS}") do
+    div(class: "#{@gutter.fetch(:footer)} #{FOOTER_DESKTOP_CLASS}", data: { screen_footer: true }) do
       render_desktop_back
       div(class: SPACER_CLASS)
       render_primary
@@ -148,7 +129,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
 
   def render_desktop_back
     button(type: "button", class: DESKTOP_BACK_CLASS, data: { onboarding_target: "back", action: "onboarding#back" }) do
-      render_back_icon
+      render Components::Icon.new(:chevron_left, class: DESKTOP_BACK_ICON_CLASS)
       plain BACK_LABEL
     end
   end
@@ -168,8 +149,13 @@ class Components::Owner::Onboarding::Screen < Components::Base
   end
 
   def primary_class
-    base = @platform_primary ? PLATFORM_PRIMARY_CLASS : (@journey ? JOURNEY_PRIMARY_CLASS : PRIMARY_CLASS)
-    "#{base} #{LG_PRIMARY_CLASS}"
+    "#{primary_color_class} #{LG_PRIMARY_CLASS}"
+  end
+
+  def primary_color_class
+    return PLATFORM_PRIMARY_CLASS if @platform_primary
+
+    @journey ? JOURNEY_PRIMARY_CLASS : PRIMARY_CLASS
   end
 
   def primary_data
