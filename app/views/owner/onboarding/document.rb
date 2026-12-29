@@ -89,7 +89,7 @@ class Views::Owner::Onboarding::Document < Views::Base
               render Components::Owner::BrandQuestion::Logo.new(tenant: @tenant, branding: @branding, direct_upload_url: @direct_upload_url, onboarding: true)
             end
             render Components::Owner::Onboarding::Screen.new(section: "colors", group: BRAND_GROUP, position: 3, primary: CONTINUE_LABEL, platform_primary: true, gutter: :journey, hidden: @open_section != "colors") do
-              render Components::Owner::BrandQuestion::Colors.new(tenant: @tenant, branding: @branding, suggest_combos: true)
+              render Components::Owner::BrandQuestion::Colors.new(tenant: @tenant, branding: @branding, suggest_combos: true, one_at_a_time: true)
             end
             render Components::Owner::Onboarding::Screen.new(section: "services", group: CHARGE_GROUP, position: 4, primary: CONTINUE_LABEL, count: true, gutter: :journey, hidden: @open_section != "services", preview: page_preview) do
               render_services

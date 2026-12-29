@@ -126,4 +126,39 @@ RSpec.describe Components::Owner::BrandQuestion::Colors, type: :component do
 
     expect(document.at_css("h1")["class"]).to include("text-[26px]")
   end
+
+  describe "the Fundo/Destaque tabs, gated by one_at_a_time (DE01-74)" do
+    it "renders the Fundo/Destaque tab bar under the flag" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, :with_background, tenant: tenant), one_at_a_time: true)))
+
+      tabs = document.at_css("[data-color-tabs]")
+      expect(tabs["class"]).to include("journey:hidden")
+      expect(tabs.css("button").map(&:text)).to eq([ described_class::BACKGROUND_LABEL, described_class::ACCENT_LABEL ])
+    end
+
+    it "tags each group with its tab under the flag" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, :with_background, tenant: tenant), one_at_a_time: true)))
+
+      expect(document.at_css(%([data-color-tab="background_hex"]))).to be_present
+      expect(document.at_css(%([data-color-tab="accent_hex"]))).to be_present
+    end
+
+    it "threads the flag into both swatch groups" do
+      branding = build(:branding, tenant: tenant, background_hex: "#123456", accent_hex: "#F0617A")
+
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: branding, one_at_a_time: true)))
+
+      first_swatch = document.at_css(%([data-color-tab="background_hex"] [data-swatch-row] [data-swatch]))
+      expect(first_swatch["data-swatch"]).to eq("#123456")
+      expect(first_swatch.parent.at_css("input[type=radio]").key?("checked")).to be(true)
+    end
+
+    it "keeps the stacked groups and no tab bar without the flag" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, :with_background, tenant: tenant))))
+
+      expect(document.at_css("[data-color-tabs]")).to be_nil
+      expect(document.at_css("[data-color-tab]")).to be_nil
+      expect(document.css("fieldset").map { |node| node["aria-label"] }).to include(described_class::BACKGROUND_LABEL, described_class::ACCENT_LABEL)
+    end
+  end
 end
