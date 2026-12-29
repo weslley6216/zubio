@@ -38,6 +38,7 @@ Rails.application.routes.draw do
 
     resource :session, only: %i[new create destroy]
     resource :handoff, only: :show
+    resource :login, only: :show
     resource :password_reset, only: %i[new create edit update] do
       get :sent
     end
