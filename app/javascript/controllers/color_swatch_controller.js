@@ -91,6 +91,7 @@ export default class extends Controller {
   preloadSwatches(event) {
     const { id } = event.target
     if (id === COMBOS_FRAME_ID) return
+    if (id.startsWith("tones-") && this.#supersedingColor(event.target)) { event.detail.render = () => {}; return }
     const link = event.detail.newFrame.querySelector('link[rel="stylesheet"]')
     if (!link) return
 
@@ -214,11 +215,10 @@ export default class extends Controller {
 
     const fieldset = tone.closest("fieldset")
     const code = fieldset.querySelector("[data-code]")
-    const requested = new URL(frame.src, window.location.origin).searchParams.get("hex")
-    if (code.value.toUpperCase() !== requested) {
-      if (HEX.test(code.value)) this.#loadTones(fieldset, code.value.toUpperCase())
-      return
-    }
+    if (!HEX.test(code.value)) return
+
+    const superseding = this.#supersedingColor(frame)
+    if (superseding) { this.#loadTones(fieldset, superseding); return }
 
     const hue = tone.closest("[data-tone-group]").dataset.toneGroup
     fieldset.querySelector(`input[name^="hue-"][value="${hue}"]`).checked = true
@@ -270,6 +270,12 @@ export default class extends Controller {
     const background = this.#currentBackground()
     if (background) params.set("bg", background)
     frame.src = `${TONES_PATH}?${params}`
+  }
+
+  #supersedingColor(frame) {
+    const color = frame.closest("fieldset").querySelector("[data-code]").value.toUpperCase()
+    const requested = new URL(frame.src, window.location.origin).searchParams.get("hex")
+    return HEX.test(color) && color !== requested ? color : null
   }
 
   #refreshAccent() {

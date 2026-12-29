@@ -266,6 +266,39 @@ RSpec.describe "Owner brand colors tones selector", type: :system, js: true do
     expect(page).to have_css(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"] [data-color-error]), text: Components::Form::ColorSwatches::INVALID_HEX_MESSAGE)
   end
 
+  it "keeps the touched Cor painted when tones asked for the previous color arrive late" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    create(:branding, tenant: tenant, background_hex: "#F6EEF2", accent_hex: "#4A1030")
+    sign_in_owner(create(:user, tenant: tenant))
+    visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_brand_colors_path}"
+    accent = %(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"])
+    page.execute_script(<<~JS)
+      window.heldTones = []
+      document.addEventListener("turbo:before-fetch-request", (event) => {
+        if (event.target.id !== "tones-accent_hex") return
+        event.preventDefault()
+        window.heldTones.push(event.detail.resume)
+      })
+    JS
+    within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::BACKGROUND_LABEL}"])) { choose(option: "#16324A", allow_label_click: true) }
+    wait_until { page.evaluate_script("window.heldTones.length") == 1 }
+    find(%(#{accent} input[value="145"]), visible: :all).ancestor("label").click
+    touched = find(%(#{accent} [data-tone-group="145"] [data-tone]:checked), visible: :all).value
+
+    page.execute_script("window.heldTones[0]()")
+    wait_until { page.evaluate_script("window.heldTones.length") == 2 }
+
+    expect(Branding::Tones.new(role: :accent_hex, background: "#16324A").valid?(touched)).to be(false)
+    expect(computed_hex("[data-preview-role='book']", "backgroundColor")).to eq(touched)
+    expect(page).to have_css(%(#{accent} [data-tone-group="145"] [data-tone="#{touched}"]:checked), visible: :all)
+
+    page.execute_script("window.heldTones[1]()")
+
+    adjusted = Branding::Tones.new(role: :accent_hex, background: "#16324A").nearest_valid(touched)
+    expect(page).to have_field("branding[accent_hex_custom]", with: adjusted)
+    expect(computed_hex("[data-preview-role='book']", "backgroundColor")).to eq(adjusted)
+  end
+
   it "has no hue range or neutral button; every Cor/Tom swatch is at least 44px; Cor wraps at six per row (AC10)" do
     tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
     create(:branding, :with_background, tenant: tenant)
