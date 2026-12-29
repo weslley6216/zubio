@@ -19,6 +19,17 @@ class User < ApplicationRecord
 
   def consume_handoff_token! = increment!(:handoff_generation)
 
+  LOGIN_LINK_PURPOSE = :owner_login_link
+  LOGIN_LINK_WINDOW = 30.minutes
+
+  generates_token_for LOGIN_LINK_PURPOSE, expires_in: LOGIN_LINK_WINDOW do
+    [ password_salt&.last(10) ]
+  end
+
+  def self.find_by_login_link_token(token) = find_by_token_for(LOGIN_LINK_PURPOSE, token)
+
+  def login_link_token = generate_token_for(LOGIN_LINK_PURPOSE)
+
   PASSWORD_RESET_PURPOSE = :password_reset
   PASSWORD_RESET_WINDOW = 2.hours
 

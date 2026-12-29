@@ -139,6 +139,73 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "owner login link token" do
+    it "resolves back to the user who minted it" do
+      user = create(:user)
+
+      ActsAsTenant.with_tenant(user.tenant) do
+        expect(User.find_by_login_link_token(user.login_link_token)).to eq(user)
+      end
+    end
+
+    it "stops resolving once the window is over" do
+      user = create(:user)
+      token = travel_to(31.minutes.ago) { user.login_link_token }
+
+      ActsAsTenant.with_tenant(user.tenant) do
+        expect(User.find_by_login_link_token(token)).to be_nil
+      end
+    end
+
+    it "still resolves inside the window" do
+      user = create(:user)
+      token = travel_to(29.minutes.ago) { user.login_link_token }
+
+      ActsAsTenant.with_tenant(user.tenant) do
+        expect(User.find_by_login_link_token(token)).to eq(user)
+      end
+    end
+
+    it "stops resolving once the password changes" do
+      user = create(:user, password: "s3cr3t123")
+      token = user.login_link_token
+
+      ActsAsTenant.with_tenant(user.tenant) do
+        user.update!(password: "an0th3rpass", password_confirmation: "an0th3rpass")
+
+        expect(User.find_by_login_link_token(token)).to be_nil
+      end
+    end
+
+    it "keeps an earlier link valid after another one is minted" do
+      user = create(:user)
+      first_token = user.login_link_token
+      user.login_link_token
+
+      ActsAsTenant.with_tenant(user.tenant) do
+        expect(User.find_by_login_link_token(first_token)).to eq(user)
+      end
+    end
+
+    it "does not resolve under another tenant" do
+      user = create(:user)
+      token = user.login_link_token
+
+      result = ActsAsTenant.with_tenant(create(:tenant)) { User.find_by_login_link_token(token) }
+
+      expect(result).to be_nil
+    end
+
+    it "resolves under its own tenant" do
+      user = create(:user)
+      token = user.login_link_token
+
+      result = ActsAsTenant.with_tenant(user.tenant) { User.find_by_login_link_token(token) }
+
+      expect(result).to eq(user)
+    end
+  end
+
   describe "password reset token" do
     it "resolves back to the user who requested it" do
       user = create(:user)
