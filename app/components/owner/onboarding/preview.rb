@@ -30,13 +30,13 @@ class Components::Owner::Onboarding::Preview < Components::Base
   PROMPT_CLASS = "text-[12px] journey:text-[13px]".freeze
   THEMED_PROMPT_CLASS = "#{PROMPT_CLASS} text-(--theme-on-bg-muted)".freeze
   BLANK_PROMPT_CLASS = "#{PROMPT_CLASS} text-ink-muted".freeze
-  CARDS_ROW_CLASS = "flex items-center gap-2.5 journey:grid journey:grid-cols-2 journey:gap-3".freeze
-  SERVICE_CARD_CLASS = "min-h-21 in-data-panel:min-h-0 flex-1 flex-col justify-between rounded-xl bg-(--theme-card) p-3 text-(--theme-on-card) journey:min-h-24 journey:rounded-[13px] journey:p-3.5".freeze
+  CARDS_ROW_CLASS = "flex items-center gap-2.5 journey:grid journey:grid-cols-2 journey:items-stretch journey:gap-3".freeze
+  SERVICE_CARD_CLASS = "min-h-21 in-data-panel:min-h-0 flex-1 flex-col justify-between rounded-xl bg-(--theme-card) p-3 text-(--theme-on-card) journey:min-h-24 journey:rounded-[13px] journey:gap-2.5 journey:p-3.5".freeze
   PHONE_CARD_CLASS = "flex #{SERVICE_CARD_CLASS}".freeze
   DESKTOP_CARD_CLASS = "hidden journey:flex #{SERVICE_CARD_CLASS}".freeze
   BLANK_CARD_CLASS = "min-h-24 rounded-[13px] border-[1.5px] border-dashed border-ink-muted/40".freeze
-  THEMED_BLANK_CARD_CLASS = "min-h-24 rounded-[13px] border-[1.5px] border-dashed border-(--theme-on-card-muted)/40".freeze
-  SERVICE_NAME_CLASS = "text-[14px] font-extrabold journey:text-[15px]".freeze
+  THEMED_BLANK_CARD_CLASS = "min-h-24 rounded-[13px] border-[1.5px] border-dashed border-(--theme-on-bg-muted)/40".freeze
+  SERVICE_NAME_CLASS = "text-[14px] font-extrabold wrap-anywhere journey:text-[15px]".freeze
   SERVICE_META_ROW_CLASS = "flex items-center justify-between".freeze
   SERVICE_DURATION_CLASS = "text-[12px] text-(--theme-on-card-muted) journey:text-[13px]".freeze
   SERVICE_PRICE_CLASS = "text-[13px] font-extrabold journey:text-[14px]".freeze
@@ -131,7 +131,7 @@ class Components::Owner::Onboarding::Preview < Components::Base
   end
 
   def render_card_template
-    div(class: SERVICE_CARD_CLASS, data: { preview_card: true }) do
+    div(class: DESKTOP_CARD_CLASS, data: { preview_card: true }) do
       span(class: SERVICE_NAME_CLASS, data: { preview_card_name: true })
       div(class: SERVICE_META_ROW_CLASS) do
         span(class: SERVICE_DURATION_CLASS, data: { preview_card_duration: true })

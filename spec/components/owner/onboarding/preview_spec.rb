@@ -33,6 +33,12 @@ RSpec.describe Components::Owner::Onboarding::Preview, type: :component do
     expect(document.text).not_to include(described_class::PREVIEW_SERVICE_NAME)
   end
 
+  it "draws the blank frames in the tone made for the page background in dynamic mode" do
+    document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, :with_background, tenant: tenant))))
+
+    expect(document.css("[data-preview-blank-card]").map { |card| card["class"].split }).to all(include("border-(--theme-on-bg-muted)/40"))
+  end
+
   it "marks the desktop prompt row for the renderer to update in dynamic mode" do
     document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, :with_background, tenant: tenant))))
 

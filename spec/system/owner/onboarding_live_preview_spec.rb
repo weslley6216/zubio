@@ -24,6 +24,62 @@ RSpec.describe "Onboarding live preview", type: :system, js: true do
       end
     end
 
+    it "AC1: seats the duration and the price at the foot of the card" do
+      owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+      sign_in_owner(owner)
+      emulate_desktop_screen(width: 1440)
+      click_on "Começar"
+      fill_in "Nome da marca", with: "Barbearia do Zé"
+      click_on "Continuar"
+      click_on "Pular por enquanto"
+      click_on "Continuar"
+      fill_in "Nome", with: "Corte social"
+      fill_in "Duração", with: "40"
+      click_on "Adicionar à lista"
+
+      card = find("[data-onboarding-section='services'] [data-preview-column] [data-preview-card]")
+      gap_below_price = card.evaluate_script("this.getBoundingClientRect().bottom - this.querySelector('[data-preview-card-price]').getBoundingClientRect().bottom")
+      expect(gap_below_price).to be_within(1).of(14)
+    end
+
+    it "AC1: keeps a row of cards level when one name takes several lines" do
+      owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+      sign_in_owner(owner)
+      emulate_desktop_screen(width: 1440)
+      click_on "Começar"
+      fill_in "Nome da marca", with: "Barbearia do Zé"
+      click_on "Continuar"
+      click_on "Pular por enquanto"
+      click_on "Continuar"
+      fill_in "Nome", with: "Hidratação profunda com finalização e escova modelada para cabelos longos"
+      fill_in "Duração", with: "90"
+      click_on "Adicionar à lista"
+      fill_in "Nome", with: "Barba"
+      fill_in "Duração", with: "25"
+      click_on "Adicionar à lista"
+
+      cards = all("[data-onboarding-section='services'] [data-preview-column] [data-preview-card]", count: 2)
+      edges = cards.map { |card| card.evaluate_script("[this.getBoundingClientRect().top, this.getBoundingClientRect().bottom]") }
+      expect(edges.first).to eq(edges.last)
+    end
+
+    it "AC1: keeps a long unbroken name inside its card" do
+      owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
+      sign_in_owner(owner)
+      emulate_desktop_screen(width: 1440)
+      click_on "Começar"
+      fill_in "Nome da marca", with: "Barbearia do Zé"
+      click_on "Continuar"
+      click_on "Pular por enquanto"
+      click_on "Continuar"
+      fill_in "Nome", with: "Hidratação" * 5
+      fill_in "Duração", with: "90"
+      click_on "Adicionar à lista"
+
+      card = find("[data-onboarding-section='services'] [data-preview-column] [data-preview-card]")
+      expect(card.evaluate_script("this.scrollWidth <= this.clientWidth")).to be(true)
+    end
+
     it "AC2: shows the in-progress draft with a dashed accent outline" do
       owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
       sign_in_owner(owner)
