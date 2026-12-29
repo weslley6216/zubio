@@ -43,7 +43,7 @@ RSpec.describe "Owner password reset", type: :request do
       owner
 
       expect { post owner_password_reset_path, params: { email: "ze@example.com" } }
-        .to have_enqueued_mail(OwnerMailer, :password_reset).with(tenant.id, owner.id, a_kind_of(String))
+        .to have_enqueued_mail(OwnerMailer, :password_reset).with(tenant.id, owner.id)
     end
 
     it "enqueues the reset email when the address arrives in another case" do
@@ -207,7 +207,7 @@ RSpec.describe "Owner password reset", type: :request do
 
     it "sends the link of an earlier request back to the login form once a newer one was sent" do
       first_token = ActsAsTenant.with_tenant(tenant) { owner.issue_password_reset_token! }
-      post owner_password_reset_path, params: { email: "ze@example.com" }
+      perform_enqueued_jobs { post owner_password_reset_path, params: { email: "ze@example.com" } }
 
       get edit_owner_password_reset_path(token: first_token)
 

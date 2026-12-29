@@ -13,7 +13,7 @@ class Owner::PasswordResetsController < ApplicationController
   def create
     email = params[:email].to_s
     owner = User.owner.find_by(email: email)
-    OwnerMailer.password_reset(owner.tenant_id, owner.id, owner.issue_password_reset_token!).deliver_later if owner
+    OwnerMailer.password_reset(owner.tenant_id, owner.id).deliver_later if owner
 
     redirect_to sent_owner_password_reset_path, flash: { email: email }
   end

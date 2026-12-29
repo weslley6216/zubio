@@ -128,46 +128,50 @@ RSpec.describe OwnerMailer, type: :mailer do
     let(:owner) { create(:user, tenant: tenant, name: "Ana Lima", email: "ana@example.com", role: "owner") }
 
     it "is addressed to the owner who asked for it" do
-      mail = described_class.password_reset(tenant.id, owner.id, "reset-token")
+      mail = described_class.password_reset(tenant.id, owner.id)
 
       expect(mail.to).to eq([ "ana@example.com" ])
     end
 
     it "names the password reset in the subject" do
-      mail = described_class.password_reset(tenant.id, owner.id, "reset-token")
+      mail = described_class.password_reset(tenant.id, owner.id)
 
       expect(mail.subject).to eq("Recuperação de senha no Zubio")
     end
 
     it "comes from Zubio, never the tenant" do
-      mail = described_class.password_reset(tenant.id, owner.id, "reset-token")
+      mail = described_class.password_reset(tenant.id, owner.id)
 
       expect(mail[:from].display_names).to eq([ "Zubio" ])
       expect(mail.from).to eq([ "no-reply@zubio.com.br" ])
     end
 
     it "is delivered as HTML with a plain-text alternative" do
-      mail = described_class.password_reset(tenant.id, owner.id, "reset-token")
+      mail = described_class.password_reset(tenant.id, owner.id)
 
       expect(mail.mime_type).to eq("multipart/alternative")
       expect(mail.parts.map(&:mime_type)).to eq([ "text/plain", "text/html" ])
     end
 
     it "carries the reset link on the establishment's host, in both parts" do
-      mail = described_class.password_reset(tenant.id, owner.id, "reset-token")
+      mail = described_class.password_reset(tenant.id, owner.id)
 
-      expect(mail.text_part.decoded).to include("barbearia-do-ze.zubio.com.br/owner/password_reset/edit?token=reset-token")
-      expect(mail.html_part.decoded).to include("barbearia-do-ze.zubio.com.br/owner/password_reset/edit?token=reset-token")
+      expect(mail.text_part.decoded).to include("barbearia-do-ze.zubio.com.br/owner/password_reset/edit?token=")
+      expect(mail.html_part.decoded).to include("barbearia-do-ze.zubio.com.br/owner/password_reset/edit?token=")
+
+      token = CGI.unescape(mail.text_part.decoded[/token=([^&\s]+)/, 1])
+
+      expect(ActsAsTenant.with_tenant(tenant) { User.find_by_password_reset_token(token) }).to eq(owner)
     end
 
     it "warns that only the latest link works, in the plain-text part" do
-      mail = described_class.password_reset(tenant.id, owner.id, "reset-token")
+      mail = described_class.password_reset(tenant.id, owner.id)
 
       expect(mail.text_part.decoded).to include("só o link mais recente funciona")
     end
 
     it "greets the owner by name in the plain-text part" do
-      mail = described_class.password_reset(tenant.id, owner.id, "reset-token")
+      mail = described_class.password_reset(tenant.id, owner.id)
 
       expect(mail.text_part.decoded).to include("Ana Lima")
     end
@@ -175,7 +179,7 @@ RSpec.describe OwnerMailer, type: :mailer do
     it "refuses to render an owner who belongs to another tenant" do
       other_owner = create(:user, tenant: create(:tenant, subdomain: "salon-b"), role: "owner")
 
-      expect { described_class.password_reset(tenant.id, other_owner.id, "reset-token").message }
+      expect { described_class.password_reset(tenant.id, other_owner.id).message }
         .to raise_error(ActiveRecord::RecordNotFound)
     end
   end
