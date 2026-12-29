@@ -219,6 +219,55 @@ RSpec.describe "Generated stylesheets", type: :request do
       expect(response).to have_http_status(:not_found)
       expect(response.body).not_to include("body{")
     end
+
+    it "paints every valid tone of a role and background, each paired with its own preview rule" do
+      host! "zubio.com.br"
+
+      get "/swatches.css", params: { role: "accent_hex", bg: "#16324A" }
+
+      tones = Branding::Tones.new(role: :accent_hex, background: "#16324A")
+      expect(response.media_type).to eq("text/css")
+      expect(response.headers["Cache-Control"]).to include("public", "max-age=31536000")
+      hex = tones.options_by_hue.values.flatten.first
+      expect(response.body).to include(%([data-swatch="#{hex}"]))
+      expect(response.body).to include(Branding::PreviewSheet.accent_rule(hex))
+    end
+
+    it "pairs a background role with preview-bg rules instead" do
+      host! "zubio.com.br"
+
+      get "/swatches.css", params: { role: "background_hex" }
+
+      hex = Branding::Tones.new(role: :background_hex).options_by_hue.values.flatten.first
+      expect(response.body).to include(Branding::PreviewSheet.bg_rule(hex))
+    end
+
+    it "answers not found for an unknown role" do
+      host! "zubio.com.br"
+
+      get "/swatches.css", params: { role: "not_a_role" }
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "answers not found when the role background is outside the hex format" do
+      host! "zubio.com.br"
+
+      get "/swatches.css", params: { role: "accent_hex", bg: "not-a-hex" }
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "carries no establishment data and is identical on any host" do
+      host! "estudio-aurora.zubio.com.br"
+      get "/swatches.css", params: { role: "accent_hex", bg: "#16324A" }
+      on_aurora = response.body
+
+      host! "barbearia-do-ze.zubio.com.br"
+      get "/swatches.css", params: { role: "accent_hex", bg: "#16324A" }
+
+      expect(response.body).to eq(on_aurora)
+    end
   end
 
   describe "GET /preview.css" do
