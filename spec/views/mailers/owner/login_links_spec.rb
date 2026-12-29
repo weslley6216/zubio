@@ -19,11 +19,11 @@ RSpec.describe Views::Mailers::Owner::LoginLinks, type: :component do
   it "lists one row per establishment, each with its own color, name, host and entrance" do
     ze_tenant = create(:tenant, name: "Barbearia do Zé", subdomain: "barbearia-do-ze")
     create(:branding, :with_background, tenant: ze_tenant)
-    ze = build(:user, tenant: ze_tenant, email: "ze@gmail.com")
+    ze = create(:user, tenant: ze_tenant, email: "ze@gmail.com")
 
     mary_tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
     create(:branding, tenant: mary_tenant, accent_hex: "#8E4B6B")
-    mary = build(:user, tenant: mary_tenant, email: "ze@gmail.com")
+    mary = create(:user, tenant: mary_tenant, email: "ze@gmail.com")
 
     html = Nokogiri::HTML5(render_phlex(described_class.new(targets: [ ze, mary ], email: "ze@gmail.com")))
     initials = html.css("[data-row-initial]")
@@ -37,8 +37,8 @@ RSpec.describe Views::Mailers::Owner::LoginLinks, type: :component do
     expect(html.to_s).to include("Mary Sombracelhas")
     expect(html.to_s).to include("mary-sombrancelhas.zubio.com.br")
     expect(buttons.map(&:text).uniq).to eq([ "Entrar" ])
-    expect(buttons.first["href"]).to include("barbearia-do-ze.zubio.com.br/owner/session/new?email=ze%40gmail.com")
-    expect(buttons.last["href"]).to include("mary-sombrancelhas.zubio.com.br/owner/session/new?email=ze%40gmail.com")
+    expect(buttons.first["href"]).to match(%r{//barbearia-do-ze\.zubio\.com\.br/owner/login\?email=ze%40gmail\.com&token=.+})
+    expect(buttons.last["href"]).to match(%r{//mary-sombrancelhas\.zubio\.com\.br/owner/login\?email=ze%40gmail\.com&token=.+})
   end
 
   it "lets a long host break instead of running under the entrance button" do
@@ -99,14 +99,14 @@ RSpec.describe Views::Mailers::Owner::LoginLinks, type: :component do
     expect(html.to_s).to include("abc123def456.zubio.com.br")
   end
 
-  it "explains that each button prefills the email, and previews the search" do
+  it "explains that each button enters the panel without a password, and previews the search" do
     tenant = create(:tenant, name: "Mary Sombracelhas", subdomain: "mary-sombrancelhas")
     create(:branding, tenant: tenant, accent_hex: "#8E4B6B")
     owner = build(:user, tenant: tenant, email: "mary@gmail.com")
 
     html = Nokogiri::HTML5(render_phlex(described_class.new(targets: [ owner ], email: "mary@gmail.com")))
 
-    expect(html.to_s).to include("Cada botão abre a tela de entrar do estabelecimento, com o seu e-mail já preenchido.")
+    expect(html.to_s).to include("Cada botão entra direto no painel, sem pedir senha. Os links valem por 30 minutos. Não encaminhe este e-mail.")
     expect(html.at_css("[data-preheader]").text).to eq("Encontramos estas contas para o seu e-mail")
   end
 
