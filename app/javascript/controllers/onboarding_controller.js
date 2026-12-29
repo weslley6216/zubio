@@ -226,6 +226,8 @@ export default class extends Controller {
 
     this.syncLogo()
     this.#updateServiceCount()
+    this.element.toggleAttribute("data-onboarding-draft-ready", this.#draftReady())
+    this.dispatch("draftchanged", { target: window })
   }
 
   #paintPreviewLogo(source) {

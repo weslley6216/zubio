@@ -35,6 +35,7 @@ class Components::Owner::Onboarding::Preview < Components::Base
   PHONE_CARD_CLASS = "flex #{SERVICE_CARD_CLASS}".freeze
   DESKTOP_CARD_CLASS = "hidden journey:flex #{SERVICE_CARD_CLASS}".freeze
   BLANK_CARD_CLASS = "min-h-24 rounded-[13px] border-[1.5px] border-dashed border-ink-muted/40".freeze
+  THEMED_BLANK_CARD_CLASS = "min-h-24 rounded-[13px] border-[1.5px] border-dashed border-(--theme-on-card-muted)/40".freeze
   SERVICE_NAME_CLASS = "text-[14px] font-extrabold journey:text-[15px]".freeze
   SERVICE_META_ROW_CLASS = "flex items-center justify-between".freeze
   SERVICE_DURATION_CLASS = "text-[12px] text-(--theme-on-card-muted) journey:text-[13px]".freeze
@@ -63,8 +64,12 @@ class Components::Owner::Onboarding::Preview < Components::Base
 
   def logo_sync_data
     return {} if @live
+    return { controller: "preview-logo", action: "logo:changed@window->preview-logo#sync" } if @blank
 
-    { controller: "preview-logo", action: "logo:changed@window->preview-logo#sync" }
+    {
+      controller: "preview-logo onboarding-preview",
+      action: "logo:changed@window->preview-logo#sync onboarding:draftchanged@window->onboarding-preview#render"
+    }
   end
 
   def render_by_width(phone_text, desktop_text)
@@ -82,7 +87,7 @@ class Components::Owner::Onboarding::Preview < Components::Base
   def render_panel
     div(class: @blank ? BLANK_PANEL_CLASS : THEMED_PANEL_CLASS, data: panel_data) do
       render_identity
-      div(class: CARDS_ROW_CLASS) { @blank ? render_blank_cards : render_service_cards }
+      render_cards
       span(class: PREVIEW_BOOK_CLASS, data: { preview_role: "book" }) { PREVIEW_BOOK } unless @blank
     end
   end
@@ -93,9 +98,18 @@ class Components::Owner::Onboarding::Preview < Components::Base
       img(alt: "", hidden: true, class: PREVIEW_LOGO_CLASS, data: { brand_logo_slot: true })
       div(class: IDENTITY_TEXT_CLASS) do
         span(class: PREVIEW_NAME_CLASS, data: { brand_name: true }) { @tenant.name }
-        span(class: @blank ? BLANK_PROMPT_CLASS : THEMED_PROMPT_CLASS) { render_by_width(PREVIEW_PROMPT, DESKTOP_PROMPT) }
+        span(class: @blank ? BLANK_PROMPT_CLASS : THEMED_PROMPT_CLASS) { render_prompt }
       end
     end
+  end
+
+  def render_prompt
+    span(class: PHONE_ONLY_CLASS) { PREVIEW_PROMPT }
+    span(class: DESKTOP_ONLY_CLASS, data: desktop_prompt_data) { DESKTOP_PROMPT }
+  end
+
+  def desktop_prompt_data
+    dynamic? ? { preview_prompt: true } : {}
   end
 
   def panel_data
@@ -104,12 +118,38 @@ class Components::Owner::Onboarding::Preview < Components::Base
     { "color-swatch-target": "preview", preview_bg: preview_bg, preview_accent: @branding.accent_hex }
   end
 
-  def render_blank_cards
-    DESKTOP_CARDS.times { div(class: BLANK_CARD_CLASS, data: { preview_blank_card: true }) }
+  def render_cards
+    return div(class: CARDS_ROW_CLASS) { render_blank_cards } if @blank
+    return div(class: CARDS_ROW_CLASS) { render_service_cards } if @live
+
+    render_dynamic_cards
+  end
+
+  def render_dynamic_cards
+    div(class: CARDS_ROW_CLASS, data: { preview_cards: true }) { render_blank_cards(THEMED_BLANK_CARD_CLASS) }
+    template(data: { preview_card_template: true }) { render_card_template }
+  end
+
+  def render_card_template
+    div(class: SERVICE_CARD_CLASS, data: { preview_card: true }) do
+      span(class: SERVICE_NAME_CLASS, data: { preview_card_name: true })
+      div(class: SERVICE_META_ROW_CLASS) do
+        span(class: SERVICE_DURATION_CLASS, data: { preview_card_duration: true })
+        span(class: SERVICE_PRICE_CLASS, data: { preview_card_price: true })
+      end
+    end
+  end
+
+  def render_blank_cards(card_class = BLANK_CARD_CLASS)
+    DESKTOP_CARDS.times { div(class: card_class, data: { preview_blank_card: true }) }
   end
 
   def render_service_cards
     DESKTOP_CARDS.times { |index| render_service_card(index < PHONE_CARDS ? PHONE_CARD_CLASS : DESKTOP_CARD_CLASS) }
+  end
+
+  def dynamic?
+    !@blank && !@live
   end
 
   def render_service_card(card_class)
