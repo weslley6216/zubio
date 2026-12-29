@@ -264,6 +264,17 @@ RSpec.describe "Onboarding layout on a computer", type: :system, js: true do
     expect(gaps.map { |before, after| (before - after).abs }).to all(be <= 2)
   end
 
+  it "gives the logout link a 44px target centered in the top bar" do
+    sign_in_owner(create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding)))
+    emulate_desktop_screen(width: 1024, height: 768)
+    find("button", text: "Começar")
+
+    link = page.evaluate_script("(({ top, height }) => ({ center: top + height / 2, height }))([...document.querySelectorAll('a')].find((element) => element.textContent === 'Salvar e continuar depois' && element.offsetParent).getBoundingClientRect())")
+
+    expect(link["height"]).to eq(44)
+    expect(link["center"]).to be_within(1).of(36)
+  end
+
   it "leaves the color settings page in a single column" do
     tenant = create(:tenant, name: "Barbearia do Zé")
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: tenant)

@@ -7,7 +7,7 @@ class Components::Owner::Onboarding::TopBar < Components::Base
   BRAND_LABEL_CLASS = "text-[17px] leading-[normal] font-extrabold text-ink".freeze
   CENTER_CLASS = "flex flex-grow justify-center".freeze
   LOGOUT_WRAP_CLASS = "flex w-75 justify-end".freeze
-  LOGOUT_CLASS = "text-[14px] leading-[normal] font-bold text-ink-muted".freeze
+  LOGOUT_CLASS = "flex min-h-11 items-center text-[14px] leading-[normal] font-bold text-ink-muted".freeze
 
   def initialize(logout: true)
     @logout = logout
