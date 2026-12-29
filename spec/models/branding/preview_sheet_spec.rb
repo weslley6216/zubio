@@ -55,6 +55,20 @@ RSpec.describe Branding::PreviewSheet do
     end
   end
 
+  describe ".bg_rule" do
+    it "carries the background-derived tokens addressable by the hex, through the shared class rule" do
+      rule = described_class.bg_rule("#16324A")
+
+      expect(rule).to eq(%([data-preview-bg="#16324A"]{#{Branding::Theme.background_variables("#16324A")}}))
+    end
+
+    it "serves the background through the shared rule from the instance stylesheet" do
+      sheet = described_class.new(bg: "#16324A", accent: nil).stylesheet
+
+      expect(sheet).to eq(described_class.bg_rule("#16324A"))
+    end
+  end
+
   describe ".accent_rule" do
     it "carries the accent and its own foreground under the accent selector, in light" do
       rule = described_class.accent_rule("#F0617A")

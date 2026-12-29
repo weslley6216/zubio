@@ -32,4 +32,46 @@ RSpec.describe Branding::SwatchSheet do
       expect(described_class.new(nil).stylesheet).to eq("")
     end
   end
+
+  describe ".for_role" do
+    it "returns nil for a role outside the known roles" do
+      expect(described_class.for_role(role: "not_a_role", background: "#16324A")).to be_nil
+    end
+
+    it "returns nil when the background is given but outside the hex format" do
+      expect(described_class.for_role(role: "accent_hex", background: "not-a-hex")).to be_nil
+    end
+
+    it "paints every valid tone of the role and background, plus its own preview-accent rule" do
+      sheet = described_class.for_role(role: "accent_hex", background: "#16324A")
+      tones = Branding::Tones.new(role: :accent_hex, background: "#16324A")
+
+      tones.options_by_hue.values.flatten.uniq.each do |hex|
+        expect(sheet.stylesheet).to include(%([data-swatch="#{hex}"]{background:#{hex};color:#{hex}}))
+        expect(sheet.stylesheet).to include(Branding::PreviewSheet.accent_rule(hex))
+      end
+    end
+
+    it "does not cap the tone family at the 24-swatch ceiling of the colors mode" do
+      sheet = described_class.for_role(role: "accent_hex", background: "#16324A")
+      tones = Branding::Tones.new(role: :accent_hex, background: "#16324A")
+
+      expect(tones.options_by_hue.values.flatten.uniq.size).to be > described_class::MAX_COLORS
+      expect(sheet.stylesheet.scan("[data-swatch=").size).to eq(tones.options_by_hue.values.flatten.uniq.size)
+    end
+
+    it "pairs each background tone with its own preview-bg rule" do
+      sheet = described_class.for_role(role: "background_hex", background: nil)
+      tones = Branding::Tones.new(role: :background_hex, background: nil)
+
+      tones.options_by_hue.values.flatten.uniq.each { |hex| expect(sheet.stylesheet).to include(Branding::PreviewSheet.bg_rule(hex)) }
+    end
+
+    it "pairs each panel tone with its own preview-panel rule" do
+      sheet = described_class.for_role(role: "panel", background: nil)
+      tones = Branding::Tones.new(role: :panel, background: nil)
+
+      tones.options_by_hue.values.flatten.uniq.each { |hex| expect(sheet.stylesheet).to include(Branding::PreviewSheet.panel_rule(hex)) }
+    end
+  end
 end
