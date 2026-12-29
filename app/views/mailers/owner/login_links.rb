@@ -1,7 +1,7 @@
 class Views::Mailers::Owner::LoginLinks < Views::Mailers::Owner::Layout
   TITLE = "Seus acessos".freeze
   GREETING = "Encontramos estas contas para o seu e-mail. Entre pelo link do seu estabelecimento:".freeze
-  NOTE = "Cada botão abre a tela de entrar do estabelecimento, com o seu e-mail já preenchido.".freeze
+  NOTE = "Cada botão entra direto no painel, sem pedir senha. Os links valem por 30 minutos. Não encaminhe este e-mail.".freeze
   PREHEADER = "Encontramos estas contas para o seu e-mail".freeze
   BUTTON_LABEL = "Entrar".freeze
   ROW_TABLE_STYLE = "margin-top:14px;".freeze
@@ -100,8 +100,8 @@ class Views::Mailers::Owner::LoginLinks < Views::Mailers::Owner::Layout
   end
 
   def render_row_button(tenant, target)
-    a(href: new_owner_session_url(host: tenant.canonical_host, email: target.email), style: row_button_style(tenant),
-      data: { row_button: true }) { BUTTON_LABEL }
+    a(href: owner_login_url(host: tenant.canonical_host, token: target.login_link_token, email: target.email),
+      style: row_button_style(tenant), data: { row_button: true }) { BUTTON_LABEL }
   end
 
   def row_button_style(tenant)

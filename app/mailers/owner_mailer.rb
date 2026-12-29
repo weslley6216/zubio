@@ -88,7 +88,7 @@ class OwnerMailer < ApplicationMailer
     tenant = target.tenant
     label = tenant.name.presence || tenant.canonical_host
 
-    "- #{label}: #{new_owner_session_url(host: tenant.canonical_host, email: target.email)}"
+    "- #{label}: #{owner_login_url(host: tenant.canonical_host, token: target.login_link_token, email: target.email)}"
   end
 
   def welcome_body(owner)
