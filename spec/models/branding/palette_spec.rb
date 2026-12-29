@@ -75,7 +75,7 @@ RSpec.describe Branding::Palette do
   describe ".stylesheet" do
     it "carries one background rule per swatch, addressable by the swatch value" do
       expect(described_class.stylesheet).to include(%([data-swatch="#{described_class::BACKGROUNDS.first}"]))
-      expect(described_class.stylesheet.scan("background:").size).to eq(described_class.swatches.size + described_class::PANEL.size)
+      expect(described_class.stylesheet.scan("background:").size).to eq(described_class.swatches.size + described_class::PANEL.size + described_class.cor_hues.size + 1)
     end
 
     it "carries a swatch rule for each panel color too, even though panel stays out of .swatches" do
@@ -120,6 +120,33 @@ RSpec.describe Branding::Palette do
   describe ".stylesheet_digest" do
     it "is short enough to travel in a URL" do
       expect(described_class.stylesheet_digest.length).to eq(StylesheetProducer::DIGEST_LENGTH)
+    end
+  end
+
+  describe ".cor_hues" do
+    it "derives the eleven representatives of the Cor row from the HUES, in order" do
+      expected = %w[#E23636 #E27E36 #E2B736 #8CE236 #36E27E #36E2D4 #36A9E2 #3670E2 #7036E2 #C636E2 #E2369B]
+
+      expect(described_class.cor_hues.map(&:upcase)).to eq(expected)
+    end
+  end
+
+  describe ".stylesheet (Cor row)" do
+    it "paints each Cor representative addressable by its own hex" do
+      described_class.cor_hues.each do |hex|
+        expect(described_class.stylesheet).to include(%([data-swatch="#{hex}"]{background:#{hex};color:#{hex}}))
+      end
+    end
+
+    it "paints the neutral swatch with the gradient measured off the approved mockup" do
+      expect(described_class::NEUTRAL_GRADIENT).to eq("linear-gradient(135deg,#CFCFCF,#6B6B6B)")
+      expect(described_class.stylesheet).to include(%([data-swatch="#{described_class::NEUTRAL_SWATCH}"]{background:#{described_class::NEUTRAL_GRADIENT}}))
+    end
+
+    it "never pre-bakes a preview rule for a Cor representative, since touching Cor never paints the preview" do
+      described_class.cor_hues.each do |hex|
+        expect(described_class.stylesheet).not_to include(%([data-preview-accent="#{hex}"]))
+      end
     end
   end
 end
