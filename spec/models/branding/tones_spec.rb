@@ -180,4 +180,85 @@ RSpec.describe Branding::Tones do
       expect(with_nil.valid?("#F0617A")).to eq(with_blank.valid?("#F0617A"))
     end
   end
+
+  describe "HUES" do
+    it "lists the eleven hues of the Cor row, with no neutral mixed in" do
+      expect(described_class::HUES).to eq([ 0, 25, 45, 90, 145, 175, 200, 220, 260, 290, 325 ])
+    end
+  end
+
+  describe "#step_of" do
+    it "finds the lightness step closest to a light tone" do
+      tones = described_class.new(role: :accent_hex, background: "#16324A")
+
+      expect(tones.step_of("#FFFFFF")).to eq(8)
+    end
+
+    it "finds the lightness step closest to a dark tone" do
+      tones = described_class.new(role: :accent_hex, background: "#16324A")
+
+      expect(tones.step_of("#000000")).to eq(0)
+    end
+
+    it "finds its own step for a tone generated at that very lightness" do
+      tones = described_class.new(role: :accent_hex, background: "#16324A")
+      hex = Branding::ColorScale.from_hsl(0, 0.82, described_class::LIGHTNESSES[4])
+
+      expect(tones.step_of(hex)).to eq(4)
+    end
+  end
+
+  describe "#options_by_hue" do
+    it "has twelve keys, the neutral last, each equal to options(hue)" do
+      tones = described_class.new(role: :accent_hex, background: "#16324A")
+
+      by_hue = tones.options_by_hue
+
+      expect(by_hue.keys).to eq(described_class::HUES + [ described_class::NEUTRAL ])
+      expect(by_hue[90]).to eq(tones.options(90))
+    end
+  end
+
+  describe "#board" do
+    it "marks nothing and prepends nothing without a reference" do
+      tones = described_class.new(role: :accent_hex, background: "#16324A")
+
+      board = tones.board
+
+      expect(board.active_hue).to be_nil
+      expect(board.selected).to be_nil
+      expect(board.current_step).to be_nil
+      expect(board.advise?).to be false
+    end
+
+    it "marks the given hex as the first tone of its own hue, with no advice, when it is already valid" do
+      tones = described_class.new(role: :accent_hex, background: "#16324A")
+
+      board = tones.board("#F0617A")
+
+      expect(board.active_hue).to eq(described_class.hue_of("#F0617A"))
+      expect(board.selected).to eq("#F0617A")
+      expect(board.sets[board.active_hue].first).to eq([ "#F0617A", tones.step_of("#F0617A") ])
+      expect(board.advise?).to be false
+    end
+
+    it "marks the nearest valid tone of the hue, with advice, when the given hex is invalid" do
+      tones = described_class.new(role: :accent_hex, background: "#0000FF")
+
+      board = tones.board("#FF0000")
+
+      expect(board.selected).to eq(tones.nearest_valid("#FF0000"))
+      expect(board.sets[board.active_hue]).to include([ board.selected, tones.step_of(board.selected) ])
+      expect(board.advise?).to be true
+    end
+
+    it "lands the fractional-hue hex among the tones of its own hue" do
+      tones = described_class.new(role: :accent_hex, background: "#F6EEF2")
+
+      board = tones.board("#F0617A")
+
+      expect(board.active_hue).to eq(described_class.hue_of("#F0617A"))
+      expect(board.sets[board.active_hue].map(&:first)).to include(board.selected)
+    end
+  end
 end
