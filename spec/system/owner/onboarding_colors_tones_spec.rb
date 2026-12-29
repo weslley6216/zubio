@@ -9,17 +9,15 @@ RSpec.describe "Onboarding colors tones selector", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
-    within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"])) do
-      find("[data-more-toggle]", visible: :all).ancestor("label").click
-      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
-    end
+    click_on "Destaque"
+    within(%([data-color-tab="accent_hex"])) { click_on "Personalizar" }
     find("turbo-frame#tones-accent_hex[complete]", visible: :all)
     preview_before = computed_hex("[data-preview-role='book']", "backgroundColor")
     page.driver.clear_network_traffic
 
-    find(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"] input[value="145"]), visible: :all).ancestor("label").click
+    find(%([data-color-screen="accent_hex"] input[name='hue-accent_hex'][value='145']), visible: :all).ancestor("label").click
 
-    checked = find(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"] [data-tone-group="145"] input[data-tone]:checked), visible: :all)
+    checked = find(%([data-color-screen="accent_hex"] [data-tone-group="145"] input[data-tone]:checked), visible: :all)
     expect(computed_hex("[data-preview-role='book']", "backgroundColor")).to eq(checked.value.upcase)
     expect(computed_hex("[data-preview-role='book']", "backgroundColor")).not_to eq(preview_before)
     network = page.driver.network_traffic
@@ -42,11 +40,13 @@ RSpec.describe "Onboarding colors tones selector", type: :system, js: true do
     find(%(input[name='combo'][data-background='#{combo.background}']), visible: :all)
 
     click_on "Escolher outras cores"
+    click_on "Destaque"
+    within(%([data-color-tab="accent_hex"])) { click_on "Personalizar" }
 
-    expect(page).to have_field("branding[accent_hex_custom]", with: combo.accent)
-    expect(page).to have_css(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"] [data-tone-group="#{Branding::Tones.nearest_hue(combo.accent)}"]:not([hidden]) input[value="#{combo.accent}"]:checked), visible: :all)
-    expect(page).to have_css(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::BACKGROUND_LABEL}"] [data-tone-group="#{Branding::Tones.nearest_hue(combo.background)}"]:not([hidden]) input[value="#{combo.background}"]:checked), visible: :all)
-    expect(page).to have_css(%([data-color-swatch-target="preview"][data-preview-bg="#{combo.background}"][data-preview-accent="#{combo.accent}"]))
+    expect(page).to have_field("branding[accent_hex_custom]", with: combo.accent, visible: :all)
+    expect(page).to have_css(%([data-color-screen="accent_hex"] [data-tone-group="#{Branding::Tones.nearest_hue(combo.accent)}"]:not([hidden]) input[value="#{combo.accent}"]:checked), visible: :all)
+    expect(find(%([data-color-swatch-target="preview"]), visible: :all)["data-preview-accent"]).to eq(combo.accent)
+    expect(find(%([data-color-swatch-target="preview"]), visible: :all)["data-preview-bg"]).to eq(combo.background)
     expect(page).to fit_the_phone_width
   end
 end

@@ -34,7 +34,8 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
 
     find("[data-onboarding-target='back']").click
     click_on "Escolher outras cores"
-    find("[data-swatch-row] [data-swatch='#F2B33D']").click
+    click_on "Destaque"
+    find(%([data-color-tab="accent_hex"] [data-swatch-row] [data-swatch='#F2B33D'])).click
     click_on "Continuar"
 
     expect(computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#next']", "backgroundColor")).to eq("#F2B33D")
@@ -49,12 +50,11 @@ RSpec.describe "Onboarding accent", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
-    within(%(fieldset[aria-label="Destaque"])) do
-      find("label:has([data-more-toggle])").click
-      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
-    end
+    click_on "Destaque"
+    within(%([data-color-tab="accent_hex"])) { click_on "Personalizar" }
     fill_in "branding[accent_hex_custom]", with: "#4A90D9"
     find("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
+    click_on "Usar esta cor"
     click_on "Continuar"
 
     page.refresh

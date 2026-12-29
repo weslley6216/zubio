@@ -6,7 +6,7 @@ class Components::Owner::BrandQuestion::ColorScreen < Components::Base
 
   ROOT_CLASS = "flex flex-col gap-3.5".freeze
   TITLE_CLASS = "text-[26px] leading-[1.2] font-extrabold tracking-tight text-balance text-ink journey:hidden".freeze
-  CARD_CLASS = "flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4".freeze
+  CARD_CLASS = "flex flex-col gap-3".freeze
   BUTTON_BAR_CLASS = "journey:hidden".freeze
   USE_COLOR_BUTTON_CLASS = "min-h-12.5 w-full rounded-xl bg-zubio text-[16px] leading-[normal] font-extrabold text-on-zubio".freeze
 

@@ -26,6 +26,7 @@ export default class extends Controller {
 
   connect() {
     this.snapshot = {}
+    this.pendingAccent = null
     this.element.querySelectorAll('input[type="radio"]:checked').forEach((radio) => this.#applyRadio(radio))
     this.dispatch("connected")
   }
@@ -224,7 +225,7 @@ export default class extends Controller {
   #applyCombo(radio) {
     [ [ BACKGROUND, radio.dataset.background ], [ ACCENT, radio.dataset.accent ] ].forEach(([ name, hex ]) => {
       const fieldset = this.element.querySelector(`input[name="${name}"]`).closest("fieldset")
-      if (fieldset.querySelector("[data-color-screen]")) { this.#selectComboSwatch(fieldset, name, hex); return }
+      if (fieldset.querySelector("[data-color-screen]")) { this.#reflectInUse(fieldset, name, hex); return }
 
       const custom = fieldset.querySelector('input[value="custom"]')
       fieldset.querySelector("[data-code]").value = hex
@@ -234,7 +235,7 @@ export default class extends Controller {
     this.#refreshAccent()
   }
 
-  #selectComboSwatch(fieldset, name, hex) {
+  #reflectInUse(fieldset, name, hex) {
     const row = fieldset.querySelector("[data-swatch-row]")
     const radio = row?.querySelector("label input[type='radio']")
     if (!radio) return
@@ -332,6 +333,12 @@ export default class extends Controller {
   }
 
   #arriveAccent(frame) {
+    if (this.pendingAccent) {
+      this.#reflectInUse(frame.closest("fieldset"), ACCENT, this.pendingAccent)
+      this.pendingAccent = null
+      return
+    }
+
     const radio = frame.querySelector('input[type="radio"]:checked')
     if (radio) this.#applyRadio(radio)
   }
@@ -351,6 +358,8 @@ export default class extends Controller {
 
   #showChip(fieldset, hex) {
     const chip = fieldset.querySelector("[data-custom-chip]")
+    if (!chip) return
+
     chip.dataset.swatch = hex
     chip.hidden = false
   }
@@ -396,6 +405,7 @@ export default class extends Controller {
       const params = new URLSearchParams({ bg: background })
       const chosen = frame.querySelector('input[type="radio"]:checked')
       if (chosen) params.set("selected", chosen.dataset.accent)
+      this.pendingAccent = accentField?.closest("fieldset").querySelector("[data-color-screen]") ? accent : null
       frame.src = `${ACCENT_PATH}?${params}`
     })
   }
