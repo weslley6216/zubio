@@ -25,9 +25,8 @@ export default class extends Controller {
   suggestedPath = COMBOS_PATH
 
   connect() {
-    this.snapshot = {}
-    this.pendingAccent = null
     this.element.querySelectorAll('input[type="radio"]:checked').forEach((radio) => this.#applyRadio(radio))
+    this.element.querySelectorAll("fieldset").forEach((fieldset) => this.#restoreInUse(fieldset))
     this.dispatch("connected")
   }
 
@@ -35,80 +34,45 @@ export default class extends Controller {
     const attribute = event.currentTarget.dataset.colorTabButton
     this.element.querySelectorAll("[data-color-tab]").forEach((group) => { group.classList.toggle("hidden", group.dataset.colorTab !== attribute) })
     this.element.querySelectorAll("[data-color-tab-button]").forEach((button) => {
-      const active = button.dataset.colorTabButton === attribute
-      button.classList.toggle("bg-ink", active)
-      button.classList.toggle("text-surface", active)
-      button.classList.toggle("bg-transparent", !active)
-      button.classList.toggle("text-ink-muted", !active)
+      button.setAttribute("aria-pressed", String(button.dataset.colorTabButton === attribute))
     })
-
-    const radio = this.element.querySelector(`[data-color-tab="${attribute}"] input[type="radio"]:checked`)
-    if (radio) this.#applyRadio(radio)
   }
 
   openCustomizer(event) {
-    const button = event.currentTarget
-    const fieldset = button.closest("fieldset")
-    const screen = fieldset.querySelector("[data-color-screen]")
-    const custom = fieldset.querySelector('input[value="custom"]')
-    const row = fieldset.querySelector("[data-swatch-row]")
-    if (!screen || !custom || !row) return
-
-    const attribute = screen.dataset.colorScreen
-    const name = custom.name
-    this.snapshot[attribute] = { radio: fieldset.querySelector(`input[name="${name}"]:checked`), color: this.#currentColor(name) }
+    const fieldset = event.currentTarget.closest("fieldset")
+    const custom = this.#customRadio(fieldset)
+    this.beforeCustomizing = { fieldset, background: this.#currentColor(BACKGROUND), accent: this.#currentColor(ACCENT) }
+    const color = this.#currentColor(custom.name)
 
     custom.checked = true
-    row.hidden = true
-    button.hidden = true
-    this.element.querySelector("[data-color-tabs]")?.setAttribute("hidden", "")
-    this.element.dataset.customizing = "true"
-    screen.hidden = false
-    if (this.snapshot[attribute].color) this.#loadTones(fieldset, this.snapshot[attribute].color)
+    this.#showCustomizer(fieldset.closest("[data-color-tab]").dataset.colorTab)
+    this.#loadTones(fieldset, color ?? fieldset.querySelector("[data-code]").value)
   }
 
-  confirmCustomizer(event) {
-    const screen = event.currentTarget.closest("[data-color-screen]")
-    if (!screen) return
+  confirmCustomizer() {
+    const { fieldset } = this.beforeCustomizing
+    const color = this.#currentColor(this.#customRadio(fieldset).name)
+    if (!color) { fieldset.querySelector("[data-code]").focus(); return false }
 
-    const fieldset = screen.closest("fieldset")
-    const custom = fieldset.querySelector('input[value="custom"]')
-    const name = custom.name
-    const role = ROLE[name]
-    const hex = this.#currentColor(name)
-    const row = fieldset.querySelector("[data-swatch-row]")
-    const firstRadio = row?.querySelector("label input[type='radio']")
-
-    if (hex && firstRadio) {
-      firstRadio.value = hex
-      firstRadio.setAttribute("aria-label", hex)
-      row.querySelector("label [data-swatch]").dataset.swatch = hex
-      firstRadio.checked = true
-    }
-    custom.checked = false
-
-    this.#closeCustomizer(fieldset, screen, row)
-    if (hex) this.#ensureSheet(role, hex).then((loaded) => { if (loaded && firstRadio?.checked) this.#paint(role, hex) })
-    if (name === BACKGROUND) this.#refreshAccent()
+    this.#useColor(fieldset, color)
+    this.#closeCustomizer()
+    return true
   }
 
   cancelCustomizer() {
-    const screen = this.element.querySelector("[data-color-screen]:not([hidden])")
-    if (!screen) return
+    if (!this.beforeCustomizing) return false
 
-    const attribute = screen.dataset.colorScreen
-    const fieldset = screen.closest("fieldset")
-    const snapshot = this.snapshot[attribute]
-    const custom = fieldset.querySelector('input[value="custom"]')
-    const code = fieldset.querySelector("[data-code]")
-    const row = fieldset.querySelector("[data-swatch-row]")
-
-    if (snapshot?.radio) snapshot.radio.checked = true
+    const { fieldset, background, accent } = this.beforeCustomizing
+    const custom = this.#customRadio(fieldset)
     custom.checked = false
-    if (snapshot && code) code.value = snapshot.color ?? ""
-
-    this.#closeCustomizer(fieldset, screen, row)
-    if (snapshot?.color) this.#paint(ROLE[custom.name], snapshot.color)
+    if (accent) this.#useColor(this.#fieldsetOf(ACCENT), accent)
+    if (custom.name === BACKGROUND) {
+      if (background) this.#useColor(fieldset, background)
+      else this.#paint(ROLE[BACKGROUND], "none")
+      this.#refreshAccent()
+    }
+    this.#closeCustomizer()
+    return true
   }
 
   choose(event) {
@@ -157,6 +121,7 @@ export default class extends Controller {
   syncFromText(event) {
     this.#syncCustom(event)
     const code = event.target
+    if (event.detail?.restored) this.#restoreInUse(code.closest("fieldset"))
     if (event.detail?.restored || !HEX.test(code.value)) return
 
     this.#loadTones(code.closest("fieldset"), code.value.toUpperCase())
@@ -224,36 +189,74 @@ export default class extends Controller {
 
   #applyCombo(radio) {
     [ [ BACKGROUND, radio.dataset.background ], [ ACCENT, radio.dataset.accent ] ].forEach(([ name, hex ]) => {
-      const fieldset = this.element.querySelector(`input[name="${name}"]`).closest("fieldset")
-      if (fieldset.querySelector("[data-color-screen]")) { this.#reflectInUse(fieldset, name, hex); return }
+      const fieldset = this.#fieldsetOf(name)
+      if (this.#oneAtATime(fieldset)) { this.#useColor(fieldset, hex); return }
 
-      const custom = fieldset.querySelector('input[value="custom"]')
       fieldset.querySelector("[data-code]").value = hex
-      custom.checked = true
+      this.#customRadio(fieldset).checked = true
       this.#applyCustom(fieldset)
     })
     this.#refreshAccent()
   }
 
-  #reflectInUse(fieldset, name, hex) {
-    const row = fieldset.querySelector("[data-swatch-row]")
-    const radio = row?.querySelector("label input[type='radio']")
-    if (!radio) return
+  #oneAtATime(fieldset) { return !!fieldset.querySelector("[data-customize-open]") }
 
-    radio.value = hex
-    radio.setAttribute("aria-label", hex)
-    row.querySelector("label [data-swatch]").dataset.swatch = hex
+  #customRadio(fieldset) { return fieldset.querySelector('input[value="custom"]') }
+
+  #fieldsetOf(name) { return this.element.querySelector(`input[name="${name}"]`).closest("fieldset") }
+
+  #useColor(fieldset, hex) {
+    const radio = this.#bringFirst(fieldset, hex.toUpperCase())
+    const code = fieldset.querySelector("[data-code]")
     radio.checked = true
-    fieldset.querySelector("[data-code]").value = hex
-    this.#ensureSheet(ROLE[name], hex).then((loaded) => { if (loaded && radio.checked) this.#paint(ROLE[name], hex) })
+    code.value = radio.value
+    this.#flag(code, fieldset.querySelector("[data-color-error]"), false)
+    this.#applyRadio(radio)
   }
 
-  #closeCustomizer(fieldset, screen, row) {
-    screen.hidden = true
-    row.hidden = false
-    fieldset.querySelector("[data-customize-open]").hidden = false
-    this.element.querySelector("[data-color-tabs]")?.removeAttribute("hidden")
+  #bringFirst(fieldset, hex) {
+    const options = [ ...fieldset.querySelectorAll("[data-swatch-row] [data-row-option]:has(input[type='radio'])") ]
+    const list = options[0].parentElement
+    const known = options.find((option) => option.querySelector("input").value.toUpperCase() === hex)
+    const option = known ?? this.#inUseOption(options[0], hex)
+    if (!known) options.find((candidate) => "inUse" in candidate.querySelector("input").dataset)?.remove()
+
+    list.insertBefore(option, list.querySelector("[data-row-option]"))
+    return option.querySelector("input")
+  }
+
+  #inUseOption(template, hex) {
+    const option = template.cloneNode(true)
+    const radio = option.querySelector("input")
+    radio.checked = false
+    radio.value = hex
+    radio.setAttribute("aria-label", hex)
+    radio.dataset.inUse = ""
+    delete radio.dataset.accent
+    option.querySelector("[data-swatch]").dataset.swatch = hex
+    this.#loadStylesheet(`swatch-sheet-in-use-${ROLE[radio.name]}`, `/swatches.css?colors=${hex.slice(1)}`)
+    return option
+  }
+
+  #restoreInUse(fieldset) {
+    if (!this.#oneAtATime(fieldset)) return
+
+    const custom = this.#customRadio(fieldset)
+    const code = fieldset.querySelector("[data-code]")
+    const chosen = this.element.querySelector(`input[name="${custom.name}"]:checked`)
+    if (chosen && chosen !== custom) return
+    if (HEX.test(code.value) && (chosen || code.value !== code.defaultValue)) this.#useColor(fieldset, code.value)
+  }
+
+  #showCustomizer(attribute) {
+    this.element.dataset.customizing = attribute
+    this.element.querySelectorAll("[data-customize-title]").forEach((title) => { title.hidden = title.dataset.customizeTitle !== attribute })
+  }
+
+  #closeCustomizer() {
+    this.beforeCustomizing = null
     delete this.element.dataset.customizing
+    this.element.querySelectorAll("[data-customize-title]").forEach((title) => { title.hidden = true })
   }
 
   #sampleBrandColor(img) {
@@ -329,18 +332,33 @@ export default class extends Controller {
     fieldset.querySelector(`input[name^="hue-"][value="${hue}"]`).checked = true
     if (fieldset.querySelector('input[value="custom"]').checked) { this.#takeTone(tone); return }
 
+    if (this.#oneAtATime(fieldset)) {
+      if (this.#madeForAnotherBackground(frame)) return
+      const inUse = this.#currentColor(this.#customRadio(fieldset).name)
+      if (inUse === code.value.toUpperCase() && inUse !== tone.value) { this.#useColor(fieldset, tone.value); return }
+    }
+
     code.value = tone.value
   }
 
+  #madeForAnotherBackground(frame) {
+    const sheet = new URL(frame.querySelector('link[rel="stylesheet"]').href)
+    return frame.id === "tones-accent_hex" && sheet.searchParams.get("bg") !== this.#currentBackground()
+  }
+
   #arriveAccent(frame) {
-    if (this.pendingAccent) {
-      this.#reflectInUse(frame.closest("fieldset"), ACCENT, this.pendingAccent)
-      this.pendingAccent = null
+    const radio = frame.querySelector('input[type="radio"]:checked')
+    if (!radio) return
+
+    const fieldset = frame.closest("fieldset")
+    if (this.beforeCustomizing?.fieldset === fieldset) {
+      this.beforeCustomizing.accent = radio.value
+      this.#customRadio(fieldset).checked = true
       return
     }
 
-    const radio = frame.querySelector('input[type="radio"]:checked')
-    if (radio) this.#applyRadio(radio)
+    if (this.#oneAtATime(fieldset)) this.#useColor(fieldset, radio.value)
+    else this.#applyRadio(radio)
   }
 
   #closestTone(group, step) {
@@ -404,8 +422,8 @@ export default class extends Controller {
       if (!frame) return
       const params = new URLSearchParams({ bg: background })
       const chosen = frame.querySelector('input[type="radio"]:checked')
-      if (chosen) params.set("selected", chosen.dataset.accent)
-      this.pendingAccent = accentField?.closest("fieldset").querySelector("[data-color-screen]") ? accent : null
+      if (chosen?.dataset.accent) params.set("selected", chosen.dataset.accent)
+      else if (chosen) params.set("in_use", chosen.value)
       frame.src = `${ACCENT_PATH}?${params}`
     })
   }
@@ -445,7 +463,7 @@ export default class extends Controller {
   }
 
   #applyHex(role, hex, radio) {
-    const reajusted = radio.dataset.accent && radio.dataset.accent.toUpperCase() !== hex
+    const reajusted = "inUse" in radio.dataset || (radio.dataset.accent && radio.dataset.accent.toUpperCase() !== hex)
     if (!reajusted) { this.#paint(role, hex); return }
 
     this.#ensureSheet(role, hex).then((loaded) => {

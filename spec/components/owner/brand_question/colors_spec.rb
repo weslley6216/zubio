@@ -139,8 +139,8 @@ RSpec.describe Components::Owner::BrandQuestion::Colors, type: :component do
     it "tags each group with its tab under the flag" do
       document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(tenant: tenant, branding: build(:branding, :with_background, tenant: tenant), one_at_a_time: true)))
 
-      expect(document.at_css(%([data-color-tab="background_hex"]))).to be_present
-      expect(document.at_css(%([data-color-tab="accent_hex"]))).to be_present
+      expect(document.at_css(%([data-color-tab="background_hex"]))["class"].split).to contain_exactly("journey:block")
+      expect(document.at_css(%([data-color-tab="accent_hex"]))["class"].split).to contain_exactly("journey:block", "hidden")
     end
 
     it "threads the flag into both swatch groups" do

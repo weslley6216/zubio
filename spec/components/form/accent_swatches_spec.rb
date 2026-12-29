@@ -45,7 +45,7 @@ RSpec.describe Components::Form::AccentSwatches, type: :component do
       html = render_phlex(described_class.new(tones: Branding::Palette::ACCENTS, selected: "#123456", in_use: "#123456"))
 
       sheet = Nokogiri::HTML5.fragment(html).at_css("link[rel=stylesheet]")["href"]
-      expect(sheet).to eq("/swatches.css?colors=#{Branding::SwatchSheet.param(["#123456"] + Branding::Palette::ACCENTS)}")
+      expect(sheet).to eq("/swatches.css?colors=#{Branding::SwatchSheet.param([ "#123456" ] + Branding::Palette::ACCENTS)}")
     end
   end
 end

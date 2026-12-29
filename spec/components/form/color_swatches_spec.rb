@@ -348,16 +348,25 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
       expect(document.css("[data-swatch-row] [data-swatch]").size).to eq(Branding::Palette::BACKGROUNDS.size)
     end
 
-    it "renders no more-colors toggle in the row under the flag, since the row is the only disclosure" do
+    it "keeps the plus and the inline option only for the desktop under the flag" do
       document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: "#123456", one_at_a_time: true)))
 
-      expect(document.at_css("[data-more-toggle]")).to be_nil
+      expect(document.at_css("[data-more-toggle]").parent["class"]).to eq("hidden journey:block")
+      expect(document.at_css(%(input[value="custom"])).parent["class"]).to eq("hidden journey:block")
+      expect(document.at_css("[data-customize-open]")["class"]).to include("journey:hidden")
     end
 
-    it "keeps the more-colors toggle in the row without the flag" do
+    it "offers the plus everywhere and no phone button without the flag" do
       document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: "#123456")))
 
-      expect(document.at_css("[data-more-toggle]")).to be_present
+      expect(document.at_css("[data-more-toggle]").parent["class"]).to eq("block")
+      expect(document.at_css("[data-customize-open]")).to be_nil
+    end
+
+    it "paints a color in use from outside the suggestions through its own swatch sheet" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: "#123456", one_at_a_time: true)))
+
+      expect(document.at_css("[data-swatch-row] link[rel=stylesheet]")["href"]).to eq("/swatches.css?colors=123456")
     end
   end
 end

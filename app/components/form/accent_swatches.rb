@@ -39,7 +39,7 @@ class Components::Form::AccentSwatches < Components::Base
   def render_option(hex, accent)
     label(class: OPTION_CLASS, data: { row_option: true }) do
       input(type: "radio", name: FIELD_NAME, value: hex, checked: hex == @selected, class: "peer sr-only", aria_label: hex,
-        data: { accent: accent })
+        data: { accent: accent, in_use: @tones.exclude?(hex) })
       span(class: SWATCH_CLASS, data: { swatch: hex })
     end
   end

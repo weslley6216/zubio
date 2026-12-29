@@ -262,5 +262,25 @@ RSpec.describe "Owner brand color tones", type: :request do
       expect(Branding::Palette.accent_suggestions(background: "#000000")).to eq(Branding::Palette::ACCENTS)
       expect(document.at_css(%([data-accent-advice]))).to be_nil
     end
+
+    it "puts an accent from outside the palette first and checked, moved to a tone valid on the background" do
+      sign_in_owner(owner)
+
+      get owner_brand_accent_swatches_path(bg: "#F4F6F8", in_use: "#4A90D9")
+
+      expected = Branding::Tones.new(role: :accent_hex, background: "#F4F6F8").nearest_valid("#4A90D9")
+      radios = Nokogiri::HTML5.fragment(response.body).css(%(input[type="radio"]))
+      expect(radios.first["value"]).to eq(expected)
+      expect(radios.first.key?("checked")).to be(true)
+      expect(radios.size).to eq(Branding::Palette::ACCENTS.size + 1)
+    end
+
+    it "rejects an accent in use outside the hex format" do
+      sign_in_owner(owner)
+
+      get owner_brand_accent_swatches_path(bg: "#F4F6F8", in_use: "not-a-hex")
+
+      expect(response).to have_http_status(:not_found)
+    end
   end
 end
