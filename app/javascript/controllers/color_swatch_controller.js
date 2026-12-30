@@ -20,6 +20,7 @@ const ABANDONED = "abandoned"
 const SUPERSEDED = "superseded"
 const SHEET_VERSION = 2
 const TONES_VERSION = 3
+const ACCENT_VERSION = 2
 const SAMPLE_SIZE = 32
 
 export default class extends Controller {
@@ -143,13 +144,12 @@ export default class extends Controller {
     if (id === COMBOS_FRAME_ID) return
 
     const { render, newFrame } = event.detail
-    const background = new URL(event.target.src, window.location.origin).searchParams.get("bg")
     event.detail.render = (current, next) => {
-      const skipReason = this.#skipReason(current, next, background)
+      const skipReason = this.#skipReason(current, next)
       if (id === ACCENT_FRAME_ID) this.accentSkipReason = skipReason
       if (!skipReason) return render(current, next)
     }
-    if (this.#skipReason(event.target, newFrame, background)) return
+    if (this.#skipReason(event.target, newFrame)) return
 
     const link = newFrame.querySelector('link[rel="stylesheet"]')
     if (!link) return
@@ -258,7 +258,10 @@ export default class extends Controller {
     const code = fieldset.querySelector("[data-code]")
     const chosen = this.element.querySelector(`input[name="${custom.name}"]:checked`)
     if (chosen && chosen !== custom) return
-    if (HEX.test(code.value) && (chosen || code.value !== code.defaultValue)) this.#useColor(fieldset, code.value)
+    if (!HEX.test(code.value) || (!chosen && code.value === code.defaultValue)) return
+
+    this.#useColor(fieldset, code.value)
+    if (custom.name === BACKGROUND) this.#refreshAccent()
   }
 
   #showCustomizer(attribute) {
@@ -433,20 +436,15 @@ export default class extends Controller {
     return HEX.test(color) && color !== requested ? color : null
   }
 
-  #skipReason(frame, next, background) {
+  #skipReason(frame, next) {
     if (frame.id.startsWith("tones-")) return this.#supersedingColor(frame) ? SUPERSEDED : null
 
-    const current = this.#currentBackground()
-    if (current && background !== current) return ABANDONED
-    return this.#supersededChoice(frame, next) ? SUPERSEDED : null
-  }
+    const { background, choice } = next.querySelector("link").dataset
+    if (background !== this.#currentBackground()) return ABANDONED
 
-  #supersededChoice(frame, next) {
-    const [ chosen, arriving ] = [ frame, next ].map((element) => element.querySelector('input[type="radio"]:checked')?.value)
-    if (chosen === arriving) return false
-
-    const requested = new URL(frame.src, window.location.origin).searchParams
-    return Object.entries(this.#accentChoice(frame)).some(([ name, value ]) => requested.get(name) !== value)
+    const [ chosen, arriving ] = [ frame, next ].map((element) => element.querySelector('input[type="radio"]:checked'))
+    if (!chosen || chosen.value === arriving?.value) return null
+    return (chosen.dataset.accent || chosen.value) === choice ? null : SUPERSEDED
   }
 
   #accentChoice(frame) {
@@ -467,7 +465,7 @@ export default class extends Controller {
 
       const frame = this.element.querySelector(`turbo-frame#${ACCENT_FRAME_ID}`)
       if (!frame) return
-      const params = new URLSearchParams({ bg: background, ...this.#accentChoice(frame) })
+      const params = new URLSearchParams({ bg: background, ...this.#accentChoice(frame), v: ACCENT_VERSION })
       frame.src = `${ACCENT_PATH}?${params}`
     })
   }

@@ -8,16 +8,19 @@ class Components::Form::AccentSwatches < Components::Base
   ADVICE_CLASS = "order-last basis-full text-[12px] font-semibold text-ink-muted journey:text-[14px]".freeze
   ADVICE_MESSAGE = "Ajustamos os tons para aparecerem bem neste fundo.".freeze
 
-  def initialize(tones:, selected:, advise: false, in_use: nil)
+  def initialize(tones:, selected:, advise: false, in_use: nil, background: nil, choice: nil)
     @tones = tones
     @selected = selected&.upcase
     @advise = advise
     @in_use = in_use&.upcase
+    @background = background&.upcase
+    @choice = choice&.upcase
   end
 
   def view_template
     turbo_frame_tag(FRAME_ID, class: "contents") do
-      link(rel: "stylesheet", href: swatch_stylesheet_path(colors: Branding::SwatchSheet.param(effective_tones)))
+      link(rel: "stylesheet", href: swatch_stylesheet_path(colors: Branding::SwatchSheet.param(effective_tones)),
+        data: { background: @background, choice: @choice })
       effective_tones.each { |hex| render_option(hex, accent_for(hex)) }
       p(class: ADVICE_CLASS, data: { accent_advice: true }) { ADVICE_MESSAGE } if @advise
     end
