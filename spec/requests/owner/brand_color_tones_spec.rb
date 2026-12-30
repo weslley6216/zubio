@@ -61,11 +61,11 @@ RSpec.describe "Owner brand color tones", type: :request do
       create(:branding, tenant: aurora, accent_hex: "#F2B33D", background_hex: "#1F4D3A")
       create(:branding, :with_background, tenant: tenant)
       sign_in_owner(create(:user, tenant: aurora, email: "ana@example.com", password: "s3cr3t123"))
-      get owner_brand_color_tones_path(role: "accent_hex", bg: "#0000FF", hex: "#F0617A")
+      get owner_brand_color_tones_path(role: "accent_hex", bg: "#0000FF", hex: "#FF0000")
       on_aurora = response.body
       sign_in_owner(owner)
 
-      get owner_brand_color_tones_path(role: "accent_hex", bg: "#0000FF", hex: "#F0617A")
+      get owner_brand_color_tones_path(role: "accent_hex", bg: "#0000FF", hex: "#FF0000")
 
       expect(response.body).to eq(on_aurora)
       expect(response.body).to include("data-tone=")

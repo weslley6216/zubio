@@ -39,6 +39,15 @@ RSpec.describe Components::Form::ColorTones, type: :component do
     expect(document.at_css("turbo-frame")["data-current-step"]).to eq(board.current_step.to_s)
   end
 
+  it "says which color the tones were drawn for, even when the marked tone was adjusted" do
+    board = Branding::Tones.new(role: :accent_hex, background: "#0000FF").board("#ff0000")
+
+    document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(role: :accent_hex, background: "#0000FF", board: board)))
+
+    expect(document.at_css("link")["data-reference"]).to eq("#FF0000")
+    expect(document.at_css("input[checked]")["value"]).not_to eq("#FF0000")
+  end
+
   it "marks exactly the board's selected tone" do
     board = Branding::Tones.new(role: :accent_hex, background: "#16324A").board("#F0617A")
 

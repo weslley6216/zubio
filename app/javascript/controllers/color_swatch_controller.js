@@ -16,7 +16,7 @@ const ACCENT_PATH = "/owner/brand_accent_swatches"
 const COMBOS_PATH = "/owner/brand_color_combos"
 const COMBOS_FRAME_ID = "color-combos"
 const SHEET_VERSION = 2
-const TONES_VERSION = 2
+const TONES_VERSION = 3
 const SAMPLE_SIZE = 32
 
 export default class extends Controller {
@@ -138,7 +138,11 @@ export default class extends Controller {
   preloadSwatches(event) {
     const { id } = event.target
     if (id === COMBOS_FRAME_ID) return
-    if (id.startsWith("tones-") && this.#supersedingColor(event.target)) { event.detail.render = () => {}; return }
+
+    const { render } = event.detail
+    event.detail.render = (current, next) => { if (!this.#superseded(current)) return render(current, next) }
+    if (this.#superseded(event.target)) return
+
     const link = event.detail.newFrame.querySelector('link[rel="stylesheet"]')
     if (!link) return
 
@@ -325,8 +329,8 @@ export default class extends Controller {
     const code = fieldset.querySelector("[data-code]")
     if (!HEX.test(code.value)) return
 
-    const superseding = this.#supersedingColor(frame)
-    if (superseding) { this.#loadTones(fieldset, superseding); return }
+    const color = code.value.toUpperCase()
+    if (this.#supersedingColor(frame) || this.#drawnFor(frame) !== color) { this.#loadTones(fieldset, color); return }
 
     const hue = tone.closest("[data-tone-group]").dataset.toneGroup
     fieldset.querySelector(`input[name^="hue-"][value="${hue}"]`).checked = true
@@ -346,7 +350,11 @@ export default class extends Controller {
     return frame.id === "tones-accent_hex" && sheet.searchParams.get("bg") !== this.#currentBackground()
   }
 
+  #drawnFor(frame) { return frame.querySelector("link[data-reference]")?.dataset.reference }
+
   #arriveAccent(frame) {
+    if (this.#supersededChoice(frame)) { this.#refreshAccent(); return }
+
     const radio = frame.querySelector('input[type="radio"]:checked')
     if (!radio) return
 
@@ -409,6 +417,22 @@ export default class extends Controller {
     return HEX.test(color) && color !== requested ? color : null
   }
 
+  #superseded(frame) {
+    return frame.id.startsWith("tones-") ? !!this.#supersedingColor(frame) : this.#supersededChoice(frame)
+  }
+
+  #supersededChoice(frame) {
+    const requested = new URL(frame.src, window.location.origin).searchParams
+    return Object.entries(this.#accentChoice(frame)).some(([ name, value ]) => requested.get(name) !== value)
+  }
+
+  #accentChoice(frame) {
+    const chosen = frame.querySelector('input[type="radio"]:checked')
+    if (!chosen) return {}
+
+    return chosen.dataset.accent ? { selected: chosen.dataset.accent } : { in_use: chosen.value }
+  }
+
   #refreshAccent() {
     queueMicrotask(() => {
       const background = this.#currentBackground()
@@ -420,10 +444,7 @@ export default class extends Controller {
 
       const frame = this.element.querySelector("turbo-frame#accent-swatches")
       if (!frame) return
-      const params = new URLSearchParams({ bg: background })
-      const chosen = frame.querySelector('input[type="radio"]:checked')
-      if (chosen?.dataset.accent) params.set("selected", chosen.dataset.accent)
-      else if (chosen) params.set("in_use", chosen.value)
+      const params = new URLSearchParams({ bg: background, ...this.#accentChoice(frame) })
       frame.src = `${ACCENT_PATH}?${params}`
     })
   }

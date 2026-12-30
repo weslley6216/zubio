@@ -6,7 +6,7 @@ class Branding::Tones
   NEUTRAL = :neutral
   MIN_CARD_SEPARATION = 1.08
 
-  Board = Struct.new(:sets, :active_hue, :selected, :advise, :current_step) do
+  Board = Struct.new(:sets, :active_hue, :selected, :advise, :current_step, :reference) do
     def advise? = advise
   end
 
@@ -48,7 +48,7 @@ class Branding::Tones
     selected = nearest_valid(reference) if adjust || valid?(reference)
     sets[active_hue] = [ with_step(selected), *sets[active_hue] ] if selected && sets[active_hue].exclude?(with_step(selected))
 
-    Board.new(sets, active_hue, selected, selected.present? && selected != reference.upcase, step_of(reference))
+    Board.new(sets, active_hue, selected, selected.present? && selected != reference.upcase, step_of(reference), reference.upcase)
   end
 
   def nearest_valid(hex)

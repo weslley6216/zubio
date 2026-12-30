@@ -15,7 +15,7 @@ class Components::Form::ColorTones < Components::Base
 
   def view_template
     turbo_frame_tag(frame_id, data: { current_step: @board.current_step }) do
-      link(rel: "stylesheet", href: swatch_stylesheet_path(role: @role, bg: @background.presence, hex: @board.selected))
+      link(rel: "stylesheet", href: swatch_stylesheet_path(role: @role, bg: @background.presence, hex: @board.selected), data: { reference: @board.reference })
       @board.sets.each { |hue, tones| render_group(hue, tones) }
       p(class: ADVICE_CLASS, data: { tone_advice: true }) { ADVICE_MESSAGE } if @advise
     end

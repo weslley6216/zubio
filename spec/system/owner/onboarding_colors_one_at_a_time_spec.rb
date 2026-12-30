@@ -170,6 +170,37 @@ RSpec.describe "Onboarding colors one at a time", type: :system, js: true do
       expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-accent='#F0617A']")
     end
 
+    it "keeps the chosen background when its tones were skipped while another color was asked" do
+      page.execute_script(<<~JS)
+        const code = document.querySelector("input[name='branding[background_hex_custom]']")
+        const skipOnce = (event, color) => { if (event.target.id === "tones-background_hex") code.value = color }
+        document.addEventListener("turbo:before-frame-render", (event) => skipOnce(event, "#14181F"), { capture: true, once: true })
+        document.addEventListener("turbo:before-frame-render", (event) => skipOnce(event, "#1F4D3A"), { once: true })
+      JS
+
+      find("[data-color-tab='background_hex'] [data-swatch='#1F4D3A']").click
+
+      expect(page).to have_css("[data-color-tab='background_hex'] [data-tone-group='145'] input[value='#1F4D3A']:checked", visible: :all)
+      expect(page).to have_css("[data-color-tab='background_hex'] [data-swatch-row] input[value='#1F4D3A']:checked", visible: :all)
+      expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-bg='#1F4D3A']")
+    end
+
+    it "keeps the accent touched while the swatches of the new background were still loading" do
+      held = []
+      page.driver.browser.network.intercept(pattern: "*brand_accent_swatches*")
+      page.driver.browser.on(:request) { |request| held.empty? ? held << request : request.continue }
+      find("[data-color-tab='background_hex'] [data-swatch='#F4F6F8']").click
+      wait_until { held.any? }
+      click_on "Destaque"
+      find("[data-color-tab='accent_hex'] [data-swatch='#F2B33D']").click
+
+      held.each(&:continue)
+
+      retoned = Branding::Palette.accent_suggestions(background: "#F4F6F8")[Branding::Palette::ACCENTS.index("#F2B33D")]
+      expect(page).to have_css("[data-color-tab='accent_hex'] [data-swatch-row] input[value='#{retoned}']:checked", visible: :all)
+      expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-accent='#{retoned}']")
+    end
+
     it "refuses to use an invalid code, keeping the screen open with the error" do
       click_on "Destaque"
       click_on "Personalizar"
