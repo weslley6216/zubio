@@ -9,6 +9,14 @@
   }
 }
 
+@custom-variant customizing {
+  @media (width < 64rem) {
+    [data-onboarding-ink]:has([data-customizing]) & {
+      @slot;
+    }
+  }
+}
+
 @font-face {
   font-family: "Plus Jakarta Sans";
   src: url("plus-jakarta-sans.woff2") format("woff2-variations");

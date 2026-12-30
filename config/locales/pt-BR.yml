@@ -1,6 +1,11 @@
 pt-BR:
   errors:
     format: "%{message}"
+  owner:
+    brand_question:
+      colors:
+        customize_title: "Personalizar o %{color}"
+        use_color: "Usar esta cor"
   activerecord:
     errors:
       messages:

@@ -27,6 +27,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
   JOURNEY_PRIMARY_CLASS = "min-h-12.5 w-full rounded-xl bg-(--theme-accent) text-[16px] leading-[normal] font-extrabold text-(--theme-on-accent)".freeze
   PRIMARY_CLASS = "min-h-13 w-full rounded-xl bg-(--theme-accent) text-base font-extrabold text-(--theme-on-accent)".freeze
   PLATFORM_PRIMARY_CLASS = "min-h-12.5 w-full rounded-xl bg-zubio text-[16px] leading-[normal] font-extrabold text-on-zubio".freeze
+  COLOR_CONFIRM_CLASS = "hidden customizing:block #{PLATFORM_PRIMARY_CLASS}".freeze
   SECONDARY_CLASS = "mt-2 min-h-11 w-full bg-none text-sm font-bold text-ink-muted".freeze
   LG_PRIMARY_CLASS = "lg:order-2 lg:mt-0 lg:w-auto lg:min-w-[220px] lg:px-4".freeze
   LG_SECONDARY_CLASS = "lg:order-1 lg:mt-0 lg:w-auto".freeze
@@ -36,7 +37,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
   DESKTOP_BACK_ICON_CLASS = "h-[17px] w-[17px]".freeze
   SPACER_CLASS = "hidden lg:block lg:flex-grow".freeze
 
-  def initialize(section:, group:, position:, primary:, total: 5, submit: false, secondary: nil, secondary_class: nil, count: false, hidden: false, platform_primary: false, platform_bar: false, gutter: :regular, preview: nil)
+  def initialize(section:, group:, position:, primary:, total: 5, submit: false, secondary: nil, secondary_class: nil, count: false, hidden: false, platform_primary: false, platform_bar: false, gutter: :regular, preview: nil, color_confirm: nil)
     @section = section
     @group = group
     @position = position
@@ -52,6 +53,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
     @journey = gutter == :journey
     @gutter = GUTTERS.fetch(gutter)
     @preview = preview
+    @color_confirm = color_confirm
   end
 
   def view_template(&block)
@@ -123,6 +125,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
       render_desktop_back
       div(class: SPACER_CLASS)
       render_primary
+      render_color_confirm if @color_confirm
       render_secondary
     end
   end
@@ -142,6 +145,10 @@ class Components::Owner::Onboarding::Screen < Components::Base
     end
   end
 
+  def render_color_confirm
+    button(type: "button", class: COLOR_CONFIRM_CLASS, data: { action: "onboarding#confirmColor" }) { @color_confirm }
+  end
+
   def render_secondary
     return unless @secondary
 
@@ -149,7 +156,7 @@ class Components::Owner::Onboarding::Screen < Components::Base
   end
 
   def primary_class
-    "#{primary_color_class} #{LG_PRIMARY_CLASS}"
+    [ primary_color_class, LG_PRIMARY_CLASS, ("customizing:hidden" if @color_confirm) ]
   end
 
   def primary_color_class

@@ -314,4 +314,59 @@ RSpec.describe Components::Form::ColorSwatches, type: :component do
       expect(document.css("turbo-frame#tones-accent_hex input[type=radio][checked]").map { |radio| radio["value"] }).to eq([ valid_tone ])
     end
   end
+
+  describe "one color at a time, gated by one_at_a_time (DE01-74)" do
+    it "prepends the color in use as the first, checked swatch when it is off the suggestions" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: "#123456", one_at_a_time: true)))
+
+      first_swatch = document.at_css("[data-swatch-row] [data-swatch]")
+      expect(first_swatch["data-swatch"]).to eq("#123456")
+      expect(first_swatch.parent.at_css("input[type=radio]").key?("checked")).to be(true)
+      expect(document.css("[data-swatch-row] [data-swatch]").size).to eq(Branding::Palette::BACKGROUNDS.size + 1)
+    end
+
+    it "keeps the color in use first and checked when it already is a suggestion" do
+      selected = Branding::Palette::BACKGROUNDS.last
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: selected, one_at_a_time: true)))
+
+      first_swatch = document.at_css("[data-swatch-row] [data-swatch]")
+      expect(document.css("[data-swatch-row] [data-swatch]").size).to eq(Branding::Palette::BACKGROUNDS.size)
+      expect(first_swatch["data-swatch"]).to eq(selected)
+      expect(first_swatch.parent.at_css("input[type=radio]").key?("checked")).to be(true)
+    end
+
+    it "opens no custom disclosure on arrival for an off-suggestion color under the flag" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: "#123456", one_at_a_time: true)))
+
+      expect(document.at_css(%(input[value="custom"][checked]))).to be_nil
+    end
+
+    it "keeps the legacy custom behaviour without the flag" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: "#123456")))
+
+      expect(document.at_css(%(input[value="custom"])).key?("checked")).to be(true)
+      expect(document.css("[data-swatch-row] [data-swatch]").size).to eq(Branding::Palette::BACKGROUNDS.size)
+    end
+
+    it "keeps the plus and the inline option only for the desktop under the flag" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: "#123456", one_at_a_time: true)))
+
+      expect(document.at_css("[data-more-toggle]").parent["class"]).to eq("hidden journey:block")
+      expect(document.at_css(%(input[value="custom"])).parent["class"]).to eq("hidden journey:block")
+      expect(document.at_css("[data-customize-open]")["class"]).to include("journey:hidden")
+    end
+
+    it "offers the plus everywhere and no phone button without the flag" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: "#123456")))
+
+      expect(document.at_css("[data-more-toggle]").parent["class"]).to eq("block")
+      expect(document.at_css("[data-customize-open]")).to be_nil
+    end
+
+    it "paints a color in use from outside the suggestions through its own swatch sheet" do
+      document = Nokogiri::HTML5.fragment(render_phlex(described_class.new(label: "Fundo", hint: "hint", attribute: :background_hex, selected: "#123456", one_at_a_time: true)))
+
+      expect(document.at_css("[data-swatch-row] link[rel=stylesheet]")["href"]).to eq("/swatches.css?colors=123456")
+    end
+  end
 end

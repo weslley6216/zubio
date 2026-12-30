@@ -16,13 +16,16 @@ class Owner::BrandColorTonesController < Owner::BaseController
   def accent
     return head :not_found unless valid_background?
     return head :not_found if params[:selected].present? && selected_param.nil?
+    return head :not_found if params[:in_use].present? && in_use_param.nil?
 
     suggestions = Branding::Palette.accent_suggestions(background: background)
     slot = selected_param && Branding::Palette::ACCENTS.index(selected_param.upcase)
-    selected = slot && suggestions[slot]
+    in_use = in_use_param && Branding::Tones.new(role: :accent_hex, background: background).nearest_valid(in_use_param)
+    selected = in_use || (slot && suggestions[slot])
 
     expires_in(CACHE_WINDOW, public: true)
-    render Components::Form::AccentSwatches.new(tones: suggestions, selected: selected, advise: suggestions != Branding::Palette::ACCENTS)
+    render Components::Form::AccentSwatches.new(tones: suggestions, selected: selected, in_use: in_use,
+      advise: suggestions != Branding::Palette::ACCENTS)
   end
 
   private
@@ -41,5 +44,9 @@ class Owner::BrandColorTonesController < Owner::BaseController
 
   def selected_param
     params[:selected] if params[:selected].to_s.match?(Branding::ColorScale::HEX)
+  end
+
+  def in_use_param
+    params[:in_use] if params[:in_use].to_s.match?(Branding::ColorScale::HEX)
   end
 end

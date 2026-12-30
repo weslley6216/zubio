@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { durationLabel, priceLabel } from "onboarding/service_format"
 
-const COLOR_HELPERS = /^(combo|tone-.*)$/
+const COLOR_HELPERS = /^(combo|tone-.*|hue-.*)$/
 
 export default class extends Controller {
   static targets = [
@@ -45,7 +45,15 @@ export default class extends Controller {
     this.#go(this.index + 1)
   }
 
-  back() { this.#go(this.index - 1) }
+  back() {
+    if (this.#currentSectionName() === "colors" && this.#colorSwatch()?.cancelCustomizer()) { this.#save(); return }
+
+    this.#go(this.index - 1)
+  }
+
+  confirmColor() {
+    if (this.#colorSwatch()?.confirmCustomizer()) this.#save()
+  }
 
   applyShortcut(event) {
     const weekdays = event.currentTarget.dataset.weekdays.split(",")
@@ -101,8 +109,7 @@ export default class extends Controller {
     this.#paintPreviewLogo(source)
     if (source) this.element.querySelector("[data-logo-card] img").src = source.src
 
-    const colors = this.element.querySelector('[data-controller~="color-swatch"]')
-    this.application.getControllerForElementAndIdentifier(colors, "color-swatch")?.suggestFrom(source)
+    this.#colorSwatch()?.suggestFrom(source)
   }
 
   addService() {
@@ -263,6 +270,11 @@ export default class extends Controller {
 
   #currentSectionName() {
     return this.sectionTargets[this.index]?.dataset.onboardingSection
+  }
+
+  #colorSwatch() {
+    const element = this.element.querySelector('[data-controller~="color-swatch"]')
+    return this.application.getControllerForElementAndIdentifier(element, "color-swatch")
   }
 
   #breakFields() {

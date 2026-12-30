@@ -88,8 +88,8 @@ class Views::Owner::Onboarding::Document < Views::Base
             render Components::Owner::Onboarding::Screen.new(section: "logo", group: BRAND_GROUP, position: 2, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, secondary: SKIP_LABEL, secondary_class: SKIP_CLASS, gutter: :journey, hidden: @open_section != "logo", preview: page_preview(blank: true)) do
               render Components::Owner::BrandQuestion::Logo.new(tenant: @tenant, branding: @branding, direct_upload_url: @direct_upload_url, onboarding: true)
             end
-            render Components::Owner::Onboarding::Screen.new(section: "colors", group: BRAND_GROUP, position: 3, primary: CONTINUE_LABEL, platform_primary: true, gutter: :journey, hidden: @open_section != "colors") do
-              render Components::Owner::BrandQuestion::Colors.new(tenant: @tenant, branding: @branding, suggest_combos: true)
+            render Components::Owner::Onboarding::Screen.new(section: "colors", group: BRAND_GROUP, position: 3, primary: CONTINUE_LABEL, platform_primary: true, color_confirm: I18n.t("owner.brand_question.colors.use_color"), gutter: :journey, hidden: @open_section != "colors") do
+              render Components::Owner::BrandQuestion::Colors.new(tenant: @tenant, branding: @branding, suggest_combos: true, one_at_a_time: true)
             end
             render Components::Owner::Onboarding::Screen.new(section: "services", group: CHARGE_GROUP, position: 4, primary: CONTINUE_LABEL, count: true, gutter: :journey, hidden: @open_section != "services", preview: page_preview) do
               render_services

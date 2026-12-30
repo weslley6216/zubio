@@ -493,6 +493,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Pular por enquanto"
     chosen = Branding::Palette::SUGGESTIONS.fetch(:accent_hex)[2]
     click_on "Escolher outras cores"
+    click_on "Destaque"
 
     find("[data-swatch-row] [data-swatch='#{chosen}']").click
 
@@ -511,6 +512,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Pular por enquanto"
     chosen = Branding::Palette::SUGGESTIONS.fetch(:accent_hex)[2]
     click_on "Escolher outras cores"
+    click_on "Destaque"
     find("[data-swatch-row] [data-swatch='#{chosen}']").click
 
     click_on "Continuar"
@@ -529,6 +531,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
+    click_on "Destaque"
     find("[data-swatch-row] [data-swatch='#F2B33D']").click
     click_on "Continuar"
     services_next_color = computed_hex("[data-onboarding-section='services'] button[data-action='onboarding#next']", "backgroundColor")
@@ -548,7 +551,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(computed_hex("main [data-share-open]", "backgroundColor")).to eq("#F2B33D")
   end
 
-  it "repaints the screen from a code typed behind the plus" do
+  it "repaints the screen from a code typed in the personalize screen" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
@@ -556,10 +559,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
-    within(%(fieldset[aria-label="Destaque"])) do
-      find("label:has([data-more-toggle])").click
-      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
-    end
+    click_on "Destaque"
+    click_on "Personalizar"
 
     fill_in "branding[accent_hex_custom]", with: "#4A90D9"
 
@@ -576,10 +577,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
-    within(%(fieldset[aria-label="Fundo"])) do
-      find("label:has([data-more-toggle])").click
-      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
-    end
+    click_on "Personalizar"
 
     fill_in "branding[background_hex_custom]", with: "#123456"
 
@@ -594,10 +592,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
-    within(%(fieldset[aria-label="Destaque"])) do
-      find("label:has([data-more-toggle])").click
-      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
-    end
+    click_on "Destaque"
+    click_on "Personalizar"
     fill_in "branding[accent_hex_custom]", with: "#4A90D9"
     find("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
 
@@ -617,6 +613,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
+    click_on "Destaque"
     find("[data-swatch-row] [data-swatch='#4FB3A9']").click
     click_on "Continuar"
 
@@ -635,12 +632,11 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
-    within(%(fieldset[aria-label="Destaque"])) do
-      find("label:has([data-more-toggle])").click
-      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
-    end
+    click_on "Destaque"
+    click_on "Personalizar"
     fill_in "branding[accent_hex_custom]", with: "#4A90D9"
     find("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)
+    click_on "Usar esta cor"
     click_on "Continuar"
 
     page.refresh
@@ -650,7 +646,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(computed("[data-onboarding-section='colors'] [data-progress-bar] > div:first-child", "backgroundColor")).to eq("rgb(74, 144, 217)")
   end
 
-  it "opens the plus without repainting the screen" do
+  it "opens the personalize screen without repainting the screen" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
@@ -659,9 +655,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
 
-    within(%(fieldset[aria-label="Destaque"])) { find("label:has([data-more-toggle])").click }
+    click_on "Destaque"
+    click_on "Personalizar"
 
-    expect(page).to have_css(%(fieldset[aria-label="Destaque"] input[value="custom"]))
+    expect(page).to have_field("branding[accent_hex_custom]")
     expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#{Branding::Palette::STARTING.fetch(:accent_hex)}']", visible: :all)
   end
 
@@ -673,10 +670,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
-    within(%(fieldset[aria-label="Destaque"])) do
-      find("label:has([data-more-toggle])").click
-      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
-    end
+    click_on "Destaque"
+    click_on "Personalizar"
     held = []
     page.driver.browser.network.intercept(pattern: "*preview.css*")
     page.driver.browser.on(:request) { |request| held << request }
@@ -690,6 +685,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     JS
     fill_in "branding[accent_hex_custom]", with: "#4A90D9"
     wait_until { held.any? { |request| request.url.include?("4A90D9") } }
+    find("[data-onboarding-section='colors'] [data-onboarding-target='back']", match: :first).click
     find("[data-swatch-row] [data-swatch='#4FB3A9']").click
     find("[data-controller~='onboarding'][data-preview-accent='#4FB3A9']", visible: :all)
 
@@ -729,10 +725,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
-    within(%(fieldset[aria-label="Destaque"])) do
-      find("label:has([data-more-toggle])").click
-      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
-    end
+    click_on "Destaque"
+    click_on "Personalizar"
     page.driver.browser.network.intercept(pattern: "*preview.css*")
     page.driver.browser.on(:request) { |request| request.url.include?("4A90D9") ? request.abort : request.continue }
     page.execute_script(<<~JS)
@@ -759,10 +753,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Pular por enquanto"
     click_on "Escolher outras cores"
-    within(%(fieldset[aria-label="Destaque"])) do
-      find("label:has([data-more-toggle])").click
-      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
-    end
+    click_on "Destaque"
+    click_on "Personalizar"
     attempts = 0
     page.driver.browser.network.intercept(pattern: "*preview.css*")
     page.driver.browser.on(:request) { |request| (attempts += 1) == 1 ? request.abort : request.continue }
@@ -1161,11 +1153,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     expect(page).to have_no_css("[data-accent-advice]")
 
-    within(%(fieldset[aria-label="Fundo"])) do
-      find("label:has([data-more-toggle])").click
-      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
-    end
+    click_on "Personalizar"
     fill_in "branding[background_hex_custom]", with: "#F0617A"
+    click_on "Usar esta cor"
+    click_on "Destaque"
 
     expect(page).to have_css("[data-accent-advice]")
   end
@@ -1248,6 +1239,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Continuar"
     click_on "Escolher outras cores"
     find("[data-swatch-row] [data-swatch='#1F4D3A']").click
+    click_on "Destaque"
     find("[data-swatch-row] [data-swatch='#F2B33D']").click
     find("[data-controller~='onboarding'][data-preview-bg='#1F4D3A'][data-preview-accent='#F2B33D']")
 
@@ -1363,9 +1355,10 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(computed_hex("[data-combos] label:first-of-type [data-swatch] > [data-swatch]", "backgroundColor")).to eq(card)
   end
 
-  it "keeps the more button in the swatch row when the tone advice shows up" do
+  it "keeps the more button in the desktop swatch row when the tone advice shows up" do
     owner = create(:user, :with_professional, tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
+    emulate_desktop_screen(width: 1440, height: 900)
     click_on "Começar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
@@ -1396,10 +1389,8 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
 
     expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-bg='#{chosen}']", visible: :all)
 
-    within(%(fieldset[aria-label="Destaque"])) do
-      find("label:has([data-more-toggle])").click
-      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
-    end
+    click_on "Destaque"
+    click_on "Personalizar"
     fill_in "branding[accent_hex_custom]", with: "#4A90D9"
 
     expect(page).to have_css("[data-controller~='onboarding'][data-preview-accent='#4A90D9']", visible: :all)

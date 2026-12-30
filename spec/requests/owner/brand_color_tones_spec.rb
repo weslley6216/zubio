@@ -61,11 +61,11 @@ RSpec.describe "Owner brand color tones", type: :request do
       create(:branding, tenant: aurora, accent_hex: "#F2B33D", background_hex: "#1F4D3A")
       create(:branding, :with_background, tenant: tenant)
       sign_in_owner(create(:user, tenant: aurora, email: "ana@example.com", password: "s3cr3t123"))
-      get owner_brand_color_tones_path(role: "accent_hex", bg: "#0000FF", hex: "#F0617A")
+      get owner_brand_color_tones_path(role: "accent_hex", bg: "#0000FF", hex: "#FF0000")
       on_aurora = response.body
       sign_in_owner(owner)
 
-      get owner_brand_color_tones_path(role: "accent_hex", bg: "#0000FF", hex: "#F0617A")
+      get owner_brand_color_tones_path(role: "accent_hex", bg: "#0000FF", hex: "#FF0000")
 
       expect(response.body).to eq(on_aurora)
       expect(response.body).to include("data-tone=")
@@ -261,6 +261,26 @@ RSpec.describe "Owner brand color tones", type: :request do
       document = Nokogiri::HTML5.fragment(response.body)
       expect(Branding::Palette.accent_suggestions(background: "#000000")).to eq(Branding::Palette::ACCENTS)
       expect(document.at_css(%([data-accent-advice]))).to be_nil
+    end
+
+    it "puts an accent from outside the palette first and checked, moved to a tone valid on the background" do
+      sign_in_owner(owner)
+
+      get owner_brand_accent_swatches_path(bg: "#F4F6F8", in_use: "#4A90D9")
+
+      expected = Branding::Tones.new(role: :accent_hex, background: "#F4F6F8").nearest_valid("#4A90D9")
+      radios = Nokogiri::HTML5.fragment(response.body).css(%(input[type="radio"]))
+      expect(radios.first["value"]).to eq(expected)
+      expect(radios.first.key?("checked")).to be(true)
+      expect(radios.size).to eq(Branding::Palette::ACCENTS.size + 1)
+    end
+
+    it "rejects an accent in use outside the hex format" do
+      sign_in_owner(owner)
+
+      get owner_brand_accent_swatches_path(bg: "#F4F6F8", in_use: "not-a-hex")
+
+      expect(response).to have_http_status(:not_found)
     end
   end
 end
