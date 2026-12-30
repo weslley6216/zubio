@@ -28,6 +28,13 @@ RSpec.describe "Landing page", type: :request do
       expect(response.body).to include("Sem cartão")
     end
 
+    it "repeats the same free qualifier in the closing call to action, not only the hero" do
+      get root_path
+
+      expect(response.body.scan("Grátis para quem atende sozinho").size).to eq(2)
+      expect(response.body.scan("Sem cartão").size).to eq(2)
+    end
+
     it "points at the showcase palettes as a sheet, never inline and never in the tenant namespace" do
       get root_path
 
