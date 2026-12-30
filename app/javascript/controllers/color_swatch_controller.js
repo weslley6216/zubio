@@ -147,7 +147,10 @@ export default class extends Controller {
     event.detail.render = (current, next) => {
       const skipReason = this.#skipReason(current, next)
       if (id === ACCENT_FRAME_ID) this.accentSkipReason = skipReason
-      if (!skipReason) return render(current, next)
+      if (skipReason) return
+
+      if (id === ACCENT_FRAME_ID && this.#personalized(current.closest("fieldset"))) this.#uncheck(next)
+      return render(current, next)
     }
     if (this.#skipReason(event.target, newFrame)) return
 
@@ -214,6 +217,10 @@ export default class extends Controller {
   #oneAtATime(fieldset) { return !!fieldset.querySelector("[data-customize-open]") }
 
   #customRadio(fieldset) { return fieldset.querySelector('input[value="custom"]') }
+
+  #personalized(fieldset) { return this.#customRadio(fieldset).checked && this.beforeCustomizing?.fieldset !== fieldset }
+
+  #uncheck(frame) { frame.querySelectorAll('input[type="radio"]').forEach((radio) => { radio.checked = false }) }
 
   #fieldsetOf(name) { return this.element.querySelector(`input[name="${name}"]`).closest("fieldset") }
 

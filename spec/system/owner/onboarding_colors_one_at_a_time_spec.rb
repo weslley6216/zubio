@@ -406,6 +406,37 @@ RSpec.describe "Onboarding colors one at a time", type: :system, js: true do
     end
   end
 
+  it "keeps the accent typed on the desktop while the swatches of the new background were still loading" do
+    emulate_desktop_screen(width: 1440, height: 900)
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
+    typed = Branding::Tones.new(role: :accent_hex, background: "#F4F6F8").nearest_valid("#4A70A9")
+    retoned = Branding::Palette.accent_suggestions(background: "#F4F6F8")
+    held = []
+    page.driver.browser.network.intercept(pattern: "*brand_accent_swatches*")
+    page.driver.browser.on(:request) { |request| held << request }
+    find("fieldset[aria-label='Fundo'] [data-swatch='#F4F6F8']").click
+    wait_until { held.any? }
+    within("fieldset[aria-label='Destaque']") do
+      find("label:has([data-more-toggle])").click
+      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
+      fill_in "branding[accent_hex_custom]", with: "#4A70A9"
+    end
+    find("turbo-frame#tones-accent_hex input[value='#{typed}']:checked", visible: :all)
+    page.execute_script(<<~JS)
+      window.accentLoads = 0
+      document.addEventListener("turbo:frame-load", (event) => { if (event.target.id === "accent-swatches") window.accentLoads++ })
+    JS
+
+    held.each(&:continue)
+    wait_until { page.evaluate_script("window.accentLoads") >= 1 }
+
+    expect(page).to have_css("turbo-frame#accent-swatches input[value='#{retoned.last}'][data-accent]", visible: :all)
+    expect(page).to have_css("input[name='branding[accent_hex]'][value='custom']:checked", visible: :all)
+    expect(page).to have_field("branding[accent_hex_custom]", with: typed)
+    expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-accent='#{typed}']")
+  end
+
   it "keeps the stacked groups and the inline disclosure on the desktop" do
     emulate_desktop_screen(width: 1440, height: 900)
     click_on "Pular por enquanto"
