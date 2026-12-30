@@ -84,6 +84,16 @@ RSpec.describe "Landing page", type: :request do
       expect(response.body).to include("segundo profissional")
     end
 
+    it "sells no plan comparison table and names no price in reais" do
+      get root_path
+
+      pricing_answer = response.body[/Quanto custa\?.*?<\/p>/m]
+
+      expect(response.body).to include("Quanto custa?")
+      expect(pricing_answer).not_to include("R$")
+      expect(pricing_answer).not_to include("/mês")
+    end
+
     it "keeps the section links reachable on a phone, where the inline nav is hidden" do
       get root_path
 
