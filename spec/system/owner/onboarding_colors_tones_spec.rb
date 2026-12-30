@@ -45,6 +45,7 @@ RSpec.describe "Onboarding colors tones selector", type: :system, js: true do
 
     expect(page).to have_field("branding[accent_hex_custom]", with: combo.accent, visible: :all)
     expect(page).to have_css(%([data-color-tab="accent_hex"] [data-tone-group="#{Branding::Tones.nearest_hue(combo.accent)}"]:not([hidden]) input[value="#{combo.accent}"]:checked), visible: :all)
+    expect(page).to have_css(%([data-color-tab="background_hex"] [data-tone-group="#{Branding::Tones.nearest_hue(combo.background)}"]:not([hidden]) input[value="#{combo.background}"]:checked), visible: :all)
     expect(find(%([data-color-swatch-target="preview"]), visible: :all)["data-preview-accent"]).to eq(combo.accent)
     expect(find(%([data-color-swatch-target="preview"]), visible: :all)["data-preview-bg"]).to eq(combo.background)
     expect(page).to fit_the_phone_width
