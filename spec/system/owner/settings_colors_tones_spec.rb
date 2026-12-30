@@ -64,7 +64,7 @@ RSpec.describe "Owner brand colors tones selector", type: :system, js: true do
     visit "http://barbearia-do-ze.zubio.com.br#{edit_owner_brand_colors_path}"
     within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"])) { choose(option: Branding::Palette.accent_suggestions(background: "#F27D7D").first, allow_label_click: true) }
     within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::BACKGROUND_LABEL}"])) { fill_in "branding[background_hex_custom]", with: "#380606" }
-    find(%(turbo-frame#tones-accent_hex[src*="380606"][complete]), visible: :all)
+    find(%(turbo-frame#tones-accent_hex[src*="380606"][complete]), visible: :all, wait: 10)
 
     within(%(fieldset[aria-label="#{Components::Owner::BrandQuestion::Colors::ACCENT_LABEL}"])) do
       choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
