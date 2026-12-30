@@ -20,6 +20,14 @@ RSpec.describe "Landing page", type: :request do
       expect(response.body).to include(%(id="hero-cta"))
     end
 
+    it "declares the free-plan limit and the no-card promise next to the primary call to action" do
+      get root_path
+
+      expect(response.body).to include(%(id="hero-cta"))
+      expect(response.body).to include("Grátis para quem atende sozinho")
+      expect(response.body).to include("Sem cartão")
+    end
+
     it "points at the showcase palettes as a sheet, never inline and never in the tenant namespace" do
       get root_path
 
