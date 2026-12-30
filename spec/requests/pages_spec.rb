@@ -70,6 +70,20 @@ RSpec.describe "Landing page", type: :request do
       expect(response.body).to include("Coloque sua agenda no ar hoje")
     end
 
+    it "answers how much it costs in the frequently asked questions" do
+      get root_path
+
+      expect(response.body).to include("Quanto custa?")
+    end
+
+    it "frames the free plan as permanent and the charge as starting with a second professional" do
+      get root_path
+
+      expect(response.body).to include("O plano gratuito é permanente")
+      expect(response.body).to include("não um teste")
+      expect(response.body).to include("segundo profissional")
+    end
+
     it "keeps the section links reachable on a phone, where the inline nav is hidden" do
       get root_path
 
