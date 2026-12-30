@@ -335,6 +335,34 @@ RSpec.describe "Onboarding colors one at a time", type: :system, js: true do
       expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-accent='#{retoned}']")
     end
 
+    it "keeps the typed accent when it is confirmed at the moment the new swatches are drawn" do
+      typed = Branding::Tones.new(role: :accent_hex, background: "#F4F6F8").nearest_valid("#4A70A9")
+      held = []
+      page.driver.browser.network.intercept(pattern: "*brand_accent_swatches*")
+      page.driver.browser.on(:request) { |request| held.empty? ? held << request : request.continue }
+      find("[data-color-tab='background_hex'] [data-swatch='#F4F6F8']").click
+      wait_until { held.any? }
+      click_on "Destaque"
+      click_on "Personalizar"
+      fill_in "branding[accent_hex_custom]", with: "#4A70A9"
+      find("turbo-frame#tones-accent_hex input[value='#{typed}']:checked", visible: :all)
+      find_button("Usar esta cor")
+      page.execute_script(<<~JS)
+        document.addEventListener("turbo:frame-render", (event) => {
+          if (event.target.id !== "accent-swatches" || window.confirmedOnRender) return
+          window.confirmedOnRender = true
+          Array.from(document.querySelectorAll("button")).find((button) => button.textContent.trim() === "Usar esta cor").click()
+        })
+      JS
+
+      held.each(&:continue)
+      wait_until { page.evaluate_script("window.confirmedOnRender") }
+
+      expect(page).to have_no_button("Usar esta cor")
+      expect(page).to have_css("[data-color-tab='accent_hex'] [data-row-option]:first-of-type input[value='#{typed}']:checked", visible: :all)
+      expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-accent='#{typed}']")
+    end
+
     it "refuses to use an invalid code, keeping the screen open with the error" do
       click_on "Destaque"
       click_on "Personalizar"

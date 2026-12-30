@@ -149,7 +149,7 @@ export default class extends Controller {
       if (id === ACCENT_FRAME_ID) this.accentSkipReason = skipReason
       if (skipReason) return
 
-      if (id === ACCENT_FRAME_ID && this.#personalized(current.closest("fieldset"))) this.#uncheck(next)
+      if (id === ACCENT_FRAME_ID) this.#keepPersonalized(current.closest("fieldset"), next)
       return render(current, next)
     }
     if (this.#skipReason(event.target, newFrame)) return
@@ -218,9 +218,13 @@ export default class extends Controller {
 
   #customRadio(fieldset) { return fieldset.querySelector('input[value="custom"]') }
 
-  #personalized(fieldset) { return this.#customRadio(fieldset).checked && this.beforeCustomizing?.fieldset !== fieldset }
+  #keepPersonalized(fieldset, next) {
+    const arriving = next.querySelector('input[type="radio"]:checked')
+    if (!arriving || !this.#customRadio(fieldset).checked) return
 
-  #uncheck(frame) { frame.querySelectorAll('input[type="radio"]').forEach((radio) => { radio.checked = false }) }
+    if (this.beforeCustomizing?.fieldset === fieldset) this.beforeCustomizing.accent = arriving.value
+    arriving.checked = false
+  }
 
   #fieldsetOf(name) { return this.element.querySelector(`input[name="${name}"]`).closest("fieldset") }
 
@@ -385,12 +389,6 @@ export default class extends Controller {
     if (!radio) return
 
     const fieldset = frame.closest("fieldset")
-    if (this.beforeCustomizing?.fieldset === fieldset) {
-      this.beforeCustomizing.accent = radio.value
-      this.#customRadio(fieldset).checked = true
-      return
-    }
-
     if (this.#oneAtATime(fieldset)) this.#useColor(fieldset, radio.value)
     else this.#applyRadio(radio)
   }
