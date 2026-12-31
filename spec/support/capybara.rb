@@ -3,6 +3,7 @@ require "capybara/cuprite"
 
 Capybara.javascript_driver = :cuprite
 Capybara.enable_aria_label = true
+Capybara.default_max_wait_time = 5
 
 RSpec.configure do |config|
   config.before(:each, type: :system) do

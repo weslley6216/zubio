@@ -25,7 +25,7 @@ class Owner::BrandColorTonesController < Owner::BaseController
 
     expires_in(CACHE_WINDOW, public: true)
     render Components::Form::AccentSwatches.new(tones: suggestions, selected: selected, in_use: in_use,
-      advise: suggestions != Branding::Palette::ACCENTS)
+      advise: suggestions != Branding::Palette::ACCENTS, background: background, choice: in_use_param || selected_param)
   end
 
   private

@@ -15,8 +15,12 @@ const TONES_PATH = "/owner/brand_color_tones"
 const ACCENT_PATH = "/owner/brand_accent_swatches"
 const COMBOS_PATH = "/owner/brand_color_combos"
 const COMBOS_FRAME_ID = "color-combos"
+const ACCENT_FRAME_ID = "accent-swatches"
+const ABANDONED = "abandoned"
+const SUPERSEDED = "superseded"
 const SHEET_VERSION = 2
 const TONES_VERSION = 3
+const ACCENT_VERSION = 2
 const SAMPLE_SIZE = 32
 
 export default class extends Controller {
@@ -139,11 +143,18 @@ export default class extends Controller {
     const { id } = event.target
     if (id === COMBOS_FRAME_ID) return
 
-    const { render } = event.detail
-    event.detail.render = (current, next) => { if (!this.#superseded(current)) return render(current, next) }
-    if (this.#superseded(event.target)) return
+    const { render, newFrame } = event.detail
+    event.detail.render = (current, next) => {
+      const skipReason = this.#skipReason(current, next)
+      if (id === ACCENT_FRAME_ID) this.accentSkipReason = skipReason
+      if (skipReason) return
 
-    const link = event.detail.newFrame.querySelector('link[rel="stylesheet"]')
+      if (id === ACCENT_FRAME_ID) this.#keepPersonalized(current.closest("fieldset"), next)
+      return render(current, next)
+    }
+    if (this.#skipReason(event.target, newFrame)) return
+
+    const link = newFrame.querySelector('link[rel="stylesheet"]')
     if (!link) return
 
     const href = link.getAttribute("href")
@@ -207,6 +218,14 @@ export default class extends Controller {
 
   #customRadio(fieldset) { return fieldset.querySelector('input[value="custom"]') }
 
+  #keepPersonalized(fieldset, next) {
+    const arriving = next.querySelector('input[type="radio"]:checked')
+    if (!arriving || !this.#customRadio(fieldset).checked) return
+
+    if (this.beforeCustomizing?.fieldset === fieldset) this.beforeCustomizing.accent = arriving.value
+    arriving.checked = false
+  }
+
   #fieldsetOf(name) { return this.element.querySelector(`input[name="${name}"]`).closest("fieldset") }
 
   #useColor(fieldset, hex) {
@@ -225,7 +244,8 @@ export default class extends Controller {
     const option = known ?? this.#inUseOption(options[0], hex)
     if (!known) options.find((candidate) => "inUse" in candidate.querySelector("input").dataset)?.remove()
 
-    list.insertBefore(option, list.querySelector("[data-row-option]"))
+    const first = list.querySelector("[data-row-option]")
+    if (option !== first) list.insertBefore(option, first)
     return option.querySelector("input")
   }
 
@@ -249,7 +269,10 @@ export default class extends Controller {
     const code = fieldset.querySelector("[data-code]")
     const chosen = this.element.querySelector(`input[name="${custom.name}"]:checked`)
     if (chosen && chosen !== custom) return
-    if (HEX.test(code.value) && (chosen || code.value !== code.defaultValue)) this.#useColor(fieldset, code.value)
+    if (!HEX.test(code.value) || (!chosen && code.value === code.defaultValue)) return
+
+    this.#useColor(fieldset, code.value)
+    if (custom.name === BACKGROUND) this.#refreshAccent()
   }
 
   #showCustomizer(attribute) {
@@ -339,7 +362,11 @@ export default class extends Controller {
     if (this.#oneAtATime(fieldset)) {
       if (this.#madeForAnotherBackground(frame)) return
       const inUse = this.#currentColor(this.#customRadio(fieldset).name)
-      if (inUse === code.value.toUpperCase() && inUse !== tone.value) { this.#useColor(fieldset, tone.value); return }
+      if (inUse === code.value.toUpperCase() && inUse !== tone.value) {
+        this.#useColor(fieldset, tone.value)
+        if (this.#customRadio(fieldset).name === BACKGROUND) this.#refreshAccent()
+        return
+      }
     }
 
     code.value = tone.value
@@ -353,18 +380,15 @@ export default class extends Controller {
   #drawnFor(frame) { return frame.querySelector("link[data-reference]")?.dataset.reference }
 
   #arriveAccent(frame) {
-    if (this.#supersededChoice(frame)) { this.#refreshAccent(); return }
+    const skipReason = this.accentSkipReason
+    this.accentSkipReason = null
+    if (skipReason === SUPERSEDED) this.#refreshAccent()
+    if (skipReason) return
 
     const radio = frame.querySelector('input[type="radio"]:checked')
     if (!radio) return
 
     const fieldset = frame.closest("fieldset")
-    if (this.beforeCustomizing?.fieldset === fieldset) {
-      this.beforeCustomizing.accent = radio.value
-      this.#customRadio(fieldset).checked = true
-      return
-    }
-
     if (this.#oneAtATime(fieldset)) this.#useColor(fieldset, radio.value)
     else this.#applyRadio(radio)
   }
@@ -417,13 +441,15 @@ export default class extends Controller {
     return HEX.test(color) && color !== requested ? color : null
   }
 
-  #superseded(frame) {
-    return frame.id.startsWith("tones-") ? !!this.#supersedingColor(frame) : this.#supersededChoice(frame)
-  }
+  #skipReason(frame, next) {
+    if (frame.id.startsWith("tones-")) return this.#supersedingColor(frame) ? SUPERSEDED : null
 
-  #supersededChoice(frame) {
-    const requested = new URL(frame.src, window.location.origin).searchParams
-    return Object.entries(this.#accentChoice(frame)).some(([ name, value ]) => requested.get(name) !== value)
+    const { background, choice } = next.querySelector("link").dataset
+    if (background !== this.#currentBackground()) return ABANDONED
+
+    const [ chosen, arriving ] = [ frame, next ].map((element) => element.querySelector('input[type="radio"]:checked'))
+    if (!chosen || chosen.value === arriving?.value) return null
+    return (chosen.dataset.accent || chosen.value) === choice ? null : SUPERSEDED
   }
 
   #accentChoice(frame) {
@@ -442,9 +468,9 @@ export default class extends Controller {
       const accent = accentField && this.#currentColor(ACCENT)
       if (accent) this.#loadTones(accentField.closest("fieldset"), accent)
 
-      const frame = this.element.querySelector("turbo-frame#accent-swatches")
+      const frame = this.element.querySelector(`turbo-frame#${ACCENT_FRAME_ID}`)
       if (!frame) return
-      const params = new URLSearchParams({ bg: background, ...this.#accentChoice(frame) })
+      const params = new URLSearchParams({ bg: background, ...this.#accentChoice(frame), v: ACCENT_VERSION })
       frame.src = `${ACCENT_PATH}?${params}`
     })
   }
