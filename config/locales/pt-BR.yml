@@ -6,6 +6,10 @@ pt-BR:
       colors:
         customize_title: "Personalizar o %{color}"
         use_color: "Usar esta cor"
+    services:
+      index:
+        activate: "Reativar %{name}"
+        deactivate: "Desativar %{name}"
   activerecord:
     errors:
       messages:
