@@ -219,6 +219,21 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
     expect(computed_hex("[data-catalog] li button", "color")).to eq("#68798A")
   end
 
+  it "draws the disabled badge in the compact size of the board on the phone card" do
+    tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+    create(:service, tenant: tenant, name: "Micropigmentação", active: false)
+    sign_in_owner(create(:user, tenant: tenant))
+
+    visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
+
+    badge = "[data-catalog] li a + span"
+    expect(find(badge)).to have_text(/#{Views::Owner::Services::Index::DISABLED_LABEL}/i)
+    expect(computed(badge, "fontSize")).to eq("10px")
+    expect(computed(badge, "fontWeight")).to eq("800")
+    expect(computed(badge, "letterSpacing")).to eq("0.4px")
+    expect(computed(badge, "padding")).to eq("3px 8px")
+  end
+
   it "shows the pencil and then a neutral action button in the desktop row" do
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
     create(:service, tenant: tenant, name: "Design de sobrancelhas")

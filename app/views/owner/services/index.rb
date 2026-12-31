@@ -230,8 +230,8 @@ class Views::Owner::Services::Index < Views::Base
 
   def badges_for(service)
     [
-      (Components::Badge.new(text: DISABLED_LABEL, tone: :muted) unless service.active?),
-      (Components::Badge.new(text: HIDDEN_PRICE_LABEL, tone: :muted) if service.price_hidden?)
+      (Components::Badge.new(text: DISABLED_LABEL, tone: :muted, size: :compact) unless service.active?),
+      (Components::Badge.new(text: HIDDEN_PRICE_LABEL, tone: :muted, size: :compact) if service.price_hidden?)
     ].compact
   end
 
