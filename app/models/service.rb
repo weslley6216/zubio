@@ -45,6 +45,9 @@ class Service < ApplicationRecord
     { active: counts.fetch(true, 0), inactive: counts.fetch(false, 0) }
   end
 
+  def deactivate! = update!(active: false)
+  def activate! = update!(active: true)
+
   def price
     @typed_price || (Price.new(price_cents).to_s if price_cents)
   end

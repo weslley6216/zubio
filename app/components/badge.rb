@@ -6,14 +6,20 @@ class Components::Badge < Components::Base
     danger: "bg-danger-soft text-danger"
   }.freeze
 
-  BASE_CLASS = "justify-self-start rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide".freeze
+  SIZES = {
+    regular: "px-3 py-1 text-xs font-bold tracking-wide",
+    compact: "px-2 py-[3px] text-[10px] leading-[normal] font-extrabold tracking-[0.04em]"
+  }.freeze
 
-  def initialize(text:, tone:)
+  BASE_CLASS = "justify-self-start rounded-full uppercase".freeze
+
+  def initialize(text:, tone:, size: :regular)
     @text = text
     @tone = tone
+    @size = size
   end
 
   def view_template
-    span(class: "#{BASE_CLASS} #{TONES.fetch(@tone)}") { @text }
+    span(class: "#{BASE_CLASS} #{SIZES.fetch(@size)} #{TONES.fetch(@tone)}") { @text }
   end
 end

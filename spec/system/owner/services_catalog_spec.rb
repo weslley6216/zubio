@@ -175,4 +175,94 @@ RSpec.describe "Owner services catalog", type: :system, js: true do
     expect(subtitle["top"]).to be >= title["bottom"]
     expect(subtitle["left"]).to eq(title["left"])
   end
+
+  it "deactivates an active service inline on the phone card without opening the edit form" do
+    tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+    create(:service, tenant: tenant, name: "Design de sobrancelhas")
+    sign_in_owner(create(:user, tenant: tenant))
+    visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
+
+    click_button "Desativar Design de sobrancelhas"
+
+    expect(page).to have_button("Reativar Design de sobrancelhas")
+    expect(page).to have_css("[data-catalog] li", text: /#{Views::Owner::Services::Index::DISABLED_LABEL}/i)
+    expect(page).to have_current_path(owner_services_path)
+    expect(page).to fit_the_phone_width
+  end
+
+  it "reactivates a disabled service inline on the phone card" do
+    tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+    create(:service, tenant: tenant, name: "Micropigmentação", active: false)
+    sign_in_owner(create(:user, tenant: tenant))
+    visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
+
+    click_button "Reativar Micropigmentação"
+
+    expect(page).to have_button("Desativar Micropigmentação")
+    expect(find("[data-catalog] li")).to have_no_text(/#{Views::Owner::Services::Index::DISABLED_LABEL}/i)
+    expect(page).to have_current_path(owner_services_path)
+  end
+
+  it "sets the deactivate action neutral, 44px, right of the price, on the phone card" do
+    tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+    create(:service, tenant: tenant, name: "Design de sobrancelhas", price_cents: 6_000)
+    emulate_color_scheme("light")
+    sign_in_owner(create(:user, tenant: tenant))
+
+    visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
+
+    price = page.evaluate_script("document.querySelector('[data-catalog] [data-price]').getBoundingClientRect().toJSON()")
+    action = page.evaluate_script("document.querySelector('[data-catalog] li button').getBoundingClientRect().toJSON()")
+    expect(action["left"] - price["right"]).to be_within(0.5).of(12)
+    expect(action.values_at("width", "height")).to eq([ 44, 44 ])
+    expect(computed_hex("[data-catalog] li button", "borderTopColor")).to eq("#E4EAEF")
+    expect(computed_hex("[data-catalog] li button", "color")).to eq("#68798A")
+  end
+
+  it "draws the disabled badge in the compact size of the board on the phone card" do
+    tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+    create(:service, tenant: tenant, name: "Micropigmentação", active: false)
+    sign_in_owner(create(:user, tenant: tenant))
+
+    visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
+
+    badge = "[data-catalog] li a + span"
+    expect(find(badge)).to have_text(/#{Views::Owner::Services::Index::DISABLED_LABEL}/i)
+    expect(computed(badge, "fontSize")).to eq("10px")
+    expect(computed(badge, "fontWeight")).to eq("800")
+    expect(computed(badge, "letterSpacing")).to eq("0.4px")
+    expect(computed(badge, "padding")).to eq("3px 8px")
+  end
+
+  it "shows the pencil and then a neutral action button in the desktop row" do
+    tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+    create(:service, tenant: tenant, name: "Design de sobrancelhas")
+    create(:service, tenant: tenant, name: "Micropigmentação", active: false)
+    emulate_color_scheme("light")
+    emulate_desktop_screen(width: 1280)
+    sign_in_owner(create(:user, tenant: tenant))
+
+    visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
+
+    icons = all("[data-service-table] a [data-icon], [data-service-table] button [data-icon]").map { |icon| icon["data-icon"] }
+    pencil = page.evaluate_script("document.querySelector('[data-service-table] a').getBoundingClientRect().toJSON()")
+    action = page.evaluate_script("document.querySelector('[data-service-table] button').getBoundingClientRect().toJSON()")
+    expect(icons).to eq(%w[pen-line power pen-line rotate-ccw])
+    expect(action["left"] - pencil["right"]).to be_within(0.5).of(6)
+    expect(action.values_at("top", "width", "height")).to eq([ pencil["top"], 40, 40 ])
+    expect(computed_hex("[data-service-table] button", "color")).to eq("#68798A")
+  end
+
+  it "deactivates a service from the desktop row" do
+    tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
+    create(:service, tenant: tenant, name: "Design de sobrancelhas")
+    emulate_desktop_screen(width: 1280)
+    sign_in_owner(create(:user, tenant: tenant))
+    visit "http://mary-sombracelhas.zubio.com.br#{owner_services_path}"
+
+    click_button "Desativar Design de sobrancelhas"
+
+    expect(page).to have_button("Reativar Design de sobrancelhas")
+    expect(page).to have_css("[data-service-table] [data-status]", text: Views::Owner::Services::Index::DISABLED_LABEL)
+  end
 end

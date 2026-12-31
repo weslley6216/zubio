@@ -1,4 +1,6 @@
 class Views::Owner::Services::Index < Views::Base
+  include Phlex::Rails::Helpers::ButtonTo
+
   TITLE = "O que eu faço".freeze
   SUBTITLE = "Ativos aparecem na sua página. Desativados ficam guardados com o histórico.".freeze
   ACTIVE_LABEL = "Ativo".freeze
@@ -24,6 +26,7 @@ class Views::Owner::Services::Index < Views::Base
   LIST_CLASS = "grid max-w-2xl gap-2.5 lg:hidden".freeze
   PRICE_CLASS = "flex-none rounded-full bg-(--theme-accent-soft) px-3 py-[7px] text-[13px] leading-[normal] font-extrabold tabular-nums text-(--theme-accent-soft-ink)".freeze
   DISABLED_PRICE_CLASS = "flex-none rounded-full bg-surface-3 px-3 py-[7px] text-[13px] leading-[normal] font-extrabold tabular-nums text-ink-subtle".freeze
+  CARD_SIDE_CLASS = "flex flex-none flex-col items-end gap-2 min-[360px]:flex-row min-[360px]:items-center min-[360px]:gap-3".freeze
   EMPTY_CLASS = "grid max-w-2xl gap-2 rounded-xl border border-line bg-surface p-6".freeze
   EMPTY_TITLE_CLASS = "text-lg font-bold text-ink".freeze
   EMPTY_BODY_CLASS = "text-sm text-ink-muted".freeze
@@ -49,9 +52,11 @@ class Views::Owner::Services::Index < Views::Base
   STATUS_PILL_CLASS = "rounded-full px-2.5 py-1 text-[11px] font-extrabold whitespace-nowrap".freeze
   TABLE_ACTIVE_PILL_CLASS = "#{STATUS_PILL_CLASS} bg-(--theme-accent-soft) text-(--theme-accent-soft-ink)".freeze
   TABLE_DISABLED_PILL_CLASS = "#{STATUS_PILL_CLASS} bg-surface-3 text-ink-muted".freeze
-  TABLE_ACTION_CELL_CLASS = "flex justify-end".freeze
+  TABLE_ACTION_CELL_CLASS = "flex justify-end gap-1.5".freeze
   TABLE_EDIT_CLASS = "grid h-10 w-10 place-items-center rounded-[9px] border border-line bg-surface text-ink-muted hover:bg-surface-2".freeze
-  TABLE_PENCIL_CLASS = "h-[17px] w-[17px] flex-none".freeze
+  TABLE_ACTIVATION_CLASS = "#{TABLE_EDIT_CLASS} cursor-pointer".freeze
+  CARD_ACTIVATION_CLASS = "relative z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-[10px] border border-line bg-surface text-ink-muted hover:bg-surface-2".freeze
+  ACTION_ICON_CLASS = "h-[17px] w-[17px] flex-none".freeze
 
   def initialize(tenant:, branding:, services:, current_section:, subtitle:)
     @tenant = tenant
@@ -181,11 +186,26 @@ class Views::Owner::Services::Index < Views::Base
       a(href: edit_owner_service_path(service), aria_label: "Editar #{service.name}", class: TABLE_EDIT_CLASS) do
         render_table_pencil
       end
+      render_activation(service, TABLE_ACTIVATION_CLASS)
     end
   end
 
   def render_table_pencil
-    render Components::Icon.new(:pen_line, class: TABLE_PENCIL_CLASS)
+    render Components::Icon.new(:pen_line, class: ACTION_ICON_CLASS)
+  end
+
+  def render_activation(service, button_class)
+    if service.active?
+      render_activation_button(service, method: :delete, icon: :power, label: I18n.t("owner.services.index.deactivate", name: service.name), button_class: button_class)
+    else
+      render_activation_button(service, method: :post, icon: :rotate_ccw, label: I18n.t("owner.services.index.activate", name: service.name), button_class: button_class)
+    end
+  end
+
+  def render_activation_button(service, method:, icon:, label:, button_class:)
+    button_to(owner_service_activation_path(service), method: method, class: button_class, aria: { label: label }) do
+      render Components::Icon.new(icon, class: ACTION_ICON_CLASS)
+    end
   end
 
   def render_list
@@ -201,14 +221,17 @@ class Views::Owner::Services::Index < Views::Base
       badges: badges_for(service),
       description: service.description
     ) do
-      span(class: service.active? ? PRICE_CLASS : DISABLED_PRICE_CLASS, data: { price: true }) { price(service) }
+      div(class: CARD_SIDE_CLASS) do
+        span(class: service.active? ? PRICE_CLASS : DISABLED_PRICE_CLASS, data: { price: true }) { price(service) }
+        render_activation(service, CARD_ACTIVATION_CLASS)
+      end
     end
   end
 
   def badges_for(service)
     [
-      (Components::Badge.new(text: DISABLED_LABEL, tone: :muted) unless service.active?),
-      (Components::Badge.new(text: HIDDEN_PRICE_LABEL, tone: :muted) if service.price_hidden?)
+      (Components::Badge.new(text: DISABLED_LABEL, tone: :muted, size: :compact) unless service.active?),
+      (Components::Badge.new(text: HIDDEN_PRICE_LABEL, tone: :muted, size: :compact) if service.price_hidden?)
     ].compact
   end
 

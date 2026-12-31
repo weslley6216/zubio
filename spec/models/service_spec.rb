@@ -416,6 +416,69 @@ RSpec.describe Service, type: :model do
     end
   end
 
+  describe "#deactivate!" do
+    it "marks the service inactive" do
+      service = create(:service)
+
+      service.deactivate!
+
+      expect(service.reload).not_to be_active
+    end
+
+    it "leaves name, duration and price untouched" do
+      service = create(:service, name: "Coloração completa", duration_minutes: 120, price_cents: 24_000)
+
+      service.deactivate!
+
+      expect(service.reload).to have_attributes(name: "Coloração completa", duration_minutes: 120, price_cents: 24_000)
+    end
+
+    it "removes the service from the active scope" do
+      tenant = create(:tenant)
+      service = create(:service, tenant: tenant)
+      other_service = create(:service, tenant: tenant)
+
+      ActsAsTenant.with_tenant(tenant) { service.deactivate! }
+      result = ActsAsTenant.with_tenant(tenant) { Service.active }
+
+      expect(result).not_to include(service)
+      expect(result).to include(other_service)
+    end
+
+    it "touches only the service in scope when deactivating" do
+      tenant_a = create(:tenant)
+      tenant_b = create(:tenant)
+      other_service = create(:service, tenant: tenant_b)
+      service = create(:service, tenant: tenant_a)
+
+      ActsAsTenant.with_tenant(tenant_a) { service.deactivate! }
+
+      expect(ActsAsTenant.with_tenant(tenant_b) { other_service.reload }).to be_active
+    end
+  end
+
+  describe "#activate!" do
+    it "restores an inactive service to active" do
+      service = create(:service, active: false)
+
+      service.activate!
+
+      expect(service.reload).to be_active
+    end
+
+    it "returns the service to the active scope" do
+      tenant = create(:tenant)
+      service = create(:service, tenant: tenant, active: false)
+      other_inactive = create(:service, tenant: tenant, active: false)
+
+      ActsAsTenant.with_tenant(tenant) { service.activate! }
+      result = ActsAsTenant.with_tenant(tenant) { Service.active }
+
+      expect(result).to include(service)
+      expect(result).not_to include(other_inactive)
+    end
+  end
+
   describe "tenant isolation" do
     it "does not include services from another tenant" do
       tenant_a = create(:tenant)
