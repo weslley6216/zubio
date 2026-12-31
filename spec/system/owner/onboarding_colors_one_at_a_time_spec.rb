@@ -135,13 +135,147 @@ RSpec.describe "Onboarding colors one at a time", type: :system, js: true do
     it "gives the accents back their tones when a background is abandoned" do
       click_on "Personalizar"
       fill_in "branding[background_hex_custom]", with: "#F4F6F8"
-      find("[data-color-tab='accent_hex'] [data-swatch-row] [data-swatch='#C77583']", visible: :all)
+      find("[data-color-tab='accent_hex'] [data-swatch-row] [data-swatch='#C77583']", visible: :all, wait: 10)
 
       find("[data-onboarding-section='colors'] [data-onboarding-target='back']", match: :first).click
 
       expect(page).to have_no_css("[data-color-tab='accent_hex'] [data-swatch-row] [data-swatch='#C77583']", visible: :all)
       values = all("[data-color-tab='accent_hex'] [data-swatch-row] input[name='branding[accent_hex]']", visible: :all).map(&:value)
       expect(values).to eq(Branding::Palette::ACCENTS)
+    end
+
+    it "asks for the accent swatches only once when a background is abandoned" do
+      click_on "Personalizar"
+      fill_in "branding[background_hex_custom]", with: "#F4F6F8"
+      find("[data-color-tab='accent_hex'] [data-swatch-row] [data-swatch='#C77583']", visible: :all, wait: 10)
+      page.driver.clear_network_traffic
+
+      find("[data-onboarding-section='colors'] [data-onboarding-target='back']", match: :first).click
+      find("[data-color-tab='accent_hex'] [data-swatch-row] input[value='#F0617A'][data-accent]:checked", visible: :all)
+      page.evaluate_async_script("setTimeout(arguments[0], 300)")
+      page.driver.wait_for_network_idle
+
+      expect(page.driver.network_traffic.count { |exchange| exchange.url&.include?("/owner/brand_accent_swatches?bg=%2316324A") }).to eq(1)
+    end
+
+    it "drops the accent swatches of an abandoned background without asking again" do
+      click_on "Personalizar"
+      fill_in "branding[background_hex_custom]", with: "#F4F6F8"
+      find("[data-color-tab='accent_hex'] [data-swatch-row] input[value='#C77583'][data-accent]:checked", visible: :all, wait: 10)
+      page.execute_script(<<~JS)
+        window.accentRequests = []
+        const back = document.querySelector("[data-onboarding-section='colors'] [data-onboarding-target='back']")
+        const giveUp = (event) => {
+          if (event.target.id !== "accent-swatches" || !event.target.src.includes("F4F6F8")) return
+          document.removeEventListener("turbo:before-frame-render", giveUp, { capture: true })
+          document.addEventListener("turbo:before-fetch-request", (request) => { if (request.target.id === "accent-swatches") window.accentRequests.push(request.detail.url.search) })
+          back.click()
+        }
+        document.addEventListener("turbo:before-frame-render", giveUp, { capture: true })
+        document.querySelector("input[name='branding[background_hex_custom]']").dispatchEvent(new Event("input", { bubbles: true }))
+      JS
+
+      wait_until { page.evaluate_script("window.accentRequests").any? }
+      page.evaluate_async_script("setTimeout(arguments[0], 500)")
+      page.driver.wait_for_network_idle
+
+      expect(page.evaluate_script("window.accentRequests")).to contain_exactly(start_with("?bg=%2316324A&in_use=%23F0617A"))
+      expect(page).to have_css("[data-color-tab='accent_hex'] [data-swatch-row] input[value='#F0617A'][data-accent]:checked", visible: :all)
+    end
+
+    it "leaves the accent row untouched when the color in use already comes first" do
+      page.execute_script(<<~JS)
+        window.accentLoads = 0
+        window.removedOptions = 0
+        const row = document.querySelector("[data-color-tab='accent_hex'] [data-swatch-row]")
+        const observer = new MutationObserver((changes) => { window.removedOptions += changes.flatMap((change) => [ ...change.removedNodes ]).length })
+        document.addEventListener("turbo:frame-render", (event) => { if (event.target.id === "accent-swatches") observer.observe(row, { subtree: true, childList: true }) })
+        document.addEventListener("turbo:frame-load", (event) => { if (event.target.id === "accent-swatches") requestAnimationFrame(() => { observer.disconnect(); window.accentLoads++ }) })
+        document.querySelector("turbo-frame#accent-swatches").src = "/owner/brand_accent_swatches?bg=%2316324A&selected=%23F0617A&v=2"
+      JS
+
+      wait_until { page.evaluate_script("window.accentLoads") >= 1 }
+
+      expect(page.evaluate_script("window.removedOptions")).to eq(0)
+      expect(page).to have_css("[data-color-tab='accent_hex'] [data-row-option]:first-of-type input[value='#F0617A']:checked", visible: :all)
+    end
+
+    it "retones the accents when the confirmed background is adjusted before they arrive" do
+      held = []
+      page.driver.browser.network.intercept(pattern: "*/owner/brand_*")
+      page.driver.browser.on(:request) { |request| request.url.include?("bg=%23808080") ? held << request : request.continue }
+      click_on "Personalizar"
+      fill_in "branding[background_hex_custom]", with: "#808080"
+      wait_until { held.any? { |request| request.url.include?("brand_accent_swatches") } }
+      click_on "Usar esta cor"
+
+      held.partition { |request| request.url.include?("role=background_hex") }.first.each(&:continue)
+      find("[data-color-swatch-target='preview'][data-preview-bg='#858585']")
+      held.reject { |request| request.url.include?("role=background_hex") }.each(&:continue)
+
+      retoned = Branding::Palette.accent_suggestions(background: "#858585").first
+      expect(page).to have_css("[data-color-tab='accent_hex'] [data-swatch-row] input[value='#{retoned}'][data-accent='#F0617A']:checked", visible: :all)
+    end
+
+    it "keeps the accent touched while a stylesheet was loading, even after asking again for the same background" do
+      sheets = []
+      tones = []
+      page.driver.browser.network.intercept(pattern: "*")
+      page.driver.browser.on(:request) do |request|
+        if sheets.empty? && request.url.include?("swatches.css?colors=") && request.url.include?("95660F") then sheets << request
+        elsif request.url.include?("role=accent_hex&hex=%23F2B33D") then tones << request
+        else request.continue
+        end
+      end
+      find("[data-color-tab='background_hex'] [data-swatch='#F4F6F8']").click
+      wait_until { sheets.any? }
+      click_on "Destaque"
+      find("[data-color-tab='accent_hex'] [data-swatch='#F2B33D']").click
+      page.execute_script(<<~JS)
+        window.accentLoads = 0
+        document.addEventListener("turbo:frame-load", (event) => { if (event.target.id === "accent-swatches") window.accentLoads++ })
+        document.querySelector("input[name='branding[background_hex]'][value='#F4F6F8']").dispatchEvent(new Event("change", { bubbles: true }))
+      JS
+
+      sheets.each(&:continue)
+      wait_until { page.evaluate_script("window.accentLoads") >= 1 }
+      tones.each(&:continue)
+
+      retoned = Branding::Palette.accent_suggestions(background: "#F4F6F8")[Branding::Palette::ACCENTS.index("#F2B33D")]
+      expect(page).to have_css("[data-color-tab='accent_hex'] [data-swatch-row] input[value='#{retoned}'][data-accent]:checked", visible: :all)
+      expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-accent='#{retoned}']")
+    end
+
+    it "brings back the accents made for a personalized background after a reload" do
+      click_on "Personalizar"
+      fill_in "branding[background_hex_custom]", with: "#F5F0E6"
+      find("[data-color-tab='background_hex'] [data-tone]:checked", visible: :all)
+      retoned = Branding::Palette.accent_suggestions(background: "#F5F0E6")
+      find("[data-color-tab='accent_hex'] [data-swatch-row] input[value='#{retoned.last}'][data-accent]", visible: :all)
+      click_on "Usar esta cor"
+
+      page.refresh
+
+      expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-bg='#F5F0E6']")
+      expect(page).to have_css("[data-color-tab='accent_hex'] [data-swatch-row] input[value='#{retoned.last}'][data-accent]", visible: :all)
+    end
+
+    it "accepts swatches that bring the accent already in use, however it was asked" do
+      find("[data-color-tab='background_hex'] [data-swatch='#F4F6F8']").click
+      find("[data-color-tab='accent_hex'] [data-swatch-row] input[value='#C77583'][data-accent='#F0617A']:checked", visible: :all)
+      page.driver.wait_for_network_idle
+      page.execute_script(<<~JS)
+        window.accentRequests = 0
+        document.addEventListener("turbo:before-fetch-request", (event) => { if (event.target.id === "accent-swatches") window.accentRequests++ })
+        document.querySelector("turbo-frame#accent-swatches").src = "/owner/brand_accent_swatches?bg=%23F4F6F8&in_use=%23C77583&v=2"
+      JS
+
+      wait_until { page.evaluate_script("window.accentRequests") >= 1 }
+      page.evaluate_async_script("setTimeout(arguments[0], 500)")
+      page.driver.wait_for_network_idle
+
+      expect(page.evaluate_script("window.accentRequests")).to eq(1)
+      expect(page).to have_css("[data-color-tab='accent_hex'] [data-swatch-row] input[value='#C77583']:checked", visible: :all)
     end
 
     it "ignores the tones of an abandoned background that arrive after giving up" do
@@ -153,7 +287,7 @@ RSpec.describe "Onboarding colors one at a time", type: :system, js: true do
       click_on "Personalizar"
       fill_in "branding[background_hex_custom]", with: "#F4F6F8"
       wait_until { held.any? }
-      find("[data-color-tab='accent_hex'] [data-swatch-row] [data-swatch='#C77583']", visible: :all)
+      find("[data-color-tab='accent_hex'] [data-swatch-row] [data-swatch='#C77583']", visible: :all, wait: 10)
       page.execute_script(<<~JS)
         window.accentArrivals = 0
         document.addEventListener("turbo:frame-load", (event) => { if (event.target.id === "tones-accent_hex") window.accentArrivals++ })
@@ -199,6 +333,34 @@ RSpec.describe "Onboarding colors one at a time", type: :system, js: true do
       retoned = Branding::Palette.accent_suggestions(background: "#F4F6F8")[Branding::Palette::ACCENTS.index("#F2B33D")]
       expect(page).to have_css("[data-color-tab='accent_hex'] [data-swatch-row] input[value='#{retoned}']:checked", visible: :all)
       expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-accent='#{retoned}']")
+    end
+
+    it "keeps the typed accent when it is confirmed at the moment the new swatches are drawn" do
+      typed = Branding::Tones.new(role: :accent_hex, background: "#F4F6F8").nearest_valid("#4A70A9")
+      held = []
+      page.driver.browser.network.intercept(pattern: "*brand_accent_swatches*")
+      page.driver.browser.on(:request) { |request| held.empty? ? held << request : request.continue }
+      find("[data-color-tab='background_hex'] [data-swatch='#F4F6F8']").click
+      wait_until { held.any? }
+      click_on "Destaque"
+      click_on "Personalizar"
+      fill_in "branding[accent_hex_custom]", with: "#4A70A9"
+      find("turbo-frame#tones-accent_hex input[value='#{typed}']:checked", visible: :all)
+      find_button("Usar esta cor")
+      page.execute_script(<<~JS)
+        document.addEventListener("turbo:frame-render", (event) => {
+          if (event.target.id !== "accent-swatches" || window.confirmedOnRender) return
+          window.confirmedOnRender = true
+          Array.from(document.querySelectorAll("button")).find((button) => button.textContent.trim() === "Usar esta cor").click()
+        })
+      JS
+
+      held.each(&:continue)
+      wait_until { page.evaluate_script("window.confirmedOnRender") }
+
+      expect(page).to have_no_button("Usar esta cor")
+      expect(page).to have_css("[data-color-tab='accent_hex'] [data-row-option]:first-of-type input[value='#{typed}']:checked", visible: :all)
+      expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-accent='#{typed}']")
     end
 
     it "refuses to use an invalid code, keeping the screen open with the error" do
@@ -270,6 +432,37 @@ RSpec.describe "Onboarding colors one at a time", type: :system, js: true do
       expect(page).to have_no_css("[data-onboarding-section='colors'] [data-preview-card]")
       expect(page).to fit_the_phone_width
     end
+  end
+
+  it "keeps the accent typed on the desktop while the swatches of the new background were still loading" do
+    emulate_desktop_screen(width: 1440, height: 900)
+    click_on "Pular por enquanto"
+    click_on "Escolher outras cores"
+    typed = Branding::Tones.new(role: :accent_hex, background: "#F4F6F8").nearest_valid("#4A70A9")
+    retoned = Branding::Palette.accent_suggestions(background: "#F4F6F8")
+    held = []
+    page.driver.browser.network.intercept(pattern: "*brand_accent_swatches*")
+    page.driver.browser.on(:request) { |request| held << request }
+    find("fieldset[aria-label='Fundo'] [data-swatch='#F4F6F8']").click
+    wait_until { held.any? }
+    within("fieldset[aria-label='Destaque']") do
+      find("label:has([data-more-toggle])").click
+      choose(option: Branding::CUSTOM_COLOR_CHOICE, allow_label_click: true)
+      fill_in "branding[accent_hex_custom]", with: "#4A70A9"
+    end
+    find("turbo-frame#tones-accent_hex input[value='#{typed}']:checked", visible: :all)
+    page.execute_script(<<~JS)
+      window.accentLoads = 0
+      document.addEventListener("turbo:frame-load", (event) => { if (event.target.id === "accent-swatches") window.accentLoads++ })
+    JS
+
+    held.each(&:continue)
+    wait_until { page.evaluate_script("window.accentLoads") >= 1 }
+
+    expect(page).to have_css("turbo-frame#accent-swatches input[value='#{retoned.last}'][data-accent]", visible: :all)
+    expect(page).to have_css("input[name='branding[accent_hex]'][value='custom']:checked", visible: :all)
+    expect(page).to have_field("branding[accent_hex_custom]", with: typed)
+    expect(page).to have_css("[data-color-swatch-target='preview'][data-preview-accent='#{typed}']")
   end
 
   it "keeps the stacked groups and the inline disclosure on the desktop" do

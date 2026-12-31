@@ -727,8 +727,12 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Escolher outras cores"
     click_on "Destaque"
     click_on "Personalizar"
-    page.driver.browser.network.intercept(pattern: "*preview.css*")
-    page.driver.browser.on(:request) { |request| request.url.include?("4A90D9") ? request.abort : request.continue }
+    page.driver.browser.network.intercept(pattern: "*")
+    page.driver.browser.on(:request) do |request|
+      next if request.url.include?("brand_color_tones") && request.url.include?("4A90D9")
+
+      request.url.include?("preview.css") && request.url.include?("4A90D9") ? request.abort : request.continue
+    end
     page.execute_script(<<~JS)
       window.previewSheets = []
       const record = (state) => (event) => {
