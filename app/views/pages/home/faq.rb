@@ -4,6 +4,7 @@ class Views::Pages::Home::Faq < Views::Base
     [ "Já uso caderno e WhatsApp. Vou perder meu histórico?", "Não. Você continua atendendo como sempre — o Zubio vale do próximo agendamento em diante. Lançar à mão no painel quem marcou por telefone está no plano." ],
     [ "E se dois clientes escolherem o mesmo horário?", "O horário fica travado na primeira reserva: a segunda pessoa recebe o aviso na hora e a lista de horários livres se atualiza. Não deixar reserva dupla passar é a regra mais importante do sistema." ],
     [ "Trabalho sozinho. Serve para mim?", "Serve. Com um profissional o painel fica mais simples: sua agenda, seus serviços, seu link. Se um dia a equipe crescer, é só adicionar gente." ],
+    [ "Quanto custa?", "Nada enquanto você atende sozinho. O plano gratuito é permanente, não um teste com prazo: agenda, serviços, clientes e histórico ilimitados, com a sua página de marca própria e sem cartão. A cobrança só começa quando o negócio cresce e você adiciona um segundo profissional." ],
     [ "Que endereço meu negócio recebe?", "Um endereço no formato seunegocio.zubio.com.br, criado a partir do nome da sua marca no primeiro acesso, já com a sua cara." ]
   ].freeze
 

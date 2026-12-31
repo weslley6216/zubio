@@ -39,13 +39,22 @@ class Views::Pages::Home::Hero < Views::Base
   end
 
   def render_actions
-    div(class: "grid gap-3 sm:flex sm:flex-wrap sm:items-center") do
-      a(href: new_signup_path, id: "hero-cta", class: "rounded-xl bg-zubio px-7 py-4 text-center text-base font-bold text-on-zubio shadow-md hover:opacity-90") do
-        "Criar minha agenda grátis"
+    div(class: "grid gap-3") do
+      div(class: "grid gap-3 sm:flex sm:flex-wrap sm:items-center") do
+        a(href: new_signup_path, id: "hero-cta", class: "rounded-xl bg-zubio px-7 py-4 text-center text-base font-bold text-on-zubio shadow-md hover:opacity-90") do
+          "Criar minha agenda grátis"
+        end
+        a(href: "#como", class: "rounded-xl border border-line-strong bg-surface px-6 py-4 text-center text-base font-bold text-ink hover:bg-surface-2") do
+          "Ver como funciona"
+        end
       end
-      a(href: "#como", class: "rounded-xl border border-line-strong bg-surface px-6 py-4 text-center text-base font-bold text-ink hover:bg-surface-2") do
-        "Ver como funciona"
-      end
+      render_free_qualifier
+    end
+  end
+
+  def render_free_qualifier
+    p(id: "hero-free-qualifier", class: "text-sm font-semibold text-ink") do
+      "Grátis para quem atende sozinho. Sem cartão."
     end
   end
 

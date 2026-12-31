@@ -20,6 +20,21 @@ RSpec.describe "Landing page", type: :request do
       expect(response.body).to include(%(id="hero-cta"))
     end
 
+    it "declares the free-plan limit and the no-card promise next to the primary call to action" do
+      get root_path
+
+      expect(response.body).to include(%(id="hero-cta"))
+      expect(response.body).to include("Grátis para quem atende sozinho")
+      expect(response.body).to include("Sem cartão")
+    end
+
+    it "repeats the same free qualifier in the closing call to action, not only the hero" do
+      get root_path
+
+      expect(response.body.scan("Grátis para quem atende sozinho").size).to eq(2)
+      expect(response.body.scan("Sem cartão").size).to eq(2)
+    end
+
     it "points at the showcase palettes as a sheet, never inline and never in the tenant namespace" do
       get root_path
 
@@ -53,6 +68,30 @@ RSpec.describe "Landing page", type: :request do
       expect(response.body).to include("Preciso instalar alguma coisa?")
       expect(response.body).to include("Sem comissão por agendamento")
       expect(response.body).to include("Coloque sua agenda no ar hoje")
+    end
+
+    it "answers how much it costs in the frequently asked questions" do
+      get root_path
+
+      expect(response.body).to include("Quanto custa?")
+    end
+
+    it "frames the free plan as permanent and the charge as starting with a second professional" do
+      get root_path
+
+      expect(response.body).to include("O plano gratuito é permanente")
+      expect(response.body).to include("não um teste")
+      expect(response.body).to include("segundo profissional")
+    end
+
+    it "sells no plan comparison table and names no price in reais" do
+      get root_path
+
+      pricing_answer = response.body[/Quanto custa\?.*?<\/p>/m]
+
+      expect(response.body).to include("Quanto custa?")
+      expect(pricing_answer).not_to include("R$")
+      expect(pricing_answer).not_to include("/mês")
     end
 
     it "keeps the section links reachable on a phone, where the inline nav is hidden" do
