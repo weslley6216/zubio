@@ -70,6 +70,17 @@ RSpec.describe "Landing page appearance", type: :system, js: true do
     end
   end
 
+  %w[light dark].each do |scheme|
+    it "keeps the free plan qualifier readable over the page, in #{scheme}" do
+      emulate_color_scheme(scheme)
+
+      visit "http://zubio.com.br/"
+
+      expect(page).to have_css("#hero-free-qualifier", text: "Sem cartão.")
+      expect(contrast_against("#hero-free-qualifier", "html")).to be >= Branding::ColorScale::MIN_CONTRAST
+    end
+  end
+
   it "draws a branded focus ring for whoever navigates by keyboard" do
     emulate_color_scheme("light")
     visit "http://zubio.com.br/"

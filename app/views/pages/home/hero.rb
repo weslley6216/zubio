@@ -53,9 +53,8 @@ class Views::Pages::Home::Hero < Views::Base
   end
 
   def render_free_qualifier
-    p(class: "text-sm font-semibold text-ink-muted") do
-      span(class: "text-ink") { "Grátis para quem atende sozinho." }
-      plain " Sem cartão."
+    p(id: "hero-free-qualifier", class: "text-sm font-semibold text-ink") do
+      "Grátis para quem atende sozinho. Sem cartão."
     end
   end
 
