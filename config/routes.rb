@@ -50,7 +50,9 @@ Rails.application.routes.draw do
       resource :completion, only: :create, module: :appointments
       resource :no_show, only: :create, module: :appointments
     end
-    resources :services, only: %i[index new create edit update]
+    resources :services, only: %i[index new create edit update] do
+      resource :activation, only: %i[create destroy], module: :services
+    end
     resources :clients, only: :index
     resource :brand_colors, only: %i[edit update]
     resource :panel_colors, only: %i[edit update]
