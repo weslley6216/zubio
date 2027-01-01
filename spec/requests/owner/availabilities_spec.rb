@@ -94,6 +94,31 @@ RSpec.describe "Owner availability preview", type: :request do
       expect(response.body).not_to include(Components::Client::Bookings::Grid::NO_SERVICE_MESSAGE)
     end
 
+    it "convida a cadastrar o primeiro serviço quando não há serviço ativo" do
+      create(:branding, tenant: tenant)
+      sign_in_owner(owner)
+
+      get owner_availability_path
+
+      document = Nokogiri::HTML5(response.body)
+      expect(response.body).to include(Views::Owner::Services::Index::FIRST_LABEL)
+      expect(document.at_css("a[href='#{new_owner_service_path}']")).not_to be_nil
+      expect(document.css("[data-slot]")).to be_empty
+    end
+
+    it "convida a declarar o expediente quando nada foi publicado" do
+      create(:branding, tenant: tenant)
+      create(:service, tenant: tenant, duration_minutes: 45)
+      sign_in_owner(owner)
+
+      get owner_availability_path
+
+      document = Nokogiri::HTML5(response.body)
+      expect(response.body).to include(I18n.t("owner.availabilities.unpublished_cta"))
+      expect(document.at_css("a[href='#{edit_owner_working_hours_path}']")).not_to be_nil
+      expect(document.css("[data-slot]")).to be_empty
+    end
+
     it "redireciona o visitante sem sessão para o login sem vazar horário" do
       create(:branding, tenant: tenant)
       create(:service, tenant: tenant, duration_minutes: 45)
