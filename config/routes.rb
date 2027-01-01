@@ -64,6 +64,7 @@ Rails.application.routes.draw do
     resource :settings, only: :show
     resource :working_hours, only: %i[edit update]
     resources :schedule_exceptions, only: %i[index create destroy]
+    resource :availability, only: :show
   end
 
   constraints TenantHost do
