@@ -84,6 +84,7 @@ class Views::Owner::Appointments::New < Views::Base
       turbo: false, controller: "slot-selector service-selector submit-lock",
       slot_selector_label_value: MARK_LABEL, slot_selector_include_day_value: "true",
       slot_selector_day_value: button_day_label(@selected_day),
+      service_selector_url_value: new_owner_appointment_path,
       submit_lock_label_value: "Marcando…", action: SUBMIT_LOCK_ACTIONS
     }) do
       main(class: MAIN_CLASS) do
