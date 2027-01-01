@@ -65,7 +65,7 @@ RSpec.describe Components::Client::Bookings::Grid, type: :component do
     expect(fragment.at_css("turbo-frame#booking-grid")["data-action"]).to eq("frame-cache:revalidated->slot-selector#reconcile")
   end
 
-  it "usa a mensagem sobreposta para o dia de folga e mantém o default" do
+  it "uses the overridden day-off message and keeps the other reasons" do
     tenant = create(:tenant)
     override = described_class::REASON_MESSAGES.merge(day_off: "Esse dia está fechado.")
 
@@ -76,7 +76,7 @@ RSpec.describe Components::Client::Bookings::Grid, type: :component do
     expect(closed).to include(described_class::NO_SERVICE_MESSAGE)
   end
 
-  it "mantém a mensagem padrão do dia de folga sem override" do
+  it "keeps the default day-off message without an override" do
     tenant = create(:tenant)
 
     html = ActsAsTenant.with_tenant(tenant) { render_phlex(described_class.new(slots: [], taken_slots: [], reason: :day_off, selected_slot: nil)) }

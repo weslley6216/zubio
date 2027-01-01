@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Views::Owner::Availabilities::Show, type: :component do
-  it "pinta a prévia só com tokens de tema" do
+  it "paints the preview with theme tokens only" do
     tenant = create(:tenant, name: "Mary Sombracelhas")
     branding = build(:branding, tenant: tenant)
     service = create(:service, tenant: tenant, duration_minutes: 45)
@@ -23,7 +23,7 @@ RSpec.describe Views::Owner::Availabilities::Show, type: :component do
     expect(html).not_to include("text-white")
   end
 
-  it "mostra o convite do catálogo sem serviço" do
+  it "shows the catalog invite without a service" do
     tenant = create(:tenant, name: "Mary Sombracelhas")
     branding = build(:branding, tenant: tenant)
 
@@ -37,7 +37,7 @@ RSpec.describe Views::Owner::Availabilities::Show, type: :component do
     expect(html).not_to include("data-slots")
   end
 
-  it "mostra o convite de expediente sem publicação" do
+  it "shows the working hours invite when unpublished" do
     tenant = create(:tenant, name: "Mary Sombracelhas")
     branding = build(:branding, tenant: tenant)
     service = create(:service, tenant: tenant, duration_minutes: 45)
