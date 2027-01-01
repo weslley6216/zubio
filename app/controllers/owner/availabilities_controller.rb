@@ -28,7 +28,6 @@ class Owner::AvailabilitiesController < Owner::BaseController
     Views::Owner::Availabilities::Show.new(
       tenant: ActsAsTenant.current_tenant,
       branding: current_branding,
-      professional: current_owner.professional,
       services: Service.active.ordered.to_a,
       service: service,
       published: published,

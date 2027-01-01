@@ -33,11 +33,10 @@ class Views::Owner::Availabilities::Show < Views::Base
   EMPTY_BODY_CLASS = Views::Owner::Services::Index::EMPTY_BODY_CLASS
   ACTION_CLASS = Views::Owner::Services::Index::ACTION_CLASS
 
-  def initialize(tenant:, branding:, professional:, services:, service:, published:, current_section:, subtitle:,
+  def initialize(tenant:, branding:, services:, service:, published:, current_section:, subtitle:,
     reason_messages: {}, days: [], reasons: {}, selected_day: nil, slots: [], taken_slots: [], reason: nil)
     @tenant = tenant
     @branding = branding
-    @professional = professional
     @services = services
     @service = service
     @published = published

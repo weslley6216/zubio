@@ -3,13 +3,12 @@ require "rails_helper"
 RSpec.describe Views::Owner::Availabilities::Show, type: :component do
   it "pinta a prévia só com tokens de tema" do
     tenant = create(:tenant, name: "Mary Sombracelhas")
-    professional = build(:professional, tenant: tenant)
     branding = build(:branding, tenant: tenant)
     service = create(:service, tenant: tenant, duration_minutes: 45)
     day = Date.current
 
     html = Nokogiri::HTML5(render_phlex(described_class.new(
-      tenant: tenant, branding: branding, professional: professional, services: [ service ], service: service,
+      tenant: tenant, branding: branding, services: [ service ], service: service,
       published: true, current_section: :working_hours, subtitle: "Horários · Prévia",
       days: Appointment.booking_window.to_a, reasons: { day => :bookable }, selected_day: day,
       slots: [ day.in_time_zone.change(hour: 9) ], taken_slots: [], reason: :bookable,
@@ -26,11 +25,10 @@ RSpec.describe Views::Owner::Availabilities::Show, type: :component do
 
   it "mostra o convite do catálogo sem serviço" do
     tenant = create(:tenant, name: "Mary Sombracelhas")
-    professional = build(:professional, tenant: tenant)
     branding = build(:branding, tenant: tenant)
 
     html = render_phlex(described_class.new(
-      tenant: tenant, branding: branding, professional: professional, services: [], service: nil,
+      tenant: tenant, branding: branding, services: [], service: nil,
       published: false, current_section: :working_hours, subtitle: "Horários · Prévia"
     ))
 
@@ -41,12 +39,11 @@ RSpec.describe Views::Owner::Availabilities::Show, type: :component do
 
   it "mostra o convite de expediente sem publicação" do
     tenant = create(:tenant, name: "Mary Sombracelhas")
-    professional = build(:professional, tenant: tenant)
     branding = build(:branding, tenant: tenant)
     service = create(:service, tenant: tenant, duration_minutes: 45)
 
     html = render_phlex(described_class.new(
-      tenant: tenant, branding: branding, professional: professional, services: [ service ], service: service,
+      tenant: tenant, branding: branding, services: [ service ], service: service,
       published: false, current_section: :working_hours, subtitle: "Horários · Prévia"
     ))
 
