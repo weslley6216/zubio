@@ -85,7 +85,6 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
     div(data: root_data, class: (@onboarding ? "group" : nil)) do
       render_heading
       input(type: "hidden", name: "branding[logo]", value: signed_id_value, data: { "logo-target": "signedId" }) if direct_upload?
-      render_source_and_frame_fields
       if @onboarding
         render_upload_area
         render_no_logo_card unless attached?
@@ -94,6 +93,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
         render_actions
         render_remove if attached?
       end
+      render_source_and_frame_fields
       render Components::Owner::BrandQuestion::LogoCropper.new(hint: cropper_hint)
     end
   end

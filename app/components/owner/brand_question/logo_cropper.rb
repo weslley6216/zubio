@@ -8,7 +8,7 @@ class Components::Owner::BrandQuestion::LogoCropper < Components::Base
   MOBILE_ONLY_CLASS = Components::Owner::BrandQuestion::Logo::MOBILE_ONLY_CLASS
   DESKTOP_ONLY_CLASS = Components::Owner::BrandQuestion::Logo::DESKTOP_ONLY_CLASS
 
-  ROOT_CLASS = "hidden fixed inset-0 z-40 journey:grid journey:place-items-center journey:bg-black/60 journey:p-6".freeze
+  ROOT_CLASS = "fixed inset-0 z-40 journey:grid journey:place-items-center journey:bg-black/60 journey:p-6".freeze
   CARD_CLASS = "flex h-full w-full flex-col overflow-hidden bg-[#0b1117] text-white journey:h-[800px] journey:max-h-[90vh] journey:w-[390px] journey:rounded-[20px]".freeze
   HEADER_CLASS = "px-6 pt-[26px]".freeze
   TITLE_CLASS = "text-[18px] font-extrabold tracking-[-0.01em]".freeze
@@ -53,7 +53,7 @@ class Components::Owner::BrandQuestion::LogoCropper < Components::Base
   end
 
   def render_stage
-    div(class: STAGE_CLASS) do
+    div(class: STAGE_CLASS, data: { action: "pointerdown->logo-crop#pan" }) do
       img(src: "", alt: @hint, class: IMAGE_CLASS, data: { "logo-crop-target": "image" })
       div(class: WINDOW_CLASS, data: { "logo-crop-target": "window" })
     end

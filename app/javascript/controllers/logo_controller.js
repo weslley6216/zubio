@@ -2,13 +2,18 @@ import { Controller } from "@hotwired/stimulus"
 import { DirectUpload } from "@rails/activestorage"
 
 export default class extends Controller {
-  static targets = [ "preview", "placeholder", "noLogo", "signedId", "state" ]
-  static values = { url: String, maxBytes: Number, contentTypes: Array, blobPath: String }
+  static targets = [ "preview", "placeholder", "noLogo", "signedId", "state", "frame" ]
+  static values = { url: String, maxBytes: Number, contentTypes: Array, blobPath: String, sourceBlobPath: String }
 
   generation = 0
 
   connect() {
     this.restoreFromDraft()
+    this.element.addEventListener("logo-crop:used", (event) => this.#applyCroppedFrame(event.detail))
+  }
+
+  #applyCroppedFrame({ frame, background }) {
+    this.frameTarget.value = JSON.stringify({ ...frame, bg: background })
   }
 
   restoreFromDraft() {
@@ -30,6 +35,15 @@ export default class extends Controller {
     event.preventDefault()
     const [ file ] = event.dataTransfer.files
     this.#handle(file)
+  }
+
+  edit() {
+    const cropperElement = this.element.querySelector("[data-controller='logo-crop']")
+    const cropper = this.application.getControllerForElementAndIdentifier(cropperElement, "logo-crop")
+    const frame = this.frameTarget.value ? JSON.parse(this.frameTarget.value) : {}
+    const currentImage = this.element.querySelector("[data-brand-logo]")
+    const source = (this.hasPreviewTarget && !this.previewTarget.hidden) ? this.previewTarget.src : currentImage?.src
+    cropper.open(source, frame, frame.bg || "#ffffff")
   }
 
   refuseOutside(event) {
