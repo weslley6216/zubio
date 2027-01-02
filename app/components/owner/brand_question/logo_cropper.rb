@@ -25,7 +25,7 @@ class Components::Owner::BrandQuestion::LogoCropper < Components::Base
   USE_CLASS = "#{ACTION_CLASS} bg-zubio text-on-zubio".freeze
 
   def view_template
-    dialog(class: DIALOG_CLASS, aria_labelledby: TITLE_ID, data: { controller: "logo-crop", "logo-target": "cropper", action: "close->logo-crop#closed" }) do
+    dialog(class: DIALOG_CLASS, aria_labelledby: TITLE_ID, data: { controller: "logo-crop", "logo-target": "cropper", action: "close->logo-crop#closed turbo:before-cache@document->logo-crop#cancel" }) do
       render_header
       div(class: STAGE_AREA_CLASS) { render_stage }
       render_zoom_bar
@@ -49,7 +49,7 @@ class Components::Owner::BrandQuestion::LogoCropper < Components::Base
   end
 
   def render_stage
-    div(class: STAGE_CLASS, data: { "logo-crop-target": "stage", action: stage_actions }) do
+    div(class: STAGE_CLASS, tabindex: "0", role: "group", aria_label: copy(:position), data: { "logo-crop-target": "stage", action: stage_actions }) do
       div(class: OUTSIDE_CLASS) { render_image }
       div(class: WINDOW_CLASS, data: { "logo-crop-target": "window" }) { render_image }
     end
@@ -60,7 +60,7 @@ class Components::Owner::BrandQuestion::LogoCropper < Components::Base
   end
 
   def stage_actions
-    "pointerdown->logo-crop#grab pointermove->logo-crop#move pointerup->logo-crop#release pointercancel->logo-crop#release"
+    "keydown->logo-crop#nudge pointerdown->logo-crop#grab pointermove->logo-crop#move pointerup->logo-crop#release pointercancel->logo-crop#release"
   end
 
   def render_zoom_bar

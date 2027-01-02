@@ -1,7 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
-import { MIN_SCALE, MAX_SCALE, placeImage } from "logo/framing"
+import { MIN_SCALE, MAX_SCALE, WHOLE_IMAGE, placeImage } from "logo/framing"
 
 const ZOOM_STEP = 5
+const NUDGE = 0.02
+const ARROWS = { ArrowLeft: [ -1, 0 ], ArrowRight: [ 1, 0 ], ArrowUp: [ 0, -1 ], ArrowDown: [ 0, 1 ] }
 
 export default class extends Controller {
   static targets = [ "stage", "window", "image", "range" ]
@@ -30,7 +32,7 @@ export default class extends Controller {
   }
 
   closed() {
-    this.resolve(this.chosenFrame)
+    this.resolve?.(this.chosenFrame)
   }
 
   slide() {
@@ -43,6 +45,19 @@ export default class extends Controller {
 
   zoomOut() {
     this.#slideBy(-ZOOM_STEP)
+  }
+
+  nudge(event) {
+    const direction = ARROWS[event.key]
+    if (!direction) return
+
+    event.preventDefault()
+    this.frame = {
+      scale: this.frame.scale,
+      x: this.#follow("x", 0, direction[0] * NUDGE, 1, this.frame.scale),
+      y: this.#follow("y", 0, direction[1] * NUDGE, 1, this.frame.scale)
+    }
+    this.#paint()
   }
 
   grab(event) {
@@ -63,8 +78,8 @@ export default class extends Controller {
 
     this.frame = {
       scale,
-      x: this.#follow(this.frame.x, (before.x - left) / width, (after.x - left) / width, growth, scale),
-      y: this.#follow(this.frame.y, (before.y - top) / width, (after.y - top) / width, growth, scale)
+      x: this.#follow("x", (before.x - left) / width, (after.x - left) / width, growth, scale),
+      y: this.#follow("y", (before.y - top) / width, (after.y - top) / width, growth, scale)
     }
     this.#paint()
   }
@@ -85,10 +100,12 @@ export default class extends Controller {
   }
 
   #follow(axis, before, after, growth, scale) {
-    const center = 0.5 + (axis * this.frame.scale / 2)
+    const center = 0.5 + (this.frame[axis] * this.frame.scale / 2)
     const moved = after + ((center - before) * growth)
+    const { width, height } = placeImage(this.bitmap, WHOLE_IMAGE)
+    const limit = axis === "x" ? width : height
 
-    return Math.min(Math.max((moved - 0.5) * 2 / scale, -1), 1)
+    return Math.min(Math.max((moved - 0.5) * 2 / scale, -limit), limit)
   }
 
   #slideBy(step) {

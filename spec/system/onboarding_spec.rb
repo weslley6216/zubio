@@ -455,17 +455,17 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(page).to have_content(Components::Owner::BrandQuestion::Logo::NO_LOGO_TEXT)
   end
 
-  it "refuses a file over the size limit before any upload starts" do
+  it "refuses a file that is not really an image before any upload starts" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
-    oversized = Tempfile.new([ "huge", ".png" ])
-    oversized.write("0" * (Branding::LOGO_MAX_BYTES + 1))
-    oversized.rewind
+    fake = Tempfile.new([ "fake", ".png" ])
+    fake.write("not an image")
+    fake.rewind
 
-    find("input[type=file]", visible: :all, match: :first).attach_file(oversized.path)
+    find("input[type=file]", visible: :all, match: :first).attach_file(fake.path)
 
     expect(page).to have_content("não foi aceita")
     expect(page.driver.network_traffic.count { |exchange| exchange.url&.include?("/rails/active_storage/direct_uploads") }).to eq(0)

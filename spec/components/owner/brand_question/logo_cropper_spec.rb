@@ -12,7 +12,7 @@ RSpec.describe Components::Owner::BrandQuestion::LogoCropper, type: :component d
   it "names every control that has no visible text" do
     document = Nokogiri::HTML5.fragment(described_class.new.call)
 
-    expect(document.css("[aria-label]").map { |control| control["aria-label"] }).to eq([ "Fechar", "Diminuir", "Tamanho da logo", "Aumentar" ])
+    expect(document.css("[aria-label]").map { |control| control["aria-label"] }).to eq([ "Fechar", "Posição da logo", "Diminuir", "Tamanho da logo", "Aumentar" ])
   end
 
   it "closes with Cancelar and applies with Usar logo" do

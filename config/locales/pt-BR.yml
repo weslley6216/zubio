@@ -29,6 +29,7 @@ pt-BR:
         phone_hint: "Arraste e use dois dedos para ajustar"
         desktop_hint: "Arraste para posicionar e use o zoom para ajustar"
         close: "Fechar"
+        position: "Posição da logo"
         zoom: "Tamanho da logo"
         zoom_in: "Aumentar"
         zoom_out: "Diminuir"

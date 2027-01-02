@@ -256,6 +256,20 @@ RSpec.describe "Owner onboarding", type: :request do
       ActsAsTenant.with_tenant(other_tenant) { expect(other_tenant.branding.logo.blob).to eq(foreign_blob) }
     end
 
+    it "reopens the logo question without the original when only the original is refused" do
+      sign_in_owner(create(:user, :with_professional, tenant: create(:tenant, :onboarding)))
+      other_tenant = create(:tenant)
+      foreign_blob = create(:branding, :with_logo_source, tenant: other_tenant).logo_source.blob
+
+      post owner_onboarding_path, params: answers.merge(branding: { accent_hex: "#2F6FED", logo_source: foreign_blob.signed_id, logo_frame: '{"scale":2}' })
+
+      document = Nokogiri::HTML5(response.body)
+      expect(response.body).to include(%(data-onboarding-open-value="logo"))
+      expect(response.body).to include(Branding::FOREIGN_BLOB_MESSAGE)
+      expect(document.at_css(%(input[name="branding[logo_source]"]))["value"]).to be_blank
+      expect(document.at_css(%(input[name="branding[logo_frame]"]))["value"]).to eq("{}")
+    end
+
     it "drops the refused logo from the reopened page, back to the no-logo state" do
       tenant = create(:tenant, :onboarding, subdomain: "abc123def456")
       sign_in_owner(create(:user, :with_professional, tenant: tenant, name: "Ana Lima"))

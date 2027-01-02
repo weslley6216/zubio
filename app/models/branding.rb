@@ -125,6 +125,10 @@ class Branding < ApplicationRecord
     logo.attached? && logo.blob.persisted? && errors[:logo].empty?
   end
 
+  def logo_source_stored?
+    logo_source.attached? && logo_source.blob.persisted? && errors[:logo_source].empty?
+  end
+
   def header_logo
     return unless logo_stored?
 

@@ -30,16 +30,16 @@ RSpec.describe "Owner brand logo", type: :system, js: true do
     expect(page.evaluate_script("[...document.querySelectorAll('input[type=file]')].every((input) => input.files.length === 0)")).to be(true)
   end
 
-  it "refuses an oversized file and clears the field" do
+  it "refuses a file that is not really an image and clears the field" do
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
     create(:branding, tenant: tenant)
     sign_in_owner(create(:user, tenant: tenant))
     visit "http://estudio-aurora.zubio.com.br#{edit_owner_brand_logo_path}"
-    oversized = Tempfile.new([ "huge", ".png" ])
-    oversized.write("0" * (Branding::LOGO_MAX_BYTES + 1))
-    oversized.rewind
+    fake = Tempfile.new([ "fake", ".png" ])
+    fake.write("not an image")
+    fake.rewind
 
-    find("input[type=file]", visible: :all, match: :first).attach_file(oversized.path)
+    find("input[type=file]", visible: :all, match: :first).attach_file(fake.path)
 
     expect(page).to have_content("não foi aceita")
     expect(page).to have_css("img[data-logo-target='preview'][hidden]", visible: :all)
@@ -108,6 +108,25 @@ RSpec.describe "Owner brand logo", type: :system, js: true do
       expect(branding.logo_frame["scale"]).to be > 1
       expect(Vips::Image.new_from_buffer(branding.logo_source.download, "").size).to eq([ 800, 600 ])
     end
+  end
+
+  it "holds Ajustar and Salvar only while the new image is being prepared" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    create(:branding, :with_logo, tenant: tenant)
+    sign_in_owner(create(:user, tenant: tenant))
+    visit "http://estudio-aurora.zubio.com.br#{edit_owner_brand_logo_path}"
+    page.execute_script(<<~JS)
+      const decode = window.createImageBitmap
+      window.createImageBitmap = (source) => new Promise((resolve) => { window.releaseImage = () => resolve(decode(source)) })
+    JS
+
+    attach_file("Trocar imagem", Rails.root.join("spec/fixtures/files/logo-off-center.png"), make_visible: true)
+
+    expect(page).to have_button("Ajustar", disabled: true)
+    expect(page).to have_button("Salvar logo", disabled: true)
+    page.execute_script("window.releaseImage()")
+    expect(page).to have_button("Ajustar", disabled: false)
+    expect(page).to have_button("Salvar logo", disabled: false)
   end
 
   it "goes back to the initial" do

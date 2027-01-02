@@ -148,7 +148,7 @@ RSpec.describe Components::Owner::BrandQuestion::Logo, type: :component do
   end
 
   it "wires a source signed-id field and a frame field under direct upload" do
-    branding = build(:branding, tenant: tenant, logo_frame: '{"scale":1.5,"x":0,"y":0}')
+    branding = create(:branding, :with_logo_source, tenant: tenant, logo_frame: '{"scale":1.5,"x":0,"y":0}')
 
     rendered = render_phlex(described_class.new(tenant: tenant, branding: branding,
       direct_upload_url: "/rails/active_storage/direct_uploads"))

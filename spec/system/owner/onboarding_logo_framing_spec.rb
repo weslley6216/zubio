@@ -64,6 +64,34 @@ RSpec.describe "Onboarding logo framing", type: :system, js: true do
     expect(find("[data-logo-target='signedId']", visible: :all).value).to eq(signed_id)
   end
 
+  it "keeps the uploaded logo when the upload of an adjustment fails" do
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-off-center.png"), make_visible: true)
+    find("[data-upload-state='done']")
+    fields = all("[data-logo-target='signedId'], [data-logo-target='sourceSignedId'], [data-logo-target='frame']", visible: :all)
+    values = fields.map(&:value)
+    page.driver.browser.on(:request) { |request| request.abort }
+    page.driver.browser.network.intercept(pattern: "*direct_uploads*")
+
+    click_on "Ajustar"
+    click_on "Aumentar"
+    click_on "Usar logo"
+
+    expect(page).to have_content("Não deu para enviar a logo")
+    expect(page).to have_content("Ficou boa?")
+    expect(fields.map(&:value)).to eq(values)
+    expect(framed_logo[:width]).to be_within(0.02).of(0.84)
+  end
+
+  it "shows the logo on the page card while it is still uploading" do
+    page.driver.browser.on(:request) { |request| request }
+    page.driver.browser.network.intercept(pattern: "*direct_uploads*")
+
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-off-center.png"), make_visible: true)
+
+    find("[data-upload-state='uploading']")
+    expect(find("[data-logo-card] img")[:src]).to start_with("blob:")
+  end
+
   it "reduces a phone photo over the size limit and accepts it" do
     photo = Tempfile.new([ "phone-photo", ".png" ])
     noise = Vips::Image.gaussnoise(2200, 2200, mean: 128, sigma: 60).cast(:uchar)

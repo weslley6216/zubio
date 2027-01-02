@@ -31,6 +31,18 @@ RSpec.describe "Owner logo cropper", type: :system, js: true do
     expect(find("img[data-logo-target='preview']")[:src]).not_to start_with("blob:")
   end
 
+  it "moves the logo with the arrow keys, never out of the square" do
+    click_on "Ajustar"
+    stage = find("[data-logo-crop-target='stage']")
+
+    stage.send_keys(*([ :down ] * 120))
+    click_on "Usar logo"
+
+    expect(page).to have_no_css(LogoFraming::CROPPER)
+    find("img[data-logo-target='preview'][src^='blob:']")
+    expect(JSON.parse(find("[data-logo-target='frame']", visible: :all).value)["y"]).to be_within(0.001).of(0.75)
+  end
+
   it "fills the phone, with every control at least 44px tall" do
     click_on "Ajustar"
 

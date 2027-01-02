@@ -141,8 +141,8 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
       data[:logo_blob_path_value] = rails_service_blob_proxy_path("SIGNEDID", "FILENAME", only_path: true)
     end
     if attached?
-      data[:logo_stored_url_value] = rails_storage_proxy_path(@branding.logo_source.attached? ? @branding.logo_source : @branding.logo)
-      data[:logo_stored_source_value] = @branding.logo_source.attached?
+      data[:logo_stored_url_value] = rails_storage_proxy_path(@branding.logo_source_stored? ? @branding.logo_source : @branding.logo)
+      data[:logo_stored_source_value] = @branding.logo_source_stored?
     end
     data
   end
@@ -153,7 +153,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
     else
       input(type: "file", name: "branding[logo_source]", accept: accept, hidden: true, data: { "logo-target": "sourceFile" })
     end
-    input(type: "hidden", name: "branding[logo_frame]", value: @branding.logo_frame.to_json, data: { "logo-target": "frame" })
+    input(type: "hidden", name: "branding[logo_frame]", value: frame_value, disabled: !direct_upload?, data: { "logo-target": "frame" })
   end
 
   def render_settings
@@ -213,7 +213,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   end
 
   def render_adjust_button
-    button(type: "button", class: ADJUST_BUTTON_CLASS, data: { action: "logo#edit" }) do
+    button(type: "button", class: ADJUST_BUTTON_CLASS, data: { action: "logo#edit", "logo-target": "adjust" }) do
       render Components::Icon.new(:frame, stroke_width: "2.2", class: ADJUST_ICON_CLASS)
       plain I18n.t("owner.brand_question.logo.adjust")
     end
@@ -260,7 +260,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
     div(class: PAGE_CARD_CLASS, data: { logo_card: true }) do
       span(class: PAGE_CARD_LABEL_CLASS) { PAGE_CARD_LABEL }
       div(class: PAGE_CARD_ROW_CLASS) do
-        img(src: preview_src, alt: "", class: PAGE_CARD_LOGO_CLASS)
+        img(src: preview_src, alt: "", class: PAGE_CARD_LOGO_CLASS, data: { "logo-target": "echo" })
         div(class: PAGE_CARD_TEXT_CLASS) do
           span(class: PAGE_CARD_NAME_CLASS, data: { "brand-address-target": "namePreview" }) { @tenant.name }
           span(class: PAGE_CARD_HOST_CLASS, data: { "brand-address-target": "address" }) { Tenant::PLATFORM_HOST }
@@ -304,7 +304,9 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
 
   def signed_id_value = attached? ? @branding.logo.blob.signed_id : nil
 
-  def source_signed_id_value = @branding.logo_source.attached? ? @branding.logo_source.blob.signed_id : nil
+  def source_signed_id_value = @branding.logo_source_stored? ? @branding.logo_source.blob.signed_id : nil
+
+  def frame_value = (@branding.logo_source_stored? ? @branding.logo_frame : {}).to_json
 
   def preview_src = attached? ? rails_storage_proxy_path(@branding.logo) : ""
 

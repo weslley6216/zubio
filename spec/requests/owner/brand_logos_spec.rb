@@ -117,6 +117,21 @@ RSpec.describe "Owner brand logo", type: :request do
       ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.logo).not_to be_attached }
     end
 
+    it "drops the previous original and its frame when the new logo comes without them" do
+      create(:branding, :with_logo, :with_logo_source, :with_logo_frame, tenant: tenant)
+      sign_in_owner(owner)
+      logo = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/logo-blue.png"), "image/png")
+
+      perform_enqueued_jobs { patch owner_brand_logo_path, params: { branding: { logo: logo } } }
+
+      ActsAsTenant.with_tenant(tenant) do
+        branding = tenant.reload.branding
+        expect(branding.logo.filename.to_s).to eq("logo-blue.png")
+        expect(branding.logo_source).not_to be_attached
+        expect(branding.logo_frame).to eq({})
+      end
+    end
+
     it "ignores a frame that is not an object" do
       create(:branding, :with_logo, tenant: tenant)
       sign_in_owner(owner)

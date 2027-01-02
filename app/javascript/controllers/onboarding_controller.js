@@ -107,8 +107,6 @@ export default class extends Controller {
 
     const source = logo.hidden ? null : logo
     this.#paintPreviewLogo(source)
-    if (source) this.element.querySelector("[data-logo-card] img").src = source.src
-
     this.#colorSwatch()?.suggestFrom(source)
   }
 

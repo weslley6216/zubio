@@ -3,7 +3,7 @@ import { DirectUpload } from "@rails/activestorage"
 import { WHOLE_IMAGE, autoFrame, reduceImage, renderSquare } from "logo/framing"
 
 export default class extends Controller {
-  static targets = [ "preview", "echo", "placeholder", "noLogo", "signedId", "sourceSignedId", "sourceFile", "state", "frame", "cropper" ]
+  static targets = [ "preview", "echo", "placeholder", "noLogo", "signedId", "sourceSignedId", "sourceFile", "state", "frame", "cropper", "adjust" ]
   static values = {
     url: String, maxBytes: Number, contentTypes: Array, blobPath: String,
     storedUrl: String, storedSource: Boolean, unreadable: String
@@ -14,13 +14,8 @@ export default class extends Controller {
 
   connect() {
     this.restoreFromDraft()
-    this.settled = {
-      signedId: this.hasSignedIdTarget ? this.signedIdTarget.value : "",
-      sourceSignedId: this.hasSourceSignedIdTarget ? this.sourceSignedIdTarget.value : "",
-      frame: this.frameTarget.value,
-      preview: this.previewTarget.hidden ? "" : this.previewTarget.src,
-      filename: this.element.dataset.logoFilename
-    }
+    this.stored = this.hasStoredUrlValue ? this.#snapshot() : null
+    this.confirmed ||= this.stored
   }
 
   restoreFromDraft() {
@@ -77,7 +72,7 @@ export default class extends Controller {
     }
 
     this.#syncFileFields()
-    this.#holdSubmit(true)
+    this.#prepare(true)
     try {
       const { bitmap, blob } = await reduceImage(file, this.maxBytesValue)
       if (selection !== this.selection) return
@@ -93,7 +88,7 @@ export default class extends Controller {
     } catch {
       if (selection === this.selection) this.#reject()
     } finally {
-      if (selection === this.selection) this.#holdSubmit(false)
+      if (selection === this.selection) this.#prepare(false)
     }
   }
 
@@ -127,6 +122,7 @@ export default class extends Controller {
     this.source = source
     this.element.dataset.logoFilename = source.filename
     this.frameTarget.value = JSON.stringify({ ...frame, bg: background })
+    this.frameTarget.disabled = false
     this.#showPreview(square)
 
     if (this.hasUrlValue) {
@@ -160,10 +156,11 @@ export default class extends Controller {
     input.files = transfer.files
   }
 
-  #holdSubmit(held) {
+  #prepare(preparing) {
+    this.adjustTarget.disabled = preparing
     if (this.hasUrlValue) return
 
-    this.element.closest("form").querySelectorAll("[type=submit]").forEach((button) => { button.disabled = held })
+    this.element.closest("form").querySelectorAll("[type=submit]").forEach((button) => { button.disabled = preparing })
   }
 
   #accepts(file) {
@@ -171,23 +168,39 @@ export default class extends Controller {
   }
 
   #reject() {
-    this.#forget()
+    this.#returnTo(this.stored)
+    this.dispatch("settled")
     this.#state("Essa imagem não foi aceita: use PNG, JPG ou WEBP com até " + this.#megabytes() + " MB.", true)
   }
 
-  #forget() {
+  #snapshot(square = null) {
+    return {
+      square,
+      source: this.source,
+      preview: this.previewTarget.src,
+      signedId: this.hasSignedIdTarget ? this.signedIdTarget.value : "",
+      sourceSignedId: this.hasSourceSignedIdTarget ? this.sourceSignedIdTarget.value : "",
+      frame: this.frameTarget.value,
+      filename: this.element.dataset.logoFilename || ""
+    }
+  }
+
+  #returnTo(snapshot) {
+    const { square, source, preview, signedId, sourceSignedId, frame, filename } = snapshot || {}
     this.generation++
-    this.source = null
+    this.source = source
+    this.confirmed = snapshot
     this.committedFiles = null
     this.#syncFileFields()
-    this.#holdSubmit(false)
-    if (this.hasSignedIdTarget) this.signedIdTarget.value = this.settled.signedId
-    if (this.hasSourceSignedIdTarget) this.sourceSignedIdTarget.value = this.settled.sourceSignedId
-    this.frameTarget.value = this.settled.frame
-    this.element.dataset.logoFilename = this.settled.filename || ""
+    this.#prepare(false)
+    if (this.hasSignedIdTarget) this.signedIdTarget.value = signedId || ""
+    if (this.hasSourceSignedIdTarget) this.sourceSignedIdTarget.value = sourceSignedId || ""
+    this.frameTarget.value = frame || "{}"
+    this.frameTarget.disabled = !this.hasUrlValue
+    this.element.dataset.logoFilename = filename || ""
     delete this.element.dataset.uploadState
     this.#releasePreview()
-    this.#paintPreview(this.settled.preview)
+    this.#paintPreview(square ? URL.createObjectURL(square) : preview || "")
   }
 
   #paintPreview(url) {
@@ -226,12 +239,13 @@ export default class extends Controller {
       source.sent = true
       this.signedIdTarget.value = signedId
       this.sourceSignedIdTarget.value = sourceSignedId
+      this.confirmed = this.#snapshot(square)
       this.element.dataset.uploadState = "done"
       this.#state("Logo enviada.")
     } catch {
       if (generation !== this.generation) return
 
-      this.#forget()
+      this.#returnTo(this.confirmed)
       this.element.dataset.uploadState = "failed"
       this.#state("Não deu para enviar a logo. Escolha a imagem de novo.", true)
     }
@@ -255,6 +269,7 @@ export default class extends Controller {
 
   #restorePreview() {
     this.#paintPreview(this.#blobUrl(this.signedIdTarget.value, this.element.dataset.logoFilename))
+    this.confirmed = this.#snapshot()
     this.element.dataset.uploadState = "done"
     this.#state("Logo enviada.")
     this.dispatch("restored")
