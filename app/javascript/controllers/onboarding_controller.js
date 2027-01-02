@@ -252,7 +252,12 @@ export default class extends Controller {
     const signedId = logoEl?.querySelector('[data-logo-target="signedId"]')?.value
     if (!signedId) return null
 
-    return { signedId, filename: logoEl.dataset.logoFilename ?? "" }
+    return {
+      signedId,
+      filename: logoEl.dataset.logoFilename ?? "",
+      sourceSignedId: logoEl.querySelector('[data-logo-target="sourceSignedId"]')?.value ?? "",
+      frame: logoEl.querySelector('[data-logo-target="frame"]')?.value ?? ""
+    }
   }
 
   #restoreLogo() {
@@ -263,6 +268,13 @@ export default class extends Controller {
 
     const signedIdField = logoEl.querySelector('[data-logo-target="signedId"]')
     if (signedIdField) signedIdField.value = this.draft.logo.signedId
+
+    const sourceSignedIdField = logoEl.querySelector('[data-logo-target="sourceSignedId"]')
+    if (sourceSignedIdField && this.draft.logo.sourceSignedId) sourceSignedIdField.value = this.draft.logo.sourceSignedId
+
+    const frameField = logoEl.querySelector('[data-logo-target="frame"]')
+    if (frameField && this.draft.logo.frame) frameField.value = this.draft.logo.frame
+
     logoEl.dataset.logoFilename = this.draft.logo.filename ?? ""
 
     this.application.getControllerForElementAndIdentifier(logoEl, "logo")?.restoreFromDraft()

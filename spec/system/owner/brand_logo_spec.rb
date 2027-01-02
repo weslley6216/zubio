@@ -64,4 +64,35 @@ RSpec.describe "Owner brand logo", type: :system, js: true do
 
     expect(page).to have_css("input[type=submit][data-turbo-submits-with='Enviando…']", visible: :all)
   end
+
+  it "re-frames an existing logo in settings and saves" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    branding = create(:branding, :with_logo, :with_logo_source, :with_logo_frame, tenant: tenant)
+    sign_in_owner(create(:user, tenant: tenant))
+    visit "http://estudio-aurora.zubio.com.br#{edit_owner_brand_logo_path}"
+
+    click_button "Ajustar"
+    expect(page).to have_css("[data-controller='logo-crop']:not([hidden])")
+    find("[data-logo-crop-target='range']").click
+    click_button "Usar logo"
+
+    expect { click_on "Salvar" }.to have_enqueued_job(Branding::PrecomputeVariantsJob).with(tenant.id)
+    expect(page).to have_current_path(edit_owner_brand_logo_path)
+
+    ActsAsTenant.with_tenant(tenant) do
+      expect(branding.reload.logo_frame).not_to eq({ "scale" => 1.4, "x" => 0.0, "y" => 0.0, "bg" => "#ffffff" })
+    end
+  end
+
+  it "adjusts a legacy logo without logo_source over the current square" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    create(:branding, :with_logo, tenant: tenant)
+    sign_in_owner(create(:user, tenant: tenant))
+    visit "http://estudio-aurora.zubio.com.br#{edit_owner_brand_logo_path}"
+
+    click_button "Ajustar"
+
+    expect(page).to have_css("[data-controller='logo-crop']:not([hidden])")
+    expect(page).to have_no_content("não foi aceita")
+  end
 end

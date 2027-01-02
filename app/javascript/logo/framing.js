@@ -9,7 +9,7 @@ const DARKNESS_THRESHOLD = 128
 export async function reduceImage(file) {
   const bitmap = await createImageBitmap(file)
   const longestSide = Math.max(bitmap.width, bitmap.height)
-  if (longestSide <= MAX_PIXELS) return { bitmap, width: bitmap.width, height: bitmap.height }
+  if (longestSide <= MAX_PIXELS) return { bitmap, width: bitmap.width, height: bitmap.height, blob: file }
 
   const scale = MAX_PIXELS / longestSide
   const width = Math.round(bitmap.width * scale)
@@ -17,8 +17,9 @@ export async function reduceImage(file) {
   const canvas = new OffscreenCanvas(width, height)
   canvas.getContext("2d").drawImage(bitmap, 0, 0, width, height)
   const reduced = await createImageBitmap(canvas)
+  const blob = await canvas.convertToBlob({ type: file.type || "image/png" })
 
-  return { bitmap: reduced, width, height }
+  return { bitmap: reduced, width, height, blob }
 }
 
 export function autoFrame(bitmap) {
@@ -28,10 +29,7 @@ export function autoFrame(bitmap) {
   const flat = borderVariance <= FLAT_VARIANCE_THRESHOLD
   const borderColor = averageEdgeColor(grid)
   const hasTransparency = grid.hasAlpha
-
-  const background = flat
-    ? (hasTransparency ? transparentBackground(grid) : toHex(borderColor))
-    : (hasTransparency ? transparentBackground(grid) : toHex(borderColor))
+  const background = hasTransparency ? transparentBackground(grid) : toHex(borderColor)
 
   const box = inkBoundingBox(grid)
   const frame = centeredFrame(box, width, height)

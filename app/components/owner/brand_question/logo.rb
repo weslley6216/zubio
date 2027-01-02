@@ -130,6 +130,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
     data[:logo_url_value] = @direct_upload_url if direct_upload?
     data[:logo_blob_path_value] = rails_service_blob_proxy_path("SIGNEDID", "FILENAME", only_path: true) if @onboarding && direct_upload?
     data[:logo_source_blob_path_value] = rails_service_blob_proxy_path("SIGNEDID", "FILENAME", only_path: true) if @onboarding && direct_upload?
+    data[:logo_existing_source_url_value] = rails_storage_proxy_path(@branding.logo_source) if @branding.logo_source.attached?
     data
   end
 

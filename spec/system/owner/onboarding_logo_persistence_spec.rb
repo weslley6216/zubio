@@ -11,11 +11,16 @@ RSpec.describe "Onboarding logo persistence", type: :system, js: true do
     attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo.png"), make_visible: true)
     signed_id_field = find("[data-logo-target='signedId']", visible: :all) { |field| field.value.present? }
     signed_id = signed_id_field.value
+    source_signed_id = find("[data-logo-target='sourceSignedId']", visible: :all).value
+    frame = find("[data-logo-target='frame']", visible: :all).value
+    expect(source_signed_id).to be_present
 
     page.refresh
 
     expect(find(%(img[data-logo-target="preview"]), visible: :all)[:src]).to include("/rails/active_storage/blobs/proxy/")
     expect(find("[data-logo-target='signedId']", visible: :all).value).to eq(signed_id)
+    expect(find("[data-logo-target='sourceSignedId']", visible: :all).value).to eq(source_signed_id)
+    expect(find("[data-logo-target='frame']", visible: :all).value).to eq(frame)
 
     click_on "Continuar"
     click_on "Continuar"
@@ -30,6 +35,9 @@ RSpec.describe "Onboarding logo persistence", type: :system, js: true do
     click_on "Publicar minha página"
 
     expect(page).to have_content("Sua página está no ar")
-    expect(ActsAsTenant.with_tenant(tenant) { tenant.reload.branding.logo }).to be_attached
+    ActsAsTenant.with_tenant(tenant) do
+      expect(tenant.reload.branding.logo).to be_attached
+      expect(tenant.branding.logo_source).to be_attached
+    end
   end
 end
