@@ -9,6 +9,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   GALLERY_LABEL = "Galeria".freeze
   CAMERA_LABEL = "Câmera".freeze
   CHANGE_LABEL = "Trocar imagem".freeze
+  ADJUST_LABEL = "Ajustar".freeze
   PAGE_CARD_LABEL = "Na sua página".freeze
   REMOVE_LABEL = "Remover a logo".freeze
   UPLOAD_TITLE = "Escolher da galeria".freeze
@@ -68,6 +69,11 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   HEADING_VISIBILITY_CLASS = "group-has-[[data-logo-target=preview]:not([hidden])]:hidden".freeze
   FULL_HEADING_VISIBILITY_CLASS = "hidden group-has-[[data-logo-target=preview]:not([hidden])]:inline".freeze
 
+  ADJUST_ROW_CLASS = "flex gap-2.5".freeze
+  ADJUST_BUTTON_CLASS = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-line-strong bg-transparent px-4 text-[14px] font-extrabold text-ink journey:min-h-11.5 journey:text-[15px] journey:leading-[normal] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zubio".freeze
+  ADJUST_ICON_CLASS = "h-4 w-4".freeze
+  FILLED_PREVIEW_CLASS = "h-[132px] w-[132px] rounded-[31px] object-cover shadow-[0_0_0_1px_#e4eaef]".freeze
+
   def initialize(tenant:, branding:, direct_upload_url: nil, onboarding: false)
     @tenant = tenant
     @branding = branding
@@ -79,6 +85,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
     div(data: root_data, class: (@onboarding ? "group" : nil)) do
       render_heading
       input(type: "hidden", name: "branding[logo]", value: signed_id_value, data: { "logo-target": "signedId" }) if direct_upload?
+      render_source_and_frame_fields
       if @onboarding
         render_upload_area
         render_no_logo_card unless attached?
@@ -87,6 +94,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
         render_actions
         render_remove if attached?
       end
+      render Components::Owner::BrandQuestion::LogoCropper.new(hint: cropper_hint)
     end
   end
 
@@ -121,7 +129,17 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
     data[:action] = OUTSIDE_ACTION if @onboarding
     data[:logo_url_value] = @direct_upload_url if direct_upload?
     data[:logo_blob_path_value] = rails_service_blob_proxy_path("SIGNEDID", "FILENAME", only_path: true) if @onboarding && direct_upload?
+    data[:logo_source_blob_path_value] = rails_service_blob_proxy_path("SIGNEDID", "FILENAME", only_path: true) if @onboarding && direct_upload?
     data
+  end
+
+  def render_source_and_frame_fields
+    if direct_upload?
+      input(type: "hidden", name: "branding[logo_source]", value: source_signed_id_value, data: { "logo-target": "sourceSignedId" })
+    else
+      input(type: "file", name: "branding[logo_source]", accept: accept, hidden: true, data: { "logo-target": "sourceFile" })
+    end
+    input(type: "hidden", name: "branding[logo_frame]", value: @branding.logo_frame.to_json, data: { "logo-target": "frame" })
   end
 
   def render_preview
@@ -129,18 +147,36 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
       div(data: { "logo-target": "placeholder" }) do
         render Components::Owner::Emblem.new(tenant: @tenant, branding: @branding, size: :large)
       end
-      img(src: "", alt: PREVIEW_ALT, hidden: true, class: SETTINGS_PREVIEW_CLASS, data: { "logo-target": "preview" })
-      span(class: HINT_CLASS) { hint }
+      img(src: "", alt: PREVIEW_ALT, hidden: true, class: attached? ? FILLED_PREVIEW_CLASS : SETTINGS_PREVIEW_CLASS, data: { "logo-target": "preview" })
+      span(class: HINT_CLASS) { hint } unless attached?
     end
     p(class: STATE_CLASS, aria_live: "polite", data: { "logo-target": "state" })
   end
 
   def render_actions
-    div(class: ACTIONS_CLASS) do
-      render_picker(GALLERY_LABEL, PICKER_CLASS, {})
-      render_picker(CAMERA_LABEL, PICKER_CLASS, { capture: "environment" })
+    if attached?
+      render_adjust_and_change_row
+    else
+      div(class: ACTIONS_CLASS) do
+        render_picker(GALLERY_LABEL, PICKER_CLASS, {})
+        render_picker(CAMERA_LABEL, PICKER_CLASS, { capture: "environment" })
+      end
     end
     render Components::Form::Errors.new(messages: @branding.errors[:logo])
+  end
+
+  def render_adjust_and_change_row
+    div(class: ADJUST_ROW_CLASS) do
+      render_adjust_button
+      render_picker(CHANGE_LABEL, CHANGE_PICKER_CLASS, {})
+    end
+  end
+
+  def render_adjust_button
+    button(type: "button", class: ADJUST_BUTTON_CLASS, data: { action: "logo#edit" }) do
+      render Components::Icon.new(:frame, stroke_width: "2.2", class: ADJUST_ICON_CLASS)
+      plain ADJUST_LABEL
+    end
   end
 
   def render_upload_area
@@ -174,7 +210,7 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
     div(class: FULL_UPLOAD_CLASS, data: { action: DROPZONE_ACTIONS }) do
       img(src: preview_src, alt: PREVIEW_ALT, hidden: !attached?, class: ONBOARDING_PREVIEW_CLASS, data: { "logo-target": "preview" })
       div(class: FULL_UPLOAD_ACTIONS_CLASS) do
-        render_picker(CHANGE_LABEL, CHANGE_PICKER_CLASS, {})
+        render_adjust_and_change_row
         p(class: DROPZONE_NOTE_CLASS) { DROPZONE_AGAIN_NOTE }
       end
     end
@@ -235,6 +271,10 @@ class Components::Owner::BrandQuestion::Logo < Components::Base
   def attached? = @branding.logo_stored?
 
   def signed_id_value = attached? ? @branding.logo.blob.signed_id : nil
+
+  def source_signed_id_value = @branding.logo_source.attached? ? @branding.logo_source.blob.signed_id : nil
+
+  def cropper_hint = "Logo de #{@tenant.name}"
 
   def preview_src = attached? ? rails_storage_proxy_path(@branding.logo) : ""
 

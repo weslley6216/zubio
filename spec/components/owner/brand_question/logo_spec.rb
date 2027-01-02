@@ -127,6 +127,51 @@ RSpec.describe Components::Owner::BrandQuestion::Logo, type: :component do
     expect(root["data-logo-blob-path-value"]).to include("/rails/active_storage/blobs/proxy/")
   end
 
+  it "offers Ajustar next to Trocar imagem when a logo is attached (onboarding)" do
+    branding = create(:branding, :with_logo, tenant: tenant)
+    allow(branding).to receive(:header_logo).and_return(nil)
+
+    html = ApplicationController.render(described_class.new(tenant: tenant, branding: branding, onboarding: true), layout: false)
+
+    expect(html).to include(%(data-icon="frame"))
+    expect(html).to include(described_class::ADJUST_LABEL)
+    expect(html).to include(described_class::CHANGE_LABEL)
+    expect(html).to include(%(data-action="logo#edit"))
+  end
+
+  it "offers no Ajustar when there is no logo" do
+    html = described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant)).call
+
+    expect(html).not_to include(%(logo#edit))
+  end
+
+  it "wires a source signed-id field and a frame field under direct upload" do
+    branding = build(:branding, tenant: tenant, logo_frame: '{"scale":1.5,"x":0,"y":0}')
+
+    rendered = described_class.new(tenant: tenant, branding: branding,
+      direct_upload_url: "/rails/active_storage/direct_uploads").call
+
+    expect(rendered).to include(%(data-logo-target="sourceSignedId"))
+    document = Nokogiri::HTML5.fragment(rendered)
+    expect(document.at_css("[data-logo-target='frame']")["value"]).to eq(branding.logo_frame.to_json)
+  end
+
+  it "wires a hidden logo_source file input in settings multipart mode" do
+    rendered = described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant)).call
+
+    expect(rendered).to include(%(name="branding[logo_source]"))
+    expect(rendered).to include(%(name="branding[logo_frame]"))
+  end
+
+  it "renders the cropper markup with its controller and targets" do
+    html = described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant)).call
+
+    expect(html).to include(%(data-controller="logo-crop"))
+    expect(html).to include("Enquadrar logo")
+    expect(html).to include("Cancelar")
+    expect(html).to include("Usar logo")
+  end
+
   it "gives the onboarding gallery and camera buttons their own centered width" do
     document = Nokogiri::HTML5.fragment(described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant), onboarding: true).call)
 

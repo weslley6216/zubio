@@ -18,6 +18,16 @@ RSpec.describe "Owner brand logo", type: :request do
       expect(response.body).not_to include("/rails/active_storage/representations/proxy/")
     end
 
+    it "offers Ajustar when a logo is present" do
+      create(:branding, :with_logo, tenant: tenant, accent_hex: "#4F46E5")
+      sign_in_owner(owner)
+
+      get edit_owner_brand_logo_path
+
+      expect(response.body).to include("Ajustar")
+      expect(response.body).to include(%(data-controller="logo-crop"))
+    end
+
     it "sends an anonymous visitor to the login" do
       host! "#{tenant.subdomain}.zubio.com.br"
 
