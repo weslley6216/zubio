@@ -57,6 +57,57 @@ RSpec.describe "Owner brand logo", type: :request do
       expect(response.body).to include(">B</span>")
     end
 
+    it "saves logo, logo_source and the crop frame together" do
+      create(:branding, tenant: tenant, accent_hex: "#4F46E5")
+      sign_in_owner(owner)
+      logo = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/logo.png"), "image/png")
+      logo_source = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/logo-wide.png"), "image/png")
+
+      expect {
+        patch owner_brand_logo_path, params: { branding: { logo: logo, logo_source: logo_source, logo_frame: '{"scale":1.5,"x":0.1,"y":-0.1}' } }
+      }.to have_enqueued_job(Branding::PrecomputeVariantsJob).with(tenant.id)
+
+      ActsAsTenant.with_tenant(tenant) do
+        branding = tenant.reload.branding
+        expect(branding.logo).to be_attached
+        expect(branding.logo_source).to be_attached
+        expect(branding.logo_frame).to eq({ "scale" => 1.5, "x" => 0.1, "y" => -0.1 })
+      end
+    end
+
+    it "purges logo_source and clears the frame when the logo is removed" do
+      create(:branding, :with_logo, :with_logo_source, :with_logo_frame, tenant: tenant, accent_hex: "#4F46E5")
+      sign_in_owner(owner)
+
+      perform_enqueued_jobs do
+        patch owner_brand_logo_path, params: { branding: { remove_logo: "1" } }
+      end
+
+      ActsAsTenant.with_tenant(tenant) do
+        branding = tenant.reload.branding
+        expect(branding.logo).not_to be_attached
+        expect(branding.logo_source).not_to be_attached
+        expect(branding.logo_frame).to eq({})
+      end
+    end
+
+    it "does not touch another establishment's logo_source on removal" do
+      other_tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+      create(:branding, :with_logo, :with_logo_source, :with_logo_frame, tenant: other_tenant)
+      create(:branding, :with_logo, :with_logo_source, :with_logo_frame, tenant: tenant, accent_hex: "#4F46E5")
+      sign_in_owner(owner)
+
+      perform_enqueued_jobs do
+        patch owner_brand_logo_path, params: { branding: { remove_logo: "1" } }
+      end
+
+      ActsAsTenant.with_tenant(other_tenant) do
+        branding = other_tenant.branding.reload
+        expect(branding.logo_source).to be_attached
+        expect(branding.logo_frame).not_to eq({})
+      end
+    end
+
     it "rejects an unsupported file type without attaching it" do
       create(:branding, tenant: tenant, accent_hex: "#4F46E5")
       sign_in_owner(owner)

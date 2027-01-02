@@ -57,7 +57,9 @@ class Owner::OnboardingController < Owner::BaseController
 
   def branding_attrs = color_attrs.merge(logo_attrs)
 
-  def logo_attrs = params.dig(:branding, :logo).present? ? { logo: params[:branding][:logo] } : {}
+  def logo_attrs
+    %i[logo logo_source logo_frame].index_with { |key| params.dig(:branding, key) }.compact_blank
+  end
 
   def services_attrs
     Array(params[:services])
