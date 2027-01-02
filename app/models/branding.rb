@@ -64,6 +64,10 @@ class Branding < ApplicationRecord
   validate :background_hex_separates_card, if: -> { will_save_change_to_background_hex? }
   validate :logo_meets_upload_constraints
 
+  def logo_frame=(value)
+    super(LogoFrame.normalize(value))
+  end
+
   def self.platform_default
     ActsAsTenant.without_tenant { new(accent_hex: DEFAULT_ACCENT) }
   end

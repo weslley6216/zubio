@@ -1063,4 +1063,31 @@ RSpec.describe Branding, type: :model do
       expect(Branding.platform_default.owner_icon_digest).to match(/\A[0-9a-f]{16}\z/)
     end
   end
+
+  describe "logo_frame" do
+    it "stores a normalized frame when assigned a JSON string" do
+      branding = build(:branding)
+
+      branding.logo_frame = '{"scale":1.8,"x":0,"y":0}'
+
+      expect(branding.logo_frame).to eq({ "scale" => 1.8, "x" => 0.0, "y" => 0.0 })
+    end
+
+    it "defaults to an empty frame" do
+      expect(build(:branding).logo_frame).to eq({})
+    end
+
+    it "keeps each tenant's frame isolated" do
+      other_tenant = create(:tenant)
+      other_branding = create(:branding, tenant: other_tenant, logo_frame: '{"scale":2.0,"x":0.1,"y":0.1}')
+      tenant = create(:tenant)
+      branding = create(:branding, tenant: tenant, logo_frame: '{"scale":3.0,"x":-0.2,"y":0.2}')
+
+      reloaded_branding = ActsAsTenant.with_tenant(tenant) { Branding.find(branding.id) }
+      reloaded_other = ActsAsTenant.with_tenant(other_tenant) { Branding.find(other_branding.id) }
+
+      expect(reloaded_branding.logo_frame).to eq({ "scale" => 3.0, "x" => -0.2, "y" => 0.2 })
+      expect(reloaded_other.logo_frame).not_to eq(reloaded_branding.logo_frame)
+    end
+  end
 end

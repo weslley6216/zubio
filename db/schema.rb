@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_120000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_041621) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "citext"
@@ -72,6 +72,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_120000) do
     t.datetime "updated_at", null: false
     t.string "background_hex"
     t.string "panel_color"
+    t.jsonb "logo_frame", default: {}, null: false
     t.index ["tenant_id"], name: "index_brandings_on_tenant_id", unique: true
   end
 
