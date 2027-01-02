@@ -10,9 +10,6 @@ class Views::Owner::Availabilities::Show < Views::Base
   PREVIEW_CLASS = "flex min-w-0 flex-col gap-[18px] leading-[normal]".freeze
   SECTION_CLASS = Views::Owner::Appointments::New::SECTION_CLASS
   SECTION_LABEL_CLASS = Views::Owner::Appointments::New::SECTION_LABEL_CLASS
-  SERVICE_SELECT_WRAPPER_CLASS = Views::Owner::Appointments::New::SERVICE_SELECT_WRAPPER_CLASS
-  SERVICE_SELECT_CLASS = Views::Owner::Appointments::New::SERVICE_SELECT_CLASS
-  SERVICE_CHEVRON_CLASS = Views::Owner::Appointments::New::SERVICE_CHEVRON_CLASS
   SELECTOR_CLASS = Components::DayPill::STRIP
   DAY_BASE_CLASS = "#{Components::DayPill::ITEM} #{Components::DayPill::FRAME}".freeze
   DAY_SELECTED_CLASS = Components::DayPill::SELECTED
@@ -93,21 +90,8 @@ class Views::Owner::Availabilities::Show < Views::Base
   def render_service_section
     div(class: SECTION_CLASS) do
       span(class: SECTION_LABEL_CLASS) { I18n.t("owner.availabilities.service_label") }
-      div(class: SERVICE_SELECT_WRAPPER_CLASS) do
-        select(name: "service_id", class: SERVICE_SELECT_CLASS, data: { service_selector_target: "select", action: "change->service-selector#reload" }) do
-          @services.each { |service| option(value: service.id, selected: service == @service) { service_option_label(service) } }
-        end
-        render_chevron_icon
-      end
+      render Components::Owner::ServiceSelect.new(services: @services, selected: @service)
     end
-  end
-
-  def service_option_label(service)
-    "#{service.name} · #{::Service::Duration.minutes_label(service.duration_minutes)}"
-  end
-
-  def render_chevron_icon
-    render Components::Icon.new(:chevron_down, class: SERVICE_CHEVRON_CLASS)
   end
 
   def render_day_section
