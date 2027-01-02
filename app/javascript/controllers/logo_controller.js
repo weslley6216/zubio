@@ -1,22 +1,26 @@
 import { Controller } from "@hotwired/stimulus"
 import { DirectUpload } from "@rails/activestorage"
-import { reduceImage, autoFrame, renderSquare } from "logo/framing"
+import { WHOLE_IMAGE, autoFrame, reduceImage, renderSquare } from "logo/framing"
 
 export default class extends Controller {
-  static targets = [ "preview", "placeholder", "noLogo", "signedId", "sourceSignedId", "sourceFile", "state", "frame" ]
+  static targets = [ "preview", "echo", "placeholder", "noLogo", "signedId", "sourceSignedId", "sourceFile", "state", "frame", "cropper" ]
   static values = {
-    url: String, maxBytes: Number, contentTypes: Array,
-    blobPath: String, sourceBlobPath: String, existingSourceUrl: String
+    url: String, maxBytes: Number, contentTypes: Array, blobPath: String,
+    storedUrl: String, storedSource: Boolean, unreadable: String
   }
 
+  selection = 0
   generation = 0
 
   connect() {
     this.restoreFromDraft()
-    this.element.addEventListener("logo-crop:used", (event) => {
-      const { blob, frame, background } = event.detail
-      this.#commitFrame(blob, frame, background)
-    })
+    this.settled = {
+      signedId: this.hasSignedIdTarget ? this.signedIdTarget.value : "",
+      sourceSignedId: this.hasSourceSignedIdTarget ? this.sourceSignedIdTarget.value : "",
+      frame: this.frameTarget.value,
+      preview: this.previewTarget.hidden ? "" : this.previewTarget.src,
+      filename: this.element.dataset.logoFilename
+    }
   }
 
   restoreFromDraft() {
@@ -27,7 +31,6 @@ export default class extends Controller {
 
   choose(event) {
     const [ file ] = event.target.files
-    this.activeFileInput = event.target
     this.#handle(file)
   }
 
@@ -41,10 +44,20 @@ export default class extends Controller {
     this.#handle(file)
   }
 
-  edit() {
-    const frame = this.frameTarget.value ? JSON.parse(this.frameTarget.value) : {}
-    const background = frame.bg || this.background || "#ffffff"
-    this.#openCropper(this.bitmap || this.#existingSourceUrl(), frame, background)
+  async edit() {
+    const selection = ++this.selection
+    let source
+    try {
+      source = this.source || await this.#storedSource()
+    } catch {
+      this.#state(this.unreadableValue, true)
+      return
+    }
+    if (selection !== this.selection) return
+
+    const { bg, ...frame } = JSON.parse(this.frameTarget.value || "{}")
+    const background = bg || autoFrame(source.bitmap).background
+    await this.#adjust(source, { ...WHOLE_IMAGE, ...frame }, background)
   }
 
   refuseOutside(event) {
@@ -57,85 +70,132 @@ export default class extends Controller {
   async #handle(file) {
     if (!file) return
 
-    this.generation++
-    const generation = this.generation
-
+    const selection = ++this.selection
     if (!this.#accepts(file)) {
       this.#reject()
       return
     }
 
-    this.element.dataset.logoFilename = file.name
+    this.#syncFileFields()
+    this.#holdSubmit(true)
+    try {
+      const { bitmap, blob } = await reduceImage(file, this.maxBytesValue)
+      if (selection !== this.selection) return
 
-    const { bitmap, blob: sourceBlob } = await reduceImage(file)
-    if (generation !== this.generation) return
-
-    this.bitmap = bitmap
-    this.pendingSourceBlob = sourceBlob
-
-    const { frame, background, flat } = autoFrame(bitmap)
-    this.background = background
-
-    if (flat) {
-      const squareBlob = await renderSquare(bitmap, frame, background)
-      if (generation !== this.generation) return
-      this.#commitFrame(squareBlob, frame, background)
-    } else {
-      this.#openCropper(bitmap, { scale: 1, x: 0, y: 0 }, background)
+      const source = { bitmap, blob, filename: file.name, sent: false }
+      const { frame, background, flat, crop } = autoFrame(bitmap)
+      if (flat) {
+        const square = await renderSquare(bitmap, frame, background, crop)
+        if (selection === this.selection) this.#commit(source, square, frame, background)
+      } else {
+        await this.#adjust(source, WHOLE_IMAGE, background)
+      }
+    } catch {
+      if (selection === this.selection) this.#reject()
+    } finally {
+      if (selection === this.selection) this.#holdSubmit(false)
     }
   }
 
-  #openCropper(source, frame, background) {
-    const cropperElement = this.element.querySelector("[data-controller='logo-crop']")
-    const cropper = this.application.getControllerForElementAndIdentifier(cropperElement, "logo-crop")
-    cropper.open(source, frame, background)
+  async #adjust(source, frame, background) {
+    const cropper = this.application.getControllerForElementAndIdentifier(this.cropperTarget, "logo-crop")
+    const url = URL.createObjectURL(source.blob)
+    const chosenFrame = await cropper.adjust(source.bitmap, url, frame, background)
+    URL.revokeObjectURL(url)
+    if (!chosenFrame) return
+
+    this.#commit(source, await renderSquare(source.bitmap, chosenFrame, background), chosenFrame, background)
   }
 
-  #existingSourceUrl() {
-    if (this.hasSourceBlobPathValue && this.hasSourceSignedIdTarget && this.sourceSignedIdTarget.value) {
-      return this.sourceBlobPathValue
-        .replace("SIGNEDID", this.sourceSignedIdTarget.value)
-        .replace("FILENAME", encodeURIComponent(this.element.dataset.logoFilename || ""))
-    }
-    if (this.hasExistingSourceUrlValue) return this.existingSourceUrlValue
+  async #storedSource() {
+    const sourceSignedId = this.hasSourceSignedIdTarget && this.sourceSignedIdTarget.value
+    const signedId = sourceSignedId || (this.hasSignedIdTarget && this.signedIdTarget.value)
+    const filename = this.element.dataset.logoFilename || "logo.png"
+    const response = await fetch(signedId ? this.#blobUrl(signedId, filename) : this.storedUrlValue)
+    if (!response.ok) throw new Error(`stored logo answered ${response.status}`)
 
-    return this.element.querySelector("[data-brand-logo]")?.src
+    const blob = await response.blob()
+
+    return { bitmap: await createImageBitmap(blob), blob, filename, sent: Boolean(sourceSignedId) || this.storedSourceValue }
   }
 
-  #commitFrame(squareBlob, frame, background) {
-    const generation = this.generation
+  #blobUrl(signedId, filename) {
+    return this.blobPathValue.replace("SIGNEDID", signedId).replace("FILENAME", encodeURIComponent(filename))
+  }
 
+  #commit(source, square, frame, background) {
+    this.source = source
+    this.element.dataset.logoFilename = source.filename
     this.frameTarget.value = JSON.stringify({ ...frame, bg: background })
-    this.#showPreview(squareBlob)
-
-    const sourceBlob = this.pendingSourceBlob
-    this.pendingSourceBlob = null
+    this.#showPreview(square)
 
     if (this.hasUrlValue) {
-      this.#uploadPair(squareBlob, sourceBlob, generation)
+      this.#uploadPair(square, source)
     } else {
-      this.#injectPair(squareBlob, sourceBlob)
+      this.committedFiles = {
+        logo: this.#fileFrom(square, source.filename),
+        source: source.sent ? null : this.#fileFrom(source.blob, source.filename)
+      }
+      this.#syncFileFields()
     }
+  }
+
+  #fileFrom(blob, filename) {
+    const extension = blob.type.split("/")[1].replace("jpeg", "jpg")
+
+    return new File([ blob ], `${filename.replace(/\.[^.]*$/, "")}.${extension}`, { type: blob.type })
+  }
+
+  #syncFileFields() {
+    this.element.querySelectorAll("input[type=file]").forEach((input) => { input.value = "" })
+    if (!this.committedFiles) return
+
+    this.#place(this.committedFiles.logo, this.element.querySelector('input[name="branding[logo]"]'))
+    if (this.committedFiles.source) this.#place(this.committedFiles.source, this.sourceFileTarget)
+  }
+
+  #place(file, input) {
+    const transfer = new DataTransfer()
+    transfer.items.add(file)
+    input.files = transfer.files
+  }
+
+  #holdSubmit(held) {
+    if (this.hasUrlValue) return
+
+    this.element.closest("form").querySelectorAll("[type=submit]").forEach((button) => { button.disabled = held })
   }
 
   #accepts(file) {
-    return this.contentTypesValue.includes(file.type) && file.size <= this.maxBytesValue
+    return this.contentTypesValue.includes(file.type)
   }
 
   #reject() {
-    this.element.querySelectorAll("input[type=file]").forEach((input) => { input.value = "" })
     this.#forget()
     this.#state("Essa imagem não foi aceita: use PNG, JPG ou WEBP com até " + this.#megabytes() + " MB.", true)
   }
 
   #forget() {
-    if (this.hasSignedIdTarget) this.signedIdTarget.value = ""
-    if (this.hasSourceSignedIdTarget) this.sourceSignedIdTarget.value = ""
+    this.generation++
+    this.source = null
+    this.committedFiles = null
+    this.#syncFileFields()
+    this.#holdSubmit(false)
+    if (this.hasSignedIdTarget) this.signedIdTarget.value = this.settled.signedId
+    if (this.hasSourceSignedIdTarget) this.sourceSignedIdTarget.value = this.settled.sourceSignedId
+    this.frameTarget.value = this.settled.frame
+    this.element.dataset.logoFilename = this.settled.filename || ""
     delete this.element.dataset.uploadState
     this.#releasePreview()
-    this.previewTarget.hidden = true
-    this.placeholderTarget.hidden = false
-    if (this.hasNoLogoTarget) this.noLogoTarget.hidden = false
+    this.#paintPreview(this.settled.preview)
+  }
+
+  #paintPreview(url) {
+    this.previewTarget.src = url
+    this.echoTargets.forEach((image) => { image.src = url })
+    this.previewTarget.hidden = !url
+    if (this.hasPlaceholderTarget) this.placeholderTarget.hidden = Boolean(url)
+    if (this.hasNoLogoTarget) this.noLogoTarget.hidden = Boolean(url)
     this.dispatch("changed")
   }
 
@@ -145,68 +205,43 @@ export default class extends Controller {
 
   #showPreview(file) {
     this.#releasePreview()
-    this.previewTarget.src = URL.createObjectURL(file)
-    this.previewTarget.hidden = false
-    this.placeholderTarget.hidden = true
-    if (this.hasNoLogoTarget) this.noLogoTarget.hidden = true
-    this.dispatch("changed")
+    this.#paintPreview(URL.createObjectURL(file))
     this.#state("")
   }
 
-  async #uploadPair(squareBlob, sourceBlob, generation) {
+  async #uploadPair(square, source) {
+    const generation = ++this.generation
     this.element.dataset.uploadState = "uploading"
     this.#state("Enviando a sua logo…")
     this.signedIdTarget.value = ""
+    if (!source.sent) this.sourceSignedIdTarget.value = ""
 
-    const uploads = [ this.#uploadBlob(squareBlob, "logo", generation) ]
-    if (sourceBlob) {
-      this.sourceSignedIdTarget.value = ""
-      uploads.push(this.#uploadBlob(sourceBlob, "logo_source", generation))
-    }
+    try {
+      const [ signedId, sourceSignedId ] = await Promise.all([
+        this.#upload(this.#fileFrom(square, source.filename)),
+        source.sent ? this.sourceSignedIdTarget.value : this.#upload(this.#fileFrom(source.blob, source.filename))
+      ])
+      if (generation !== this.generation) return
 
-    const results = await Promise.all(uploads)
-    if (generation !== this.generation) return
+      source.sent = true
+      this.signedIdTarget.value = signedId
+      this.sourceSignedIdTarget.value = sourceSignedId
+      this.element.dataset.uploadState = "done"
+      this.#state("Logo enviada.")
+    } catch {
+      if (generation !== this.generation) return
 
-    if (results.some((result) => result.error)) {
       this.#forget()
       this.element.dataset.uploadState = "failed"
       this.#state("Não deu para enviar a logo. Escolha a imagem de novo.", true)
-    } else {
-      this.element.dataset.uploadState = "done"
-      this.#state("Logo enviada.")
     }
     this.dispatch("settled")
   }
 
-  #uploadBlob(blob, kind, generation) {
-    const filename = this.element.dataset.logoFilename || "logo.png"
-    const file = new File([ blob ], filename, { type: blob.type })
-
-    return new Promise((resolve) => {
-      new DirectUpload(file, this.urlValue).create((error, uploadedBlob) => {
-        if (generation === this.generation && !error) {
-          if (kind === "logo") this.signedIdTarget.value = uploadedBlob.signed_id
-          else this.sourceSignedIdTarget.value = uploadedBlob.signed_id
-        }
-        resolve({ error })
-      })
+  #upload(file) {
+    return new Promise((resolve, reject) => {
+      new DirectUpload(file, this.urlValue).create((error, blob) => error ? reject(error) : resolve(blob.signed_id))
     })
-  }
-
-  #injectPair(squareBlob, sourceBlob) {
-    const filename = this.element.dataset.logoFilename || "logo.png"
-    this.#injectFile(this.#logoFileInput(), squareBlob, filename)
-    if (sourceBlob && this.hasSourceFileTarget) this.#injectFile(this.sourceFileTarget, sourceBlob, filename)
-  }
-
-  #logoFileInput() {
-    return this.activeFileInput || this.element.querySelector('input[type=file][name="branding[logo]"]')
-  }
-
-  #injectFile(input, blob, filename) {
-    const transfer = new DataTransfer()
-    transfer.items.add(new File([ blob ], filename, { type: blob.type }))
-    input.files = transfer.files
   }
 
   #state(text, error = false) {
@@ -219,15 +254,7 @@ export default class extends Controller {
   }
 
   #restorePreview() {
-    const url = this.blobPathValue
-      .replace("SIGNEDID", this.signedIdTarget.value)
-      .replace("FILENAME", encodeURIComponent(this.element.dataset.logoFilename))
-
-    this.previewTarget.src = url
-    this.previewTarget.hidden = false
-    this.placeholderTarget.hidden = true
-    if (this.hasNoLogoTarget) this.noLogoTarget.hidden = true
-    this.dispatch("changed")
+    this.#paintPreview(this.#blobUrl(this.signedIdTarget.value, this.element.dataset.logoFilename))
     this.element.dataset.uploadState = "done"
     this.#state("Logo enviada.")
     this.dispatch("restored")

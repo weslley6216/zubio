@@ -12,7 +12,8 @@ RSpec.describe "Owner brand logo", type: :system, js: true do
     expect(page).to have_css("img[data-logo-target='preview']:not([hidden])")
     expect(find("img[data-logo-target='preview']")[:src]).to start_with("blob:")
     expect(page).to have_css("img[data-logo-target='preview']") { |preview| preview.evaluate_script("this.naturalWidth") > 0 }
-    expect(page).to have_css("[data-logo-target='placeholder'][hidden]", visible: :all)
+    expect(page).to have_no_css("label", text: "Galeria")
+    expect(page).to have_button("Ajustar")
   end
 
   it "clears a valid file chosen through the other picker when a later one is refused" do
@@ -65,34 +66,75 @@ RSpec.describe "Owner brand logo", type: :system, js: true do
     expect(page).to have_css("input[type=submit][data-turbo-submits-with='Enviando…']", visible: :all)
   end
 
-  it "re-frames an existing logo in settings and saves" do
+  it "frames a replaced logo and shows it on the page and app icon samples" do
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
-    branding = create(:branding, :with_logo, :with_logo_source, :with_logo_frame, tenant: tenant)
+    branding = create(:branding, :with_logo, tenant: tenant)
     sign_in_owner(create(:user, tenant: tenant))
     visit "http://estudio-aurora.zubio.com.br#{edit_owner_brand_logo_path}"
 
-    click_button "Ajustar"
-    expect(page).to have_css("[data-controller='logo-crop']:not([hidden])")
-    find("[data-logo-crop-target='range']").click
-    click_button "Usar logo"
+    attach_file("Trocar imagem", Rails.root.join("spec/fixtures/files/logo-off-center.png"), make_visible: true)
+    find("img[data-logo-target='preview'][src^='blob:']")
 
-    expect { click_on "Salvar" }.to have_enqueued_job(Branding::PrecomputeVariantsJob).with(tenant.id)
-    expect(page).to have_current_path(edit_owner_brand_logo_path)
-
+    expect(framed_logo[:centerX]).to be_within(0.01).of(0.5)
+    expect(all("[data-logo-appearance] img").map { |image| image[:src] }.uniq).to eq([ find("img[data-logo-target='preview']")[:src] ])
+    expect(page).to fit_the_phone_width
+    click_on "Salvar logo"
+    expect(page).to have_content("Marca atualizada.")
     ActsAsTenant.with_tenant(tenant) do
-      expect(branding.reload.logo_frame).not_to eq({ "scale" => 1.4, "x" => 0.0, "y" => 0.0, "bg" => "#ffffff" })
+      branding.reload
+      expect(branding.logo.filename.to_s).to eq("logo-off-center.png")
+      expect(Vips::Image.new_from_buffer(branding.logo.download, "").size).to eq([ 1024, 1024 ])
+      expect(Vips::Image.new_from_buffer(branding.logo_source.download, "").size).to eq([ 600, 300 ])
     end
   end
 
-  it "adjusts a legacy logo without logo_source over the current square" do
+  it "adjusts a legacy logo over the current square and keeps that square as the original" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    branding = create(:branding, :with_wide_logo, tenant: tenant)
+    sign_in_owner(create(:user, tenant: tenant))
+    visit "http://estudio-aurora.zubio.com.br#{edit_owner_brand_logo_path}"
+
+    click_on "Ajustar"
+    within(LogoFraming::CROPPER) do
+      click_on "Aumentar"
+      click_on "Usar logo"
+    end
+    find("img[data-logo-target='preview'][src^='blob:']")
+    click_on "Salvar logo"
+
+    expect(page).to have_content("Marca atualizada.")
+    ActsAsTenant.with_tenant(tenant) do
+      branding.reload
+      expect(branding.logo_frame["scale"]).to be > 1
+      expect(Vips::Image.new_from_buffer(branding.logo_source.download, "").size).to eq([ 800, 600 ])
+    end
+  end
+
+  it "goes back to the initial" do
     tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
     create(:branding, :with_logo, tenant: tenant)
     sign_in_owner(create(:user, tenant: tenant))
     visit "http://estudio-aurora.zubio.com.br#{edit_owner_brand_logo_path}"
 
-    click_button "Ajustar"
+    click_on "Remover e voltar para a inicial"
+    expect(page).to have_content("Marca atualizada.")
+    perform_enqueued_jobs
+    page.refresh
 
-    expect(page).to have_css("[data-controller='logo-crop']:not([hidden])")
-    expect(page).to have_no_content("não foi aceita")
+    expect(page).to have_content("Galeria")
+    expect(page).to have_no_button("Remover e voltar para a inicial")
+  end
+
+  it "says the stored logo could not be opened" do
+    tenant = create(:tenant, subdomain: "estudio-aurora", name: "Estúdio Aurora")
+    branding = create(:branding, :with_logo, tenant: tenant)
+    sign_in_owner(create(:user, tenant: tenant))
+    visit "http://estudio-aurora.zubio.com.br#{edit_owner_brand_logo_path}"
+    ActsAsTenant.with_tenant(tenant) { branding.logo.blob.service.delete(branding.logo.blob.key) }
+    page.driver.browser.network.clear(:cache)
+
+    click_on "Ajustar"
+
+    expect(page).to have_content("Não deu para abrir a logo")
   end
 end

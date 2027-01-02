@@ -1,119 +1,129 @@
 require "rails_helper"
 
 RSpec.describe "Onboarding logo framing", type: :system, js: true do
-  def reach_logo_step
-    tenant = create(:tenant, :onboarding)
-    owner = create(:user, :with_professional, tenant: tenant)
-    sign_in_owner(owner)
+  let(:tenant) { create(:tenant, :onboarding) }
+
+  before do
+    sign_in_owner(create(:user, :with_professional, tenant: tenant))
     click_on "Começar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
-    tenant
   end
 
-  it "frames a wide logo on a flat background and shows Ficou boa with it centered" do
-    reach_logo_step
-
-    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-on-white.png"), make_visible: true)
+  it "shows a wide logo whole and centered, without the decoration that touches the border" do
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-off-center.png"), make_visible: true)
 
     expect(page).to have_content("Ficou boa?")
-    expect(page).to have_css("img[data-logo-target='preview']:not([hidden])")
-    expect(page).to have_no_css("[data-controller='logo-crop']:not([hidden])")
-  end
-
-  it "opens the cropper when the image has no flat background" do
-    reach_logo_step
-
-    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-busy.png"), make_visible: true)
-
-    expect(page).to have_css("[data-controller='logo-crop']:not([hidden])")
-  end
-
-  it "trims a decoration that touches the border" do
-    reach_logo_step
-
-    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-corner-decoration.png"), make_visible: true)
-
-    expect(page).to have_content("Ficou boa?")
-    pixels = find("img[data-logo-target='preview']").evaluate_script(<<~JS)
-      (() => {
-        const canvas = document.createElement("canvas")
-        canvas.width = this.naturalWidth
-        canvas.height = this.naturalHeight
-        canvas.getContext("2d").drawImage(this, 0, 0)
-        const context = canvas.getContext("2d")
-        const corner = context.getImageData(2, 2, 1, 1).data
-        const center = context.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data
-        return { corner: [...corner], center: [...center] }
-      })()
-    JS
-
-    expect(pixels["corner"][0..2]).to all(be > 230)
-    expect(pixels["center"][0..2]).not_to eq(pixels["corner"][0..2])
+    logo = framed_logo
+    expect(logo[:side]).to eq([ 1024, 1024 ])
+    expect(logo[:background]).to eq([ 255, 255, 255 ])
+    expect(logo[:centerX]).to be_within(0.01).of(0.5)
+    expect(logo[:centerY]).to be_within(0.01).of(0.5)
+    expect(logo[:width]).to be_within(0.02).of(0.84)
+    expect(logo[:height]).to be_within(0.02).of(0.42)
   end
 
   it "puts a light transparent logo on a dark square" do
-    reach_logo_step
-
     attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-transparent-light.png"), make_visible: true)
 
     expect(page).to have_content("Ficou boa?")
-    frame = JSON.parse(find("[data-logo-target='frame']", visible: :all).value)
-    expect(frame["bg"]).to eq("#0e1a24")
+    logo = framed_logo
+    expect(logo[:background]).to eq([ 14, 26, 36 ])
+    expect(logo[:width]).to be > 0.5
   end
 
-  it "reduces a large phone image and accepts it" do
-    reach_logo_step
+  it "opens the cropper with the whole image in the square when there is no flat background" do
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-busy.png"), make_visible: true)
 
-    page.evaluate_async_script(<<~JS)
-      const [ callback ] = arguments
-      const canvas = document.createElement("canvas")
-      canvas.width = 5000
-      canvas.height = 5000
-      const context = canvas.getContext("2d")
-      context.fillStyle = "#336699"
-      context.fillRect(0, 0, canvas.width, canvas.height)
-      canvas.toBlob((blob) => {
-        const file = new File([ blob ], "phone-photo.png", { type: "image/png" })
-        const transfer = new DataTransfer()
-        transfer.items.add(file)
-        const input = [ ...document.querySelectorAll("input[type=file]") ].find((candidate) => candidate.accept.includes("image/png"))
-        input.files = transfer.files
-        input.dispatchEvent(new Event("input", { bubbles: true }))
-        callback(true)
-      }, "image/png")
-    JS
-
-    expect(page).to have_content("Logo enviada.")
-
-    click_on "Continuar"
-    click_on "Continuar"
-    fill_in "Nome", with: "Corte"
-    fill_in "Duração", with: "45"
-    click_on "Adicionar à lista"
-    click_on "Continuar com 1 serviço"
-    %w[Ter Qua Qui Sex Sáb].each { |weekday| find("label", text: weekday, exact_text: true).click }
-    fill_in "working_hours_opens_at", with: "09:00"
-    fill_in "working_hours_closes_at", with: "18:00"
-
-    click_on "Publicar minha página"
-
-    expect(page).to have_content("Sua página está no ar")
+    within(LogoFraming::CROPPER) do
+      image = find("[data-logo-crop-target='window'] img") { |candidate| candidate.evaluate_script("this.naturalWidth > 0") }
+      sizes = image.evaluate_script("[ this.getBoundingClientRect().width, this.parentElement.getBoundingClientRect().width ]")
+      expect(sizes.first).to be_within(1).of(sizes.last)
+      expect(page).to fit_the_phone_width
+    end
   end
 
-  it "re-frames from Ajustar and returns to Ficou boa with the new frame" do
-    reach_logo_step
+  it "keeps asking for a logo when the first image is given up in the cropper" do
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-busy.png"), make_visible: true)
+    within(LogoFraming::CROPPER) { click_on "Cancelar" }
 
-    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-on-white.png"), make_visible: true)
+    expect(page).to have_no_css(LogoFraming::CROPPER)
+    expect(page).to have_content("Tem uma logo?")
+    expect(find("[data-logo-target='signedId']", visible: :all).value).to be_blank
+  end
+
+  it "keeps the uploaded logo when a replacement is given up in the cropper" do
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-blue.png"), make_visible: true)
+    find("[data-upload-state='done']")
+    signed_id = find("[data-logo-target='signedId']", visible: :all).value
+
+    attach_file("Trocar imagem", Rails.root.join("spec/fixtures/files/logo-busy.png"), make_visible: true)
+    within(LogoFraming::CROPPER) { click_on "Cancelar" }
+
     expect(page).to have_content("Ficou boa?")
-    frame_before = find("[data-logo-target='frame']", visible: :all).value
+    expect(find("[data-logo-target='signedId']", visible: :all).value).to eq(signed_id)
+  end
 
-    click_button "Ajustar"
-    expect(page).to have_css("[data-controller='logo-crop']:not([hidden])")
-    find("[data-logo-crop-target='range']").click
-    click_button "Usar logo"
+  it "reduces a phone photo over the size limit and accepts it" do
+    photo = Tempfile.new([ "phone-photo", ".png" ])
+    noise = Vips::Image.gaussnoise(2200, 2200, mean: 128, sigma: 60).cast(:uchar)
+    noise.bandjoin([ noise.rot90, noise.rot180 ]).copy(interpretation: :srgb).write_to_file(photo.path)
 
+    attach_file("Galeria", photo.path, make_visible: true)
+    find("[data-upload-state='done']")
+
+    source = ActiveStorage::Blob.find_signed(find("[data-logo-target='sourceSignedId']", visible: :all).value)
+    expect(photo.size).to be > Branding::LOGO_MAX_BYTES
+    expect(source.byte_size).to be <= Branding::LOGO_MAX_BYTES
+  end
+
+  it "moves the logo with one finger and returns to Ficou boa with the new position" do
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-off-center.png"), make_visible: true)
+    find("[data-upload-state='done']")
+    click_on "Ajustar"
+    x, y = crop_window_center
+
+    touch("touchStart", [ x, y ])
+    touch("touchMove", [ x, y + 40 ])
+    touch("touchEnd")
+    click_on "Usar logo"
+
+    expect(page).to have_no_css(LogoFraming::CROPPER)
     expect(page).to have_content("Ficou boa?")
-    expect(find("[data-logo-target='frame']", visible: :all).value).not_to eq(frame_before)
+    expect(JSON.parse(find("[data-logo-target='frame']", visible: :all).value)["y"]).to be_within(0.02).of(0.3)
+    find("[data-upload-state='done']")
+  end
+
+  it "grows the logo with two fingers" do
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-off-center.png"), make_visible: true)
+    find("[data-upload-state='done']")
+    scale = JSON.parse(find("[data-logo-target='frame']", visible: :all).value)["scale"]
+    click_on "Ajustar"
+    x, y = crop_window_center
+
+    touch("touchStart", [ x - 40, y ], [ x + 40, y ])
+    touch("touchMove", [ x - 60, y ], [ x + 60, y ])
+    touch("touchEnd")
+    click_on "Usar logo"
+
+    expect(page).to have_no_css(LogoFraming::CROPPER)
+    expect(JSON.parse(find("[data-logo-target='frame']", visible: :all).value)["scale"]).to be_within(0.05).of(scale * 1.5)
+  end
+
+  it "adjusts the original again after a reload, without a new upload of it" do
+    attach_file("Galeria", Rails.root.join("spec/fixtures/files/logo-off-center.png"), make_visible: true)
+    find("[data-upload-state='done']")
+    source_signed_id = find("[data-logo-target='sourceSignedId']", visible: :all).value
+    page.refresh
+
+    click_on "Ajustar"
+    within(LogoFraming::CROPPER) do
+      expect(page).to have_css("[data-logo-crop-target='window'] img") { |image| image.evaluate_script("this.naturalWidth") == 600 }
+      click_on "Usar logo"
+    end
+
+    expect(page).to have_no_css(LogoFraming::CROPPER)
+    find("[data-upload-state='done']")
+    expect(find("[data-logo-target='sourceSignedId']", visible: :all).value).to eq(source_signed_id)
   end
 end

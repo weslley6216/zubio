@@ -15,6 +15,25 @@ pt-BR:
       colors:
         customize_title: "Personalizar o %{color}"
         use_color: "Usar esta cor"
+      logo:
+        settings_title: "Logo"
+        adjust: "Ajustar"
+        appearance_title: "Como aparece"
+        public_page: "Página pública"
+        app_icon: "Ícone do app"
+        save: "Salvar logo"
+        remove: "Remover e voltar para a inicial"
+        unreadable: "Não deu para abrir a logo. Escolha a imagem de novo."
+      logo_cropper:
+        title: "Enquadrar logo"
+        phone_hint: "Arraste e use dois dedos para ajustar"
+        desktop_hint: "Arraste para posicionar e use o zoom para ajustar"
+        close: "Fechar"
+        zoom: "Tamanho da logo"
+        zoom_in: "Aumentar"
+        zoom_out: "Diminuir"
+        cancel: "Cancelar"
+        use: "Usar logo"
     services:
       index:
         activate: "Reativar %{name}"

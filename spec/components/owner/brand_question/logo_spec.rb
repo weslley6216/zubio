@@ -20,10 +20,10 @@ RSpec.describe Components::Owner::BrandQuestion::Logo, type: :component do
     expect(html).to include(%(capture="environment"))
   end
 
-  it "points both inputs at the same field, restricted to the accepted types" do
+  it "points every picker at the same field, restricted to the accepted types" do
     html = described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant)).call
 
-    expect(html.scan(%(name="branding[logo]")).size).to eq(2)
+    expect(html.scan(%(name="branding[logo]")).size).to eq(3)
     expect(html).to include(%(accept="#{Branding::LOGO_CONTENT_TYPES.join(',')}"))
   end
 
@@ -33,25 +33,9 @@ RSpec.describe Components::Owner::BrandQuestion::Logo, type: :component do
     expect(html).to include("#{Branding::LOGO_MAX_BYTES / 1.megabyte} MB")
   end
 
-  it "offers no removal option when there is no logo" do
-    html = described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant)).call
-
-    expect(html).to include(described_class::GALLERY_LABEL)
-    expect(html).not_to include(%(name="branding[remove_logo]"))
-  end
-
-  it "offers the removal option when a logo is attached" do
-    branding = create(:branding, :with_logo, tenant: tenant)
-    allow(branding).to receive(:header_logo).and_return(nil)
-
-    html = described_class.new(tenant: tenant, branding: branding).call
-
-    expect(html).to include(%(name="branding[remove_logo]"))
-  end
-
   it "wires direct upload and a signed-id field when asked to" do
-    rendered = described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant),
-      direct_upload_url: "/rails/active_storage/direct_uploads").call
+    rendered = render_phlex(described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant),
+      direct_upload_url: "/rails/active_storage/direct_uploads"))
 
     expect(rendered).to include(%(data-logo-url-value="/rails/active_storage/direct_uploads"))
     expect(rendered).to include(%(data-logo-target="signedId"))
@@ -93,22 +77,12 @@ RSpec.describe Components::Owner::BrandQuestion::Logo, type: :component do
     expect(html).to include("#{Branding::LOGO_MAX_BYTES / 1.megabyte} MB")
   end
 
-  it "offers gallery and camera and explains the initial, without a removal box, in the onboarding variant" do
+  it "offers gallery and camera and explains the initial in the onboarding variant" do
     html = described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant), onboarding: true).call
 
     expect(html).to include(described_class::GALLERY_LABEL)
     expect(html).to include(described_class::CAMERA_LABEL)
     expect(html).to include(described_class::NO_LOGO_LABEL)
-    expect(html).not_to include(%(name="branding[remove_logo]"))
-  end
-
-  it "keeps the removal box outside the onboarding variant when a logo is attached" do
-    branding = create(:branding, :with_logo, tenant: tenant)
-    allow(branding).to receive(:header_logo).and_return(nil)
-
-    html = ApplicationController.render(described_class.new(tenant: tenant, branding: branding, onboarding: true), layout: false)
-
-    expect(html).not_to include(%(name="branding[remove_logo]"))
   end
 
   it "sizes the onboarding title to 26px" do
@@ -134,22 +108,50 @@ RSpec.describe Components::Owner::BrandQuestion::Logo, type: :component do
     html = ApplicationController.render(described_class.new(tenant: tenant, branding: branding, onboarding: true), layout: false)
 
     expect(html).to include(%(data-icon="frame"))
-    expect(html).to include(described_class::ADJUST_LABEL)
+    expect(html).to include("Ajustar")
     expect(html).to include(described_class::CHANGE_LABEL)
     expect(html).to include(%(data-action="logo#edit"))
   end
 
-  it "offers no Ajustar when there is no logo" do
-    html = described_class.new(tenant: tenant, branding: build(:branding, tenant: tenant)).call
+  it "shows the stored logo and how it appears on the page and in the app in settings" do
+    branding = create(:branding, :with_logo, tenant: tenant)
 
-    expect(html).not_to include(%(logo#edit))
+    html = ApplicationController.render(described_class.new(tenant: tenant, branding: branding), layout: false)
+
+    document = Nokogiri::HTML5.fragment(html)
+    preview = document.at_css("img[data-logo-target='preview']")
+    expect(preview["src"]).to include("/rails/active_storage/blobs/proxy/")
+    expect(preview["hidden"]).to be_nil
+    expect(document.css("[data-logo-appearance] img").map { |image| image["src"] }).to eq([ preview["src"] ] * 2)
+    expect(document.at_css("[data-logo-appearance]").text).to include("Página pública", "Ícone do app")
+  end
+
+  it "reopens the original when it was kept, and the current square when it was not" do
+    with_source = create(:branding, :with_logo, :with_logo_source, tenant: create(:tenant))
+    legacy = create(:branding, :with_logo, tenant: tenant)
+
+    roots = [ with_source, legacy ].map do |branding|
+      Nokogiri::HTML5.fragment(ApplicationController.render(described_class.new(tenant: tenant, branding: branding), layout: false)).at_css("[data-controller='logo']")
+    end
+
+    expect(roots.map { |root| root["data-logo-stored-url-value"].split("/").last }).to eq([ "logo-wide.png", "logo.png" ])
+    expect(roots.first["data-logo-stored-source-value"]).not_to eq(roots.last["data-logo-stored-source-value"])
+  end
+
+  it "shows why the original was refused" do
+    branding = build(:branding, tenant: tenant)
+    branding.errors.add(:logo_source, Branding::INVALID_IMAGE_MESSAGE)
+
+    html = described_class.new(tenant: tenant, branding: branding).call
+
+    expect(html).to include(Branding::INVALID_IMAGE_MESSAGE)
   end
 
   it "wires a source signed-id field and a frame field under direct upload" do
     branding = build(:branding, tenant: tenant, logo_frame: '{"scale":1.5,"x":0,"y":0}')
 
-    rendered = described_class.new(tenant: tenant, branding: branding,
-      direct_upload_url: "/rails/active_storage/direct_uploads").call
+    rendered = render_phlex(described_class.new(tenant: tenant, branding: branding,
+      direct_upload_url: "/rails/active_storage/direct_uploads"))
 
     expect(rendered).to include(%(data-logo-target="sourceSignedId"))
     document = Nokogiri::HTML5.fragment(rendered)

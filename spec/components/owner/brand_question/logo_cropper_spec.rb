@@ -1,33 +1,24 @@
 require "rails_helper"
 
 RSpec.describe Components::Owner::BrandQuestion::LogoCropper, type: :component do
-  it "renders the neutral dark cropper with stage, zoom bar and the two actions" do
-    html = described_class.new(hint: "Logo da Barbearia do Zé").call
+  it "is a dialog named by its title, with one hint for touch and one for the mouse" do
+    document = Nokogiri::HTML5.fragment(described_class.new.call)
 
-    expect(html).to include(%(data-controller="logo-crop"))
-    expect(html).to include("#0b1117")
-    expect(html).to include(%(data-logo-crop-target="window"))
-    expect(html).to include(%(data-logo-crop-target="image"))
-    expect(html).to include(%(data-logo-crop-target="range"))
-    expect(html).to include(%(data-logo-crop-target="knob"))
-    expect(html).to include(described_class::TITLE)
-    expect(html).to include(%(data-action="logo-crop#cancel"))
-    expect(html).to include(described_class::CANCEL_LABEL)
-    expect(html).to include(%(data-action="logo-crop#use"))
-    expect(html).to include(described_class::USE_LABEL)
+    dialog = document.at_css("dialog[data-controller='logo-crop']")
+    expect(document.at_css("##{dialog["aria-labelledby"]}").text).to eq("Enquadrar logo")
+    expect(dialog.css("p span").map(&:text)).to eq([ "Arraste e use dois dedos para ajustar", "Arraste para posicionar e use o zoom para ajustar" ])
   end
 
-  it "labels the drag hint for the given surface" do
-    html = described_class.new(hint: "Logo da Barbearia do Zé").call
+  it "names every control that has no visible text" do
+    document = Nokogiri::HTML5.fragment(described_class.new.call)
 
-    document = Nokogiri::HTML5.fragment(html)
-    expect(document.at_css("[data-logo-crop-target='image']")["alt"]).to eq("Logo da Barbearia do Zé")
+    expect(document.css("[aria-label]").map { |control| control["aria-label"] }).to eq([ "Fechar", "Diminuir", "Tamanho da logo", "Aumentar" ])
   end
 
-  it "shows a mobile hint and a separate desktop hint for the drag gesture" do
-    html = described_class.new(hint: "Logo").call
+  it "closes with Cancelar and applies with Usar logo" do
+    document = Nokogiri::HTML5.fragment(described_class.new.call)
 
-    expect(html).to include(described_class::MOBILE_HINT)
-    expect(html).to include(described_class::DESKTOP_HINT)
+    actions = document.css("button").to_h { |button| [ button.text, button["data-action"] ] }
+    expect(actions).to include("Cancelar" => "logo-crop#cancel", "Usar logo" => "logo-crop#use")
   end
 end

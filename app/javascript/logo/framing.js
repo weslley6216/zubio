@@ -1,208 +1,267 @@
 const MAX_PIXELS = 4096
-const GRID_SIZE = 48
-const FLAT_VARIANCE_THRESHOLD = 12
-const INK_DISTANCE_THRESHOLD = 40
+const JPEG_QUALITY = 0.9
+const SHRINK_STEP = 0.75
+const SQUARE_SIDE = 1024
+const SAMPLE_SIDE = 256
+const COLOR_TOLERANCE = 40
+const FLAT_BORDER_SHARE = 0.5
+const COLOR_BUCKET = 16
+const OPAQUE_ALPHA = 128
+const TRANSPARENT_SHARE = 0.01
+const LIGHT_INK = 128
+const GROUPING_DISTANCE = 5
+const MAIN_INK_SHARE = 0.5
+const CROP_PADDING = 0.02
+const MAX_SIDE_FILL = 0.84
+const MAX_DIAGONAL_FILL = 1.04
 const DARK_BACKGROUND = "#0e1a24"
 const LIGHT_BACKGROUND = "#ffffff"
-const DARKNESS_THRESHOLD = 128
 
-export async function reduceImage(file) {
+export const MIN_SCALE = 1
+export const MAX_SCALE = 8
+export const WHOLE_IMAGE = { scale: 1, x: 0, y: 0 }
+
+export async function reduceImage(file, maxBytes) {
   const bitmap = await createImageBitmap(file)
   const longestSide = Math.max(bitmap.width, bitmap.height)
-  if (longestSide <= MAX_PIXELS) return { bitmap, width: bitmap.width, height: bitmap.height, blob: file }
+  if (longestSide <= MAX_PIXELS && file.size <= maxBytes) return { bitmap, blob: file }
 
-  const scale = MAX_PIXELS / longestSide
-  const width = Math.round(bitmap.width * scale)
-  const height = Math.round(bitmap.height * scale)
-  const canvas = new OffscreenCanvas(width, height)
-  canvas.getContext("2d").drawImage(bitmap, 0, 0, width, height)
-  const reduced = await createImageBitmap(canvas)
-  const blob = await canvas.convertToBlob({ type: file.type || "image/png" })
+  const type = hasTransparency(sample(bitmap)) ? "image/png" : "image/jpeg"
+  let scale = Math.min(1, MAX_PIXELS / longestSide)
+  let canvas = scaledCanvas(bitmap, scale)
+  let blob = await toBlob(canvas, type)
+  while (blob.size > maxBytes) {
+    scale *= SHRINK_STEP
+    canvas = scaledCanvas(bitmap, scale)
+    blob = await toBlob(canvas, type)
+  }
 
-  return { bitmap: reduced, width, height, blob }
+  return { bitmap: await createImageBitmap(canvas), blob }
 }
 
 export function autoFrame(bitmap) {
-  const { width, height } = bitmap
-  const grid = sampleGrid(bitmap)
-  const borderVariance = edgeVariance(grid)
-  const flat = borderVariance <= FLAT_VARIANCE_THRESHOLD
-  const borderColor = averageEdgeColor(grid)
-  const hasTransparency = grid.hasAlpha
-  const background = hasTransparency ? transparentBackground(grid) : toHex(borderColor)
+  const grid = sample(bitmap)
+  const transparent = hasTransparency(grid)
+  const border = transparent ? null : predominantBorder(grid)
+  const ink = transparent ? opaqueInk(grid) : contrastingInk(grid, border.color)
+  const { box, trimmed } = drawingBox(ink, grid)
 
-  const box = inkBoundingBox(grid)
-  const frame = centeredFrame(box, width, height)
-
-  return { frame, background, flat }
+  return {
+    frame: fittedFrame(box, grid),
+    background: transparent ? backgroundForInk(grid) : toHex(border.color),
+    flat: transparent || border.share >= FLAT_BORDER_SHARE,
+    crop: trimmed ? paddedCrop(box, grid, bitmap) : null
+  }
 }
 
-export async function renderSquare(bitmap, frame, background, size = 1024) {
-  const canvas = new OffscreenCanvas(size, size)
+export async function renderSquare(bitmap, frame, background, crop = null) {
+  const canvas = newCanvas(SQUARE_SIDE, SQUARE_SIDE)
   const context = canvas.getContext("2d")
+  context.imageSmoothingQuality = "high"
   context.fillStyle = background
-  context.fillRect(0, 0, size, size)
+  context.fillRect(0, 0, SQUARE_SIDE, SQUARE_SIDE)
 
-  const scale = frame.scale || 1
-  const drawnSide = size * scale
-  const offsetX = ((size - drawnSide) / 2) + (frame.x * size / 2)
-  const offsetY = ((size - drawnSide) / 2) + (frame.y * size / 2)
+  const placement = placeImage(bitmap, frame)
+  const ratio = placement.width * SQUARE_SIDE / bitmap.width
+  const left = (placement.centerX - (placement.width / 2)) * SQUARE_SIDE
+  const top = (placement.centerY - (placement.height / 2)) * SQUARE_SIDE
+  const { x, y, width, height } = crop || { x: 0, y: 0, width: bitmap.width, height: bitmap.height }
+  context.drawImage(bitmap, x, y, width, height, left + (x * ratio), top + (y * ratio), width * ratio, height * ratio)
 
-  const sourceSide = Math.max(bitmap.width, bitmap.height)
-  const sourceX = (bitmap.width - sourceSide) / 2
-  const sourceY = (bitmap.height - sourceSide) / 2
-  context.drawImage(bitmap, sourceX, sourceY, sourceSide, sourceSide, offsetX, offsetY, drawnSide, drawnSide)
-
-  return canvas.convertToBlob({ type: "image/png" })
+  return toBlob(canvas, "image/png")
 }
 
-function sampleGrid(bitmap) {
-  const canvas = new OffscreenCanvas(GRID_SIZE, GRID_SIZE)
+export function placeImage(bitmap, frame) {
+  const longestSide = Math.max(bitmap.width, bitmap.height)
+
+  return {
+    centerX: 0.5 + (frame.x * frame.scale / 2),
+    centerY: 0.5 + (frame.y * frame.scale / 2),
+    width: frame.scale * bitmap.width / longestSide,
+    height: frame.scale * bitmap.height / longestSide
+  }
+}
+
+function newCanvas(width, height) {
+  const canvas = document.createElement("canvas")
+  canvas.width = Math.max(1, Math.round(width))
+  canvas.height = Math.max(1, Math.round(height))
+
+  return canvas
+}
+
+function scaledCanvas(bitmap, scale) {
+  const canvas = newCanvas(bitmap.width * scale, bitmap.height * scale)
   const context = canvas.getContext("2d", { willReadFrequently: true })
-  context.clearRect(0, 0, GRID_SIZE, GRID_SIZE)
-  context.drawImage(bitmap, 0, 0, GRID_SIZE, GRID_SIZE)
-  const { data } = context.getImageData(0, 0, GRID_SIZE, GRID_SIZE)
+  context.imageSmoothingQuality = "high"
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
 
-  let hasAlpha = false
-  for (let index = 3; index < data.length; index += 4) {
-    if (data[index] < 250) { hasAlpha = true; break }
-  }
-
-  return { data, size: GRID_SIZE, hasAlpha }
+  return canvas
 }
 
-function pixelAt(grid, x, y) {
-  const index = ((y * grid.size) + x) * 4
-  return [ grid.data[index], grid.data[index + 1], grid.data[index + 2], grid.data[index + 3] ]
-}
-
-function averageEdgeColor(grid) {
-  let r = 0; let g = 0; let b = 0; let count = 0
-  eachEdgePixel(grid.size, (x, y) => {
-    const [ pr, pg, pb, pa ] = pixelAt(grid, x, y)
-    if (pa === 0) return
-    r += pr; g += pg; b += pb; count++
+function toBlob(canvas, type) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("canvas produced no image")), type, JPEG_QUALITY)
   })
-  if (count === 0) return [ 255, 255, 255 ]
-  return [ Math.round(r / count), Math.round(g / count), Math.round(b / count) ]
 }
 
-function edgeVariance(grid) {
-  const [ ar, ag, ab ] = averageEdgeColor(grid)
-  let total = 0; let count = 0
-  eachEdgePixel(grid.size, (x, y) => {
-    const [ pr, pg, pb, pa ] = pixelAt(grid, x, y)
-    if (pa === 0) return
-    total += Math.abs(pr - ar) + Math.abs(pg - ag) + Math.abs(pb - ab)
+function sample(bitmap) {
+  const canvas = scaledCanvas(bitmap, SAMPLE_SIDE / Math.max(bitmap.width, bitmap.height))
+  const { width, height } = canvas
+  const { data } = canvas.getContext("2d").getImageData(0, 0, width, height)
+
+  return { data, width, height }
+}
+
+function colorAt(grid, index) {
+  return [ grid.data[index * 4], grid.data[(index * 4) + 1], grid.data[(index * 4) + 2] ]
+}
+
+function isOpaque(grid, index) {
+  return grid.data[(index * 4) + 3] >= OPAQUE_ALPHA
+}
+
+function hasTransparency(grid) {
+  const total = grid.width * grid.height
+  let transparent = 0
+  for (let index = 0; index < total; index++) if (!isOpaque(grid, index)) transparent++
+
+  return transparent / total > TRANSPARENT_SHARE
+}
+
+function distance(color, other) {
+  return Math.abs(color[0] - other[0]) + Math.abs(color[1] - other[1]) + Math.abs(color[2] - other[2])
+}
+
+function averageColor(colors) {
+  return [ 0, 1, 2 ].map((channel) => Math.round(colors.reduce((sum, color) => sum + color[channel], 0) / colors.length))
+}
+
+function borderColors(grid) {
+  const { width, height } = grid
+  const colors = []
+  for (let x = 0; x < width; x++) colors.push(colorAt(grid, x), colorAt(grid, ((height - 1) * width) + x))
+  for (let y = 0; y < height; y++) colors.push(colorAt(grid, y * width), colorAt(grid, (y * width) + width - 1))
+
+  return colors
+}
+
+function predominantBorder(grid) {
+  const colors = borderColors(grid)
+  const buckets = new Map()
+  colors.forEach((color) => {
+    const key = color.map((channel) => Math.floor(channel / COLOR_BUCKET)).join()
+    buckets.set(key, [ ...(buckets.get(key) || []), color ])
+  })
+  const largest = [ ...buckets.values() ].reduce((best, bucket) => bucket.length > best.length ? bucket : best)
+  const color = averageColor(largest)
+  const near = colors.filter((candidate) => distance(candidate, color) <= COLOR_TOLERANCE)
+
+  return { color, share: near.length / colors.length }
+}
+
+function opaqueInk(grid) {
+  return Uint8Array.from({ length: grid.width * grid.height }, (_, index) => isOpaque(grid, index) ? 1 : 0)
+}
+
+function contrastingInk(grid, background) {
+  return Uint8Array.from({ length: grid.width * grid.height }, (_, index) => distance(colorAt(grid, index), background) > COLOR_TOLERANCE ? 1 : 0)
+}
+
+function backgroundForInk(grid) {
+  let luminance = 0
+  let count = 0
+  for (let index = 0; index < grid.width * grid.height; index++) {
+    if (!isOpaque(grid, index)) continue
+
+    const [ red, green, blue ] = colorAt(grid, index)
+    luminance += (red * 0.299) + (green * 0.587) + (blue * 0.114)
     count++
-  })
-  return count === 0 ? 0 : total / count
-}
-
-function eachEdgePixel(size, callback) {
-  for (let x = 0; x < size; x++) { callback(x, 0); callback(x, size - 1) }
-  for (let y = 0; y < size; y++) { callback(0, y); callback(size - 1, y) }
-}
-
-function transparentBackground(grid) {
-  let total = 0; let count = 0
-  for (let index = 0; index < grid.data.length; index += 4) {
-    if (grid.data[index + 3] === 0) continue
-    total += (grid.data[index] * 0.299) + (grid.data[index + 1] * 0.587) + (grid.data[index + 2] * 0.114)
-    count++
-  }
-  const luminance = count === 0 ? 255 : total / count
-  return luminance < DARKNESS_THRESHOLD ? LIGHT_BACKGROUND : DARK_BACKGROUND
-}
-
-function toHex(rgb) {
-  return "#" + rgb.map((channel) => channel.toString(16).padStart(2, "0")).join("")
-}
-
-function inkBoundingBox(grid) {
-  const [ br, bg, bb ] = averageEdgeColor(grid)
-  const size = grid.size
-  const ink = new Uint8Array(size * size)
-
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const [ pr, pg, pb, pa ] = pixelAt(grid, x, y)
-      if (pa === 0) continue
-      const distance = Math.abs(pr - br) + Math.abs(pg - bg) + Math.abs(pb - bb)
-      if (distance > INK_DISTANCE_THRESHOLD) ink[(y * size) + x] = 1
-    }
   }
 
-  const components = connectedComponents(ink, size)
-  const totalInk = components.reduce((sum, component) => sum + component.pixels, 0)
-  const kept = components.filter((component) => {
-    if (!component.touchesBorder) return true
-    return component.pixels >= totalInk * 0.5
-  })
-
-  const source = kept.length > 0 ? kept : components
-  if (source.length === 0) return { minX: 0, minY: 0, maxX: size - 1, maxY: size - 1 }
-
-  return source.reduce((box, component) => ({
-    minX: Math.min(box.minX, component.minX),
-    minY: Math.min(box.minY, component.minY),
-    maxX: Math.max(box.maxX, component.maxX),
-    maxY: Math.max(box.maxY, component.maxY)
-  }), { minX: size, minY: size, maxX: 0, maxY: 0 })
+  return count > 0 && luminance / count >= LIGHT_INK ? DARK_BACKGROUND : LIGHT_BACKGROUND
 }
 
-function connectedComponents(ink, size) {
-  const visited = new Uint8Array(size * size)
-  const components = []
+function toHex(color) {
+  return "#" + color.map((channel) => channel.toString(16).padStart(2, "0")).join("")
+}
 
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const index = (y * size) + x
-      if (!ink[index] || visited[index]) continue
+function drawingBox(ink, { width, height }) {
+  const groups = inkGroups(ink, width, height)
+  if (groups.length === 0) return { box: { left: 0, top: 0, right: width, bottom: height }, trimmed: false }
 
-      const component = { pixels: 0, minX: size, minY: size, maxX: 0, maxY: 0, touchesBorder: false }
-      const queue = [ [ x, y ] ]
-      visited[index] = 1
+  const totalInk = groups.reduce((sum, group) => sum + group.pixels, 0)
+  const kept = groups.filter((group) => !group.touchesBorder || group.pixels >= totalInk * MAIN_INK_SHARE)
+  const drawing = kept.length > 0 ? kept : groups
 
-      while (queue.length > 0) {
-        const [ cx, cy ] = queue.pop()
-        component.pixels++
-        component.minX = Math.min(component.minX, cx)
-        component.minY = Math.min(component.minY, cy)
-        component.maxX = Math.max(component.maxX, cx)
-        component.maxY = Math.max(component.maxY, cy)
-        if (cx === 0 || cy === 0 || cx === size - 1 || cy === size - 1) component.touchesBorder = true
+  return {
+    box: {
+      left: Math.min(...drawing.map((group) => group.left)),
+      top: Math.min(...drawing.map((group) => group.top)),
+      right: Math.max(...drawing.map((group) => group.right)),
+      bottom: Math.max(...drawing.map((group) => group.bottom))
+    },
+    trimmed: drawing.length < groups.length
+  }
+}
 
-        for (const [ dx, dy ] of [ [ 1, 0 ], [ -1, 0 ], [ 0, 1 ], [ 0, -1 ] ]) {
-          const nx = cx + dx; const ny = cy + dy
-          if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue
-          const neighborIndex = (ny * size) + nx
-          if (!ink[neighborIndex] || visited[neighborIndex]) continue
-          visited[neighborIndex] = 1
-          queue.push([ nx, ny ])
+function inkGroups(ink, width, height) {
+  const reached = new Uint8Array(ink.length)
+  const groups = []
+
+  for (let start = 0; start < ink.length; start++) {
+    if (!ink[start] || reached[start]) continue
+
+    const group = { pixels: 0, left: width, top: height, right: 0, bottom: 0, touchesBorder: false }
+    const queue = [ start ]
+    reached[start] = 1
+    while (queue.length > 0) {
+      const index = queue.pop()
+      const x = index % width
+      const y = Math.floor(index / width)
+      group.pixels++
+      group.left = Math.min(group.left, x)
+      group.top = Math.min(group.top, y)
+      group.right = Math.max(group.right, x + 1)
+      group.bottom = Math.max(group.bottom, y + 1)
+      group.touchesBorder ||= x === 0 || y === 0 || x === width - 1 || y === height - 1
+
+      for (let nearY = Math.max(0, y - GROUPING_DISTANCE); nearY <= Math.min(height - 1, y + GROUPING_DISTANCE); nearY++) {
+        for (let nearX = Math.max(0, x - GROUPING_DISTANCE); nearX <= Math.min(width - 1, x + GROUPING_DISTANCE); nearX++) {
+          const near = (nearY * width) + nearX
+          if (!ink[near] || reached[near]) continue
+
+          reached[near] = 1
+          queue.push(near)
         }
       }
-
-      components.push(component)
     }
+    groups.push(group)
   }
 
-  return components
+  return groups
 }
 
-function centeredFrame(box, width, height) {
-  const size = GRID_SIZE
-  const boxWidth = box.maxX - box.minX + 1
-  const boxHeight = box.maxY - box.minY + 1
-  const boxSide = Math.max(boxWidth, boxHeight)
-  const scale = Math.min(size / boxSide, 8)
+function fittedFrame(box, { width, height }) {
+  const longestSide = Math.max(width, height)
+  const boxWidth = (box.right - box.left) / longestSide
+  const boxHeight = (box.bottom - box.top) / longestSide
+  const scale = Math.min(MAX_SIDE_FILL / Math.max(boxWidth, boxHeight), MAX_DIAGONAL_FILL / Math.hypot(boxWidth, boxHeight), MAX_SCALE)
 
-  const boxCenterX = (box.minX + box.maxX + 1) / 2
-  const boxCenterY = (box.minY + box.maxY + 1) / 2
-  const gridCenter = size / 2
+  return {
+    scale,
+    x: (width - box.left - box.right) / longestSide,
+    y: (height - box.top - box.bottom) / longestSide
+  }
+}
 
-  const x = ((gridCenter - boxCenterX) / size) * 2
-  const y = ((gridCenter - boxCenterY) / size) * 2
+function paddedCrop(box, grid, bitmap) {
+  const ratio = bitmap.width / grid.width
+  const padding = CROP_PADDING * Math.max(grid.width, grid.height)
+  const left = Math.max(0, box.left - padding)
+  const top = Math.max(0, box.top - padding)
+  const right = Math.min(grid.width, box.right + padding)
+  const bottom = Math.min(grid.height, box.bottom + padding)
 
-  return { scale: Math.max(scale, 1), x, y }
+  return { x: left * ratio, y: top * ratio, width: (right - left) * ratio, height: (bottom - top) * ratio }
 }

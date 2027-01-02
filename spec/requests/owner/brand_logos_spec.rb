@@ -28,6 +28,26 @@ RSpec.describe "Owner brand logo", type: :request do
       expect(response.body).to include(%(data-controller="logo-crop"))
     end
 
+    it "offers to go back to the initial when there is a logo" do
+      create(:branding, :with_logo, tenant: tenant)
+      sign_in_owner(owner)
+
+      get edit_owner_brand_logo_path
+
+      button = Nokogiri::HTML5(response.body).at_css("button[name='branding[remove_logo]']")
+      expect(button.text).to eq("Remover e voltar para a inicial")
+    end
+
+    it "offers no removal without a logo" do
+      create(:branding, tenant: tenant)
+      sign_in_owner(owner)
+
+      get edit_owner_brand_logo_path
+
+      expect(response.body).to include("Salvar logo")
+      expect(response.body).not_to include("branding[remove_logo]")
+    end
+
     it "sends an anonymous visitor to the login" do
       host! "#{tenant.subdomain}.zubio.com.br"
 
@@ -83,6 +103,28 @@ RSpec.describe "Owner brand logo", type: :request do
         expect(branding.logo_source).to be_attached
         expect(branding.logo_frame).to eq({ "scale" => 1.5, "x" => 0.1, "y" => -0.1 })
       end
+    end
+
+    it "removes the logo even when a new image was chosen before tapping remove" do
+      create(:branding, :with_logo, tenant: tenant)
+      sign_in_owner(owner)
+      logo = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/logo-blue.png"), "image/png")
+
+      perform_enqueued_jobs do
+        patch owner_brand_logo_path, params: { branding: { remove_logo: "1", logo: logo } }
+      end
+
+      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.logo).not_to be_attached }
+    end
+
+    it "ignores a frame that is not an object" do
+      create(:branding, :with_logo, tenant: tenant)
+      sign_in_owner(owner)
+
+      patch owner_brand_logo_path, params: { branding: { logo_frame: "5" } }
+
+      expect(response).to redirect_to(edit_owner_brand_logo_path)
+      ActsAsTenant.with_tenant(tenant) { expect(tenant.reload.branding.logo_frame).to eq({}) }
     end
 
     it "purges logo_source and clears the frame when the logo is removed" do

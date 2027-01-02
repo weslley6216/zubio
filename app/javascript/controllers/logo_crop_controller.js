@@ -1,105 +1,121 @@
 import { Controller } from "@hotwired/stimulus"
-import { renderSquare } from "logo/framing"
+import { MIN_SCALE, MAX_SCALE, placeImage } from "logo/framing"
 
-const MIN_SCALE = 1.0
-const MAX_SCALE = 8.0
+const ZOOM_STEP = 5
 
 export default class extends Controller {
-  static targets = [ "window", "image", "range", "knob" ]
+  static targets = [ "stage", "window", "image", "range" ]
 
-  open(source, frame, background) {
-    this.background = background
-    this.frame = { scale: frame.scale || 1, x: frame.x || 0, y: frame.y || 0 }
-    this.previousFrame = { ...this.frame }
+  adjust(bitmap, url, frame, background) {
+    this.bitmap = bitmap
+    this.frame = { ...frame }
+    this.minScale = Math.min(MIN_SCALE, frame.scale)
+    this.pointers = new Map()
+    this.chosenFrame = null
+    this.imageTargets.forEach((image) => { image.src = url })
+    this.windowTarget.style.backgroundColor = background
+    this.#paint()
+    this.element.showModal()
 
-    if (typeof source === "string") {
-      this.imageTarget.src = source
-      this.bitmap = null
-      this.bitmapPromise = this.#loadBitmap(source)
-    } else {
-      this.bitmap = source
-      this.imageTarget.src = ""
-    }
+    return new Promise((resolve) => { this.resolve = resolve })
+  }
 
-    this.#applyFrame()
-    this.element.hidden = false
+  use() {
+    this.chosenFrame = this.frame
+    this.element.close()
   }
 
   cancel() {
-    this.frame = { ...this.previousFrame }
-    this.element.hidden = true
-    this.dispatch("cancelled")
+    this.element.close()
   }
 
-  async use() {
-    if (!this.bitmap) await this.bitmapPromise
-    const blob = await renderSquare(this.bitmap, this.frame, this.background)
-    this.element.hidden = true
-    this.dispatch("used", { detail: { blob, frame: this.frame, background: this.background } })
+  closed() {
+    this.resolve(this.chosenFrame)
+  }
+
+  slide() {
+    this.#zoomTo(this.minScale * ((MAX_SCALE / this.minScale) ** (this.rangeTarget.value / 100)))
   }
 
   zoomIn() {
-    this.#setScale(this.frame.scale + 0.2)
+    this.#slideBy(ZOOM_STEP)
   }
 
   zoomOut() {
-    this.#setScale(this.frame.scale - 0.2)
+    this.#slideBy(-ZOOM_STEP)
   }
 
-  scrub(event) {
-    const move = (moveEvent) => {
-      const rect = this.rangeTarget.getBoundingClientRect()
-      const ratio = Math.min(Math.max((moveEvent.clientX - rect.left) / rect.width, 0), 1)
-      this.#setScale(MIN_SCALE + (ratio * (MAX_SCALE - MIN_SCALE)))
+  grab(event) {
+    event.preventDefault()
+    this.stageTarget.setPointerCapture(event.pointerId)
+    this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+  }
+
+  move(event) {
+    if (!this.pointers.has(event.pointerId)) return
+
+    const before = this.#grip()
+    this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    const after = this.#grip()
+    const { left, top, width } = this.windowTarget.getBoundingClientRect()
+    const scale = before.spread > 0 ? this.#clampScale(this.frame.scale * after.spread / before.spread) : this.frame.scale
+    const growth = scale / this.frame.scale
+
+    this.frame = {
+      scale,
+      x: this.#follow(this.frame.x, (before.x - left) / width, (after.x - left) / width, growth, scale),
+      y: this.#follow(this.frame.y, (before.y - top) / width, (after.y - top) / width, growth, scale)
     }
-    const stop = () => {
-      window.removeEventListener("pointermove", move)
-      window.removeEventListener("pointerup", stop)
+    this.#paint()
+  }
+
+  release(event) {
+    this.pointers.delete(event.pointerId)
+  }
+
+  #grip() {
+    const points = [ ...this.pointers.values() ].slice(0, 2)
+    const [ first, second = first ] = points
+
+    return {
+      x: (first.x + second.x) / 2,
+      y: (first.y + second.y) / 2,
+      spread: Math.hypot(first.x - second.x, first.y - second.y)
     }
-    window.addEventListener("pointermove", move)
-    window.addEventListener("pointerup", stop)
-    move(event)
   }
 
-  pan(event) {
-    const startX = event.clientX
-    const startY = event.clientY
-    const startFrame = { ...this.frame }
-    const rect = this.windowTarget.getBoundingClientRect()
+  #follow(axis, before, after, growth, scale) {
+    const center = 0.5 + (axis * this.frame.scale / 2)
+    const moved = after + ((center - before) * growth)
 
-    const move = (moveEvent) => {
-      const dx = (moveEvent.clientX - startX) / rect.width
-      const dy = (moveEvent.clientY - startY) / rect.height
-      this.frame.x = this.#clampAxis(startFrame.x + (dx * 2))
-      this.frame.y = this.#clampAxis(startFrame.y + (dy * 2))
-      this.#applyFrame()
-    }
-    const stop = () => {
-      window.removeEventListener("pointermove", move)
-      window.removeEventListener("pointerup", stop)
-    }
-    window.addEventListener("pointermove", move)
-    window.addEventListener("pointerup", stop)
+    return Math.min(Math.max((moved - 0.5) * 2 / scale, -1), 1)
   }
 
-  async #loadBitmap(url) {
-    const response = await fetch(url)
-    const blob = await response.blob()
-    this.bitmap = await createImageBitmap(blob)
+  #slideBy(step) {
+    this.rangeTarget.value = Number(this.rangeTarget.value) + step
+    this.slide()
   }
 
-  #setScale(scale) {
-    this.frame.scale = Math.min(Math.max(scale, MIN_SCALE), MAX_SCALE)
-    this.#applyFrame()
+  #zoomTo(scale) {
+    this.frame.scale = this.#clampScale(scale)
+    this.#paint()
   }
 
-  #clampAxis(value) {
-    return Math.min(Math.max(value, -1), 1)
+  #clampScale(scale) {
+    return Math.min(Math.max(scale, this.minScale), MAX_SCALE)
   }
 
-  #applyFrame() {
-    const percent = ((this.frame.scale - MIN_SCALE) / (MAX_SCALE - MIN_SCALE)) * 100
-    this.knobTarget.style.left = `${percent}%`
-    this.imageTarget.style.transform = `translate(-50%, -50%) translate(${this.frame.x * 50}%, ${this.frame.y * 50}%) scale(${this.frame.scale})`
+  #paint() {
+    const { centerX, centerY, width, height } = placeImage(this.bitmap, this.frame)
+    this.imageTargets.forEach((image) => {
+      image.style.left = `${centerX * 100}%`
+      image.style.top = `${centerY * 100}%`
+      image.style.width = `${width * 100}%`
+      image.style.height = `${height * 100}%`
+    })
+
+    const zoom = 100 * Math.log(this.frame.scale / this.minScale) / Math.log(MAX_SCALE / this.minScale)
+    this.rangeTarget.value = zoom
+    this.rangeTarget.style.setProperty("--zoom", `${zoom}%`)
   }
 }
