@@ -28,9 +28,6 @@ class Views::Owner::Appointments::New < Views::Base
   PHONE_ICON_CLASS = "h-[18px] w-[18px] flex-none text-ink-subtle".freeze
   PHONE_INPUT_CLASS = "min-w-0 flex-grow bg-transparent text-base font-bold tabular-nums text-ink placeholder:text-ink-subtle placeholder:font-normal focus:outline-none".freeze
   NAME_FIELD_CLASS = "min-h-[46px] w-full rounded-lg border border-line-strong bg-surface px-3 text-base text-ink placeholder:text-ink-subtle".freeze
-  SERVICE_SELECT_WRAPPER_CLASS = "relative".freeze
-  SERVICE_SELECT_CLASS = "min-h-[52px] w-full appearance-none rounded-[10px] border border-line-strong bg-surface px-3.5 pr-10 text-base font-bold text-ink".freeze
-  SERVICE_CHEVRON_CLASS = "pointer-events-none absolute right-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-subtle".freeze
   SELECTOR_CLASS = Components::DayPill::STRIP
   DAY_BASE_CLASS = "#{Components::DayPill::ITEM} #{Components::DayPill::FRAME}".freeze
   DAY_SELECTED_CLASS = Components::DayPill::SELECTED
@@ -84,6 +81,7 @@ class Views::Owner::Appointments::New < Views::Base
       turbo: false, controller: "slot-selector service-selector submit-lock",
       slot_selector_label_value: MARK_LABEL, slot_selector_include_day_value: "true",
       slot_selector_day_value: button_day_label(@selected_day),
+      service_selector_url_value: new_owner_appointment_path,
       submit_lock_label_value: "Marcando…", action: SUBMIT_LOCK_ACTIONS
     }) do
       main(class: MAIN_CLASS) do
@@ -132,21 +130,8 @@ class Views::Owner::Appointments::New < Views::Base
   def render_service_section
     div(class: SECTION_CLASS) do
       span(class: SECTION_LABEL_CLASS) { SERVICE_LABEL }
-      div(class: SERVICE_SELECT_WRAPPER_CLASS) do
-        select(name: "service_id", class: SERVICE_SELECT_CLASS, data: { service_selector_target: "select", action: "change->service-selector#reload" }) do
-          @services.each { |service| option(value: service.id, selected: service == @service) { service_option_label(service) } }
-        end
-        render_chevron_icon
-      end
+      render Components::Owner::ServiceSelect.new(services: @services, selected: @service)
     end
-  end
-
-  def service_option_label(service)
-    "#{service.name} · #{::Service::Duration.minutes_label(service.duration_minutes)}"
-  end
-
-  def render_chevron_icon
-    render Components::Icon.new(:chevron_down, class: SERVICE_CHEVRON_CLASS)
   end
 
   def render_day_section

@@ -2,6 +2,15 @@ pt-BR:
   errors:
     format: "%{message}"
   owner:
+    availabilities:
+      title: "O que seu cliente vê"
+      subtitle: "Confira os horários livres de um dia antes de mandar o link."
+      service_label: "Serviço"
+      day_label: "Dia"
+      closed_day: "Esse dia está fechado."
+      unpublished_title: "Você ainda não declarou seu expediente."
+      unpublished_body: "Defina os dias e horários em que você atende para ver a grade."
+      unpublished_cta: "Declarar expediente"
     brand_question:
       colors:
         customize_title: "Personalizar o %{color}"
