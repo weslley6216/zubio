@@ -34,5 +34,19 @@ FactoryBot.define do
         )
       end
     end
+
+    trait :with_logo_source do
+      after(:build) do |branding|
+        branding.logo_source.attach(
+          io: File.open(Rails.root.join("spec/fixtures/files/logo-wide.png")),
+          filename: "logo-wide.png",
+          content_type: "image/png"
+        )
+      end
+    end
+
+    trait :with_logo_frame do
+      logo_frame { { "scale" => 1.4, "x" => 0.0, "y" => 0.0, "bg" => "#ffffff" } }
+    end
   end
 end

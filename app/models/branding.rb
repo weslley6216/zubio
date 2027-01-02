@@ -4,6 +4,7 @@ class Branding < ApplicationRecord
   acts_as_tenant :tenant
 
   has_one_attached :logo
+  has_one_attached :logo_source
 
   DEFAULT_ACCENT = "#4F46E5"
   NEUTRALS = {
@@ -63,6 +64,7 @@ class Branding < ApplicationRecord
   validate :accent_hex_stands_out_on_background, if: -> { will_save_change_to_accent_hex? || will_save_change_to_background_hex? }
   validate :background_hex_separates_card, if: -> { will_save_change_to_background_hex? }
   validate :logo_meets_upload_constraints
+  validate :logo_source_meets_upload_constraints
 
   def logo_frame=(value)
     super(LogoFrame.normalize(value))
@@ -358,38 +360,42 @@ class Branding < ApplicationRecord
     errors.add(attribute, CONTRAST_MESSAGE)
   end
 
-  def logo_meets_upload_constraints
-    return unless logo.attached?
+  def logo_meets_upload_constraints = attachment_meets_upload_constraints(:logo)
 
-    change = attachment_changes["logo"]
+  def logo_source_meets_upload_constraints = attachment_meets_upload_constraints(:logo_source)
+
+  def attachment_meets_upload_constraints(name)
+    attachment = public_send(name)
+    return unless attachment.attached?
+
+    change = attachment_changes[name.to_s]
     if change&.attachable.is_a?(String) && change.blob.attachments.where.not(record: self).exists?
-      errors.add(:logo, FOREIGN_BLOB_MESSAGE)
+      errors.add(name, FOREIGN_BLOB_MESSAGE)
       return
     end
 
-    supported_type = logo.blob.content_type.in?(LOGO_CONTENT_TYPES)
-    within_size = logo.blob.byte_size <= LOGO_MAX_BYTES
-    errors.add(:logo, "tipo de arquivo não suportado (use PNG, JPEG ou WEBP)") unless supported_type
-    errors.add(:logo, "excede o tamanho máximo de 5MB") unless within_size
-    validate_logo_image if supported_type && within_size
+    supported_type = attachment.blob.content_type.in?(LOGO_CONTENT_TYPES)
+    within_size = attachment.blob.byte_size <= LOGO_MAX_BYTES
+    errors.add(name, "tipo de arquivo não suportado (use PNG, JPEG ou WEBP)") unless supported_type
+    errors.add(name, "excede o tamanho máximo de 5MB") unless within_size
+    validate_attachment_image(name, attachment, change) if supported_type && within_size
   end
 
-  def validate_logo_image
-    change = attachment_changes["logo"]
+  def validate_attachment_image(name, attachment, change)
     return unless change
 
-    bytes = change.attachable.is_a?(String) ? logo.blob.download : logo_upload_bytes(change.attachable)
+    bytes = change.attachable.is_a?(String) ? attachment.blob.download : attachment_upload_bytes(change.attachable)
     image = Vips::Image.new_from_buffer(bytes, "", access: :sequential, fail_on: :error)
     if image.width > LOGO_MAX_PIXELS || image.height > LOGO_MAX_PIXELS
-      errors.add(:logo, OVERSIZED_IMAGE_MESSAGE)
+      errors.add(name, OVERSIZED_IMAGE_MESSAGE)
     else
       image.avg
     end
   rescue Vips::Error
-    errors.add(:logo, INVALID_IMAGE_MESSAGE)
+    errors.add(name, INVALID_IMAGE_MESSAGE)
   end
 
-  def logo_upload_bytes(attachable)
+  def attachment_upload_bytes(attachable)
     io = attachable.is_a?(Hash) ? attachable[:io] : attachable
     io.rewind
     io.read

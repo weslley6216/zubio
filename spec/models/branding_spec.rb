@@ -1064,6 +1064,57 @@ RSpec.describe Branding, type: :model do
     end
   end
 
+  describe "logo_source validations" do
+    it "accepts a real PNG logo_source assigned by signed id" do
+      blob = ActiveStorage::Blob.create_and_upload!(
+        io: File.open(Rails.root.join("spec/fixtures/files/logo.png")),
+        filename: "logo.png",
+        content_type: "image/png"
+      )
+      branding = build(:branding)
+
+      branding.logo_source = blob.signed_id
+
+      expect(branding).to be_valid
+    end
+
+    it "is invalid when logo_source bytes are not an image" do
+      branding = build(:branding)
+      branding.logo_source.attach(
+        io: StringIO.new("not an image"),
+        filename: "logo.png",
+        content_type: "image/png"
+      )
+
+      expect(branding).not_to be_valid
+      expect(branding.errors[:logo_source]).to eq([ Branding::INVALID_IMAGE_MESSAGE ])
+    end
+
+    it "is invalid when logo_source exceeds the pixel ceiling" do
+      branding = build(:branding)
+      branding.logo_source.attach(
+        io: StringIO.new(Vips::Image.black(Branding::LOGO_MAX_PIXELS + 1, 1).pngsave_buffer),
+        filename: "wide.png",
+        content_type: "image/png"
+      )
+
+      expect(branding).not_to be_valid
+      expect(branding.errors[:logo_source]).to eq([ Branding::OVERSIZED_IMAGE_MESSAGE ])
+    end
+
+    it "is invalid when the logo_source signed id points to a blob already attached to another tenant" do
+      other_tenant = create(:tenant)
+      other_branding = create(:branding, :with_logo_source, tenant: other_tenant)
+      foreign_blob = other_branding.logo_source.blob
+      branding = build(:branding)
+
+      branding.logo_source = foreign_blob.signed_id
+
+      expect(branding).not_to be_valid
+      expect(branding.errors[:logo_source]).to eq([ Branding::FOREIGN_BLOB_MESSAGE ])
+    end
+  end
+
   describe "logo_frame" do
     it "stores a normalized frame when assigned a JSON string" do
       branding = build(:branding)
