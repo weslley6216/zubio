@@ -69,13 +69,26 @@ RSpec.describe "Owner working hours", type: :request do
 
       get edit_owner_working_hours_path
 
-      week_tab, exceptions_tab = Nokogiri::HTML5(response.body).at_css("[data-schedule-tabs]").css("a")
-      expect(week_tab.text).to eq(Components::Owner::ScheduleTabs::WEEK_LABEL)
-      expect(week_tab["href"]).to eq(edit_owner_working_hours_path)
+      week_tab, exceptions_tab, preview_tab = Nokogiri::HTML5(response.body).at_css("[data-schedule-tabs='inline']").css("a")
+      expect([ week_tab.text, exceptions_tab.text, preview_tab.text ]).to eq([
+        Components::Owner::ScheduleTabs::WEEK_LABEL, Components::Owner::ScheduleTabs::EXCEPTIONS_LABEL, Components::Owner::ScheduleTabs::PREVIEW_LABEL
+      ])
+      expect(preview_tab["href"]).to eq(owner_availability_path)
       expect(week_tab["aria-current"]).to eq("page")
-      expect(exceptions_tab.text).to eq(Components::Owner::ScheduleTabs::EXCEPTIONS_LABEL)
-      expect(exceptions_tab["href"]).to eq(owner_schedule_exceptions_path)
       expect(exceptions_tab["aria-current"]).to be_nil
+    end
+
+    it "carries the preview pill in the mobile schedule bar" do
+      create(:professional, tenant: tenant, user: owner)
+      sign_in_owner(owner)
+
+      get edit_owner_working_hours_path
+
+      bar = Nokogiri::HTML5(response.body).at_css("[data-schedule-tabs='bar']")
+      expect(bar.css("a").map(&:text)).to eq([
+        Components::Owner::ScheduleTabs::WEEK_LABEL, Components::Owner::ScheduleTabs::EXCEPTIONS_LABEL, Components::Owner::ScheduleTabs::PREVIEW_LABEL
+      ])
+      expect(bar.css("a").last["href"]).to eq(owner_availability_path)
     end
 
     it "names the expediente and the break time fields of an open day" do

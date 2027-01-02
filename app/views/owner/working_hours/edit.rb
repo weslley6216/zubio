@@ -63,6 +63,7 @@ class Views::Owner::WorkingHours::Edit < Views::Base
     render Views::Layouts::Application.new(title: "#{TITLE} · #{@tenant.name}", branding: @branding, flash_in_content: true, panel: true) do
       render Components::Owner::Header.new(tenant: @tenant, branding: @branding, current_section: @current_section, subtitle: @subtitle)
       render Components::Owner::SectionTabs.new(current_section: @current_section)
+      render Components::Owner::ScheduleTabs.new(current: :week, variant: :bar)
       render Components::FlashBanner.new(container_class: "#{Components::Owner::Panel::CONTENT} grid gap-2 pt-4")
       main(class: PAGE_CLASS) do
         render_heading
