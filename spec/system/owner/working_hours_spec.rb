@@ -113,8 +113,29 @@ RSpec.describe "Owner working hours", type: :system, js: true do
 
     expect(page).to have_css("[data-closed-days] summary", visible: :visible)
     expect(page).to have_css("[data-closed-label]", visible: :hidden)
-    expect(page).to have_css("[data-schedule-tabs]", visible: :hidden)
+    expect(page).to have_css("[data-schedule-tabs='inline']", visible: :hidden)
+    expect(page).to have_css("[data-schedule-tabs='bar']", visible: :visible)
     expect(page).to fit_the_phone_width
+  end
+
+  it "reaches the preview from the schedule bar on a phone" do
+    tenant = create(:tenant, subdomain: "barbearia-do-ze", name: "Barbearia do Zé")
+    owner = create(:user, :with_professional, tenant: tenant)
+    create(:service, tenant: tenant)
+    create(:working_hour, tenant: tenant, professional: owner.professional, weekday: 2, opens_at: "09:00", closes_at: "18:00")
+    emulate_phone
+    sign_in_owner(owner)
+
+    visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
+
+    expect(page).to have_css("[data-schedule-tabs='bar']", visible: :visible)
+    expect(page).to have_css("[data-schedule-tabs='inline']", visible: :hidden)
+    expect(page).to fit_the_phone_width
+
+    within("[data-schedule-tabs='bar']") { click_link Components::Owner::ScheduleTabs::PREVIEW_LABEL }
+
+    expect(page).to have_current_path(owner_availability_path)
+    expect(page).to have_css("[data-slot]")
   end
 
   it "spaces the heading, the week and the footer like the phone prancheta" do
@@ -170,7 +191,7 @@ RSpec.describe "Owner working hours", type: :system, js: true do
     JS
   end
 
-  it "starts the title 20px under the section bar on the phone" do
+  it "starts the title 20px under the schedule bar on the phone" do
     tenant = create(:tenant, subdomain: "mary-sombracelhas", name: "Mary Sombracelhas")
     owner = create(:user, :with_professional, tenant: tenant)
     emulate_phone
@@ -178,7 +199,7 @@ RSpec.describe "Owner working hours", type: :system, js: true do
 
     visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
 
-    bar = page.evaluate_script("document.querySelector('[data-section-tabs]').getBoundingClientRect().toJSON()")
+    bar = page.evaluate_script("document.querySelector(\"[data-schedule-tabs='bar']\").getBoundingClientRect().toJSON()")
     title = page.evaluate_script("document.querySelector('main h1').getBoundingClientRect().toJSON()")
     expect(title["top"] - bar["bottom"]).to be_within(0.5).of(20)
   end
@@ -205,7 +226,7 @@ RSpec.describe "Owner working hours", type: :system, js: true do
       emulate_desktop_screen(width: 1280)
       visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
 
-      page.execute_script("document.querySelector('[data-schedule-tabs] a:last-child').focus()")
+      page.execute_script("document.querySelector(\"[data-schedule-tabs='inline'] a:last-child\").focus()")
       focused_days = 25.times.map do
         page.driver.browser.keyboard.type(:tab)
         page.evaluate_script("document.activeElement.closest('[data-day]')?.dataset.day")
@@ -240,7 +261,7 @@ RSpec.describe "Owner working hours", type: :system, js: true do
       emulate_desktop_screen(width: 1280)
       visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
 
-      page.execute_script("document.querySelector('[data-schedule-tabs] a:last-child').focus()")
+      page.execute_script("document.querySelector(\"[data-schedule-tabs='inline'] a:last-child\").focus()")
       page.driver.browser.keyboard.type(:tab)
 
       expect(page.evaluate_script("document.activeElement.id")).to eq("working_hours_active_0")
@@ -366,7 +387,7 @@ RSpec.describe "Owner working hours", type: :system, js: true do
       emulate_desktop_screen(width: 1280)
 
       visit "http://#{tenant.subdomain}.zubio.com.br#{edit_owner_working_hours_path}"
-      within("[data-schedule-tabs]") { click_link Components::Owner::ScheduleTabs::EXCEPTIONS_LABEL }
+      within("[data-schedule-tabs='inline']") { click_link Components::Owner::ScheduleTabs::EXCEPTIONS_LABEL }
 
       expect(page).to have_current_path(owner_schedule_exceptions_path)
     end

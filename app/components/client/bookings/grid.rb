@@ -24,11 +24,12 @@ class Components::Client::Bookings::Grid < Components::Base
   TAB_ACTIVE_CLASS = "bg-(--theme-card) text-(--theme-on-card)".freeze
   TAB_RESTING_CLASS = "bg-transparent text-(--theme-on-bg)".freeze
 
-  def initialize(slots:, taken_slots:, reason:, selected_slot:)
+  def initialize(slots:, taken_slots:, reason:, selected_slot:, reason_messages: REASON_MESSAGES)
     @slots = slots
     @taken_slots = taken_slots
     @reason = reason
     @selected_slot = selected_slot
+    @reason_messages = reason_messages
   end
 
   def view_template
@@ -100,6 +101,6 @@ class Components::Client::Bookings::Grid < Components::Base
   end
 
   def render_reason
-    p(class: REASON_CLASS) { REASON_MESSAGES.fetch(@reason) }
+    p(class: REASON_CLASS) { @reason_messages.fetch(@reason) }
   end
 end

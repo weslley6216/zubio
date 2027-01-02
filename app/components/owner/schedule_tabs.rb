@@ -1,6 +1,7 @@
 class Components::Owner::ScheduleTabs < Components::Base
   WEEK_LABEL = "Minha semana".freeze
   EXCEPTIONS_LABEL = "Folgas e feriados".freeze
+  PREVIEW_LABEL = "Prévia".freeze
 
   VARIANTS = {
     inline: {
@@ -26,6 +27,7 @@ class Components::Owner::ScheduleTabs < Components::Base
     div(class: style.fetch(:wrapper), data: { schedule_tabs: @variant }) do
       render_tab(WEEK_LABEL, edit_owner_working_hours_path, @current == :week)
       render_tab(EXCEPTIONS_LABEL, owner_schedule_exceptions_path, @current == :exceptions)
+      render_tab(PREVIEW_LABEL, owner_availability_path, @current == :preview)
     end
   end
 

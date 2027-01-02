@@ -2,11 +2,12 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["select"]
+  static values = { url: String }
 
   reload() {
     const day = this.element.querySelector("[aria-current]")?.dataset.day || new Date().toISOString().slice(0, 10)
     const serviceId = this.selectTarget.value
-    document.getElementById("booking-grid").src = `/owner/appointments/new?service_id=${serviceId}&day=${day}`
+    document.getElementById("booking-grid").src = `${this.urlValue}?service_id=${serviceId}&day=${day}`
     this.#retargetDayLinks(serviceId)
   }
 

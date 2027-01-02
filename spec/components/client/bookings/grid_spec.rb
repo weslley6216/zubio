@@ -65,6 +65,25 @@ RSpec.describe Components::Client::Bookings::Grid, type: :component do
     expect(fragment.at_css("turbo-frame#booking-grid")["data-action"]).to eq("frame-cache:revalidated->slot-selector#reconcile")
   end
 
+  it "uses the overridden day-off message and keeps the other reasons" do
+    tenant = create(:tenant)
+    override = described_class::REASON_MESSAGES.merge(day_off: "Esse dia está fechado.")
+
+    off = ActsAsTenant.with_tenant(tenant) { render_phlex(described_class.new(slots: [], taken_slots: [], reason: :day_off, selected_slot: nil, reason_messages: override)) }
+    closed = ActsAsTenant.with_tenant(tenant) { render_phlex(described_class.new(slots: [], taken_slots: [], reason: :no_working_day, selected_slot: nil, reason_messages: override)) }
+
+    expect(off).to include("Esse dia está fechado.")
+    expect(closed).to include(described_class::NO_SERVICE_MESSAGE)
+  end
+
+  it "keeps the default day-off message without an override" do
+    tenant = create(:tenant)
+
+    html = ActsAsTenant.with_tenant(tenant) { render_phlex(described_class.new(slots: [], taken_slots: [], reason: :day_off, selected_slot: nil)) }
+
+    expect(html).to include(described_class::NO_SERVICE_MESSAGE)
+  end
+
   it "draws a tab for each period naming its free count, when the day has more than one" do
     tenant = create(:tenant)
     morning = [ Time.zone.local(2026, 12, 16, 9, 0), Time.zone.local(2026, 12, 16, 9, 40), Time.zone.local(2026, 12, 16, 10, 20), Time.zone.local(2026, 12, 16, 11, 0) ]
