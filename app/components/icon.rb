@@ -28,7 +28,8 @@ class Components::Icon < Components::Base
     circle_alert: [ [ :circle, { cx: "12", cy: "12", r: "10" } ], [ :line, { x1: "12", x2: "12", y1: "8", y2: "12" } ], [ :line, { x1: "12", x2: "12.01", y1: "16", y2: "16" } ] ],
     circle_check: [ [ :circle, { cx: "12", cy: "12", r: "10" } ], [ :path, { d: "m16 9-5.5 5.5L8 12" } ] ],
     square_plus: [ [ :rect, { width: "18", height: "18", x: "3", y: "3", rx: "2" } ], [ :path, { d: "M8 12h8" } ], [ :path, { d: "M12 8v8" } ] ],
-    square_arrow_out_up_right: [ [ :path, { d: "M15 3h6v6" } ], [ :path, { d: "M10 14 21 3" } ], [ :path, { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" } ] ]
+    square_arrow_out_up_right: [ [ :path, { d: "M15 3h6v6" } ], [ :path, { d: "M10 14 21 3" } ], [ :path, { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" } ] ],
+    frame: [ [ :path, { d: "M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" } ] ]
   }.freeze
 
   def initialize(name, stroke_width: "2", **attributes)

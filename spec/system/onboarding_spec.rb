@@ -328,15 +328,15 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     page.driver.browser.network.intercept(pattern: "*direct_uploads*")
     picker = find("input[type=file]", visible: :all, match: :first)
     picker.attach_file(Rails.root.join("spec/fixtures/files/logo.png"))
-    wait_until { held.size == 1 }
-    picker.attach_file(Rails.root.join("spec/fixtures/files/another-logo.png"))
     wait_until { held.size == 2 }
-    held.last.continue
+    picker.attach_file(Rails.root.join("spec/fixtures/files/another-logo.png"))
+    wait_until { held.size == 4 }
+    held.last(2).each(&:continue)
     find("[data-upload-state='done']")
     newest_signed_id = find("[data-logo-target='signedId']", visible: :all).value
 
-    held.first.continue
-    wait_until { page.driver.network_traffic.count { |exchange| exchange.url&.include?("/rails/active_storage/disk/") && exchange.finished? } == 2 }
+    held.first(2).each(&:continue)
+    wait_until { page.driver.network_traffic.count { |exchange| exchange.url&.include?("/rails/active_storage/disk/") && exchange.finished? } == 4 }
 
     expect(page).to have_css("[data-upload-state='done']")
     expect(find("[data-logo-target='signedId']", visible: :all).value).to eq(newest_signed_id)
@@ -412,11 +412,12 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Começar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
-    held = nil
-    page.driver.browser.on(:request) { |request| held = request }
+    held = []
+    page.driver.browser.on(:request) { |request| held << request }
     page.driver.browser.network.intercept(pattern: "*direct_uploads*")
     find("input[type=file]", visible: :all, match: :first).attach_file(Rails.root.join("spec/fixtures/files/logo.png"))
     find("[data-upload-state='uploading']")
+    wait_until { held.size == 2 }
     click_on "Continuar"
     click_on "Continuar"
     fill_in "Nome", with: "Corte"
@@ -430,7 +431,7 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     click_on "Publicar minha página"
     find_button("Enviando a sua logo…", disabled: true)
 
-    held.continue
+    held.each(&:continue)
 
     expect(page).to have_content("Sua página está no ar, Ana", wait: 10)
     expect(ActsAsTenant.with_tenant(tenant) { tenant.reload.branding.logo }).to be_attached
@@ -454,17 +455,17 @@ RSpec.describe "Onboarding journey", type: :system, js: true do
     expect(page).to have_content(Components::Owner::BrandQuestion::Logo::NO_LOGO_TEXT)
   end
 
-  it "refuses a file over the size limit before any upload starts" do
+  it "refuses a file that is not really an image before any upload starts" do
     owner = create(:user, :with_professional, name: "Ana Lima", tenant: create(:tenant, :onboarding))
     sign_in_owner(owner)
     click_on "Começar"
     fill_in "Nome da marca", with: "Barbearia do Zé"
     click_on "Continuar"
-    oversized = Tempfile.new([ "huge", ".png" ])
-    oversized.write("0" * (Branding::LOGO_MAX_BYTES + 1))
-    oversized.rewind
+    fake = Tempfile.new([ "fake", ".png" ])
+    fake.write("not an image")
+    fake.rewind
 
-    find("input[type=file]", visible: :all, match: :first).attach_file(oversized.path)
+    find("input[type=file]", visible: :all, match: :first).attach_file(fake.path)
 
     expect(page).to have_content("não foi aceita")
     expect(page.driver.network_traffic.count { |exchange| exchange.url&.include?("/rails/active_storage/direct_uploads") }).to eq(0)

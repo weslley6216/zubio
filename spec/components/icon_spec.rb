@@ -43,6 +43,12 @@ RSpec.describe Components::Icon, type: :component do
     expect(svg.to_html).not_to include(%(d="m15 6-6 6 6 6"))
   end
 
+  it "draws the frame (maximize) geometry" do
+    svg = Nokogiri::HTML5.fragment(described_class.new(:frame).call).at_css("svg")
+
+    expect(svg.to_html).to include(%(d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"))
+  end
+
   it "renders every catalogued icon with its matching data hook" do
     described_class::CATALOG.each_key do |name|
       svg = Nokogiri::HTML5.fragment(described_class.new(name).call).at_css("svg")

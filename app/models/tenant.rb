@@ -107,13 +107,17 @@ class Tenant < ApplicationRecord
   def update_branding!(tenant_attrs:, branding_attrs:, remove_logo:)
     writes_branding = branding_attrs.present? || remove_logo
     logo_replaced = branding_attrs[:logo].present?
+    clears_logo = remove_logo && !logo_replaced
+    drops_source = clears_logo || (logo_replaced && branding_attrs.values_at(:logo_source, :logo_frame).all?(&:blank?))
 
     transaction do
       update!(tenant_attrs)
       (branding || build_branding(accent_hex: Branding::DEFAULT_ACCENT)).update!(branding_attrs) if writes_branding
+      branding.update!(logo_frame: {}) if drops_source
     end
 
-    branding.logo.purge_later if remove_logo && !logo_replaced
+    branding.logo.purge_later if clears_logo
+    branding.logo_source.purge_later if drops_source
     Branding::PrecomputeVariantsJob.perform_later(id)
   end
 

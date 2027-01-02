@@ -1063,4 +1063,82 @@ RSpec.describe Branding, type: :model do
       expect(Branding.platform_default.owner_icon_digest).to match(/\A[0-9a-f]{16}\z/)
     end
   end
+
+  describe "logo_source validations" do
+    it "accepts a real PNG logo_source assigned by signed id" do
+      blob = ActiveStorage::Blob.create_and_upload!(
+        io: File.open(Rails.root.join("spec/fixtures/files/logo.png")),
+        filename: "logo.png",
+        content_type: "image/png"
+      )
+      branding = build(:branding)
+
+      branding.logo_source = blob.signed_id
+
+      expect(branding).to be_valid
+    end
+
+    it "is invalid when logo_source bytes are not an image" do
+      branding = build(:branding)
+      branding.logo_source.attach(
+        io: StringIO.new("not an image"),
+        filename: "logo.png",
+        content_type: "image/png"
+      )
+
+      expect(branding).not_to be_valid
+      expect(branding.errors[:logo_source]).to eq([ Branding::INVALID_IMAGE_MESSAGE ])
+    end
+
+    it "is invalid when logo_source exceeds the pixel ceiling" do
+      branding = build(:branding)
+      branding.logo_source.attach(
+        io: StringIO.new(Vips::Image.black(Branding::LOGO_MAX_PIXELS + 1, 1).pngsave_buffer),
+        filename: "wide.png",
+        content_type: "image/png"
+      )
+
+      expect(branding).not_to be_valid
+      expect(branding.errors[:logo_source]).to eq([ Branding::OVERSIZED_IMAGE_MESSAGE ])
+    end
+
+    it "is invalid when the logo_source signed id points to a blob already attached to another tenant" do
+      other_tenant = create(:tenant)
+      other_branding = create(:branding, :with_logo_source, tenant: other_tenant)
+      foreign_blob = other_branding.logo_source.blob
+      branding = build(:branding)
+
+      branding.logo_source = foreign_blob.signed_id
+
+      expect(branding).not_to be_valid
+      expect(branding.errors[:logo_source]).to eq([ Branding::FOREIGN_BLOB_MESSAGE ])
+    end
+  end
+
+  describe "logo_frame" do
+    it "stores a normalized frame when assigned a JSON string" do
+      branding = build(:branding)
+
+      branding.logo_frame = '{"scale":1.8,"x":0,"y":0}'
+
+      expect(branding.logo_frame).to eq({ "scale" => 1.8, "x" => 0.0, "y" => 0.0 })
+    end
+
+    it "defaults to an empty frame" do
+      expect(build(:branding).logo_frame).to eq({})
+    end
+
+    it "keeps each tenant's frame isolated" do
+      other_tenant = create(:tenant)
+      other_branding = create(:branding, tenant: other_tenant, logo_frame: '{"scale":2.0,"x":0.1,"y":0.1}')
+      tenant = create(:tenant)
+      branding = create(:branding, tenant: tenant, logo_frame: '{"scale":3.0,"x":-0.2,"y":0.2}')
+
+      reloaded_branding = ActsAsTenant.with_tenant(tenant) { Branding.find(branding.id) }
+      reloaded_other = ActsAsTenant.with_tenant(other_tenant) { Branding.find(other_branding.id) }
+
+      expect(reloaded_branding.logo_frame).to eq({ "scale" => 3.0, "x" => -0.2, "y" => 0.2 })
+      expect(reloaded_other.logo_frame).not_to eq(reloaded_branding.logo_frame)
+    end
+  end
 end

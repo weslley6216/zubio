@@ -22,7 +22,8 @@ class Views::Owner::BrandQuestions::Edit < Views::Base
         section(aria_labelledby: @body::HEADING_ID, data: preview_data, class: card_class) do
           form_with(url: @url, method: :patch, multipart: true, class: form_class, data: { controller: "field-errors" }) do |form|
             render @body.new(tenant: @tenant, branding: @branding)
-            form.submit(SUBMIT_LABEL, class: submit_class, data: { turbo_submits_with: "Enviando…" })
+            form.submit(submit_label, class: submit_class, data: { turbo_submits_with: "Enviando…" })
+            render_secondary_action
           end
         end
       end
@@ -30,6 +31,10 @@ class Views::Owner::BrandQuestions::Edit < Views::Base
   end
 
   private
+
+  def submit_label = SUBMIT_LABEL
+
+  def render_secondary_action = nil
 
   def page_class = Components::Owner::FormCard::PAGE_CLASS
 

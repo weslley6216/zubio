@@ -79,7 +79,7 @@ class Views::Owner::Onboarding::Document < Views::Base
         div(class: CONTROLLER_CLASS, data: root_data) do
           form_with(url: owner_onboarding_path, method: :post, class: CONTROLLER_CLASS, data: {
             turbo: false, controller: "submit-lock field-errors", submit_lock_label_value: SUBMIT_LOCK_LABEL,
-            action: "input->onboarding#save change->onboarding#save logo:settled->onboarding#save logo:restored->onboarding#syncLogo color-swatch:connected->onboarding#syncLogo submit->onboarding#submit #{SUBMIT_LOCK_ACTIONS}"
+            action: "input->onboarding#save change->onboarding#save logo:settled->onboarding#save logo:changed->onboarding#syncLogo logo:restored->onboarding#syncLogo color-swatch:connected->onboarding#syncLogo submit->onboarding#submit #{SUBMIT_LOCK_ACTIONS}"
           }) do
             render_welcome
             render Components::Owner::Onboarding::Screen.new(section: "name", group: BRAND_GROUP, position: 1, primary: CONTINUE_LABEL, platform_primary: true, platform_bar: true, hidden: @open_section != "name", preview: page_preview(blank: true)) do

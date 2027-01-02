@@ -163,6 +163,34 @@
   }
 }
 
+.logo-zoom {
+  --track: #2a3a47;
+  appearance: none;
+  background: linear-gradient(to right, #7c74f0 var(--zoom, 0%), var(--track) var(--zoom, 0%)) center / 100% 4px no-repeat;
+
+  @media (width >= 64rem) {
+    --track: #e4eaef;
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 99px;
+    background: #ffffff;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+  }
+
+  &::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 99px;
+    background: #ffffff;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+  }
+}
+
 .turbo-progress-bar {
   background-color: var(--theme-accent);
   height: 2px;

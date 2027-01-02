@@ -46,7 +46,7 @@ class Owner::OnboardingController < Owner::BaseController
 
     branding_errors = rejection.branding.errors
     return "name" if rejection.tenant.errors[:name].present?
-    return "logo" if branding_errors[:logo].present?
+    return "logo" if branding_errors[:logo].present? || branding_errors[:logo_source].present?
     return "colors" if branding_errors[:accent_hex].present? || branding_errors[:background_hex].present?
     return "services" if rejection.services.any? { |service| service.errors.present? }
 
@@ -57,7 +57,9 @@ class Owner::OnboardingController < Owner::BaseController
 
   def branding_attrs = color_attrs.merge(logo_attrs)
 
-  def logo_attrs = params.dig(:branding, :logo).present? ? { logo: params[:branding][:logo] } : {}
+  def logo_attrs
+    %i[logo logo_source logo_frame].index_with { |key| params.dig(:branding, key) }.compact_blank
+  end
 
   def services_attrs
     Array(params[:services])
